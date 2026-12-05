@@ -1,7 +1,7 @@
 {
   "slug": "basecamp",
   "name": "Basecamp",
-  "provider": "37signals, LLC",
+  "provider": "37signals LLC",
   "website": "https://basecamp.com/",
   "developerPortal": "https://github.com/basecamp/bc-api",
   "category": "Project management",
@@ -9,37 +9,40 @@
     "slug": "BASECAMP",
     "managedOAuth": true
   },
-  "summary": "Budget an estimated 15 to 45 minutes to get a Launchpad client working for you and your test users, but there is no reliable day estimate for warning-free external authorization. The main gate is signing in to register the app and then verifying consent with an external user, since Basecamp does not document a separate production review or guarantee warning-free access.",
+  "summary": "Allow an estimated 15 to 45 minutes to get a working Basecamp OAuth client ID for you and your test users, and 0 to 1 day to open a deployable integration to external users. The main gate is a working Launchpad callback and user consent, not a documented production review; confirm that an external user sees no unexpected warning before launch.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {
       "min": 15,
       "max": 45
     },
-    "label": "15 to 45 minutes estimated",
-    "note": "Hands-on estimate assuming you can sign in, have a working callback, and have a test user available. The browser reached sign-in but did not verify registration or authorization."
+    "label": "15 to 45 minutes, estimated",
+    "note": "Assumes you can sign in and have a callback endpoint ready to configure. The estimate covers registration and a test authorization, not building the integration. Browser observation stopped at sign-in, so this is not a measured time."
   },
   "production": {
-    "days": null,
-    "label": "No verified production timeline",
-    "gate": "Confirm that an external Basecamp user can authorize the registered app without a warning or access block.",
-    "note": "The docs support an unlisted path and do not identify an OAuth production review, security assessment, or paid tier requirement. They do not confirm warning-free external consent, so there is no reliable end-to-end estimate. Optional directory listing review is separate."
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day to 1 day, estimated",
+    "gate": "Deploy a working callback and confirm the consent flow with an external Basecamp user.",
+    "note": "This is an estimate for deployment and a final authorization check once the integration is ready, not a provider turnaround time. The docs describe direct external authorization without a separate production review. Warning-free external consent was not observed. Ordinary sign-in and consent still apply."
   },
   "cost": {
-    "level": "unknown",
-    "note": "No separate OAuth fee is documented. Basecamp offers a free personal plan and paid-plan trials, but the pricing page does not say which plans, if any, are required for OAuth registration or external distribution."
+    "level": "free",
+    "note": "No paid developer tier is documented for the Launchpad registration and consent path. Basecamp offers a free account option, but account plans can still affect which API actions are available."
   },
   "phases": [
     {
-      "label": "Register the app and test the callback",
+      "label": "Register the Launchpad client and verify test consent",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
       }
     },
     {
-      "label": "Run an external consent check",
+      "label": "Deploy the callback and verify external consent",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -49,118 +52,13 @@
   ],
   "steps": [
     {
-      "id": "register-app",
-      "title": "Register your app in Launchpad",
-      "detail": "Follow the registration link in the Basecamp developer checklist, sign in, and register an app to obtain a client ID and client secret. Configure the callback URI you intend to use.",
+      "id": "register-client",
+      "title": "Register an OAuth app in Launchpad",
+      "detail": "Sign in or create a 37signals account, then register the app with a redirect URI to obtain a client ID and secret. Use a working callback URI if you want to test immediately.",
       "actor": "both",
-      "agentCan": "Prepare the app details and callback URI.",
-      "humanMust": "Sign in, complete registration, and put the client secret in the app's secret store.",
-      "url": "https://github.com/basecamp/api",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-1",
-          "source-2"
-        ]
-      }
-    },
-    {
-      "id": "request-consent",
-      "title": "Send a test user through consent",
-      "detail": "Send the developer or a test user to the Launchpad authorization endpoint with response_type=code, client_id, and redirect_uri. Confirm that the working callback receives the authorization code after consent.",
-      "actor": "both",
-      "agentCan": "Build the authorization URL and callback handler.",
-      "humanMust": "Sign in as a test user and authorize the app.",
-      "url": "https://launchpad.37signals.com/authorization/new",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-2"
-        ]
-      }
-    },
-    {
-      "id": "exchange-code",
-      "title": "Exchange the code on your server",
-      "detail": "Send the time-limited code to the Launchpad token endpoint with grant_type=authorization_code, the client ID, client secret, and redirect_uri. Store the returned access and refresh tokens securely.",
-      "actor": "agent",
-      "url": "https://launchpad.37signals.com/authorization/token",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-2"
-        ]
-      }
-    },
-    {
-      "id": "test-account-access",
-      "title": "Check account access and token refresh",
-      "detail": "Use the account discovery endpoint documented in the authentication guide to find the user's accessible accounts. Test your API call against the intended account and verify refresh with grant_type=refresh_token, the current refresh token, client ID, and secret. Access tokens last two weeks.",
-      "actor": "agent",
-      "url": "https://github.com/basecamp/bc-api/blob/master/sections/authentication.md",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-2"
-        ]
-      }
-    },
-    {
-      "id": "verify-external-consent",
-      "title": "Verify external consent before release",
-      "detail": "Have a Basecamp user outside the development team authorize using the production callback. Confirm that consent shows no warning, the token exchange works, and the expected account is accessible. If a warning or block appears, confirm the applicable requirement with Basecamp before public rollout.",
-      "actor": "both",
-      "agentCan": "Prepare the release checklist and check callback, token exchange, and account discovery results.",
-      "humanMust": "Arrange an independent test user, inspect the consent screen, and follow up with Basecamp if access is blocked.",
-      "duration": "Same day to one day estimated if the tester is available; excludes any provider follow-up.",
-      "url": "https://github.com/basecamp/bc-api/blob/master/sections/authentication.md",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "source-2",
-          "source-4"
-        ],
-        "note": "An external consent check is recommended because the docs describe user authorization separately from listing but do not guarantee warning-free external access."
-      }
-    }
-  ],
-  "requirements": [
-    {
-      "label": "Launchpad sign-in and app registration",
-      "when": "Before obtaining your own client ID and secret.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-1",
-          "source-2"
-        ]
-      }
-    },
-    {
-      "label": "Working redirect URI",
-      "when": "Before running end-to-end authorization for test or external users.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-2"
-        ]
-      }
-    },
-    {
-      "label": "37signals API terms",
-      "when": "Before releasing and throughout operation. The terms restrict remote user surveillance apart from time tracking, and promotional use of company or service logos requires permission.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-6"
-        ]
-      }
-    }
-  ],
-  "blockers": [
-    {
-      "title": "Registration is behind sign-in",
-      "detail": "The registration link redirects to sign-in. The authenticated console was not inspected, so the full set of registration fields and checks is unverified.",
+      "agentCan": "Prepare the redirect URI and app configuration.",
+      "humanMust": "Sign in, register the app, and store the client secret securely.",
+      "url": "https://launchpad.37signals.com/signin",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -169,33 +67,134 @@
       }
     },
     {
-      "title": "Warning-free external consent is unverified",
-      "detail": "The reviewed docs do not establish a test-user cap, production approval rule, or assessment timeline. Do not treat the absence of a documented gate as a guarantee.",
+      "id": "test-consent",
+      "title": "Run the authorization flow with a test user",
+      "detail": "Send the test user to the Launchpad authorization endpoint with response_type=code, client_id, and redirect_uri. After the user signs in and consents, receive the authorization code at the callback.",
+      "actor": "both",
+      "agentCan": "Implement the authorization link and callback handler.",
+      "humanMust": "Sign in as a test user and grant consent.",
+      "url": "https://launchpad.37signals.com/authorization/new",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "id": "exchange-and-refresh",
+      "title": "Exchange the code and handle token refresh",
+      "detail": "Exchange the time-limited code from your backend using grant_type=authorization_code, the client ID, secret, and redirect URI. Access tokens expire after 14 days. Refresh using grant_type=refresh_token, the current refresh token, client ID, and secret.",
+      "actor": "agent",
+      "url": "https://launchpad.37signals.com/authorization/token",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "id": "select-account",
+      "title": "Discover the authorized Basecamp accounts",
+      "detail": "Call the authorization endpoint with the bearer token and select an accessible account whose product is bc3. Verify that the integration uses the intended account.",
+      "actor": "agent",
+      "url": "https://launchpad.37signals.com/authorization.json",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "id": "external-launch",
+      "title": "Verify external consent and share the connection flow",
+      "detail": "Deploy the working callback, then have an external user authorize the integration. If the flow works without unexpected warnings, share the connection flow with your users without waiting for a directory listing.",
+      "actor": "both",
+      "agentCan": "Prepare the launch checklist and verify callback and account-selection behavior.",
+      "humanMust": "Deploy the integration and have an external user confirm what appears on the consent screen.",
+      "url": "https://github.com/basecamp/bc-api",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "source-1",
+          "source-2"
+        ],
+        "note": "The docs support direct external authorization. An external consent check is a practical launch safeguard, not a documented provider review."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "37signals sign-in and a registered Launchpad client",
+      "when": "Before starting a self-managed OAuth flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "label": "Working redirect URI and user consent",
+      "when": "For every test or external authorization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "label": "Follow the API terms and obtain permission before using provider logos for promotion",
+      "when": "When designing, operating, or promoting the integration. The API terms prohibit remote user surveillance except time tracking and allow suspension for abusive or excessive requests.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-5"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Registration was not completed in the browser check",
+      "detail": "A developer still needs to sign in to complete registration and obtain credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ],
+        "note": "The official docs identify Launchpad as the registration path."
+      }
+    },
+    {
+      "title": "A placeholder redirect URI does not complete authorization",
+      "detail": "A placeholder can get you through initial registration, but a working callback is needed to receive the authorization code.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "title": "External warning behavior is unverified",
+      "detail": "Do not promise warning-free access until an external user has tried your deployed flow.",
       "evidence": {
         "status": "uncertain",
         "sourceIds": [
-          "source-2",
-          "source-4"
+          "source-2"
         ],
-        "note": "The browser did not reach an external consent screen, and the docs do not settle whether any account-specific or app-specific gate applies."
+        "note": "The docs describe external authorization but do not establish what warnings or account-specific restrictions, if any, appear for a newly registered client."
       }
     }
   ],
   "nuances": [
     {
       "title": "Directory listing is optional",
-      "detail": "For a public listing, submit a pull request with a 256-by-256 PNG icon and an integrations.yml entry containing a title, plain-text description of at most 160 characters, HTTPS URL, image, and category. The URL must be on your product site, app, or help center and describe or link to Basecamp setup. Code repositories are not listed. Automated checks flag issues, but maintainer merge timing is not published.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "source-4",
-          "source-5"
-        ]
-      }
-    },
-    {
-      "title": "Launchpad does not honor the CLI scope choices",
-      "detail": "The CLI documents read and full read/write for modern Basecamp-hosted OAuth. Launchpad ignores those selections, so do not rely on them to limit a Launchpad token.",
+      "detail": "Request a listing by pull request with a 256-by-256 PNG icon and an integrations.yml entry. Use a plain-text description of at most 160 characters and an HTTPS URL on your product site, app, or help center that explains or links to setup. A code repository URL is not accepted. An automated check runs, but no review or publication time is stated.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -203,26 +202,56 @@
           "source-3"
         ]
       }
-    }
-  ],
-  "shortcuts": [
+    },
     {
-      "title": "Register before the callback is ready",
-      "detail": "Use a placeholder URI during initial registration, then configure a working callback before testing authorization.",
+      "title": "Launchpad does not honor the newer issuer's scopes",
+      "detail": "The verified scope names below belong to the newer issuer documented for piloted clients. Launchpad ignores these options, so requesting read does not make a Launchpad token read-only.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "source-2"
+          "source-4"
         ]
       }
     },
     {
-      "title": "Consider Composio managed OAuth",
-      "detail": "The Composio BASECAMP toolkit supports managed OAuth if you prefer a managed connection. Verify consent in that flow separately rather than assuming it proves your own Launchpad client is ready.",
+      "title": "Basecamp OAuth is not a third-party login identity",
+      "detail": "Basecamp says it does not verify email addresses, so do not use this flow to sign users in to your own app.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "source-8"
+          "source-1"
+        ]
+      }
+    },
+    {
+      "title": "Consent does not guarantee access to every action",
+      "detail": "For example, archiving a project can be denied by the account plan or by the user's role.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-7"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio-managed OAuth if you do not need your own client",
+      "detail": "The Composio BASECAMP toolkit offers managed OAuth as an alternative to registering and operating your own Launchpad client.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-7"
+        ]
+      }
+    },
+    {
+      "title": "Register before the callback is ready",
+      "detail": "Use a placeholder redirect URI for initial registration if needed, then configure the working URI before testing consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
         ]
       }
     }
@@ -231,22 +260,22 @@
     {
       "name": "read",
       "tier": "unknown",
-      "note": "Documented CLI scope choice for modern Basecamp-hosted OAuth. Launchpad ignores it."
+      "note": "Read-only on the newer issuer. Ignored by Launchpad."
     },
     {
-      "name": "full read/write",
+      "name": "full",
       "tier": "unknown",
-      "note": "Documented CLI scope choice for modern Basecamp-hosted OAuth. This is a descriptive label, not a verified wire value. Launchpad ignores it."
+      "note": "Read/write on the newer issuer. Ignored by Launchpad."
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare registration details and implement the callback, token exchange, account discovery, and refresh.",
-      "Prepare the external consent checklist and draft a listing pull request if requested."
+      "Implement the authorization link, callback, token exchange and refresh, and Basecamp account selection.",
+      "Prepare the external consent checklist and draft an optional directory submission."
     ],
     "humanMust": [
-      "Sign in, register the app, configure the client secret, and authorize a test account.",
-      "Confirm warning-free consent with an external user and resolve any provider gate before release."
+      "Sign in to Launchpad, register the app, and safeguard production credentials.",
+      "Approve deployment, arrange an external consent check, and decide whether to request a listing."
     ]
   },
   "attempt": {
@@ -256,69 +285,58 @@
     "stoppedAt": "Sign-in or account registration",
     "steps": [
       {
-        "action": "Open the developer portal",
-        "result": "Opened github.com.",
-        "screenshot": "01-portal-6204ceb4.png"
-      },
-      {
-        "action": "Sign in",
+        "action": "Open the app registration page",
         "result": "Sign-in or account registration",
-        "screenshot": "02-setup-6204ceb4.png"
+        "screenshot": "01-register-f4f47b00.png",
+        "url": "https://launchpad.37signals.com/signin"
       }
     ]
   },
   "sources": [
     {
       "id": "source-1",
-      "title": "Basecamp APIs",
-      "url": "https://github.com/basecamp/api",
-      "retrieved": "2026-12-05",
-      "kind": "official-docs"
-    },
-    {
-      "id": "source-2",
-      "title": "Authentication",
+      "title": "Basecamp API: Authentication",
       "url": "https://github.com/basecamp/bc-api/blob/master/sections/authentication.md",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
+      "id": "source-2",
+      "title": "Basecamp API documentation",
+      "url": "https://github.com/basecamp/bc-api",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
       "id": "source-3",
-      "title": "Basecamp CLI README",
-      "url": "https://github.com/basecamp/basecamp-cli/blob/main/README.md",
-      "retrieved": "2026-12-05",
-      "kind": "official-docs"
-    },
-    {
-      "id": "source-4",
-      "title": "Building on Basecamp",
-      "url": "https://5.basecamp-help.com/article/1151-building-on-basecamp",
-      "retrieved": "2026-12-05",
-      "kind": "official-docs"
-    },
-    {
-      "id": "source-5",
       "title": "Basecamp Integrations repository",
       "url": "https://github.com/basecamp/bc-integrations",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "source-6",
+      "id": "source-4",
+      "title": "Basecamp CLI: Authentication",
+      "url": "https://github.com/basecamp/basecamp-cli",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-5",
       "title": "37signals Terms of Service",
       "url": "https://37signals.com/policies/terms",
       "retrieved": "2026-12-05",
       "kind": "policy"
     },
     {
-      "id": "source-7",
+      "id": "source-6",
       "title": "Basecamp Pricing",
       "url": "https://basecamp.com/pricing",
       "retrieved": "2026-12-05",
-      "kind": "other"
+      "kind": "official-docs"
     },
     {
-      "id": "source-8",
+      "id": "source-7",
       "title": "Composio BASECAMP toolkit",
       "url": "https://docs.composio.dev/toolkits/basecamp.md",
       "retrieved": "2026-12-05",
@@ -326,10 +344,9 @@
     }
   ],
   "openQuestions": [
-    "Can an external user authorize this Launchpad app without a warning or access block, and do any test-user limits, provider review, or assessment requirements apply?",
-    "Does OAuth app registration or external distribution require a particular Basecamp account plan?",
-    "What redirect URI matching rules and exact authorization code lifetime does Launchpad enforce?",
-    "Beyond the two documented CLI choices, what exact scope values, if any, are available to third-party apps using modern Basecamp-hosted OAuth?"
+    "Does a newly registered client show any unexpected consent warning or hit any account-specific restriction when an external Basecamp user authorizes it?",
+    "Does the intended Basecamp account plan support the API actions this integration needs?",
+    "What are the authorization-code and refresh-token lifetimes? The supplied authentication docs do not specify them."
   ],
   "meta": {
     "generatedBy": "agent-live",
