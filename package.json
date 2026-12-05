@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "validate:guides": "tsx scripts/validate-guides.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/unit/*.test.ts"
   },
   "dependencies": {
     "next": "15.5.29",

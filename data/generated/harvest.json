@@ -1,0 +1,402 @@
+{
+  "slug": "harvest",
+  "name": "Harvest",
+  "provider": "Bending Spoons Operations S.p.A.",
+  "website": "https://www.getharvest.com/",
+  "developerPortal": "https://www.getharvest.com/add-time-tracking",
+  "category": "Time tracking software",
+  "composio": {
+    "slug": "HARVEST",
+    "managedOAuth": true
+  },
+  "summary": "Allow an estimated 10 to 20 minutes to register a working client ID for development and test users, and 0 additional provider days for external authorization once the integration is ready. The main gate is registering the client in Harvest ID and obtaining user consent, with a separate optional review for directory listing.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 20
+    },
+    "label": "10 to 20 minutes estimated",
+    "note": "Planning estimate for signing in, entering prepared client details, and registering the client. It assumes a Harvest account and callback URL are available and excludes building the integration. Harvest documents direct authorization without a separate tester enrollment step."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "0 additional provider days estimated",
+    "gate": "A registered client, a working callback, and consent from each authorizing user.",
+    "note": "This estimate reflects the documented direct authorization flow, which specifies no separate activation, approval, assessment, or paid tier. The signed-in production consent screen and warning behavior remain unverified. Optional directory review has no published turnaround."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Harvest includes API access on Free and trial accounts. The documentation identifies no required OAuth fee or paid tier for direct authorization."
+  },
+  "phases": [
+    {
+      "label": "Sign in and register the client, estimated 10 to 20 minutes",
+      "kind": "setup",
+      "days": {
+        "min": 0.00694444,
+        "max": 0.01388889
+      }
+    },
+    {
+      "label": "Direct external authorization after integration setup, estimated provider wait",
+      "kind": "wait",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "title": "Sign in to Harvest ID",
+      "detail": "Open Developers and sign in with a Harvest ID. Create an account first if you need one.",
+      "actor": "human",
+      "url": "https://id.getharvest.com/developers",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-5",
+          "source-6"
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "title": "Register the OAuth client",
+      "detail": "In Developers, register a third-party OAuth2 client. Enter its name and default redirect URL, choose single- or multi-account access, and select Harvest, Forecast, or both. Save the client ID and keep the client secret on the server.",
+      "actor": "both",
+      "agentCan": "Prepare the callback URL and client settings and configure server-side credential storage.",
+      "humanMust": "Register the client in the signed-in console and provide the credentials through the deployment's secret store.",
+      "url": "https://id.getharvest.com/developers",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "title": "Authorize a development account",
+      "detail": "Send the developer or test user to the authorize endpoint with client_id and response_type=code. Use a per-request state value and check it on callback. Harvest uses the registered default redirect URL unless you pass a redirect_uri that starts with that URL.",
+      "actor": "both",
+      "agentCan": "Build the authorization URL and callback and validate the returned state.",
+      "humanMust": "Sign in and grant access to the account used for development.",
+      "url": "https://id.getharvest.com/oauth2/authorize",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ],
+        "note": "Harvest documents state as optional and echoes it back. Validating it is an implementation safeguard."
+      }
+    },
+    {
+      "id": "4",
+      "title": "Exchange the code and verify access",
+      "detail": "Exchange the code server-side with the client ID, client secret, and grant_type=authorization_code. Use the bearer token to call the accounts endpoint and confirm the expected accounts. Implement refresh at the token endpoint with the refresh token, client credentials, and grant_type=refresh_token.",
+      "actor": "agent",
+      "url": "https://id.getharvest.com/api/v2/oauth2/token",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "title": "Enable direct external authorization",
+      "detail": "Use the documented authorization flow with the production callback. Have an external user sign in, inspect the consent screen for warnings, grant access to their own account, and confirm that the integration can perform the intended operations.",
+      "actor": "both",
+      "agentCan": "Configure the production callback and verify the code exchange, account access, and API behavior after consent.",
+      "humanMust": "Have an external user complete consent and confirm what the consent screen shows.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "source-1",
+          "source-4"
+        ],
+        "note": "The docs describe direct consent by other users and API access tied to their roles. Checking warnings and intended operations with an external account verifies the release at that boundary."
+      }
+    },
+    {
+      "id": "6",
+      "title": "Request directory listing if desired",
+      "detail": "Once the integration is built, submit the partner and product details, a tagline of up to 50 characters, a 500–900 character description, a logo, screenshots at 2× resolution or higher, a support contact, and an integration landing page or help article. Explain how reviewers can access a paywalled integration.",
+      "actor": "both",
+      "agentCan": "Prepare the listing copy, screenshots, and reviewer access instructions.",
+      "humanMust": "Submit the optional listing request and respond to Harvest's follow-up.",
+      "url": "https://www.getharvest.com/contact/integration_submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-3"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "A signed-in Harvest ID and client registration details",
+      "when": "When registering a client. Supply its name, default redirect URL, account access mode, and products.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-5"
+        ]
+      }
+    },
+    {
+      "label": "Client ID and secret",
+      "when": "When exchanging an authorization code or refreshing an access token through the server-side flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "label": "User consent and a role that permits the requested actions",
+      "when": "For each connected account. Harvest checks the authorizing user's permissions on every API request.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-4"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Harvest ID sign-in gates the Developers console",
+      "detail": "Signed-out visits redirect to Harvest ID sign-in before the client registration console is accessible.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-5"
+        ]
+      }
+    },
+    {
+      "title": "The redirect override must match the registered URL prefix",
+      "detail": "If you supply redirect_uri, it must start with the client's registered default redirect URL.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "title": "Consent alone does not grant elevated account permissions",
+      "detail": "Harvest returns HTTP 401 for actions unavailable to the authorizing user in the UI.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Directory review is optional",
+      "detail": "Direct OAuth is documented for external users. The separate directory submission is for discovery, and Harvest may request more information before listing the integration. The form publishes no review turnaround.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-2",
+          "source-3"
+        ]
+      }
+    },
+    {
+      "title": "Consent determines account scopes",
+      "detail": "Harvest documents space-separated, account-based grants. Single-account clients receive one account scope. Multi-account clients can receive combinations based on consent. Use GET https://id.getharvest.com/api/v2/accounts to discover accessible accounts.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "title": "Token lifetime and refresh",
+      "detail": "The code exchange and refresh examples show access tokens expiring after 1,209,600 seconds, or 14 days. Harvest does not specify refresh-token lifetime or rotation guarantees. The documented browser-only implicit flow provides an access token without a refresh token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "title": "External consent-screen warnings remain unverified",
+      "detail": "The direct authorization documentation specifies no separate approval step, but the signed-in flow was unavailable for inspection.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "source-1",
+          "source-5"
+        ],
+        "note": "The browser observation ended at sign-in, before any external-user consent screen."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Develop on a Free or trial account",
+      "detail": "API access is included on both. The public signup offers a 30-day product trial without a credit card.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4",
+          "source-6"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio managed OAuth for the HARVEST toolkit",
+      "detail": "Composio offers managed OAuth if you are connecting through its HARVEST toolkit.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-8"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "harvest:{ACCOUNT_ID}",
+      "tier": "unknown",
+      "note": "Grant for a specific Harvest account. source-1"
+    },
+    {
+      "name": "forecast:{ACCOUNT_ID}",
+      "tier": "unknown",
+      "note": "Grant for a specific Forecast account. source-1"
+    },
+    {
+      "name": "harvest:all",
+      "tier": "unknown",
+      "note": "Grant covering all Harvest accounts available under the user's consent. source-1"
+    },
+    {
+      "name": "forecast:all",
+      "tier": "unknown",
+      "note": "Grant covering all Forecast accounts available under the user's consent. source-1"
+    },
+    {
+      "name": "all",
+      "tier": "unknown",
+      "note": "Broad grant across Harvest and Forecast accounts available under the user's consent. source-1"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare registration settings, implement the callback and token lifecycle, verify account and API access after consent, and draft optional directory materials."
+    ],
+    "humanMust": [
+      "Sign in to register the app, supply credentials securely, complete or arrange development and external-user consent, and submit a directory request if wanted."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "The browser stopped at: Sign-in or account registration.",
+    "stoppedAt": "Sign-in or account registration",
+    "steps": [
+      {
+        "action": "Open the developer portal",
+        "result": "Opened www.getharvest.com.",
+        "screenshot": "01-portal-94f61bc7.png"
+      },
+      {
+        "action": "Log in",
+        "result": "Sign-in or account registration",
+        "screenshot": "02-setup-94f61bc7.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "title": "Authentication – Harvest API V2 Documentation",
+      "url": "https://help.getharvest.com/api-v2/authentication-api/authentication/authentication/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-2",
+      "title": "Harvest Widget, Harvest Button, and Harvest API",
+      "url": "https://www.getharvest.com/add-time-tracking",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-3",
+      "title": "Contact - Integration Submission",
+      "url": "https://www.getharvest.com/contact/integration_submission",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-4",
+      "title": "The Harvest API – Harvest Help Center",
+      "url": "https://support.getharvest.com/hc/en-us/articles/360048180732-The-Harvest-API",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-5",
+      "title": "Sign in – Harvest ID",
+      "url": "https://id.getharvest.com/developers",
+      "retrieved": "2026-12-05",
+      "kind": "other"
+    },
+    {
+      "id": "source-6",
+      "title": "Sign up for a Harvest Account",
+      "url": "https://www.getharvest.com/signup",
+      "retrieved": "2026-12-05",
+      "kind": "other"
+    },
+    {
+      "id": "source-7",
+      "title": "Terms of Service - Harvest",
+      "url": "https://www.getharvest.com/terms-of-service",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "source-8",
+      "title": "Composio HARVEST toolkit",
+      "url": "https://docs.composio.dev/toolkits/harvest.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What consent-screen warnings, if any, does an external user see for a newly registered client?",
+    "What are Harvest's refresh-token lifetime and rotation guarantees?",
+    "If a directory listing is wanted, what turnaround and review criteria apply?"
+  ],
+  "meta": {
+    "generatedBy": "agent-live",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

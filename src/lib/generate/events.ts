@@ -35,3 +35,7 @@ export type GenerateEvent =
   | { type: "error"; message: string; retryable: boolean };
 
 export type GenerateEventType = GenerateEvent["type"];
+
+export function encodeEvent(event: GenerateEvent): string {
+  return `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
+}

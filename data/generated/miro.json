@@ -1,0 +1,471 @@
+{
+  "slug": "miro",
+  "name": "Miro",
+  "provider": "RealtimeBoard, Inc. dba Miro",
+  "website": "https://miro.com/",
+  "developerPortal": "https://developers.miro.com/",
+  "category": "Team collaboration",
+  "composio": {
+    "slug": "MIRO",
+    "managedOAuth": true
+  },
+  "summary": "Allow an estimated 10 to 30 minutes to get a working client ID for developer-team testing and 0 to 1 day to enable external authorization through the unlisted installation link. The main gate is the installing team's app policy, while Marketplace listing requires separate partner screening and app review.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes estimated",
+    "note": "Planning estimate for signing in, creating the Developer team and app, and configuring credentials, permissions, and a callback that is already available. Miro provides no setup time estimate. Building the OAuth integration is separate."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day to 1 day estimated for unlisted distribution",
+    "gate": "Share the Installation URL with external users whose teams permit the app to be installed.",
+    "note": "The estimate assumes the app and OAuth integration are ready. Miro documents direct installation without Marketplace review or partner approval. Users still see the normal permissions consent screen. The supplied docs do not describe any provider warning on this path. Customer admin approval and optional Marketplace listing are outside this estimate."
+  },
+  "cost": {
+    "level": "free",
+    "note": "App installation is available on all plans, and the standard board read and write scopes work on Free. The supplied Marketplace documentation identifies no paid subscription requirement for listing. Enterprise-only permissions and Enterprise Guard permissions require the corresponding plan or add-on."
+  },
+  "phases": [
+    {
+      "label": "Create the app and configure credentials in the Developer team, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Enable external installation via the unlisted link, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Optional Marketplace path: minimum two consecutive months of qualifying usage before applying, estimated in days",
+      "kind": "wait",
+      "days": {
+        "min": 59,
+        "max": 62
+      }
+    },
+    {
+      "label": "Optional Marketplace app review after partner screening, provider estimate",
+      "kind": "review",
+      "days": {
+        "min": 56,
+        "max": 84
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "title": "Create a Developer team and app",
+      "detail": "Sign in or register, create a Developer team, accept the terms, and name and create the app. If you already have a Developer team, go to Settings > Your apps > Create new app. Choose expiring or non-expiring tokens at creation. That choice is permanent.",
+      "actor": "human",
+      "url": "https://developers.miro.com/docs/create-a-developer-team",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-8"
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "title": "Configure credentials, callback, and scopes",
+      "detail": "Find the client ID and secret under Your apps > App Credentials. Register the callback in App Settings, keep the secret server-side, and request only the permissions the app needs.",
+      "actor": "both",
+      "agentCan": "Prepare the callback URL, scope list, and server-side secret configuration.",
+      "humanMust": "Save the app settings and place the client secret in the server's secret store.",
+      "url": "https://developers.miro.com/docs/getting-started-with-oauth",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-6",
+          "source-7",
+          "source-10"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "title": "Complete OAuth in the Developer team",
+      "detail": "Send a test user to https://miro.com/oauth/authorize with response_type=code, client_id, and redirect_uri. After consent, POST grant_type=authorization_code, client_id, client_secret, code, and the exact same redirect_uri to https://api.miro.com/v1/oauth/token. Use the access token as a bearer token for an API call covered by the granted permissions.",
+      "actor": "both",
+      "agentCan": "Implement the authorization redirect, callback, token exchange, and a scoped API check.",
+      "humanMust": "Sign in with a Developer team account and approve the requested permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-6",
+          "source-7"
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "title": "Handle token renewal",
+      "detail": "For expiring tokens, refresh at the same token endpoint with grant_type=refresh_token, client credentials, and the current refresh token. Save both replacement tokens because refresh invalidates the previous pair. The refresh request omits redirect_uri.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-6",
+          "source-8"
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "title": "Share the external installation link",
+      "detail": "Copy the Installation URL from App Settings > Share app. Make the privacy policy and permission rationale accessible, then share the URL with an external user. Have them install in their own team and complete consent. If that team restricts installs, involve its admin.",
+      "actor": "both",
+      "agentCan": "Prepare the landing page, permission explanations, and an external authorization check.",
+      "humanMust": "Publish or share the app link and arrange an install in an external team with the required permissions.",
+      "url": "https://developers.miro.com/changelog/updated-submission-process-for-the-miro-marketplace",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-3",
+          "source-10"
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "title": "Apply for Marketplace listing if needed",
+      "detail": "After meeting both usage thresholds, submit the Partner Interest Form. If Miro approves the partnership, submit the listing assets and mandatory privacy policy using the form Miro sends. Track the app review in Jira.",
+      "actor": "both",
+      "agentCan": "Prepare usage evidence, listing copy, media, and support links.",
+      "humanMust": "Submit the partner and listing forms and respond to Miro during review.",
+      "duration": "Miro says app review may take 8 to 12 weeks. Partner screening has no published turnaround in the supplied sources.",
+      "url": "https://developers.miro.com/docs/publish-your-app",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-4",
+          "source-5"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Match the redirect URI exactly, including any trailing slash, and keep the client secret confidential.",
+      "when": "During OAuth setup and code exchange.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-6",
+          "source-7"
+        ]
+      }
+    },
+    {
+      "label": "Follow Miro's security guidelines, request only necessary scopes, explain each permission, and publish an accessible privacy policy.",
+      "when": "When preparing an app for public use.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-10"
+        ]
+      }
+    },
+    {
+      "label": "Exceed 50 monthly active users in each of the last two consecutive months and exceed 10 installs across distinct organizations.",
+      "when": "Before submitting the optional Marketplace Partner Interest Form.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4"
+        ]
+      }
+    },
+    {
+      "label": "Provide an app name, logo, description, one to six screenshots or videos, relevant categories, support links, and a privacy policy.",
+      "when": "When submitting a Marketplace listing after partner screening.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-5"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "The external team controls installation",
+      "detail": "Team admins can restrict installation by non-admins. Enterprise company admins can limit installation to approved apps. Either restriction can prevent an external user from using the installation link.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-3"
+        ]
+      }
+    },
+    {
+      "title": "Some permissions require Enterprise or Enterprise Guard",
+      "detail": "Organization, project, audit log, and board export scopes are Enterprise-only. contentlogs:export and aiinteractionlogs:read require Enterprise Guard.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-9"
+        ]
+      }
+    },
+    {
+      "title": "Marketplace eligibility and screening can delay listing",
+      "detail": "The usage thresholds and partner screening precede listing review. The 8 to 12 week estimate covers app review. The sources give no overall time bound for qualifying, screening, and review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-4"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Developer team limits apply to the sandbox",
+      "detail": "Standard Developer teams allow up to five users and three boards, watermark boards, and disable board export. Enterprise Developer teams are exempt from those limits. The supplied docs give no numeric cap for external installs through the link.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-3"
+        ]
+      }
+    },
+    {
+      "title": "Token lifetime depends on the app's creation setting",
+      "detail": "Expiring access tokens last one hour and refresh tokens last 60 days. Miro documents non-expiring access tokens as valid until the user uninstalls the app from their team.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-8"
+        ]
+      }
+    },
+    {
+      "title": "Reviewed apps may require another review after changes",
+      "detail": "Resubmit changes to a reviewed app's functionality, operation, design, or disclosures.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-10"
+        ]
+      }
+    },
+    {
+      "title": "The developer terms leave unlisted external distribution unaddressed",
+      "detail": "The Marketplace changelog describes external installation via a direct link. Section 1.1 of the developer terms describes internal-use Private Apps and Marketplace-published Public Apps.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "source-2",
+          "source-11"
+        ],
+        "note": "The terms do not expressly explain how their license applies to the unlisted external distribution path documented in the changelog."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the Installation URL for direct distribution",
+      "detail": "Put the link on your landing page or share it directly. External users can install the app subject to their team's controls, and these installations can help build the usage needed for an optional Marketplace application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-4"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio-managed OAuth for a Composio integration",
+      "detail": "The Composio MIRO toolkit supports managed OAuth. This is an option when users connect Miro through Composio.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-12"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "boards:read",
+      "tier": "unknown",
+      "note": "Board read access for REST API and Web SDK on all plans, including Free. Source source-9."
+    },
+    {
+      "name": "boards:write",
+      "tier": "unknown",
+      "note": "Board write access for REST API and Web SDK on all plans, including Free. Source source-9."
+    },
+    {
+      "name": "identity:read",
+      "tier": "unknown",
+      "note": "Listed under Web SDK. Source source-9."
+    },
+    {
+      "name": "identity:write",
+      "tier": "unknown",
+      "note": "Listed under Web SDK. Source source-9."
+    },
+    {
+      "name": "team:read",
+      "tier": "unknown",
+      "note": "Listed under Web SDK. Source source-9."
+    },
+    {
+      "name": "team:write",
+      "tier": "unknown",
+      "note": "Listed under Web SDK. Source source-9."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Implement and verify OAuth, token handling, and scoped API calls.",
+      "Prepare permission explanations, installation instructions, and listing materials if needed."
+    ],
+    "humanMust": [
+      "Create the app, choose token lifetime, configure credentials, and authorize it in the Developer team.",
+      "Share the installation link and arrange external consent or team admin approval where required.",
+      "Submit the partner and listing forms if Marketplace discovery is needed."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "The browser stopped at: Sign-in or account registration.",
+    "stoppedAt": "Sign-in or account registration",
+    "steps": [
+      {
+        "action": "Open the developer portal",
+        "result": "Opened developers.miro.com.",
+        "screenshot": "01-portal-849fae1f.png"
+      },
+      {
+        "action": "Login",
+        "result": "Sign-in or account registration",
+        "screenshot": "02-setup-849fae1f.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "title": "Create a Developer team",
+      "url": "https://developers.miro.com/docs/create-a-developer-team",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-2",
+      "title": "Updated Submission Process for the Miro Marketplace",
+      "url": "https://developers.miro.com/changelog/updated-submission-process-for-the-miro-marketplace",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-3",
+      "title": "How to install apps",
+      "url": "https://help.miro.com/hc/en-us/articles/360017731093-How-to-install-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-4",
+      "title": "Publish your app",
+      "url": "https://developers.miro.com/docs/publish-your-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-5",
+      "title": "App listing guidelines",
+      "url": "https://developers.miro.com/docs/marketplace-listing-guidelines",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-6",
+      "title": "Get started with OAuth 2.0 and Miro",
+      "url": "https://developers.miro.com/docs/getting-started-with-oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-7",
+      "title": "Step 3: Exchange authorization code with access token",
+      "url": "https://developers.miro.com/reference/exchange-authorization-code-with-access-token",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-8",
+      "title": "Introduction",
+      "url": "https://developers.miro.com/reference/overview",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-9",
+      "title": "Permission scopes",
+      "url": "https://developers.miro.com/reference/scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-10",
+      "title": "App development policy",
+      "url": "https://developers.miro.com/docs/app-development-policy",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "source-11",
+      "title": "Developer Terms of Use",
+      "url": "https://marketplace.miro.com/legal/developer-terms-of-use/",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "source-12",
+      "title": "Composio MIRO toolkit",
+      "url": "https://docs.composio.dev/toolkits/miro.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How does Section 1.1 of Miro's Developer Terms apply to the documented unlisted external distribution path?",
+    "What turnaround should applicants expect for Marketplace partner screening?",
+    "Does Miro enforce any numeric cap on installations through the unlisted Installation URL?",
+    "Can the unlisted installation flow show a provider warning beyond normal permissions consent? The supplied observations stop at sign-in."
+  ],
+  "meta": {
+    "generatedBy": "agent-live",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}
