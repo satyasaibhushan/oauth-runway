@@ -1,0 +1,343 @@
+{
+  "slug": "clio-manage",
+  "name": "Clio Manage",
+  "provider": "Clio",
+  "website": "https://www.clio.com",
+  "developerPortal": "https://developers.clio.com",
+  "category": "Legal practice management",
+  "composio": {
+    "slug": "CLIO_MANAGE",
+    "managedOAuth": false
+  },
+  "summary": "You can create a Clio Manage developer application in under an hour using a 7-day trial account, but there is no sandbox and Clio's launch path runs through a security questionnaire, a recorded demo and an App Directory listing with no published timeline. Each Clio region needs its own account and app.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 30 minutes",
+    "note": "Start a 7-day Clio Manage trial, create a Developer Application with name, website, redirect URIs and permissions, then apply for a free developer account before the trial ends."
+  },
+  "production": {
+    "days": null,
+    "label": "Security review, demo and listing, no published timeline",
+    "gate": "Clio Application Security and Compliance review, a recorded demo and App Directory listing",
+    "note": "Clio does not publish durations for any of the four launch steps. Whether an unlisted public app can already be used by other firms is not confirmed, see open questions."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The Manage trial lasts 7 days, after which a free developer account is available by application. No listing fee was found."
+  },
+  "phases": [
+    {
+      "label": "Trial account and developer application",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Security review, demo and listing (no SLA)",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "trial",
+      "title": "Start a Clio Manage trial in each region you serve",
+      "detail": "The 7 day trial is your test environment because Clio has no sandbox. Use a separate email address per region (US, EU, CA, AU).",
+      "actor": "human",
+      "humanMust": "Sign up for the trial in each region.",
+      "duration": "10 min",
+      "url": "https://developers.clio.com",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-dev"
+        ]
+      }
+    },
+    {
+      "id": "dev-account",
+      "title": "Apply for a free developer account",
+      "detail": "After the trial expires, apply for a free developer account to keep access. Do it before the 7 days run out.",
+      "actor": "human",
+      "humanMust": "Submit the developer account application.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-dev"
+        ]
+      }
+    },
+    {
+      "id": "create-app",
+      "title": "Create the Developer Application",
+      "detail": "In the Developer Portal enter a name, website URL and redirect URIs, optionally description, icon and a deauthorization callback URL, accept the Developer Terms of Service and select access permissions as read or read/write per resource. Add https://backend.composio.dev/api/v1/auth-apps/add as a redirect URI.",
+      "actor": "both",
+      "agentCan": "Choose minimal permissions and fill in the form text.",
+      "humanMust": "Accept the Developer Terms of Service and save.",
+      "duration": "15 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-apps",
+          "clio-perm",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config and test",
+      "detail": "Clio is not Composio-managed, so supply your own client ID and secret. Authorize against your trial account and call a read endpoint.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Approve the authorization screen.",
+      "duration": "15 min",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio's page shows managed OAuth as No."
+      }
+    },
+    {
+      "id": "security-questionnaire",
+      "title": "Request and complete the security questionnaire",
+      "detail": "For Clio Manage, email api.partnerships@clio.com saying you are ready to list. Clio's Application Security and Compliance team reviews your answers and may ask for clarification.",
+      "actor": "both",
+      "agentCan": "Draft answers about data handling, token storage and access control.",
+      "humanMust": "Send the email and submit the answers.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-launch"
+        ]
+      }
+    },
+    {
+      "id": "demo-listing",
+      "title": "Send the demo, complete the listing and launch",
+      "detail": "After approval, email a pre-recorded demo. Clio then sends a listing form, builds a draft page for you to check, and publishes it once you sign off.",
+      "actor": "human",
+      "humanMust": "Record the demo, fill the listing form and approve the draft.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-launch"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Accept the Developer Terms of Service",
+      "when": "Creating any application",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-apps"
+        ]
+      }
+    },
+    {
+      "label": "Name, website URL and redirect URIs",
+      "when": "Creating any application",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-apps"
+        ]
+      }
+    },
+    {
+      "label": "A Clio account and developer application in each region",
+      "when": "Apps that run in several regions",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-apps",
+          "clio-dev"
+        ]
+      }
+    },
+    {
+      "label": "Security questionnaire, recorded demo and listing form",
+      "when": "App Directory launch",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-launch"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "No sandbox",
+      "detail": "Clio has no separate sandbox. The 7 day trial or a developer account is the test environment.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-dev"
+        ]
+      }
+    },
+    {
+      "title": "Permission changes force reauthorization",
+      "detail": "A user's granted permissions are fixed once they authorize, even through token refresh. After you change permissions, users must authorize again.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-perm"
+        ]
+      }
+    },
+    {
+      "title": "Missing permission returns 403",
+      "detail": "Calling an endpoint without the matching permission returns 403 Forbidden.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-perm"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Separate IDs per region",
+      "detail": "App IDs differ for apps in app.clio.com and eu.app.clio.com, and each region needs its own account and application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-apps"
+        ]
+      }
+    },
+    {
+      "title": "Manage and Platform use different portals",
+      "detail": "Clio Manage uses developers.clio.com. Clio Grow and Clio Platform use developers.api.clio.com, where the client secret is shown once.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "clio-dev"
+        ]
+      }
+    },
+    {
+      "title": "Public versus private apps",
+      "detail": "A search summary of Clio's support center says public apps need Clio approval and private apps are not reviewed, cannot be listed and cannot be converted to public. The support page returned a bot check and was not read.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [],
+        "note": "Secondary summary only; the Clio support article was blocked."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Private app for your own firm",
+      "detail": "If the app serves only your own Clio account, a private app may avoid Clio review.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [],
+        "note": "Based on a search summary of the Clio support center, which was not read directly."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Matters (read or read/write)",
+      "tier": "unknown",
+      "note": "Clio uses per-resource permissions, not named scopes."
+    },
+    {
+      "name": "Contacts (read or read/write)",
+      "tier": "unknown"
+    },
+    {
+      "name": "Bills (read or read/write)",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick the smallest permission set",
+      "Fill the application form text",
+      "Draft security questionnaire answers",
+      "Write the demo script"
+    ],
+    "humanMust": [
+      "Start trials in each region and apply for the developer account",
+      "Accept the Developer Terms of Service",
+      "Email Clio Partnerships and submit the questionnaire",
+      "Record the demo and approve the listing"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Clio Manage toolkit",
+      "url": "https://docs.composio.dev/toolkits/clio_manage.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "clio-apps",
+      "title": "Create a Developer Application (Clio)",
+      "url": "https://docs.developers.clio.com/api-docs/clio-manage/applications/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "clio-dev",
+      "title": "Get a Developer Account (Clio)",
+      "url": "https://docs.developers.clio.com/handbook/getting-started/get-a-developer-account/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "clio-perm",
+      "title": "Permissions (Clio)",
+      "url": "https://docs.developers.clio.com/api-docs/clio-manage/permissions/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "clio-launch",
+      "title": "Launch and Grow Your App (Clio)",
+      "url": "https://docs.developers.clio.com/handbook/launch-your-app/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can firms outside your own account authorize a public Clio Manage app before it is listed in the App Directory? The pages read do not say.",
+    "How long do the security questionnaire, demo and listing steps take? Clio publishes no durations.",
+    "How is the free developer account application reviewed for Clio Manage, and how long does it take?",
+    "Clio's support center article on public and private apps could not be read because of a bot check."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

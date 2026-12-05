@@ -1,0 +1,345 @@
+{
+  "slug": "linear",
+  "name": "Linear",
+  "provider": "Linear",
+  "website": "https://linear.app",
+  "developerPortal": "https://linear.app/developers",
+  "category": "Project management",
+  "composio": {
+    "slug": "LINEAR",
+    "managedOAuth": true
+  },
+  "summary": "You can create a Linear OAuth app and connect a workspace in about 10 minutes, and Linear documents no review step before users authorize it. The open question is whether workspaces other than yours can authorize an unlisted app, since Linear says directory submission is how an agent is made available to other workspaces.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 15
+    },
+    "label": "About 10 minutes",
+    "note": "Create an OAuth2 application in workspace API settings, set the callback URL, copy the client ID and secret."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No documented review",
+    "gate": "None documented for OAuth apps; optional integration directory listing",
+    "note": "Linear's OAuth docs list no approval step. Whether other workspaces can authorize an unlisted app is not confirmed on the pages read, so treat this rating as provisional."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Linear says it costs nothing to develop agents, and agents installed in a workspace are not billable users."
+  },
+  "phases": [
+    {
+      "label": "Create OAuth app and connect",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create the OAuth2 application",
+      "detail": "Open API settings in Linear and create a new OAuth2 application. Linear recommends a dedicated workspace for managing it, because every admin of that workspace then gets access.",
+      "actor": "both",
+      "agentCan": "Draft the app name, description and icon brief.",
+      "humanMust": "Sign in to Linear and create the app.",
+      "duration": "5 min",
+      "url": "https://linear.app/settings/api/applications/new",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "id": "callback",
+      "title": "Set the callback URL",
+      "detail": "Enter https://backend.composio.dev/api/v1/auth-apps/add as the callback URL. It must match the redirect URI in your Composio auth config exactly.",
+      "actor": "both",
+      "agentCan": "Verify the string matches character for character.",
+      "humanMust": "Save it in Linear.",
+      "duration": "2 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "scopes-actor",
+      "title": "Choose scopes and the actor",
+      "detail": "Composio defaults to read, write, issues:create and comments:create. Drop write if you only create comments. Use actor=user so actions appear as each user, or actor=app for an agent identity, which a workspace admin must install and which cannot request admin scope.",
+      "actor": "agent",
+      "agentCan": "Pick the narrowest scope set and the actor.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "lin-oauth",
+          "lin-agents"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config and connect",
+      "detail": "Choose OAuth2 with your own credentials, paste the client ID and secret, adjust scopes, then connect and click Authorize.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Authorize on the Linear consent screen.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "optional-directory",
+      "title": "Optional: submit to the integration directory",
+      "detail": "Fill in Linear's form and send icon and showcase assets. Linear accepts integrations built by formal companies and generally declines scripts and hobby projects.",
+      "actor": "both",
+      "agentCan": "Prepare copy and the 320px icons and 1600x1000 showcase images.",
+      "humanMust": "Submit the form.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-dir",
+          "lin-agents"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Workspace admin to install an app-actor agent",
+      "when": "actor=app installs",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-agents"
+        ]
+      }
+    },
+    {
+      "label": "Callback URL registered on the application",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "label": "Formal company, listing form and brand assets",
+      "when": "Optional directory listing only",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-dir"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Access tokens last 24 hours",
+      "detail": "Authorization-code tokens expire after 24 hours by default and must be refreshed. Each refresh token lasts 30 days from issuance and a refresh returns a new pair.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Expired or revoked refresh token forces re-authorization",
+      "detail": "If the refresh token expires or is revoked the user has to go through authorization again.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "title": "app actor cannot request admin",
+      "detail": "Integrations using actor=app cannot also request the admin scope.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-agents"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh tokens rotate",
+      "detail": "Save the new refresh token on every refresh. If a refresh response is lost you can retry with the same token within 30 minutes of the original refresh.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Client credentials is a separate grant",
+      "detail": "Server-to-server apps can use client_credentials with the app actor: tokens last 30 days, no refresh token, and the grant must be toggled on in the app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Rotating the client secret kills client-credentials tokens",
+      "detail": "It does not revoke existing authorization-code token pairs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Other workspaces and unlisted apps",
+      "detail": "Linear's agents page says submitting to the directory is how an agent is made available to other workspaces. It does not say whether an unlisted OAuth app can be authorized outside the workspace that owns it.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "lin-agents"
+        ],
+        "note": "Not stated on the pages read."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Linear app",
+      "detail": "Fastest start; users see Composio's app name on the consent screen.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Personal API key",
+      "detail": "Each user can paste a personal API key (starts with lin_api_) instead of using OAuth.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read",
+      "tier": "basic",
+      "note": "Default and always present."
+    },
+    {
+      "name": "write",
+      "tier": "basic",
+      "note": "Use narrower scopes if you only create comments."
+    },
+    {
+      "name": "issues:create",
+      "tier": "basic"
+    },
+    {
+      "name": "comments:create",
+      "tier": "basic"
+    },
+    {
+      "name": "admin",
+      "tier": "admin",
+      "note": "User actor only."
+    },
+    {
+      "name": "app:assignable",
+      "tier": "unknown",
+      "note": "App actor only; lets users delegate issues to the app."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick scopes and the actor",
+      "Draft app and directory-listing copy",
+      "Check the callback URL matches Composio",
+      "Prepare the Composio auth config"
+    ],
+    "humanMust": [
+      "Sign in and create the OAuth2 application",
+      "Authorize on the consent screen",
+      "Install app-actor agents as a workspace admin",
+      "Submit the directory form if you want a listing"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Linear toolkit",
+      "url": "https://docs.composio.dev/toolkits/linear.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "lin-oauth",
+      "title": "OAuth 2.0 authentication (Linear)",
+      "url": "https://linear.app/developers/oauth-2-0-authentication.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "lin-agents",
+      "title": "Developing agents (Linear)",
+      "url": "https://linear.app/developers/agents.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "lin-dir",
+      "title": "Integration Directory (Linear)",
+      "url": "https://linear.app/developers/integration-directory.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can a user in a workspace that does not own the OAuth app authorize it before it is listed in the directory? The docs read do not say.",
+    "Does Linear review directory submissions on a fixed schedule? No timeline was found."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

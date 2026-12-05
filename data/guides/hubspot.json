@@ -1,0 +1,420 @@
+{
+  "slug": "hubspot",
+  "name": "HubSpot",
+  "provider": "HubSpot",
+  "website": "https://www.hubspot.com",
+  "developerPortal": "https://developers.hubspot.com",
+  "category": "CRM",
+  "composio": {
+    "slug": "HUBSPOT",
+    "managedOAuth": true
+  },
+  "summary": "A HubSpot OAuth app works in minutes for any HubSpot account, but users see an unverified-app warning until the app is listed in the HubSpot Marketplace, which takes about 2 weeks to 2 months after you have 3 active installs. The gate is the manual Marketplace listing review.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "About 15 minutes",
+    "note": "Create a developer account and an app, copy the client ID and secret, add the redirect URL and scopes. Install it in a developer test account by ticking the unverified-app checkbox."
+  },
+  "production": {
+    "days": {
+      "min": 14,
+      "max": 60
+    },
+    "label": "About 2 weeks to 2 months after listing",
+    "gate": "Marketplace listing review by the HubSpot Ecosystem Quality team, after 3 active installs",
+    "note": "HubSpot answers a listing within 10 business days and says the whole feedback loop should take no more than 60 days. Getting 3 active installs from unaffiliated accounts first has no published timeline."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No listing or review fee appears on the pages read. Installing users need Super Admin or Marketplace Access permission in their HubSpot account."
+  },
+  "phases": [
+    {
+      "label": "Create app and test install",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Listing review, first response",
+      "kind": "review",
+      "days": {
+        "min": 10,
+        "max": 14
+      }
+    },
+    {
+      "label": "Feedback rounds (60 day cap from first feedback)",
+      "kind": "wait",
+      "days": {
+        "min": 0,
+        "max": 46
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create a developer account and an app",
+      "detail": "Sign in to the HubSpot developer portal, open Apps, create an app and fill in name, description, logo and support details. Users see these on the install screen. Public apps must belong to a developer account.",
+      "actor": "both",
+      "agentCan": "Draft the app name, description and support text.",
+      "humanMust": "Sign in and create the developer account.",
+      "duration": "10 min",
+      "url": "https://developers.hubspot.com/get-started",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "hs-create"
+        ]
+      }
+    },
+    {
+      "id": "auth-scopes",
+      "title": "Add the redirect URL and scopes",
+      "detail": "On the Auth tab copy the client ID and secret, add https://backend.composio.dev/api/v1/auth-apps/add as a redirect URL, and enable the scopes you need. Mark minimal ones as required and the rest as optional so you can add permissions later without breaking installs.",
+      "actor": "both",
+      "agentCan": "Choose the smallest scope set and mark each as required or optional.",
+      "humanMust": "Paste values into the HubSpot app settings.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "hs-scopes"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config and install in a test account",
+      "detail": "Create an OAuth2 auth config with your own credentials, set scopes and optional_scopes to match HubSpot exactly, then connect. HubSpot asks the installer to tick an unverified-app checkbox while the app is unlisted.",
+      "actor": "both",
+      "agentCan": "Generate the exact scopes and optional_scopes strings.",
+      "humanMust": "Approve the install in HubSpot.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "hs-create"
+        ]
+      }
+    },
+    {
+      "id": "first-installs",
+      "title": "Get 3 active installs from unaffiliated accounts",
+      "detail": "Listing needs at least three unique production accounts, outside your organization, with successful OAuth-authenticated activity in the past 30 days.",
+      "actor": "human",
+      "humanMust": "Recruit three customers or partners to install and use the app.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "id": "prepare-listing",
+      "title": "Prepare the listing and its public pages",
+      "detail": "All listing URLs must be live and public. You need an integration-specific description, public setup documentation, an Install button URL and live support links. HubSpot crawls them, so allow its crawler through your site firewall. Accept the Technology Partner Program Agreement.",
+      "actor": "both",
+      "agentCan": "Write the listing copy and setup guide; check each URL returns 200.",
+      "humanMust": "Accept the Technology Partner Program Agreement.",
+      "duration": "1 to 3 days",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "id": "submit-listing",
+      "title": "Submit the listing and answer feedback",
+      "detail": "HubSpot does an initial review within 10 business days and contacts you about anything missing or misleading. Only one app can be in review at a time.",
+      "actor": "human",
+      "humanMust": "Submit from the developer account and reply to reviewer feedback.",
+      "duration": "10 business days for first response",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "OAuth as the only authorization method",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "label": "At least 3 active installs from unaffiliated production accounts",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "label": "Public setup documentation, Install button URL and live support links",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "label": "Agree to the Technology Partner Program Agreement",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "label": "Verified domain, security questionnaire and demo video",
+      "when": "Optional certification only",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-cert"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unverified-app warning until approved",
+      "detail": "While the app is unlisted, installers must tick a checkbox to authorize an unverified app. Composio says its own managed HubSpot app shows the same warning while it awaits HubSpot approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "hs-create"
+        ]
+      }
+    },
+    {
+      "title": "Install needs a privileged HubSpot user",
+      "detail": "Only a Super Admin or a user with Marketplace Access permission can install an app in a HubSpot account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Classic CRM cards are not allowed",
+      "detail": "Apps that use classic CRM cards cannot be listed or certified, since they were retired on 2025-06-16.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "title": "Webhooks need a public app",
+      "detail": "HubSpot webhooks require a public app with an app ID and developer API key. Private or internal apps cannot receive them.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Scope categories must match on both sides",
+      "detail": "Scopes in Composio scopes must be Required or Conditionally required in HubSpot, and optional_scopes must be Optional in HubSpot. A mismatch makes authorization fail.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Existing connections keep their old scopes",
+      "detail": "After you change scopes, affected accounts must reconnect to receive the new permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Rate limit applies per connected account",
+      "detail": "The certification guidance cites 100 requests every 10 seconds per connected HubSpot account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-cert"
+        ]
+      }
+    },
+    {
+      "title": "Certification is separate and optional",
+      "detail": "Certification adds a badge, a security questionnaire and a demo video, and must be renewed every two years. A listing alone does not need it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-cert"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed HubSpot app",
+      "detail": "Skips app creation entirely, but users see the unverified-app warning and you cannot add scopes to it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Static-auth private app for one account",
+      "detail": "If only specific HubSpot accounts need access, a privately distributed app with static authentication limits installation to them and avoids OAuth.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-create"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "oauth",
+      "tier": "basic",
+      "note": "Recommended as the only required scope; Composio's own guidance."
+    },
+    {
+      "name": "crm.objects.contacts.read",
+      "tier": "unknown",
+      "note": "HubSpot does not label scope tiers."
+    },
+    {
+      "name": "crm.objects.contacts.write",
+      "tier": "unknown"
+    },
+    {
+      "name": "crm.objects.companies.read",
+      "tier": "unknown"
+    },
+    {
+      "name": "crm.objects.deals.read",
+      "tier": "unknown"
+    },
+    {
+      "name": "tickets",
+      "tier": "unknown"
+    },
+    {
+      "name": "timeline",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick minimal scopes and write the required and optional lists",
+      "Draft app, listing and setup-doc copy",
+      "Check listing URLs and the redirect URL for exactness",
+      "Prepare the Composio auth config values"
+    ],
+    "humanMust": [
+      "Create the developer account and app",
+      "Find three outside accounts to install",
+      "Accept the Technology Partner Program Agreement",
+      "Submit the listing and answer reviewer feedback"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio HubSpot toolkit",
+      "url": "https://docs.composio.dev/toolkits/hubspot.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "hs-listing",
+      "title": "App listing requirements in the HubSpot Marketplace",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-cert",
+      "title": "HubSpot Marketplace certification requirements",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-oauth",
+      "title": "Working with OAuth (HubSpot)",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-create",
+      "title": "Create an app (HubSpot)",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-scopes",
+      "title": "Scopes (HubSpot)",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does HubSpot remove the unverified-app warning once a listing is approved? The pages read tie the warning to unlisted apps but do not state it outright.",
+    "How long does it usually take to collect the 3 active installs needed before a listing can be submitted?",
+    "A search snippet suggested certification needs six months of listing history. That was not on the live page read, so it is not claimed here."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

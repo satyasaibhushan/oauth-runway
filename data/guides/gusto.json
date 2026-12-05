@@ -1,0 +1,395 @@
+{
+  "slug": "gusto",
+  "name": "Gusto",
+  "provider": "Gusto",
+  "website": "https://gusto.com",
+  "developerPortal": "https://dev.gusto.com",
+  "category": "HR and payroll",
+  "composio": {
+    "slug": "GUSTO",
+    "managedOAuth": false
+  },
+  "summary": "Sandbox keys arrive in under an hour, but production access is gated by a Production Pre-Approval, a security review and a QA review, and Gusto says not all applications are approved. There is no published timeline.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 30 minutes",
+    "note": "Sign up for a Developer Portal account, create an organization and an application with at least one redirect URI, and generate a demo company. These keys only work on api.gusto-demo.com."
+  },
+  "production": {
+    "days": null,
+    "label": "Approval required, no published timeline",
+    "gate": "Approved Production Pre-Approval and Security Review, then a QA review via the Partner Checklist",
+    "note": "Gusto says production access is gated and not guaranteed. Without approval it will not provide implementation support, QA review or production keys. Early-stage products still building a track record are listed as not currently supported."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee appears on the pages read. Commercial or partner terms were not checked and may apply."
+  },
+  "phases": [
+    {
+      "label": "Sandbox app and demo company",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Production Pre-Approval and Security Review (no SLA)",
+      "kind": "partner",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "label": "QA review with Partner Checklist (no SLA)",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "dev-account",
+      "title": "Create a Developer Portal account and organization",
+      "detail": "Sign up at dev.gusto.com, onboard to the sandbox and set up your organization.",
+      "actor": "human",
+      "humanMust": "Sign up and complete organization setup.",
+      "duration": "15 min",
+      "url": "https://dev.gusto.com/dashboard",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "id": "demo-app",
+      "title": "Create the application and a demo company",
+      "detail": "Add at least one redirect URI (wildcards and fragments are not allowed, but you can add several to one application). Gusto generates the client ID and secret. A demo company comes with employees and past payrolls.",
+      "actor": "both",
+      "agentCan": "List the redirect URIs, including Composio's https://backend.composio.dev/api/v1/auth-apps/add.",
+      "humanMust": "Create the app and demo company in the portal.",
+      "duration": "15 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro",
+          "gusto-oauth"
+        ]
+      }
+    },
+    {
+      "id": "pre-approval",
+      "title": "Submit Production Pre-Approval early",
+      "detail": "Gusto strongly recommends applying before you build. Prepare SOC 2 Type 2, ISO 27001, pen test reports, security and incident contacts, or the policy answers Gusto lists for teams without a formal audit.",
+      "actor": "both",
+      "agentCan": "Assemble the document checklist and draft policy answers from what you have.",
+      "humanMust": "Submit the form and own the answers.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro",
+          "gusto-sec"
+        ]
+      }
+    },
+    {
+      "id": "build-demo",
+      "title": "Build and test against the demo environment",
+      "detail": "Gusto assigns scopes during review based on your use case, and you must test them in demo. Calls outside your assigned scopes are rejected in production.",
+      "actor": "agent",
+      "agentCan": "Implement and test the flows within the minimum scope set.",
+      "duration": "Days to weeks",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-scopes",
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "id": "partner-checklist",
+      "title": "Complete the Partner Checklist and request QA",
+      "detail": "Once pre-approved you get the Partner Checklist. Complete it and send it to developer@gusto.com for the QA review.",
+      "actor": "both",
+      "agentCan": "Fill the checklist from test results.",
+      "humanMust": "Email it and answer Gusto's QA findings.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "id": "prod-keys",
+      "title": "Receive production keys and reconnect Composio",
+      "detail": "Gusto Developer Relations issues production keys to your account after approval. Update the Composio auth config, using the production redirect URI that Gusto registered for you.",
+      "actor": "both",
+      "agentCan": "Swap credentials in the auth config.",
+      "humanMust": "Ask Gusto to change a production redirect if needed.",
+      "duration": "1 day",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro",
+          "gusto-oauth"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Approved Production Pre-Approval and Security Review",
+      "when": "Any production access",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro",
+          "gusto-sec"
+        ]
+      }
+    },
+    {
+      "label": "Security documents (SOC 2 Type 2, ISO 27001, pen test) or equivalent policies",
+      "when": "Security Review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-sec"
+        ]
+      }
+    },
+    {
+      "label": "Security and incident response contacts",
+      "when": "Security Review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-sec"
+        ]
+      }
+    },
+    {
+      "label": "Quality review through the Partner Checklist",
+      "when": "Before production keys",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "label": "Primary admin or full-access admin to authorize",
+      "when": "Each customer company",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-oauth"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Not every application is approved",
+      "detail": "Gusto lists early-stage products without a track record serving small businesses, and customers connecting only their own company, as not currently supported.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "title": "No production test accounts",
+      "detail": "Gusto cannot support demo or test accounts in production after launch.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "title": "Scopes are assigned by Gusto and enforced",
+      "detail": "Out-of-scope calls fail in production. Changes mean emailing developer@gusto.com.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-scopes"
+        ]
+      }
+    },
+    {
+      "title": "Production redirect changes go through email",
+      "detail": "Demo redirects can be edited in the portal, but production redirects need a request to developer@gusto.com.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "One company per token",
+      "detail": "Strict access, from API version v2023-05-01, restricts a token to one company, so multi-company admins authorize each company separately.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Two products share the docs site",
+      "detail": "App Integrations suit tools that complement Gusto's web app. Embedded Payroll is a white-label product with its own review and system access tokens.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-vs"
+        ]
+      }
+    },
+    {
+      "title": "Demo and production hosts differ",
+      "detail": "Demo is api.gusto-demo.com. Production keys use a different environment and are not available until approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    },
+    {
+      "title": "Tokens last 2 hours",
+      "detail": "Access tokens expire after two hours and are refreshed with the refresh token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-auth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Gusto CLI or MCP server for your own company",
+      "detail": "If you only need to connect your own Gusto account, Gusto points to its CLI and MCP server because the API is restricted to partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gusto-intro"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "employees:read",
+      "tier": "unknown",
+      "note": "The one example Gusto names. Scopes are assigned per integration during review."
+    },
+    {
+      "name": "companies:read",
+      "tier": "unknown",
+      "note": "Seen in the token info reference, not in the scopes guide."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Assemble the security document checklist",
+      "Draft policy answers for pre-approval",
+      "Build and test within minimal scopes",
+      "Fill in the Partner Checklist from test results"
+    ],
+    "humanMust": [
+      "Create the Developer Portal account",
+      "Submit Production Pre-Approval and own the answers",
+      "Email the checklist and respond to QA",
+      "Hold a primary or full-access admin to authorize"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Gusto toolkit",
+      "url": "https://docs.composio.dev/toolkits/gusto.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "gusto-intro",
+      "title": "Introduction (Gusto App Integrations)",
+      "url": "https://docs.gusto.com/app-integrations/docs/introduction.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gusto-sec",
+      "title": "Security Review (Gusto)",
+      "url": "https://docs.gusto.com/app-integrations/docs/security-review.md",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "gusto-oauth",
+      "title": "OAuth2 (Gusto App Integrations)",
+      "url": "https://docs.gusto.com/app-integrations/docs/oauth2.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gusto-scopes",
+      "title": "Scopes (Gusto App Integrations)",
+      "url": "https://docs.gusto.com/app-integrations/docs/scopes.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gusto-vs",
+      "title": "App Integrations vs. Gusto Embedded",
+      "url": "https://docs.gusto.com/app-integrations/docs/app-integrations-vs-embedded-payroll.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gusto-auth",
+      "title": "Authentication and authorization (Gusto Embedded)",
+      "url": "https://docs.gusto.com/embedded-payroll/docs/authentication",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long do Production Pre-Approval, Security Review and QA take? Gusto publishes no timeline.",
+    "What is the full list of assignable scopes? Only employees:read is named in the guide.",
+    "Does a Composio-hosted OAuth flow count as an approved integration, or must the developer's own app be approved? The security page mentions approved Unified API partners but does not name Composio."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

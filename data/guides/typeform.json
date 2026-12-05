@@ -1,0 +1,280 @@
+{
+  "slug": "typeform",
+  "name": "Typeform",
+  "provider": "Typeform",
+  "website": "https://www.typeform.com",
+  "developerPortal": "https://www.typeform.com/developers/get-started/applications/",
+  "category": "Forms and surveys",
+  "composio": {
+    "slug": "TYPEFORM",
+    "managedOAuth": true
+  },
+  "summary": "A Typeform OAuth app takes about 5 minutes to register in the admin panel and Typeform documents no review before any user can authorize it. Access tokens last one week by default, so request the offline scope for a refresh token.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 10
+    },
+    "label": "About 5 minutes",
+    "note": "Register a new app under Developer Apps with a name, website and redirect URIs, then copy the client secret, which is shown once."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review documented",
+    "gate": "None documented",
+    "note": "Typeform's application guide describes registration and the authorization code flow with no approval or listing step."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee for registering an app appears on the pages read. Whether any Typeform plan restricts API access was not checked."
+  },
+  "phases": [
+    {
+      "label": "Register app and connect",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register-app",
+      "title": "Register the application",
+      "detail": "Sign in to Typeform, open the menu next to your organization name, choose Developer Apps and click Register a new app. Enter the app name, its website and the redirect URI.",
+      "actor": "both",
+      "agentCan": "Draft the app name and homepage text.",
+      "humanMust": "Sign in and register the app.",
+      "duration": "5 min",
+      "url": "https://www.typeform.com/developers/get-started/applications/",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    },
+    {
+      "id": "redirect",
+      "title": "Use the Composio redirect URI",
+      "detail": "Enter https://backend.composio.dev/api/v1/auth-apps/add as a redirect URI. Typeform recommends https and requires a valid certificate, since self-signed certificates do not work.",
+      "actor": "both",
+      "agentCan": "Check the string for exactness.",
+      "humanMust": "Save it in the app.",
+      "duration": "2 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    },
+    {
+      "id": "secret",
+      "title": "Copy the client ID and secret",
+      "detail": "The client secret appears only once after you save. You can regenerate it from Edit app if it is lost.",
+      "actor": "human",
+      "humanMust": "Copy the secret into a secret store.",
+      "duration": "1 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Choose scopes and add offline",
+      "detail": "Request only the scopes you call, for example forms:read, responses:read and webhooks:write. Always add offline, or you get no refresh token and users must reauthorize when the token expires.",
+      "actor": "agent",
+      "agentCan": "Map the tools you use to the narrowest scopes.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-scopes"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config and connect",
+      "detail": "Choose OAuth2 with your own credentials, paste the ID and secret, set scopes, then connect and approve the consent screen.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Approve the consent screen.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "A Typeform account to register apps",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    },
+    {
+      "label": "Valid TLS certificate on https redirect URIs",
+      "when": "When using https redirects",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Tokens expire after one week",
+      "detail": "The default access token lifetime is one week. Without the offline scope there is no refresh token and users must authorize again.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps",
+          "tf-scopes"
+        ]
+      }
+    },
+    {
+      "title": "Secret shown once",
+      "detail": "If the client secret is not copied on first save it must be regenerated.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Tokens are powerful",
+      "detail": "Anyone holding an access token can read, update and delete the user's typeforms and data.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tf-apps"
+        ]
+      }
+    },
+    {
+      "title": "EU data center exists",
+      "detail": "Typeform has a separate EU responses data center page. Whether the OAuth endpoints differ for EU accounts was not checked.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "tf-apps"
+        ],
+        "note": "Not verified on the pages read."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Typeform app",
+      "detail": "No app to register. Users see Composio's app name on the consent screen.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio lists managed OAuth as available for Typeform."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "accounts:read",
+      "tier": "basic"
+    },
+    {
+      "name": "forms:read",
+      "tier": "basic"
+    },
+    {
+      "name": "forms:write",
+      "tier": "sensitive"
+    },
+    {
+      "name": "responses:read",
+      "tier": "sensitive",
+      "note": "Tiers are our grouping; Typeform does not tier scopes."
+    },
+    {
+      "name": "webhooks:write",
+      "tier": "sensitive"
+    },
+    {
+      "name": "offline",
+      "tier": "basic",
+      "note": "Needed to receive a refresh token."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose minimal scopes and add offline",
+      "Check the redirect URI string",
+      "Prepare the Composio auth config"
+    ],
+    "humanMust": [
+      "Sign in and register the app",
+      "Store the client secret",
+      "Approve the consent screen"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Typeform toolkit",
+      "url": "https://docs.composio.dev/toolkits/typeform.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "tf-apps",
+      "title": "Applications (Typeform Developers)",
+      "url": "https://www.typeform.com/developers/get-started/applications/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "tf-scopes",
+      "title": "OAuth 2.0 scopes (Typeform Developers)",
+      "url": "https://www.typeform.com/developers/get-started/scopes/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does any Typeform plan limit API or OAuth app access? The pages read do not say.",
+    "Do EU-hosted Typeform accounts use different OAuth endpoints?"
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "slug": "quickbooks",
+  "name": "QuickBooks",
+  "provider": "Intuit",
+  "website": "https://quickbooks.intuit.com",
+  "developerPortal": "https://developer.intuit.com",
+  "category": "Accounting",
+  "composio": {
+    "slug": "QUICKBOOKS",
+    "managedOAuth": true
+  },
+  "summary": "Sandbox keys work within minutes, but production keys are withheld until Intuit approves an app assessment questionnaire, which one guide puts at 1 to 2 weeks. Any app that passes 500 connected companies or lists on the App Store also faces an annual external security review.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "About 20 minutes",
+    "note": "Create an Intuit developer account and app, take the development keys, and connect a free sandbox company. Development keys only work with sandbox companies."
+  },
+  "production": {
+    "days": {
+      "min": 7,
+      "max": 14
+    },
+    "label": "About 1 to 2 weeks",
+    "gate": "App assessment questionnaire approved before production keys are shown",
+    "note": "The 1 to 2 week figure comes from a third-party guide, not an Intuit page, and the questionnaire itself is described as taking about 40 minutes to fill. Intuit's own docs did not render, so confirm the timing in the portal."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Since July 2025 read calls are metered under Intuit's App Partner Program. The free Builder tier includes 500,000 reads a month, then blocks reads until reset. Writes are free. Prices for higher tiers were not checked."
+  },
+  "phases": [
+    {
+      "label": "Create app and test in sandbox",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "App assessment review",
+      "kind": "review",
+      "days": {
+        "min": 7,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create an Intuit developer account and app",
+      "detail": "Sign up at developer.intuit.com, create an app in the dashboard and pick scopes. com.intuit.quickbooks.accounting covers most needs. Add the payment scope only if you process payments.",
+      "actor": "both",
+      "agentCan": "Pick the scope set and draft the app name and description.",
+      "humanMust": "Sign up with an email you will keep.",
+      "duration": "10 min",
+      "url": "https://developer.intuit.com",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    },
+    {
+      "id": "sandbox-test",
+      "title": "Test with development keys against a sandbox company",
+      "detail": "Development keys and a sandbox company let you run the full OAuth flow. Plain-HTTP localhost redirects work only with development keys. For Composio sandbox connections pass https://sandbox-quickbooks.api.intuit.com as the base URL.",
+      "actor": "both",
+      "agentCan": "Run the OAuth flow and token refresh against the sandbox.",
+      "humanMust": "Authorize the sandbox company.",
+      "duration": "20 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "prep-assessment",
+      "title": "Gather what the assessment asks for",
+      "detail": "Intuit asks for a security questionnaire, an app description and use case, and sometimes a demo call. Prepare answers on token handling, error handling and data storage.",
+      "actor": "agent",
+      "agentCan": "Draft the use case text and map security answers to the app's actual behavior.",
+      "duration": "1 to 2 hours",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key",
+          "qb-sec"
+        ]
+      }
+    },
+    {
+      "id": "submit-assessment",
+      "title": "Submit the app assessment questionnaire",
+      "detail": "In the portal open Keys and credentials, then Production, then the compliance questionnaire. Production credentials stay hidden until it is approved. Expect roughly 1 to 2 weeks.",
+      "actor": "human",
+      "humanMust": "Attest to the answers and submit in the Intuit portal.",
+      "duration": "About 40 min to fill, then 1 to 2 weeks",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key",
+          "qb-sec"
+        ]
+      }
+    },
+    {
+      "id": "prod-keys",
+      "title": "Add production keys with HTTPS redirect URIs",
+      "detail": "Register HTTPS production redirect URIs, then create a new Composio auth config with the production client ID and secret.",
+      "actor": "both",
+      "agentCan": "Prepare the Composio auth config.",
+      "humanMust": "Copy production credentials from the portal.",
+      "duration": "15 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "reconnect-plan",
+      "title": "Plan for reconnection",
+      "detail": "Refresh tokens last 100 days and reset on use, with a hard five year cap. Changing app scopes also forces users to reauthorize.",
+      "actor": "agent",
+      "agentCan": "Schedule refresh well inside 100 days and build a reconnect prompt.",
+      "duration": "1 hour",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "App assessment questionnaire for each app",
+      "when": "Any app that requests production QuickBooks data, listed or not",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-sec"
+        ]
+      }
+    },
+    {
+      "label": "HTTPS redirect URIs",
+      "when": "Production keys",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    },
+    {
+      "label": "Annual external security review",
+      "when": "Apps listed on the QuickBooks App Store or connected to more than 500 QuickBooks companies",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-sec"
+        ]
+      }
+    },
+    {
+      "label": "Privacy policy and EULA URLs",
+      "when": "Production keys",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [],
+        "note": "Search snippets of Intuit's publishing page mention required URLs, but that page did not render and no read source confirms them."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production keys are gated",
+      "detail": "Production credentials are hidden until the assessment questionnaire is approved, so real company data is off limits until then.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key",
+          "qb-sec"
+        ]
+      }
+    },
+    {
+      "title": "500 companies triggers an annual vendor review",
+      "detail": "Findings rated medium or above must be fixed, with Intuit asking for about two weeks. Intuit's older FAQ said only listed apps were in scope, so confirm the current rule.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-sec"
+        ]
+      }
+    },
+    {
+      "title": "Refresh token limits",
+      "detail": "Tokens expire after 100 days unused, and since November 2025 every refresh token also has a five year maximum. Both force the user to reauthorize.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    },
+    {
+      "title": "Scope changes force reauthorization",
+      "detail": "Changing the app's scopes sends every connected company back through consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Payments scope can break connect",
+      "detail": "If com.intuit.quickbooks.payment is in the auth config but QuickBooks Payments is not enabled for the company, connecting can fail with a Cloudflare 1016 error. Remove the scope if you do not need payment tools.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Sandbox and production use different base URLs",
+      "detail": "Sandbox is sandbox-quickbooks.api.intuit.com and production is quickbooks.api.intuit.com. Keys are separate too.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Rate limits",
+      "detail": "500 requests per minute per company and 10 per second per company and app, with a separate batch throttle.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    },
+    {
+      "title": "Webhook format changed",
+      "detail": "Webhooks moved to the CloudEvents payload and it has been mandatory for all apps since 2026-07-31.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "qb-key"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed QuickBooks app",
+      "detail": "Composio supplies a managed app, so you may be able to connect real companies without running your own assessment. Whether its production keys cover your region and use case was not checked.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Managed OAuth is listed for QuickBooks; Composio's approval status was not checked."
+      }
+    },
+    {
+      "title": "Skip the payment scope",
+      "detail": "Drops a failure mode and keeps the consent screen shorter.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "qb-key"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "com.intuit.quickbooks.accounting",
+      "tier": "basic",
+      "note": "Read and write all accounting data."
+    },
+    {
+      "name": "com.intuit.quickbooks.payment",
+      "tier": "sensitive",
+      "note": "Process payments; needs QuickBooks Payments enabled."
+    },
+    {
+      "name": "openid",
+      "tier": "basic",
+      "note": "Required for the user info scopes."
+    },
+    {
+      "name": "email",
+      "tier": "basic"
+    },
+    {
+      "name": "profile",
+      "tier": "basic"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick scopes and draft the use case",
+      "Run the sandbox OAuth and refresh flow",
+      "Map security answers to the app's real behavior",
+      "Prepare the Composio production auth config"
+    ],
+    "humanMust": [
+      "Create the Intuit developer account",
+      "Attest to and submit the questionnaire",
+      "Join any demo call Intuit requests",
+      "Copy production credentials"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio QuickBooks toolkit",
+      "url": "https://docs.composio.dev/toolkits/quickbooks.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "qb-key",
+      "title": "How to get your QuickBooks API Key (Apideck)",
+      "url": "https://www.apideck.com/blog/how-to-get-your-quickbooks-api-key.md",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    },
+    {
+      "id": "qb-sec",
+      "title": "QuickBooks security review: what Intuit requires each year (Apideck)",
+      "url": "https://www.apideck.com/blog/quickbooks-security-review.md",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    }
+  ],
+  "openQuestions": [
+    "Intuit's developer pages are JavaScript rendered and could not be read. Every Intuit rule here comes from two Apideck guides, so verify the 1 to 2 week estimate, the 500 company threshold and the URL requirements on developer.intuit.com.",
+    "What do App Partner Program tiers above the free Builder tier cost?",
+    "Does Composio's managed QuickBooks app carry production keys for all regions?"
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

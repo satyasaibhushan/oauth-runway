@@ -1,0 +1,311 @@
+{
+  "slug": "zoho",
+  "name": "Zoho",
+  "provider": "Zoho",
+  "website": "https://www.zoho.com",
+  "developerPortal": "https://api-console.zoho.com",
+  "category": "CRM",
+  "composio": {
+    "slug": "ZOHO",
+    "managedOAuth": true
+  },
+  "summary": "A Zoho server-based client takes about 5 minutes to create in the API Console and no review is documented before users authorize it. The care points are data centers, because a client only reaches users in its own region unless you enable multi-DC, and token limits.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 10
+    },
+    "label": "About 5 minutes",
+    "note": "Sign in to the API Console for your data center, add a server-based client with a name, homepage URL and redirect URI, then copy the client ID and secret."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review documented",
+    "gate": "None documented for API Console clients",
+    "note": "Zoho's OAuth pages describe registering a client and getting tokens with no approval step. Zoho Marketplace has its own review but is optional, see nuances. This rating rests on finding no gate, so treat it as provisional."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The API Console shows no fee. The user needs a Zoho CRM account for the data they connect."
+  },
+  "phases": [
+    {
+      "label": "Create client and connect",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-console",
+      "title": "Open the API Console for the right data center",
+      "detail": "Use the console that matches the account's data center, for example api-console.zoho.in for India. Click Add Client and choose Server-based Applications, because Composio's callback is a backend endpoint.",
+      "actor": "both",
+      "agentCan": "Pick the correct console URL from the region.",
+      "humanMust": "Sign in with the Zoho CRM account.",
+      "duration": "3 min",
+      "url": "https://api-console.zoho.com/",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "zoho-server"
+        ]
+      }
+    },
+    {
+      "id": "client-details",
+      "title": "Enter the client details",
+      "detail": "Add a client name that does not contain ZOHO, a homepage URL, and https://backend.composio.dev/api/v1/auth-apps/add under Authorized Redirect URIs. It must match the auth config exactly.",
+      "actor": "both",
+      "agentCan": "Draft the name and check the redirect string.",
+      "humanMust": "Click Create.",
+      "duration": "3 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "copy-credentials",
+      "title": "Copy the client ID and secret",
+      "detail": "Open the Client Secret tab of the new client and copy both values.",
+      "actor": "human",
+      "humanMust": "Copy them into a secret store.",
+      "duration": "1 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "scopes-dc",
+      "title": "Choose scopes and the data center",
+      "detail": "Zoho takes scopes from the authorization request, so set them in the Composio auth config. The default is ZohoCRM.modules.ALL, ZohoCRM.settings.ALL and ZohoCRM.users.ALL. Enter the region code, such as com, eu or in, at connect time. If users sit in other data centers, enable multi-DC support on the client.",
+      "actor": "agent",
+      "agentCan": "Trim scopes to the tools used and set the region code.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "zoho-server"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the auth config and connect",
+      "detail": "Choose OAuth 2.0 with your own credentials, paste the ID and secret, then connect and accept the permissions.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Accept the Zoho consent screen.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Server-based client type",
+      "when": "Backend OAuth such as Composio",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "label": "Client name without the word ZOHO",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "label": "Exact redirect URI match",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "label": "Multi-DC support enabled on the client",
+      "when": "Users in more than one data center",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "zoho-server"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Clients are tied to a data center",
+      "detail": "User data is not shared between data centers. A client registered in one data center needs multi-DC support, and endpoint URLs change per user region, to reach users elsewhere.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zoho-server"
+        ]
+      }
+    },
+    {
+      "title": "Access tokens last 1 hour",
+      "detail": "Use the refresh token to get new access tokens. Access token requests are throttled to 10 per 10 minutes, so reuse tokens.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zoho-server",
+          "zoho-limits"
+        ]
+      }
+    },
+    {
+      "title": "Refresh token cap per user",
+      "detail": "A client can hold 20 active refresh tokens per user. The twenty-first invalidates the oldest.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zoho-limits"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Authorization code is short lived",
+      "detail": "The code expires after 2 minutes, and a client can create at most 10 authorization codes per user in 10 minutes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zoho-server",
+          "zoho-limits"
+        ]
+      }
+    },
+    {
+      "title": "Extra scopes add to what users approve",
+      "detail": "Request only the CRM scopes you call.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Zoho Marketplace is separate and optional",
+      "detail": "Review time for Marketplace extensions varies by product, with search results giving anything from 2 business days to about 2 weeks. None of it applies to a plain API Console client.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [],
+        "note": "Figures come from search summaries of several Zoho pages that conflict with each other; the pages were not read."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Zoho CRM app",
+      "detail": "No client to create. Users see Composio's app name on the consent screen.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio lists managed OAuth as available for Zoho."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "ZohoCRM.modules.ALL",
+      "tier": "unknown",
+      "note": "Zoho does not tier scopes. Covers all CRM modules."
+    },
+    {
+      "name": "ZohoCRM.settings.ALL",
+      "tier": "unknown"
+    },
+    {
+      "name": "ZohoCRM.users.ALL",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick the right console URL and region code",
+      "Trim scopes to the tools used",
+      "Check the redirect URI string",
+      "Prepare the Composio auth config"
+    ],
+    "humanMust": [
+      "Sign in to the API Console and create the client",
+      "Store the client secret",
+      "Accept the Zoho consent screen",
+      "Enable multi-DC support if serving several regions"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Zoho toolkit",
+      "url": "https://docs.composio.dev/toolkits/zoho.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "zoho-server",
+      "title": "Server-based Application (Zoho OAuth)",
+      "url": "https://www.zoho.com/accounts/protocol/oauth/web-server-applications.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "zoho-limits",
+      "title": "OAuth token limits (Zoho)",
+      "url": "https://www.zoho.com/accounts/protocol/oauth/token-limits.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Zoho apply any manual review or user cap to API Console clients used by many customers? None was found on the pages read.",
+    "What Zoho Marketplace review time applies to a CRM extension? Sources conflict and were not read."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

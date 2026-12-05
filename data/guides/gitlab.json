@@ -1,0 +1,299 @@
+{
+  "slug": "gitlab",
+  "name": "GitLab",
+  "provider": "GitLab",
+  "website": "https://gitlab.com",
+  "developerPortal": "https://gitlab.com/-/profile/applications",
+  "category": "Developer tools",
+  "composio": {
+    "slug": "GITLAB",
+    "managedOAuth": true
+  },
+  "summary": "A GitLab OAuth application takes about 5 minutes to create and no review is documented before users can authorize it. The only extra work is repeating the setup on each self-managed GitLab instance you need to reach.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 10
+    },
+    "label": "About 5 minutes",
+    "note": "Add a new application under your profile, group or instance, set the redirect URI and scopes, copy the Application ID and the secret (shown once)."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review documented",
+    "gate": "None documented",
+    "note": "GitLab's OAuth provider docs describe user, group and instance applications and no approval step for any of them."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee appears in the docs read. Which tiers allow user-owned applications was not stated on the page."
+  },
+  "phases": [
+    {
+      "label": "Create application and connect",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create the application",
+      "detail": "On GitLab.com open Edit profile, then Applications, then Add new application. Group owners can create group-owned applications under the group's Settings, Applications, and instance admins can create instance-wide ones.",
+      "actor": "both",
+      "agentCan": "Draft the application name.",
+      "humanMust": "Sign in to GitLab and create the app.",
+      "duration": "3 min",
+      "url": "https://gitlab.com/-/profile/applications",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "gl-oauth"
+        ]
+      }
+    },
+    {
+      "id": "redirect-scopes",
+      "title": "Set the redirect URI and scopes",
+      "detail": "Enter https://backend.composio.dev/api/v1/auth-apps/add with no trailing slash, then select scopes. Composio's default config uses api, read_api, read_user, read_repository, write_repository, profile and email. Prefer read_api over api when you only need read access.",
+      "actor": "both",
+      "agentCan": "Choose the narrowest scope list to match the Composio config.",
+      "humanMust": "Tick the scopes and save.",
+      "duration": "3 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "gl-oauth"
+        ]
+      }
+    },
+    {
+      "id": "copy-credentials",
+      "title": "Copy the Application ID and secret",
+      "detail": "GitLab shows the secret once. If it is lost, use Renew secret, which stops the old credentials working until your config is updated.",
+      "actor": "human",
+      "humanMust": "Copy both values into a secret store.",
+      "duration": "1 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "gl-oauth"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config and connect",
+      "detail": "Choose OAuth2 with your own credentials, paste the ID and secret, add the same scopes, then connect and approve on the consent screen.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Approve the consent screen.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "self-managed",
+      "title": "Self-managed GitLab: point both URLs at your instance",
+      "detail": "Create the application on that instance, then set full to https://<host>/api/v4 and authorizationUrl to https://<host> in the auth config.",
+      "actor": "agent",
+      "agentCan": "Fill in both URL fields from the host name.",
+      "duration": "2 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Exact redirect URI match with no trailing slash",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "label": "A separate application on every self-managed instance",
+      "when": "Self-managed GitLab",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Access tokens expire after 2 hours",
+      "detail": "By default access tokens last 7200 seconds, so your integration must refresh them. Self-managed admins can change this.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gl-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Lost secret means renewing it",
+      "detail": "The secret is displayed once. Renewing breaks the existing application until credentials are updated.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "gl-oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "api is full read and write",
+      "detail": "The api scope covers all groups and projects, the container registry and package registry. read_api is read only.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gl-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Fine-grained permissions are not production ready",
+      "detail": "The granular permissions feature is behind a feature flag, off by default, and the docs say it is not ready for production use. With it on, the scopes you request are ignored.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gl-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Trusted applications skip the consent screen",
+      "detail": "Only instance-wide applications created by an admin on self-managed GitLab can be marked trusted.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gl-oauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed GitLab app",
+      "detail": "No application to create, but the consent screen shows Composio's app name and it targets GitLab.com.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio says custom credentials are for your own app name or self-managed instances."
+      }
+    },
+    {
+      "title": "API key auth",
+      "detail": "The toolkit also supports API key authentication for personal access tokens.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read_api",
+      "tier": "basic",
+      "note": "Tiers here are our grouping. GitLab does not tier scopes."
+    },
+    {
+      "name": "read_user",
+      "tier": "basic"
+    },
+    {
+      "name": "read_repository",
+      "tier": "basic"
+    },
+    {
+      "name": "api",
+      "tier": "sensitive",
+      "note": "Full read and write API access."
+    },
+    {
+      "name": "write_repository",
+      "tier": "sensitive"
+    },
+    {
+      "name": "profile",
+      "tier": "basic"
+    },
+    {
+      "name": "email",
+      "tier": "basic"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose the narrowest scopes",
+      "Check the redirect URI string",
+      "Fill in instance URLs for self-managed GitLab",
+      "Prepare the Composio auth config"
+    ],
+    "humanMust": [
+      "Sign in and create the application",
+      "Store the secret",
+      "Approve the consent screen"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio GitLab toolkit",
+      "url": "https://docs.composio.dev/toolkits/gitlab.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "gl-oauth",
+      "title": "Configure GitLab as an OAuth 2.0 authentication identity provider",
+      "url": "https://docs.gitlab.com/integration/oauth_provider/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does GitLab.com limit how many applications a user or group can create, or restrict user-owned applications on any tier? The page read does not say."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "slug": "razorpay",
+  "name": "Razorpay",
+  "provider": "Razorpay",
+  "website": "https://razorpay.com",
+  "developerPortal": "https://razorpay.com/docs/partners/",
+  "category": "Payments",
+  "composio": {
+    "slug": "RAZORPAY",
+    "managedOAuth": false
+  },
+  "summary": "Razorpay OAuth is a partner feature for acting on other businesses' accounts, and Razorpay's docs put the Technology Partner approval at about 2 to 3 weeks with no guarantee. For your own account you can skip OAuth and use API keys.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 30 minutes, if Applications is available",
+    "note": "Create an application in the Partner Dashboard, which gives a development and a production client. Whether the Applications page is open before the Technology Partner switch is approved is not stated."
+  },
+  "production": {
+    "days": {
+      "min": 14,
+      "max": 21
+    },
+    "label": "At least 2 to 3 weeks",
+    "gate": "Technology Partner approval, then KYC",
+    "note": "Razorpay says the partner type switch can take around 2 to 3 weeks and is not guaranteed. KYC time is not published, so treat this as a lower bound. The docs mark the OAuth flow as available in India."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee is stated for partner OAuth. Technology Partners earn commissions rather than paying. Standard payment processing fees were not checked."
+  },
+  "phases": [
+    {
+      "label": "Create application and test with the development client",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Technology Partner switch review",
+      "kind": "partner",
+      "days": {
+        "min": 14,
+        "max": 21
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "partner-account",
+      "title": "Create a Razorpay Partner account",
+      "detail": "Partners are onboarded as Service Partners by default. The switch to Technology Partner is a separate request.",
+      "actor": "human",
+      "humanMust": "Sign up as a partner with business details.",
+      "duration": "30 min",
+      "url": "https://razorpay.com/partners/",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-become",
+          "rzp-partner"
+        ]
+      }
+    },
+    {
+      "id": "request-switch",
+      "title": "Request the Technology Partner switch",
+      "detail": "In the Dashboard open Partner, Home, Explore Now, choose your business type and enter phone, website and business details. Razorpay evaluates the use case and contacts you. It can take around 2 to 3 weeks.",
+      "actor": "both",
+      "agentCan": "Draft the use case description for the form.",
+      "humanMust": "Submit the request and answer follow-up questions.",
+      "duration": "2 to 3 weeks",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-become"
+        ]
+      }
+    },
+    {
+      "id": "kyc",
+      "title": "Complete KYC",
+      "detail": "Bank details, GST details and business documents differ by business type. The docs tie KYC to receiving commissions.",
+      "actor": "human",
+      "humanMust": "Provide bank and business documents.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-kyc"
+        ]
+      }
+    },
+    {
+      "id": "create-app",
+      "title": "Create the application",
+      "detail": "An Owner user opens Partners, Applications, Create Application, enters a name, website and square logo. Razorpay creates a development client and a production client with separate credentials. Add https://backend.composio.dev/api/v1/auth-apps/add to the redirect URIs.",
+      "actor": "both",
+      "agentCan": "Prepare the name, site and redirect URIs.",
+      "humanMust": "Create it while signed in as the Owner.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps",
+          "rzp-test"
+        ]
+      }
+    },
+    {
+      "id": "build-oauth",
+      "title": "Run the authorization flow with the development client",
+      "detail": "Send the sub-merchant to auth.razorpay.com/authorize with scopes, exchange the code at auth.razorpay.com/token, then refresh before the refresh token expires. Subscribe to the Authorization Revoked webhook.",
+      "actor": "agent",
+      "agentCan": "Implement the flow, state validation and refresh.",
+      "duration": "Days",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    },
+    {
+      "id": "go-live",
+      "title": "Switch to the production client",
+      "detail": "The production client accepts only HTTPS redirect URIs and only live mode data. Swap the credentials and test with a real sub-merchant.",
+      "actor": "both",
+      "agentCan": "Swap credentials and verify HTTPS redirects.",
+      "humanMust": "Authorize with a real sub-merchant account.",
+      "duration": "1 day",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps",
+          "rzp-partner"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Technology Partner type",
+      "when": "OAuth for sub-merchant accounts",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-partner",
+          "rzp-become"
+        ]
+      }
+    },
+    {
+      "label": "Owner role on the Dashboard",
+      "when": "Creating applications",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    },
+    {
+      "label": "HTTPS redirect URIs",
+      "when": "Production client",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    },
+    {
+      "label": "KYC submission",
+      "when": "Receiving partner commissions",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-kyc"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Partner approval is not guaranteed",
+      "detail": "Filling out the switch form does not guarantee approval. Razorpay evaluates the use case and may contact you for more information.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-become"
+        ]
+      }
+    },
+    {
+      "title": "Production client is live mode only",
+      "detail": "Only the development client can reach both test and live mode.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    },
+    {
+      "title": "India only",
+      "detail": "The OAuth integration pages are marked available in India.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access tokens last about 91 days",
+      "detail": "The sample response gives expires_in of 7,862,400 seconds, and the refresh token expires 180 days after generation and must be used before then.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    },
+    {
+      "title": "Scopes are coarse",
+      "detail": "read_only and read_write cover all resources. RazorpayX has separate rx_ scopes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    },
+    {
+      "title": "Use the access token instead of key_id and key_secret",
+      "detail": "For each sub-merchant the OAuth access token replaces their API keys for server-to-server calls.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rzp-steps"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use API keys for your own account",
+      "detail": "The Composio toolkit supports API key auth, which needs no partner approval and works for one business.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read_only",
+      "tier": "basic",
+      "note": "Read access to payments and refunds."
+    },
+    {
+      "name": "read_write",
+      "tier": "sensitive",
+      "note": "Create payments and refunds."
+    },
+    {
+      "name": "rx_read_only",
+      "tier": "basic",
+      "note": "RazorpayX payouts and contacts, read only."
+    },
+    {
+      "name": "rx_read_write",
+      "tier": "sensitive"
+    },
+    {
+      "name": "rx_partner_read_write",
+      "tier": "admin",
+      "note": "Includes approving or rejecting payouts."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Draft the partner use case",
+      "Choose scopes",
+      "Implement and test the OAuth flow and refresh",
+      "Swap development for production credentials"
+    ],
+    "humanMust": [
+      "Create the partner account",
+      "Submit the switch request and KYC documents",
+      "Create the application as the Owner",
+      "Authorize with a real sub-merchant"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Razorpay toolkit",
+      "url": "https://docs.composio.dev/toolkits/razorpay.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "rzp-steps",
+      "title": "Build Integration (Razorpay OAuth)",
+      "url": "https://razorpay.com/docs/partners/technology-partners/onboard-businesses/integrate-oauth/integration-steps.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "rzp-test",
+      "title": "Test Integration (Razorpay OAuth)",
+      "url": "https://razorpay.com/docs/partners/technology-partners/onboard-businesses/integrate-oauth/test-integration.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "rzp-become",
+      "title": "Become a Technology Partner (Razorpay)",
+      "url": "https://razorpay.com/docs/partners/technology-partners/become-technology-partner.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "rzp-kyc",
+      "title": "Submit KYC Details (Razorpay)",
+      "url": "https://razorpay.com/docs/partners/technology-partners/kyc.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "rzp-partner",
+      "title": "Technology Partners (Razorpay)",
+      "url": "https://razorpay.com/docs/partners/technology-partners.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can a Service Partner create applications and use the development client before the Technology Partner switch is approved?",
+    "How long does KYC take after the switch is approved?",
+    "Does a Technology Partner target a specific business type, and what do rejected requests look like? The switch page shows a denied screen but not the criteria."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

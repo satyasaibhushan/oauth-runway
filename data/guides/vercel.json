@@ -1,0 +1,361 @@
+{
+  "slug": "vercel",
+  "name": "Vercel",
+  "provider": "Vercel",
+  "website": "https://vercel.com",
+  "developerPortal": "https://vercel.com/docs/sign-in-with-vercel",
+  "category": "Developer tools",
+  "composio": {
+    "slug": "VERCEL",
+    "managedOAuth": false
+  },
+  "summary": "You can create a Sign in with Vercel app in minutes and anyone with a Vercel account can sign in, but calling the Vercel REST API for other users needs an integration that Vercel must approve, with no published timeline. API permissions for Sign in with Vercel apps are still in private beta.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "About 15 minutes",
+    "note": "Create an App in team settings, choose an authentication method and add the callback URL. That gives identity sign-in; REST API permissions are private beta."
+  },
+  "production": {
+    "days": null,
+    "label": "Vercel approval, no published timeline",
+    "gate": "Create Integration form approved by Vercel before the integration can be shared",
+    "note": "Vercel's docs say that once an integration is approved it can be shared for installs. No review time was found. Which path Composio's Vercel OAuth uses was not confirmed."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee is stated for a connectable account integration or a Sign in with Vercel app. Native Marketplace integrations have separate partner terms that were not reviewed."
+  },
+  "phases": [
+    {
+      "label": "Create app or integration",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Vercel approval (length unknown)",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "pick-path",
+      "title": "Pick the path that gives API access",
+      "detail": "Sign in with Vercel returns an ID token and access to the Vercel API only for permissions that are in private beta. A connectable account integration, created in the Integrations Console, is the documented way to act on users' Vercel resources.",
+      "actor": "agent",
+      "agentCan": "Compare both paths against the exact API calls you need.",
+      "duration": "30 min",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "composio",
+          "vc-sign",
+          "vc-scopes"
+        ],
+        "note": "Which path Composio's Vercel OAuth expects is not stated on its toolkit page."
+      }
+    },
+    {
+      "id": "create-app",
+      "title": "Create a Sign in with Vercel app",
+      "detail": "In your team's Settings open Apps, click Create, give it a unique name and slug, optionally a logo, then Save. The name must be unique across all Vercel applications.",
+      "actor": "both",
+      "agentCan": "Draft name, slug and logo brief.",
+      "humanMust": "Sign in and create the app.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-manage"
+        ]
+      }
+    },
+    {
+      "id": "auth-callback",
+      "title": "Choose client authentication and add the callback",
+      "detail": "Pick client_secret_basic or client_secret_post for a server app, or none for a public client. Register https://backend.composio.dev/api/v1/auth-apps/add and your local and production URLs as callback URLs. Choose the scopes: openid is required, and offline_access issues a refresh token.",
+      "actor": "both",
+      "agentCan": "Select the method and scopes.",
+      "humanMust": "Save settings and copy the client secret.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-manage",
+          "vc-scopes"
+        ]
+      }
+    },
+    {
+      "id": "create-integration",
+      "title": "Fill in the Create Integration form",
+      "detail": "From Integrations, open the Integrations Console and click Create. You need a name, slug, legal developer name, contact and support emails, logo, category, website, documentation, EULA and privacy policy URLs, an overview, 1 to 8 feature images at 16:9, a redirect URL and optionally API scopes.",
+      "actor": "both",
+      "agentCan": "Draft every text field and the image brief.",
+      "humanMust": "Accept Vercel's terms and submit.",
+      "duration": "1 to 2 hours",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "id": "await-approval",
+      "title": "Wait for Vercel approval, then share the install link",
+      "detail": "Vercel reviews the form. After approval a connectable account integration can be shared for users to install.",
+      "actor": "human",
+      "humanMust": "Answer any reviewer questions.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config",
+      "detail": "Composio does not manage a Vercel OAuth app, so supply your own client ID and secret in an OAuth2 auth config.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Paste the secret.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio's page shows managed OAuth as No, which means credentials must be your own."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "EULA URL and privacy policy URL",
+      "when": "Create Integration form",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "label": "Logo and 1 to 8 feature images at 16:9",
+      "when": "Create Integration form",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "label": "Accept Vercel's integration terms",
+      "when": "Before the integration can be published",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "label": "A Vercel account for each user",
+      "when": "Sign in with Vercel",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-sign"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Integrations need Vercel approval",
+      "detail": "The Create Integration form must be complete before it goes for review, and approval comes before users can install.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "title": "Sign in with Vercel API permissions are private beta",
+      "detail": "Scopes only control ID token contents and refresh tokens. Permissions for API requests and team resources are in private beta.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-scopes"
+        ]
+      }
+    },
+    {
+      "title": "Short tokens",
+      "detail": "Access tokens last 1 hour and refresh tokens 30 days, rotating on each use.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-sign"
+        ]
+      }
+    },
+    {
+      "title": "Long-lived integration tokens are deprecated",
+      "detail": "Integrations should request short-lived tokens per installation and not store access tokens.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Sign-in is open by default",
+      "detail": "Anyone with a Vercel account can complete sign-in, and you can restrict it to members of the owning team. This does not control who can install a Vercel App.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-manage"
+        ]
+      }
+    },
+    {
+      "title": "Native integrations are a different program",
+      "detail": "Marketplace products need an integration server and a partner sign-up. Share your team ID with Vercel to start.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-int"
+        ]
+      }
+    },
+    {
+      "title": "Callback for apps hosted on Vercel",
+      "detail": "You can pick a Vercel project from a dropdown instead of typing a custom domain.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "vc-manage"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use an access token instead of OAuth",
+      "detail": "The toolkit supports API key auth, which suits your own team or a user who can paste a token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "openid",
+      "tier": "basic",
+      "note": "Required for the ID token."
+    },
+    {
+      "name": "profile",
+      "tier": "basic",
+      "note": "Name, username and picture."
+    },
+    {
+      "name": "email",
+      "tier": "basic"
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Issues a refresh token."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Compare Sign in with Vercel and integration paths",
+      "Draft all form text and the image brief",
+      "Choose scopes and callback URLs",
+      "Prepare the Composio auth config"
+    ],
+    "humanMust": [
+      "Create the app and integration while signed in",
+      "Accept Vercel's terms",
+      "Submit the form and answer reviewers",
+      "Copy the client secret"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Vercel toolkit",
+      "url": "https://docs.composio.dev/toolkits/vercel.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "vc-sign",
+      "title": "Sign in with Vercel",
+      "url": "https://vercel.com/docs/sign-in-with-vercel.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "vc-manage",
+      "title": "Manage Sign in with Vercel from the Dashboard",
+      "url": "https://vercel.com/docs/sign-in-with-vercel/manage-from-dashboard.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "vc-scopes",
+      "title": "Scopes and permissions (Sign in with Vercel)",
+      "url": "https://vercel.com/docs/sign-in-with-vercel/scopes-and-permissions.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "vc-int",
+      "title": "Create an integration (Vercel)",
+      "url": "https://vercel.com/docs/integrations/create-integration.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Composio's Vercel OAuth use a Sign in with Vercel app or an integration? Its toolkit page does not say.",
+    "How long does Vercel take to approve an integration?",
+    "How does a developer get into the private beta for API permissions on Sign in with Vercel?"
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

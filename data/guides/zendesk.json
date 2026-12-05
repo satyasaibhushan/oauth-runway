@@ -1,0 +1,419 @@
+{
+  "slug": "zendesk",
+  "name": "Zendesk",
+  "provider": "Zendesk",
+  "website": "https://www.zendesk.com",
+  "developerPortal": "https://developer.zendesk.com",
+  "category": "Customer support",
+  "composio": {
+    "slug": "ZENDESK",
+    "managedOAuth": true
+  },
+  "summary": "A Zendesk OAuth client takes minutes to create but only works for the one Zendesk account that owns it. To serve other customers you need a global OAuth client plus Marketplace approval, which Zendesk says takes 1 to 3 weeks for a new app.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "About 15 minutes",
+    "note": "Add an OAuth client in Admin Center under Apps and integrations, APIs. The token only reaches that single Zendesk instance."
+  },
+  "production": {
+    "days": {
+      "min": 7,
+      "max": 21
+    },
+    "label": "1 to 3 weeks of review, plus an unknown wait for the global client",
+    "gate": "Zendesk Marketplace review and a Zendesk-issued global OAuth client",
+    "note": "Zendesk gives 1 to 3 weeks for new app submissions and 1 to 2 weeks for updates. No turnaround is published for the global OAuth client request, so the true total is longer than the review window."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Zendesk offers sponsored developer accounts, and apps can be free or paid. No review fee was found. Your own account needs a plan that includes OAuth clients."
+  },
+  "phases": [
+    {
+      "label": "Local client and build in a sponsored account",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Marketplace review",
+      "kind": "review",
+      "days": {
+        "min": 7,
+        "max": 21
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "sponsored-account",
+      "title": "Request a sponsored test account",
+      "detail": "Zendesk lists a sponsored test account as the first publishing step. Its subdomain must start with d3v- for the global client request to be accepted.",
+      "actor": "human",
+      "humanMust": "Submit the request and sign in.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-market",
+          "zd-global"
+        ]
+      }
+    },
+    {
+      "id": "local-client",
+      "title": "Create a local OAuth client with a zdg- identifier",
+      "detail": "In Admin Center, Apps and integrations, APIs, OAuth clients, add a client. Use the exact production identifier prefixed with zdg-, fill every field even if marked optional, and register https://backend.composio.dev/api/v1/auth-apps/add as the redirect URL for Composio testing.",
+      "actor": "both",
+      "agentCan": "Choose the identifier and fill the form fields.",
+      "humanMust": "Save the client and copy the secret. You lose the admin page after conversion.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "zd-global",
+          "zd-local"
+        ]
+      }
+    },
+    {
+      "id": "build-test",
+      "title": "Build and test with refresh tokens",
+      "detail": "Global clients must support the refresh token flow from 2026-01-31. Each API call from a Marketplace integration also needs custom headers naming the integration, organization ID and Marketplace app ID.",
+      "actor": "agent",
+      "agentCan": "Implement and test refresh handling and the required headers.",
+      "duration": "Days, depends on the app",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-sec",
+          "zd-market"
+        ]
+      }
+    },
+    {
+      "id": "org-profile",
+      "title": "Register your organization and Marketplace profile",
+      "detail": "Both are listed publishing steps before submission.",
+      "actor": "human",
+      "humanMust": "Enter company details in the Marketplace portal.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-market"
+        ]
+      }
+    },
+    {
+      "id": "request-global",
+      "title": "Request the global OAuth client",
+      "detail": "In the Marketplace portal open Global OAuth and click Request new OAuth. Give only the scopes the app needs, because Zendesk may restrict the client to them.",
+      "actor": "both",
+      "agentCan": "List the minimal scopes and fill the form from known values.",
+      "humanMust": "Submit the request.",
+      "duration": "Unknown",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-global"
+        ]
+      }
+    },
+    {
+      "id": "submit-app",
+      "title": "Submit the app for Marketplace review",
+      "detail": "The listing must disclose which Zendesk data the app accesses and why. Expect 1 to 3 weeks for a new submission.",
+      "actor": "human",
+      "humanMust": "Submit and respond to reviewers.",
+      "duration": "1 to 3 weeks",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-market",
+          "zd-submit"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Global OAuth client",
+      "when": "Any app distributed to multiple Zendesk customers",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-global",
+          "zd-market"
+        ]
+      }
+    },
+    {
+      "label": "Marketplace review and approval",
+      "when": "Any app or integration built for multiple customers",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-sec"
+        ]
+      }
+    },
+    {
+      "label": "Refresh token support",
+      "when": "Global clients, from 2026-01-31",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-sec"
+        ]
+      }
+    },
+    {
+      "label": "Custom request headers (integration name, organization ID, Marketplace app ID)",
+      "when": "Marketplace integrations",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-sec"
+        ]
+      }
+    },
+    {
+      "label": "Disclosure of accessed Zendesk data and purpose",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-market"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "A local client cannot serve other customers",
+      "detail": "An OAuth token reaches a single Zendesk instance. Distribution needs a global client that only Zendesk can create.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-oauth",
+          "zd-global"
+        ]
+      }
+    },
+    {
+      "title": "Customer credentials are banned",
+      "detail": "Third-party apps may not use a customer's API token or their own OAuth client to call Zendesk, listed or not.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-sec"
+        ]
+      }
+    },
+    {
+      "title": "Scopes can be locked by Zendesk",
+      "detail": "Requesting a scope outside the client's allowed scopes returns 400 invalid_scope. Changing allowed scopes later means contacting Zendesk Support.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-global"
+        ]
+      }
+    },
+    {
+      "title": "Client admin page disappears",
+      "detail": "After conversion to global you lose access to the client administration page.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-global"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Subdomain is still needed",
+      "detail": "Zendesk keeps separate logins per account, so authorization and Composio's connect step ask for the customer's subdomain even with a global client.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-global",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Zendesk has no scope settings in Admin Center",
+      "detail": "Scopes are requested at authorization time. The user's Zendesk role still limits what the connection can do.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Composio redirect URL rules",
+      "detail": "It must use https, have no trailing slash and match the auth config exactly.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Zendesk app",
+      "detail": "Avoids building your own global client when Composio's app covers your scopes.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio lists managed OAuth as available for Zendesk."
+      }
+    },
+    {
+      "title": "Internal-only apps skip the global requirement",
+      "detail": "A local client is fine for apps used only inside your own organization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-global"
+        ]
+      }
+    },
+    {
+      "title": "Preview app link",
+      "detail": "Submit an app as a preview app to share it with selected customers without a public Marketplace listing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "zd-submit"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read",
+      "tier": "basic"
+    },
+    {
+      "name": "write",
+      "tier": "basic"
+    },
+    {
+      "name": "tickets:read",
+      "tier": "basic"
+    },
+    {
+      "name": "tickets:write",
+      "tier": "basic"
+    },
+    {
+      "name": "users:read",
+      "tier": "unknown"
+    },
+    {
+      "name": "organizations:read",
+      "tier": "unknown"
+    },
+    {
+      "name": "webhooks:write",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose minimal scopes",
+      "Fill the OAuth client and global client request forms",
+      "Implement refresh tokens and required headers",
+      "Draft the data-access disclosure"
+    ],
+    "humanMust": [
+      "Get the sponsored account and sign in",
+      "Register the organization and profile",
+      "Submit the global client request and the app",
+      "Answer reviewer questions"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Zendesk toolkit",
+      "url": "https://docs.composio.dev/toolkits/zendesk.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "zd-global",
+      "title": "Set up a global OAuth client (Zendesk)",
+      "url": "https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/set-up-a-global-oauth-client/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "zd-market",
+      "title": "Zendesk Marketplace overview",
+      "url": "https://developer.zendesk.com/documentation/marketplace/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "zd-submit",
+      "title": "Submit your app (Zendesk Marketplace)",
+      "url": "https://developer.zendesk.com/documentation/marketplace/publishing-to-the-marketplace/submit-your-app/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "zd-sec",
+      "title": "Enhanced security guidelines for third-party apps (Zendesk)",
+      "url": "https://support.zendesk.com/hc/en-us/articles/9590471542170",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "zd-oauth",
+      "title": "Security and authentication (Zendesk API reference)",
+      "url": "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "zd-local",
+      "title": "Using OAuth authentication with your application (Zendesk)",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long does Zendesk take to issue a global OAuth client? No turnaround was found.",
+    "Is the global client request reviewed before or together with the Marketplace submission? Zendesk's two step lists order the steps differently.",
+    "Which Zendesk plans include the OAuth clients page for your own account?"
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "slug": "buffer",
+  "name": "Buffer",
+  "provider": "Buffer",
+  "website": "https://buffer.com",
+  "developerPortal": "https://developers.buffer.com",
+  "category": "Social media",
+  "composio": {
+    "slug": "BUFFER",
+    "managedOAuth": false
+  },
+  "summary": "You can register a Buffer app client in about 10 minutes and any Buffer user can authorize it, with no review step documented. The limits are PKCE being mandatory, app client counts tied to the Buffer plan, and request quotas that start small and grow with authorized users.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 20
+    },
+    "label": "About 10 minutes",
+    "note": "Open Settings, API, App Clients, click New Client, set permissions and an https redirect URI, then copy the client ID and secret."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review documented",
+    "gate": "None documented",
+    "note": "Buffer's Building Apps guide moves from registration to production with deployment advice only: register the production redirect URI, set environment variables and smoke test. It lists no approval step."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The Free plan includes 1 app client. Essentials gives 3 and Team gives 5. Plan prices were not checked."
+  },
+  "phases": [
+    {
+      "label": "Register app client and connect",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register-client",
+      "title": "Register an app client",
+      "detail": "In Buffer open Settings, API, then the App Clients tab, and click New Client. Enter a name and optional logo, a privacy policy link, and choose private if your server can keep a secret.",
+      "actor": "both",
+      "agentCan": "Draft the name, privacy policy text and permission list.",
+      "humanMust": "Sign in to Buffer and create the client.",
+      "duration": "5 min",
+      "url": "https://publish.buffer.com/settings/api",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "id": "permissions-redirect",
+      "title": "Pick permissions and register redirect URIs",
+      "detail": "Enable only the scopes you need, for example posts:read, posts:write, ideas:write and account:read. HTTPS is required for every redirect, even localhost, and URIs are compared character for character. Add https://backend.composio.dev/api/v1/auth-apps/add for Composio.",
+      "actor": "both",
+      "agentCan": "Choose scopes and verify the redirect string.",
+      "humanMust": "Save the client.",
+      "duration": "5 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "id": "copy-credentials",
+      "title": "Copy the client ID and secret",
+      "detail": "Private clients get both. Treat the secret like a password and rotate it in the same settings page if it leaks.",
+      "actor": "human",
+      "humanMust": "Copy and store the secret.",
+      "duration": "1 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "id": "pkce-offline",
+      "title": "Use PKCE and request offline_access",
+      "detail": "Buffer requires the authorization code flow with PKCE for every OAuth client. Include offline_access in the scope list or users must reauthorize every hour.",
+      "actor": "agent",
+      "agentCan": "Confirm the flow and scopes in the auth request.",
+      "duration": "15 min",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-auth",
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "id": "composio-connect",
+      "title": "Create the Composio auth config and connect",
+      "detail": "Buffer is not Composio-managed, so supply your own client ID and secret in an OAuth2 auth config and connect an account.",
+      "actor": "both",
+      "agentCan": "Prepare the auth config fields.",
+      "humanMust": "Approve on Buffer's consent screen.",
+      "duration": "10 min",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Composio's page shows managed OAuth as No and gives no Buffer setup steps."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "A Buffer account",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-auth"
+        ]
+      }
+    },
+    {
+      "label": "HTTPS redirect URIs, including localhost",
+      "when": "Always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "label": "PKCE on every authorization",
+      "when": "All OAuth clients",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-auth"
+        ]
+      }
+    },
+    {
+      "label": "Written approval before using the Buffer logo",
+      "when": "If you show Buffer branding",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "App client limit follows the plan",
+      "detail": "Free allows 1 app client, Essentials 3 and Team 5.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-limits"
+        ]
+      }
+    },
+    {
+      "title": "Small starting quotas",
+      "detail": "Each app client starts at 100 requests per 15 minutes, 500 per day and 15,000 per 30 days, plus 10, 25 and 100 for each authorized user, counted up to 1,000 users. Higher limits need an email to developersupport@buffer.com.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-limits"
+        ]
+      }
+    },
+    {
+      "title": "Access tokens last about an hour",
+      "detail": "Without offline_access the user is sent back through consent every hour.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh tokens rotate and reuse revokes the grant",
+      "detail": "Every refresh returns a new refresh token. Reusing an old one revokes the whole grant. Concurrent refreshes from two tabs or instances collide.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "title": "Personal key versus app client",
+      "detail": "A personal API key acts only for its own account. An app client is the route for apps other people sign in to.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    },
+    {
+      "title": "Naming rule",
+      "detail": "You cannot put Buffer in your product or company name or present the app as official or Buffer-approved.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-apps"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Personal API key for your own account",
+      "detail": "Create a key in Settings, API and send it as a Bearer token. It works for scripts and internal automations.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buf-auth"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "account:read",
+      "tier": "basic"
+    },
+    {
+      "name": "posts:read",
+      "tier": "basic"
+    },
+    {
+      "name": "posts:write",
+      "tier": "sensitive",
+      "note": "Tiers are our grouping; Buffer does not tier scopes."
+    },
+    {
+      "name": "ideas:read",
+      "tier": "basic"
+    },
+    {
+      "name": "ideas:write",
+      "tier": "sensitive"
+    },
+    {
+      "name": "assets:write",
+      "tier": "sensitive"
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Needed to receive a refresh token."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose scopes and verify the redirect URI",
+      "Confirm PKCE and offline_access in the request",
+      "Draft the privacy policy link text",
+      "Prepare the Composio auth config"
+    ],
+    "humanMust": [
+      "Sign in and register the app client",
+      "Store the client secret",
+      "Approve the consent screen",
+      "Email Buffer if you need higher limits"
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio",
+      "title": "Composio Buffer toolkit",
+      "url": "https://docs.composio.dev/toolkits/buffer.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "buf-apps",
+      "title": "Building Apps (Buffer API)",
+      "url": "https://developers.buffer.com/guides/building-apps.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "buf-auth",
+      "title": "Authentication (Buffer API)",
+      "url": "https://developers.buffer.com/guides/authentication.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "buf-limits",
+      "title": "Rate Limits (Buffer API)",
+      "url": "https://developers.buffer.com/guides/api-limits.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Composio's OAuth flow for Buffer support the mandatory PKCE parameters? Its toolkit page gives no setup steps.",
+    "Do any new app client registrations get manual review? None is documented."
+  ],
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only. No provider console was opened and no account was created.",
+    "steps": []
+  },
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}
