@@ -150,7 +150,9 @@
           "scopes",
           "rest"
         ]
-      }
+      },
+      "whatToDo": "Check the endpoint, table ACLs and REST API Auth Scope requirements for the customer’s integration user.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

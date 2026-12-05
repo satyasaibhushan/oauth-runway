@@ -254,7 +254,9 @@
           "review",
           "install"
         ]
-      }
+      },
+      "whatToDo": "Submit the public app for approval before sharing the install link with customers.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "The demo must cover the requested scopes",
@@ -264,7 +266,9 @@
         "sourceIds": [
           "submit"
         ]
-      }
+      },
+      "whatToDo": "Record the OAuth flow and each feature that uses a requested scope. Drop scopes that the app does not use.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

@@ -9,7 +9,7 @@
     "slug": "GOOGLEDRIVE",
     "managedOAuth": true
   },
-  "summary": "Plan on 15 to 45 minutes for test authorization and about six weeks for Google's restricted-scope production process. Full-Drive access requires scope verification and a security assessment when your server stores or transmits the data.",
+  "summary": "Allow 15 to 45 minutes for a test connection with a ready callback. Per-file access uses a non-sensitive scope, while full-Drive access needs restricted-scope verification and a security assessment if your servers handle the data.",
   "difficulty": "audited",
   "devReady": {
     "minutes": {
@@ -20,13 +20,10 @@
     "note": "Setup estimate with project access and a working callback. External Testing lets approved test users connect."
   },
   "production": {
-    "days": {
-      "min": 42,
-      "max": 49
-    },
-    "label": "About six weeks",
-    "gate": "Restricted scope verification and assessment",
-    "note": "Google lists six weeks for restricted-scope verification. The estimate includes setup allowance and assumes a complete submission. Assessor scheduling and remediation can extend it."
+    "days": null,
+    "label": "About six weeks for restricted-scope verification",
+    "gate": "Broad Drive scopes require review. Server-side handling of restricted data also requires a security assessment.",
+    "note": "Google estimates six weeks for restricted-scope verification and does not guarantee it. The 42-day phase shows that estimate only. Assessment scheduling and remediation can affect the total. Apps using drive.file can use basic brand verification instead."
   },
   "cost": {
     "level": "free",
@@ -42,8 +39,8 @@
       }
     },
     {
-      "label": "Restricted scope verification and assessment",
-      "kind": "audit",
+      "label": "Restricted-scope verification estimate",
+      "kind": "review",
       "days": {
         "min": 42,
         "max": 42
@@ -163,7 +160,9 @@
           "audience",
           "tokens"
         ]
-      }
+      },
+      "whatToDo": "Publish the External app and submit it for verification before expanding beyond Testing.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Restricted-use eligibility",
@@ -173,7 +172,9 @@
         "sourceIds": [
           "drive"
         ]
-      }
+      },
+      "whatToDo": "Use drive.file with Google Picker if users can choose the files to share.",
+      "whatToDoFrom": "/shortcuts/0"
     }
   ],
   "nuances": [
@@ -272,7 +273,7 @@
       "id": "drive",
       "title": "Drive scope classifications and permitted uses",
       "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -286,7 +287,7 @@
       "id": "timing",
       "title": "Google OAuth verification FAQ",
       "url": "https://support.google.com/cloud/answer/13463817?hl=en",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -300,7 +301,7 @@
       "id": "assessment",
       "title": "Google Cloud security assessment",
       "url": "https://support.google.com/cloud/answer/13465431?hl=en",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "policy"
     },
     {
@@ -324,7 +325,7 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "gpt-6.2-sol",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   }
 }

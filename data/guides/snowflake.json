@@ -33,10 +33,7 @@
     {
       "label": "Configure and test OAuth",
       "kind": "setup",
-      "days": {
-        "min": 0,
-        "max": 1
-      }
+      "days": { "min": 0, "max": 1 }
     }
   ],
   "steps": [
@@ -132,7 +129,9 @@
         "sourceIds": [
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Create a separate security integration and keep the credentials separate for each customer’s Snowflake account.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Role restricted by policy",
@@ -143,7 +142,9 @@
           "custom",
           "sql"
         ]
-      }
+      },
+      "whatToDo": "Use a granted role that the security integration permits.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

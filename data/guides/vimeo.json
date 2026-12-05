@@ -251,7 +251,9 @@
           "upload",
           "uploadtime"
         ]
-      }
+      },
+      "whatToDo": "Request Vimeo app approval for video uploads before relying on the upload scope.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "External authorization may need support",
@@ -263,7 +265,9 @@
           "report"
         ],
         "note": "Vimeo's public setup page and a third-party implementation report do not establish when additional approval is needed."
-      }
+      },
+      "whatToDo": "Test authorization with a second Vimeo account before rolling out external installs.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

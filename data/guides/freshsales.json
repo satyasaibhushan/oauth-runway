@@ -41,10 +41,7 @@
     {
       "label": "Marketplace review and publication (estimate)",
       "kind": "review",
-      "days": {
-        "min": 3,
-        "max": 30
-      }
+      "days": { "min": 3, "max": 30 }
     }
   ],
   "steps": [
@@ -130,7 +127,9 @@
           "external"
         ],
         "note": "The public OAuth flow gives publication steps without describing enforcement for unlisted clients."
-      }
+      },
+      "whatToDo": "Follow the documented External app submission path if you need to connect a second organization.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Some operations require API keys",
@@ -140,7 +139,9 @@
         "sourceIds": [
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Use an API key for sales account team membership changes in Composio.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

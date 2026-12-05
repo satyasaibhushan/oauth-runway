@@ -140,7 +140,9 @@
         "sourceIds": [
           "program"
         ]
-      }
+      },
+      "whatToDo": "Have an authorized customer create custom credentials in their tenant if that grant covers the Harvest operations you need.",
+      "whatToDoFrom": "/shortcuts/0"
     }
   ],
   "nuances": [

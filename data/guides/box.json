@@ -127,7 +127,9 @@
         "sourceIds": [
           "enable"
         ]
-      }
+      },
+      "whatToDo": "Send the client ID to the customer’s Box enterprise admin so they can enable the OAuth app.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

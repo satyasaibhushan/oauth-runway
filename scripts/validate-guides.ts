@@ -1,11 +1,13 @@
 /* Validates guide files against the schema and cross-field rules.
- * Usage: npx tsx scripts/validate-guides.ts [files...] (default: data/guides/*.json) */
+ * Usage: npx tsx scripts/validate-guides.ts [files...] (default: library and generated guides) */
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { validateGuide } from "../src/lib/generate/validate";
 
 const args = process.argv.slice(2);
-const files = args.length ? args : readdirSync("data/guides").filter((file) => file.endsWith(".json")).map((file) => join("data/guides", file));
+const files = args.length ? args : ["data/guides", "data/generated"].flatMap((directory) =>
+  readdirSync(directory).filter((file) => file.endsWith(".json")).map((file) => join(directory, file)),
+);
 let failed = 0;
 
 for (const file of files) {

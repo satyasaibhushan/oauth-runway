@@ -138,7 +138,9 @@
           "composio"
         ],
         "note": "Brevo explicitly requires PKCE without a secret. The Composio toolkit lists custom OAuth but does not establish support for this exact flow."
-      }
+      },
+      "whatToDo": "Implement authorization code with PKCE and exchange the code with the verifier.",
+      "whatToDoFrom": "/steps/1"
     },
     {
       "title": "Definition mismatch stops submission",
@@ -148,7 +150,9 @@
         "sourceIds": [
           "public"
         ]
-      }
+      },
+      "whatToDo": "Upload the intended app configuration and verify that the server copy matches before submitting.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

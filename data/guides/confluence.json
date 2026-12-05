@@ -80,9 +80,27 @@
     { "label": "Privacy policy and no basic authentication", "when": "Publicly listed approved apps", "evidence": { "status": "sourced", "sourceIds": ["atl-guidelines"] } }
   ],
   "blockers": [
-    { "title": "Private by default", "detail": "Until sharing is enabled, only the developer can install and use the integration.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } },
-    { "title": "Scope mismatch breaks consent", "detail": "Each scope requested at authorization, except offline_access, must also be added on the Permissions tab or the connection fails with a generic error.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } },
-    { "title": "Rotating refresh tokens expire after 90 days idle", "detail": "Each refresh disables the old refresh token. An unused refresh token expires after 90 days of inactivity and the user must authorize again.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } }
+    {
+      "title": "Private by default",
+      "detail": "Until sharing is enabled, only the developer can install and use the integration.",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] },
+      "whatToDo": "Turn on Enable sharing in Distribution and fill in the requested vendor and privacy details.",
+      "whatToDoFrom": "/steps/3"
+    },
+    {
+      "title": "Scope mismatch breaks consent",
+      "detail": "Each scope requested at authorization, except offline_access, must also be added on the Permissions tab or the connection fails with a generic error.",
+      "evidence": { "status": "sourced", "sourceIds": ["composio"] },
+      "whatToDo": "Add every requested Confluence scope on the Permissions tab. Include offline_access in your request when you need refresh.",
+      "whatToDoFrom": "/steps/1"
+    },
+    {
+      "title": "Rotating refresh tokens expire after 90 days idle",
+      "detail": "Each refresh disables the old refresh token. An unused refresh token expires after 90 days of inactivity and the user must authorize again.",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] },
+      "whatToDo": "Save each replacement refresh token. Send the user through authorization again after 90 days of inactivity.",
+      "whatToDoFrom": "/blockers/2"
+    }
   ],
   "nuances": [
     { "title": "One token, many sites", "detail": "Account-level grants can cover several Atlassian sites. Call accessible-resources after each grant and again later, because a grant can change over time.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } },

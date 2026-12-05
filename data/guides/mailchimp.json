@@ -64,8 +64,20 @@
     { "label": "OAuth implementation", "when": "Listing in the Mailchimp Marketplace", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-concept"] } }
   ],
   "blockers": [
-    { "title": "Plan-gated features", "detail": "A 403 can mean the user's pricing plan does not include a feature. Free accounts are limited to one audience according to Composio.", "evidence": { "status": "sourced", "sourceIds": ["mc-errors", "composio"] } },
-    { "title": "10 concurrent requests per user", "detail": "The Marketing API allows 10 simultaneously processing requests per user, counted per user rather than per client.", "evidence": { "status": "sourced", "sourceIds": ["mc-errors"] } }
+    {
+      "title": "Plan-gated features",
+      "detail": "A 403 can mean the user's pricing plan does not include a feature. Free accounts are limited to one audience according to Composio.",
+      "evidence": { "status": "sourced", "sourceIds": ["mc-errors", "composio"] },
+      "whatToDo": "Check whether the customer’s Mailchimp plan includes the feature before treating a 403 as an OAuth failure.",
+      "whatToDoFrom": "/blockers/0"
+    },
+    {
+      "title": "10 concurrent requests per user",
+      "detail": "The Marketing API allows 10 simultaneously processing requests per user, counted per user rather than per client.",
+      "evidence": { "status": "sourced", "sourceIds": ["mc-errors"] },
+      "whatToDo": "Limit in-flight Marketing API calls to ten per user.",
+      "whatToDoFrom": "/steps/3"
+    }
   ],
   "nuances": [
     { "title": "Tokens never expire", "detail": "There is no refresh token. Tokens stop working only when the user revokes access or leaves the account.", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-concept"] } },

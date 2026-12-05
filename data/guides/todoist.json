@@ -63,8 +63,20 @@
     { "label": "Registered redirect URL", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } }
   ],
   "blockers": [
-    { "title": "Refresh token reuse revokes everything", "detail": "Reusing a consumed refresh token outside the 60-second grace window revokes all of the user's tokens for the app, so concurrent refreshes must be serialized.", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } },
-    { "title": "Maximum token limit per app", "detail": "An app that exceeds the maximum token limit gets an Invalid Application Status error. The limit is not stated.", "evidence": { "status": "uncertain", "sourceIds": ["td-auth"], "note": "The docs name the error but not the number." } }
+    {
+      "title": "Refresh token reuse revokes everything",
+      "detail": "Reusing a consumed refresh token outside the 60-second grace window revokes all of the user's tokens for the app, so concurrent refreshes must be serialized.",
+      "evidence": { "status": "sourced", "sourceIds": ["td-auth"] },
+      "whatToDo": "Serialize refreshes for a user and save each replacement token before the next refresh.",
+      "whatToDoFrom": "/steps/2"
+    },
+    {
+      "title": "Maximum token limit per app",
+      "detail": "An app that exceeds the maximum token limit gets an Invalid Application Status error. The limit is not stated.",
+      "evidence": { "status": "uncertain", "sourceIds": ["td-auth"], "note": "The docs name the error but not the number." },
+      "whatToDo": null,
+      "whatToDoFrom": null
+    }
   ],
   "nuances": [
     { "title": "Legacy apps have non-expiring tokens", "detail": "Apps created before refresh tokens get 10-year tokens. Opting in to refresh tokens in the console cannot be undone.", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } },

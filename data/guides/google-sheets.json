@@ -8,7 +8,7 @@
     "slug": "GOOGLESHEETS",
     "managedOAuth": true
   },
-  "summary": "A Sheets test client takes about 10 to 25 minutes, and a broad-scope public launch takes up to about two weeks after submission. External apps using broad Sheets scopes must pass Google sensitive scope verification.",
+  "summary": "Allow 10 to 25 minutes to set up a Sheets test client with an existing project and callback. Google estimates 10 business days for reviewing broad Sheets scopes, while per-file access can use basic brand verification.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -23,9 +23,9 @@
       "min": 0,
       "max": 14
     },
-    "label": "Up to about 2 weeks for OAuth verification",
+    "label": "Google estimates 10 business days for sensitive scopes",
     "gate": "External apps using broad Sheets scopes must pass Google sensitive scope verification.",
-    "note": "Google lists 10 business days for sensitive scope verification and can include brand verification in the same request. The calendar ceiling is inferred for a complete submission and excludes resubmissions."
+    "note": "Google estimates 10 business days for sensitive scopes and can review branding in the same request. The calendar-day range is a planning estimate for a complete submission. Allow more time if Google requests changes."
   },
   "cost": {
     "level": "free",
@@ -137,7 +137,9 @@
         "sourceIds": [
           "timing"
         ]
-      }
+      },
+      "whatToDo": "Publish the External app and submit the sensitive scopes for OAuth verification.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Testing refresh tokens last seven days",
@@ -147,7 +149,9 @@
         "sourceIds": [
           "tokens"
         ]
-      }
+      },
+      "whatToDo": "Enable production and verify requested scopes before relying on refresh tokens for background access.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [
@@ -253,21 +257,21 @@
       "id": "sheets",
       "title": "Choose Google Sheets API scopes",
       "url": "https://developers.google.com/workspace/sheets/api/scopes",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "timing",
       "title": "Google OAuth verification FAQ",
       "url": "https://support.google.com/cloud/answer/13463817?hl=en",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "verification",
       "title": "Google sensitive scope verification",
       "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "policy"
     },
     {
@@ -296,7 +300,7 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "gpt-6.2-sol",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   }
 }

@@ -9,24 +9,21 @@
     "slug": "SLACK",
     "managedOAuth": true
   },
-  "summary": "A Slack app installs in your own workspace in about 20 minutes, and other workspaces can install it the same day once you activate public distribution, with no review. Slack positions that unlisted path for pilots and points commercial apps to the Marketplace: unlisted apps get conversations.history and conversations.replies cut to 1 request per minute, and lifting that needs Marketplace approval (10 active workspaces, then up to 10 weeks of review). Apps each customer builds internally are exempt.",
-  "difficulty": "self-serve",
+  "summary": "Allow 10 to 30 minutes for a test install in your own Slack workspace. Commercial distribution to multiple customers requires separate authorization from Slack or Salesforce, usually through Marketplace, and has no published end-to-end timeline.",
+  "difficulty": "reviewed",
   "devReady": {
     "minutes": {
       "min": 10,
       "max": 30
     },
-    "label": "About 20 minutes",
-    "note": "Create the app from a manifest or from scratch, add bot scopes and an HTTPS redirect URL, then install it into a workspace you belong to. Until distribution is activated, only the workspace that owns the app can install it."
+    "label": "Internal test install",
+    "note": "Estimate for app registration, scope configuration and a one-click test install in the associated workspace with an existing Slack account. Build and test a separate OAuth install flow before distributing to other workspaces."
   },
   "production": {
-    "days": {
-      "min": 0,
-      "max": 1
-    },
-    "label": "Same day for pilots (unlisted)",
-    "gate": "Activate public distribution: a self-serve checklist with no human review",
-    "note": "Slack review only happens if you choose to list in the Slack Marketplace: up to 10 business days for the preliminary review plus up to 10 weeks for the functional review, and you can only submit after 10 active workspaces have installed the app."
+    "days": null,
+    "label": "No published commercial launch timeline",
+    "gate": "Separate commercial authorization, usually through Slack Marketplace",
+    "note": "Plan to test on at least 10 active non-sandbox workspaces before submission and keep 10 installed throughout review. Preliminary feedback can take up to 10 business days, then functional feedback up to 10 weeks for new apps. Recruiting workspaces, fixes and resubmissions can add time. An eligible unlisted pilot or an internal install can start the same day."
   },
   "cost": {
     "level": "free",
@@ -34,15 +31,60 @@
   },
   "phases": [
     {
-      "label": "Create app, scopes, OAuth flow, distribution checklist",
+      "label": "Set up the client and test in your workspace",
       "kind": "setup",
       "days": {
         "min": 0,
         "max": 1
       }
+    },
+    {
+      "label": "Marketplace preliminary feedback after active installs (up to 10 business days)",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 14
+      }
+    },
+    {
+      "label": "Marketplace functional feedback (up to 10 weeks)",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 70
+      }
     }
   ],
   "steps": [
+    {
+      "id": "observed-create-dialog",
+      "title": "Slack showed the create-app dialog before sign-in",
+      "detail": "The browser opened api.slack.com/apps?new_app=1. The Create an app dialog offered From a manifest and From scratch, and the page required sign-in before app creation.",
+      "actor": "human",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [
+          "slack-create"
+        ],
+        "note": "The browser opened api.slack.com/apps and stopped at the sign-in notice below the Create an app dialog. The dialog offered From a manifest and From scratch."
+      }
+    },
+    {
+      "id": "choose-distribution",
+      "title": "Choose your distribution route",
+      "detail": "Use the associated workspace for an internal install or enable unlisted distribution for an eligible pilot. For commercial distribution to multiple customers, including freemium or an app connected to a paid service, plan for Marketplace approval and its agreement, or a separate authorizing partner agreement with Slack or Salesforce.",
+      "actor": "both",
+      "agentCan": "Identify which distribution route fits the proposed audience and pricing.",
+      "humanMust": "Confirm the route and obtain commercial authorization when required.",
+      "url": "https://slack.com/terms-of-service/api",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms",
+          "slack-distribution"
+        ]
+      }
+    },
     {
       "id": "create-app",
       "title": "Sign in and create the app",
@@ -52,11 +94,11 @@
       "duration": "2 minutes",
       "url": "https://api.slack.com/apps",
       "evidence": {
-        "status": "tested",
+        "status": "sourced",
         "sourceIds": [
+          "slack-create",
           "slack-composio"
-        ],
-        "note": "The sandbox run saw the Create an app dialog (From a manifest / From scratch) and the notice that you must sign in to create an application; it stopped there."
+        ]
       }
     },
     {
@@ -105,9 +147,9 @@
     },
     {
       "id": "distribute",
-      "title": "Activate public distribution",
+      "title": "Activate unlisted distribution for an eligible pilot",
       "actor": "both",
-      "detail": "Under Manage Distribution, complete the checklist (an OAuth install flow, onboarding, SSL on redirect and request URLs, least-privilege scopes) and activate. Any workspace can then install through your install link. The app is unlisted: it does not appear in the Marketplace and installers see a not-in-Marketplace notice.",
+      "detail": "Under Manage Distribution, complete the OAuth install flow, onboarding, SSL and scope checklist. Activate distribution and share the install link with eligible pilot workspaces. The app stays unlisted and installers see a notice that it is outside Marketplace.",
       "agentCan": "Walk the checklist, confirm every URL is HTTPS and remove scopes the code does not call.",
       "humanMust": "Click Activate Public Distribution and confirm.",
       "duration": "15 minutes",
@@ -115,7 +157,7 @@
         "status": "sourced",
         "sourceIds": [
           "slack-distribution",
-          "slack-composio"
+          "slack-api-terms"
         ]
       }
     },
@@ -123,7 +165,7 @@
       "id": "rate-limit-plan",
       "title": "Design around the unlisted-app rate limits",
       "actor": "agent",
-      "detail": "For apps created on or after May 29, 2025 and distributed outside the Marketplace, conversations.history and conversations.replies are limited to 1 request per minute with a maximum of 15 objects per call. Prefer Events API subscriptions to polling history.",
+      "detail": "For commercial apps outside Marketplace, Slack limits conversations.history and conversations.replies to one request per minute and 15 objects per request for new apps and new installations of existing apps. Prefer Events API subscriptions to polling history.",
       "agentCan": "Replace history polling with event subscriptions and add backoff on HTTP 429 with Retry-After.",
       "evidence": {
         "status": "sourced",
@@ -134,18 +176,20 @@
     },
     {
       "id": "marketplace",
-      "title": "Optional: submit to the Slack Marketplace",
+      "title": "Submit to Marketplace for commercial authorization",
       "actor": "both",
-      "detail": "Once the app has 10 or more active workspaces (used in the past 28 days, not sandboxes), you can submit for listing. Slack needs a public privacy policy, a support page with responses within 2 business days, and justification for each scope it can test. Preliminary review takes up to 10 business days; functional review up to 10 weeks for new apps and 6 weeks for resubmissions.",
+      "detail": "Install and test the finished app in at least 10 active workspaces before submitting and keep at least 10 installed throughout review. Slack counts workspaces used in the last 28 days and excludes sandboxes. Prepare a public privacy policy, support page and scope justifications. Address preliminary feedback before functional review.",
       "agentCan": "Draft the listing copy, scope justifications, privacy policy and test instructions.",
       "humanMust": "Reach 10 active workspaces, submit, and handle reviewer feedback.",
-      "duration": "Up to 12 weeks",
+      "duration": "Up to 10 business days for preliminary feedback and 10 weeks for new functional feedback",
       "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
+          "slack-api-terms",
           "slack-review-guide",
-          "slack-guidelines"
+          "slack-guidelines",
+          "slack-install-threshold"
         ]
       }
     }
@@ -172,12 +216,12 @@
       }
     },
     {
-      "label": "Public privacy policy",
-      "when": "Marketplace listing",
+      "label": "Public privacy policy and user agreement",
+      "when": "Any use outside your organization",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "slack-guidelines"
+          "slack-api-terms"
         ]
       }
     },
@@ -192,13 +236,14 @@
       }
     },
     {
-      "label": "10 active workspaces before submitting",
-      "when": "Marketplace listing",
+      "label": "Install and test on 10 active workspaces and maintain 10 installs during review",
+      "when": "Marketplace submission, except eligible Discovery API partners",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "slack-review-guide",
-          "slack-guidelines"
+          "slack-guidelines",
+          "slack-install-threshold"
         ]
       }
     },
@@ -209,6 +254,16 @@
         "status": "sourced",
         "sourceIds": [
           "slack-review-guide"
+        ]
+      }
+    },
+    {
+      "label": "Separate commercial authorization from Slack or Salesforce",
+      "when": "Commercial distribution to multiple customers, including paid services and freemium apps",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms"
         ]
       }
     }
@@ -222,18 +277,22 @@
         "sourceIds": [
           "slack-ratelimit-changelog"
         ]
-      }
+      },
+      "whatToDo": "Use Events API subscriptions where they cover the workflow. Design history backfills around the documented request and page limits.",
+      "whatToDoFrom": "/steps/7"
     },
     {
       "title": "Lifting the throttle needs Marketplace approval",
-      "detail": "The only documented way back to Tier 3 limits for a commercial app is Marketplace approval, which needs 10 active workspaces first and then up to 10 weeks of review.",
+      "detail": "Marketplace approval restores Tier 3 history and reply limits for commercial apps. Slack normally requires testing on 10 active workspaces before submission and can take up to 10 weeks to provide functional feedback after preliminary review.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "slack-ratelimit-changelog",
-          "slack-review-guide"
+          "slack-review-guide",
+          "slack-ratelimit-changelog"
         ]
-      }
+      },
+      "whatToDo": "Test the app in qualifying workspaces and submit it to Marketplace to restore Tier 3 limits for commercial use.",
+      "whatToDoFrom": "/steps/8"
     },
     {
       "title": "Workspace admins can require approval",
@@ -244,7 +303,9 @@
           "slack-approvals",
           "slack-composio"
         ]
-      }
+      },
+      "whatToDo": "Ask a customer workspace admin to approve the app before users install it if their policy requires approval.",
+      "whatToDoFrom": "/blockers/2"
     },
     {
       "title": "Adding scopes means reinstall, and re-review if listed",
@@ -257,7 +318,21 @@
           "slack-review-guide"
         ],
         "note": "Reinstall follows from scopes being granted at install time; resubmission rules are sourced from the guidelines and review guide."
-      }
+      },
+      "whatToDo": "Have each workspace reinstall to grant new scopes. Resubmit substantial changes if the app is listed.",
+      "whatToDoFrom": "/blockers/3"
+    },
+    {
+      "title": "An unlisted install link does not authorize commercial distribution",
+      "detail": "Slack requires a separate agreement for a commercial multi-customer app, including customer-built templates that connect to a shared paid product. Most apps obtain authorization through Marketplace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms"
+        ]
+      },
+      "whatToDo": "Obtain commercial authorization through Marketplace or a separate authorizing agreement before selling to multiple customers.",
+      "whatToDoFrom": "/steps/1"
     }
   ],
   "nuances": [
@@ -315,6 +390,26 @@
         ],
         "note": "Official changelog and third-party reports conflict; no current official page confirming the March 3, 2026 date was found."
       }
+    },
+    {
+      "title": "Commercial distribution includes freemium and paid services",
+      "detail": "Slack applies the same commercial terms to off-the-shelf apps, custom apps and templates. A paid product linked through a free Slack app still counts. A separate authorizing partner agreement is an alternative to Marketplace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms"
+        ]
+      }
+    },
+    {
+      "title": "Low usage can delay a Marketplace resubmission",
+      "detail": "Slack’s November 2026 changelog says it rejects low-usage submissions with fewer than 10 active workspaces and fewer than 20 monthly active users. Such apps cannot resubmit for 30 days.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-low-usage"
+        ]
+      }
     }
   ],
   "shortcuts": [
@@ -329,23 +424,24 @@
       }
     },
     {
-      "title": "Let each customer build an internal app",
-      "detail": "Internal customer-built apps keep higher rate limits and need no distribution. This suits a few large customers willing to create the app from your manifest.",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "slack-ratelimit-changelog"
-        ],
-        "note": "Follows from the internal-app exemption; the operational burden on customers is an inference."
-      }
-    },
-    {
-      "title": "Ship unlisted first, list later",
-      "detail": "Distribute unlisted to reach the 10 active workspaces the Marketplace requires, then submit. Slack's docs describe unlisted distribution as suited to pilots with early customers.",
+      "title": "Install an internal app in its own workspace",
+      "detail": "Use a one-click install in the app’s associated workspace for internal development or use. For work solely for a single third party, the exception applies only if the app and all connected products or services were made solely for that party.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "slack-distribution",
+          "slack-api-terms"
+        ]
+      }
+    },
+    {
+      "title": "Test with an eligible unlisted pilot",
+      "detail": "Enable unlisted distribution for an eligible pilot and test in active workspaces while preparing for Marketplace. Get separate authorization before commercial distribution.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-distribution",
+          "slack-api-terms",
           "slack-review-guide"
         ]
       }
@@ -404,7 +500,7 @@
     "humanMust": [
       "Sign in to Slack and own the app's workspace",
       "Approve the first install and activate public distribution",
-      "Get the app into 10 active workspaces before any Marketplace submission",
+      "Install and test in the active workspaces required for Marketplace submission",
       "Submit to the Marketplace and answer reviewers",
       "Ask customer admins to approve the app where approval is required"
     ]
@@ -438,15 +534,15 @@
     {
       "id": "slack-distribution",
       "title": "Distributing your app",
-      "url": "https://docs.slack.dev/distribution",
-      "retrieved": "2026-12-05",
+      "url": "https://docs.slack.dev/app-management/distribution/",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "slack-ratelimit-changelog",
       "title": "Rate limit changes for non-Marketplace apps (May 29, 2025)",
       "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -459,15 +555,15 @@
     {
       "id": "slack-review-guide",
       "title": "Slack Marketplace review guide",
-      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
-      "retrieved": "2026-12-05",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "slack-guidelines",
       "title": "Slack Marketplace app guidelines and requirements",
-      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements",
-      "retrieved": "2026-12-05",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+      "retrieved": "2026-12-06",
       "kind": "policy"
     },
     {
@@ -518,17 +614,45 @@
       "url": "https://dev.to/helen_mireille_47b02db70c/slack-just-throttled-your-openclaw-agent-you-probably-havent-noticed-yet-d4",
       "retrieved": "2026-12-05",
       "kind": "blog"
+    },
+    {
+      "id": "slack-api-terms",
+      "title": "Slack API Terms of Service",
+      "url": "https://slack.com/terms-of-service/api",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
+    },
+    {
+      "id": "slack-create",
+      "title": "Create an app in app settings",
+      "url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-install-threshold",
+      "title": "Updated Slack Marketplace installation requirement",
+      "url": "https://docs.slack.dev/changelog/2026/09/01/slack-marketplace-install-requirement/",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-low-usage",
+      "title": "Updated low-usage submission criteria for Slack Marketplace apps",
+      "url": "https://docs.slack.dev/changelog/2026/11/02/slack-marketplace-submission-criteria/",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
     "Are existing installations of unlisted apps throttled today? The official changelog says no; third-party reports quote a March 3, 2026 start date; the current conversations.history page shows only Tier 3.",
-    "Real-world Marketplace review times in 2025 to 2026: no developer reports found, only Slack's own maximums (10 business days plus up to 10 weeks).",
-    "Does Slack count a workspace that installed an unlisted app but has not used it in 28 days toward the 10 active workspaces? The definition says active means used in the past 28 days."
+    "How long will the full Marketplace route take, including eligible pilot recruitment and fixes? Slack publishes feedback windows for the two review stages.",
+    "Can an app with fewer than 10 active workspaces but at least 20 monthly active users submit? The review guide calls for 10 active workspaces. The low-usage changelog uses both thresholds together."
   ],
   "meta": {
     "generatedBy": "hand-reviewed",
     "model": "claude-opus-5-5",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": true
   }
 }

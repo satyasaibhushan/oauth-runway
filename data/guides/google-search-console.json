@@ -150,7 +150,9 @@
           "audience",
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Publish the app before broadening the audience. Submit it for verification if required.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

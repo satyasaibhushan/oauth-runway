@@ -130,7 +130,9 @@
         "sourceIds": [
           "onboard"
         ]
-      }
+      },
+      "whatToDo": "Send Brex a recording of the completed demo to obtain production credentials. Switch to the production issuer and API hosts when they arrive.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "The SendSafely staging handoff expires in seven days",
@@ -140,7 +142,9 @@
         "sourceIds": [
           "onboard"
         ]
-      }
+      },
+      "whatToDo": "Collect the staging credentials from SendSafely before the handoff expires and store them securely.",
+      "whatToDoFrom": "/steps/1"
     }
   ],
   "nuances": [

@@ -138,7 +138,9 @@
         "sourceIds": [
           "timing"
         ]
-      }
+      },
+      "whatToDo": "Submit the External app and its sensitive scopes for OAuth verification.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Testing refresh tokens last seven days",
@@ -148,7 +150,9 @@
         "sourceIds": [
           "tokens"
         ]
-      }
+      },
+      "whatToDo": "Enable production and verify requested scopes before relying on refresh tokens for background jobs.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "New unaudited projects upload only private videos",
@@ -158,7 +162,9 @@
         "sourceIds": [
           "uploads"
         ]
-      }
+      },
+      "whatToDo": "Request the separate YouTube project audit before relying on public uploads through videos.insert.",
+      "whatToDoFrom": "/nuances/0"
     }
   ],
   "nuances": [

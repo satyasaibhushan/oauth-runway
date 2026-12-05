@@ -211,7 +211,9 @@
           "oauth",
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Select a WordPress.com or connected Jetpack site the authorizing user can access and check their site role.",
+      "whatToDoFrom": "/steps/1"
     }
   ],
   "nuances": [

@@ -206,7 +206,9 @@
           "zd-oauth",
           "zd-global"
         ]
-      }
+      },
+      "whatToDo": "Ask Zendesk to convert the OAuth client to a global client before connecting customers.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Customer credentials are banned",
@@ -216,7 +218,9 @@
         "sourceIds": [
           "zd-sec"
         ]
-      }
+      },
+      "whatToDo": "Use a Zendesk-issued global OAuth client for your third-party integration.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Scopes can be locked by Zendesk",
@@ -226,7 +230,9 @@
         "sourceIds": [
           "zd-global"
         ]
-      }
+      },
+      "whatToDo": "Request only the client’s allowed scopes. Contact Zendesk Support if you need to change them.",
+      "whatToDoFrom": "/blockers/2"
     },
     {
       "title": "Client admin page disappears",
@@ -236,7 +242,9 @@
         "sourceIds": [
           "zd-global"
         ]
-      }
+      },
+      "whatToDo": null,
+      "whatToDoFrom": null
     }
   ],
   "nuances": [

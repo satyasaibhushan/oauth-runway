@@ -137,7 +137,9 @@
         "sourceIds": [
           "types"
         ]
-      }
+      },
+      "whatToDo": "Use a draft test store where your developer email belongs to the owner or a user with Install Applications permission.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "An unlisted link still requires review",
@@ -147,7 +149,9 @@
         "sourceIds": [
           "types"
         ]
-      }
+      },
+      "whatToDo": "Submit the app for Marketplace review and pay the review fee before distributing its unlisted link.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

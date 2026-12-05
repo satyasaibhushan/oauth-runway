@@ -128,7 +128,9 @@
         "sourceIds": [
           "access"
         ]
-      }
+      },
+      "whatToDo": "Use OAuth to connect customer sites through your extension.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "A changed permission needs new consent",
@@ -138,7 +140,9 @@
         "sourceIds": [
           "faq"
         ]
-      }
+      },
+      "whatToDo": "Have the merchant reauthorize if the app needs a different permission set.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

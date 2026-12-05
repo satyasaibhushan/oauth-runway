@@ -130,7 +130,9 @@
         "sourceIds": [
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Ask a tenant administrator with access to Register API Client to register the client.",
+      "whatToDoFrom": "/steps/1"
     },
     {
       "title": "The customer must grant domain access",
@@ -140,7 +142,9 @@
         "sourceIds": [
           "wql"
         ]
-      }
+      },
+      "whatToDo": "Grant the caller Workday Query Language domain access and enable the System functional area before testing WQL.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

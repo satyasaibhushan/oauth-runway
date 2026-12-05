@@ -78,8 +78,20 @@
     { "label": "Business evaluation by PayPal", "when": "Acting on behalf of other merchants", "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] } }
   ],
   "blockers": [
-    { "title": "Every scope needs approval", "detail": "PayPal must review and approve the app before live, and all Log in with PayPal scopes require approval.", "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] } },
-    { "title": "Merchant actions need partner approval", "detail": "Going live as a platform or marketplace happens only after PayPal approves the platform.", "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] } }
+    {
+      "title": "Every scope needs approval",
+      "detail": "PayPal must review and approve the app before live, and all Log in with PayPal scopes require approval.",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] },
+      "whatToDo": "Submit the live Log in with PayPal app and justify the attributes you need before requesting customer consent.",
+      "whatToDoFrom": "/steps/3"
+    },
+    {
+      "title": "Merchant actions need partner approval",
+      "detail": "Going live as a platform or marketplace happens only after PayPal approves the platform.",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] },
+      "whatToDo": "Apply for PayPal platform approval if the app acts for other merchants.",
+      "whatToDoFrom": "/steps/4"
+    }
   ],
   "nuances": [
     { "title": "Two different OAuth uses", "detail": "Client credentials (your own account) return an access token with no refresh token; Log in with PayPal is the user-consent flow with refresh tokens.", "evidence": { "status": "sourced", "sourceIds": ["pp-rest", "pp-lipp"] } },

@@ -211,7 +211,9 @@
           "pricing",
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Add usage credits to the developer account to resume requests to paid endpoints.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Enterprise threshold",
@@ -221,7 +223,9 @@
         "sourceIds": [
           "pricing"
         ]
-      }
+      },
+      "whatToDo": "Use Enterprise if your integration needs more than three million post reads in a monthly billing cycle.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

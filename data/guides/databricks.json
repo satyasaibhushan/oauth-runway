@@ -33,10 +33,7 @@
     {
       "label": "Set up OAuth",
       "kind": "setup",
-      "days": {
-        "min": 0,
-        "max": 1
-      }
+      "days": { "min": 0, "max": 1 }
     },
     {
       "label": "Customer account enablement",
@@ -247,7 +244,9 @@
           "enable",
           "custom"
         ]
-      }
+      },
+      "whatToDo": "Have each customer account admin register the app and keep its OAuth credentials separate by account.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

@@ -193,7 +193,9 @@
         "sourceIds": [
           "vc-int"
         ]
-      }
+      },
+      "whatToDo": "Complete the Create Integration form and wait for approval before sharing the install link.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Sign in with Vercel API permissions are private beta",
@@ -203,7 +205,9 @@
         "sourceIds": [
           "vc-scopes"
         ]
-      }
+      },
+      "whatToDo": "Create a connectable account integration in the Integrations Console if you need to act on users’ Vercel resources.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "Short tokens",
@@ -213,7 +217,9 @@
         "sourceIds": [
           "vc-sign"
         ]
-      }
+      },
+      "whatToDo": "Refresh access before expiry and save the replacement refresh token after each use.",
+      "whatToDoFrom": "/blockers/2"
     },
     {
       "title": "Long-lived integration tokens are deprecated",
@@ -223,7 +229,9 @@
         "sourceIds": [
           "vc-int"
         ]
-      }
+      },
+      "whatToDo": "Request a short-lived token per installation and avoid storing installation access tokens.",
+      "whatToDoFrom": "/blockers/3"
     }
   ],
   "nuances": [

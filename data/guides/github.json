@@ -9,24 +9,24 @@
     "slug": "GITHUB",
     "managedOAuth": true
   },
-  "summary": "A GitHub OAuth App works for any GitHub user about 10 minutes after you register it, with no review, so both clocks are effectively zero. The only gate is per organization: new orgs have OAuth app access restrictions on by default, so an org owner must approve your app before it can reach that org's private resources.",
+  "summary": "Allow 5 to 15 minutes to register a GitHub OAuth App with a ready callback, plus implementation and a test call for a new integration. Personal authorization requires no provider review, and access to a restricted organization’s resources requires approval from its owner.",
   "difficulty": "instant",
   "devReady": {
     "minutes": {
       "min": 5,
       "max": 15
     },
-    "label": "About 10 minutes",
-    "note": "Register an OAuth App (name, homepage, up to 10 callback URLs), copy the client ID and generate a secret. Any signed-in GitHub user can authorize it right away."
+    "label": "5 to 15 minutes for credentials",
+    "note": "Hands-on estimate to register an OAuth App and create a secret with a callback URL ready. A new integration also needs the authorization, token exchange and refresh flow, plus a successful test API call."
   },
   "production": {
     "days": {
       "min": 0,
       "max": 0
     },
-    "label": "Immediately",
-    "gate": "Any GitHub user can authorize the app, and an owner must approve access to organizations that restrict OAuth apps.",
-    "note": "There is no app review for OAuth Apps or public GitHub Apps. Marketplace listing is optional and only matters if you want to sell through GitHub."
+    "label": "Immediate for personal authorization",
+    "gate": "No GitHub review for personal authorization. A restricted organization needs owner approval.",
+    "note": "The zero-day wait applies to personal authorization after the app and callback are working. Restricted organizations set their own approval timeline. A Marketplace listing is a separate process."
   },
   "cost": {
     "level": "free",
@@ -34,11 +34,11 @@
   },
   "phases": [
     {
-      "label": "Register app and wire the callback",
+      "label": "Register the app and test the callback",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 0
+        "max": 1
       }
     }
   ],
@@ -60,6 +60,20 @@
       }
     },
     {
+      "id": "observed-github-sign-in",
+      "title": "GitHub redirected to account sign-in",
+      "detail": "The browser requested github.com/settings/applications/new. GitHub redirected to github.com/login with the new-app form as the return target.",
+      "actor": "human",
+      "url": "https://github.com/settings/applications/new",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [
+          "gh-creating"
+        ],
+        "note": "The browser requested github.com/settings/applications/new. GitHub redirected to github.com/login with the new-app form as the return target."
+      }
+    },
+    {
       "id": "sign-in",
       "title": "Sign in with the owning account",
       "actor": "human",
@@ -68,11 +82,10 @@
       "duration": "1 minute",
       "url": "https://github.com/settings/developers",
       "evidence": {
-        "status": "tested",
+        "status": "sourced",
         "sourceIds": [
-          "gh-composio"
-        ],
-        "note": "The sandbox run opened github.com/settings/applications/new and was redirected to github.com/login; it stopped there."
+          "gh-creating"
+        ]
       }
     },
     {
@@ -113,7 +126,7 @@
       "actor": "agent",
       "detail": "Redirect to /login/oauth/authorize with state and an S256 code_challenge, then exchange the code (valid 10 minutes) for a token. New apps get expiring tokens by default: 8-hour access tokens with 6-month refresh tokens, so build the refresh path now.",
       "agentCan": "Write the authorize, callback and refresh handlers and test with a real account.",
-      "duration": "30 minutes",
+      "duration": "About 30 minutes with an existing app and callback, plus time to test",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -179,7 +192,9 @@
         "sourceIds": [
           "gh-org-restrictions"
         ]
-      }
+      },
+      "whatToDo": "Have the customer’s member request access and ask an organization owner to approve the OAuth app.",
+      "whatToDoFrom": "/steps/6"
     },
     {
       "title": "Ten tokens per user, app and scope set",
@@ -189,7 +204,9 @@
         "sourceIds": [
           "gh-authorizing"
         ]
-      }
+      },
+      "whatToDo": "Reuse the user’s token for the same scope set across devices or sessions.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "OAuth App rate limits do not scale",
@@ -200,7 +217,9 @@
           "gh-ratelimits",
           "gh-differences"
         ]
-      }
+      },
+      "whatToDo": "Choose a GitHub App when installation tokens and repository-based access fit your integration.",
+      "whatToDoFrom": "/steps/0"
     }
   ],
   "nuances": [
@@ -357,21 +376,21 @@
       "id": "gh-creating",
       "title": "Creating an OAuth app",
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "gh-differences",
       "title": "Differences between GitHub Apps and OAuth apps",
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "gh-authorizing",
       "title": "Authorizing OAuth apps",
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -385,7 +404,7 @@
       "id": "gh-org-restrictions",
       "title": "About OAuth app access restrictions",
       "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -445,7 +464,7 @@
   "meta": {
     "generatedBy": "hand-reviewed",
     "model": "claude-opus-5-5",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": true
   }
 }

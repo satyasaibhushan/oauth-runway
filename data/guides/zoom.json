@@ -6,7 +6,7 @@
   "developerPortal": "https://marketplace.zoom.us/",
   "category": "Video conferencing",
   "composio": { "slug": "ZOOM", "managedOAuth": true },
-  "summary": "Budget 15 to 30 minutes for an internal OAuth test and about 2 to 4 weeks after a complete submission for external access. Zoom reviews both listed and unlisted apps before general external installation.",
+  "summary": "Allow 15 to 30 minutes to test a Zoom General app with an eligible account and ready callback. Zoom reviews public and unlisted apps, with a five-US-business-day first-response target and no published time to approval.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": { "min": 15, "max": 30 },
@@ -14,10 +14,10 @@
     "note": "Estimate for an existing Zoom account with the right developer role, a ready callback and a test user in the same Zoom account."
   },
   "production": {
-    "days": { "min": 14, "max": 28 },
-    "label": "About 2 to 4 weeks",
+    "days": null,
+    "label": "No published full Zoom review timeline",
     "gate": "Zoom Marketplace review and activation",
-    "note": "Estimate after a complete submission based on Zoom staff guidance in the developer forum. Zoom's current first-response target is five US business days. Remediation and security review can extend the full wait beyond four weeks."
+    "note": "Zoom’s first-response target is five US business days. Earlier forum guidance estimated two to four weeks after a complete submission. Public and unlisted apps undergo review, and remediation or security checks can extend the wait."
   },
   "cost": {
     "level": "free",
@@ -25,17 +25,35 @@
   },
   "phases": [
     { "label": "Create and test General app", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Marketplace review, including security", "kind": "review", "days": { "min": 14, "max": 28 } },
+    {
+      "label": "Marketplace first response (five US business days)",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 7
+      }
+    },
     { "label": "Activate and verify an external install", "kind": "setup", "days": { "min": 0, "max": 1 } }
   ],
   "steps": [
+    {
+      "id": "observed-zoom-sign-in",
+      "title": "Zoom App Marketplace opened account sign-in",
+      "detail": "The browser opened Zoom App Marketplace and selected Sign In. Zoom opened zoom.us/signin and the browser stopped before Developers and Created Apps.",
+      "actor": "human",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [],
+        "note": "The browser opened Zoom App Marketplace and selected Sign In. Zoom opened zoom.us/signin and the browser stopped before Developers and Created Apps."
+      }
+    },
     {
       "id": "open-marketplace",
       "title": "Open Marketplace and choose Sign In",
       "detail": "The public Marketplace opens the Zoom sign-in page. Sign in as an account owner, admin, or user with Zoom for developers view and edit permissions to reach the app builder.",
       "actor": "human",
       "url": "https://marketplace.zoom.us/",
-      "evidence": { "status": "tested", "sourceIds": ["general-app"], "note": "Reached sign-in from the public Marketplace. The account permissions come from Zoom's app creation guide." }
+      "evidence": { "status": "sourced", "sourceIds": ["general-app"] }
     },
     {
       "id": "create-general-app",
@@ -105,17 +123,23 @@
     {
       "title": "Unpublished access is account-bound by default",
       "detail": "External beta testing requires approval to share an authorization URL. The standard limits are 10 additions for account-level apps and 100 for user-level apps. Sharing lasts four weeks and Zoom offers up to two four-week extensions. Zoom says it responds to sharing requests within three to four business days. You can also ask for a higher install limit.",
-      "evidence": { "status": "sourced", "sourceIds": ["sharing", "beta-faq"] }
+      "evidence": { "status": "sourced", "sourceIds": ["sharing", "beta-faq"] },
+      "whatToDo": "Request approval for an external beta authorization URL. Ask for a higher limit or an extension if the pilot needs one.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Customer administrators can gate installation",
       "detail": "An admin installs an Admin-managed app. A customer account's pre-approval settings can also make a User-managed app require approval before a member can install it.",
-      "evidence": { "status": "sourced", "sourceIds": ["general-app", "scope-overview"] }
+      "evidence": { "status": "sourced", "sourceIds": ["general-app", "scope-overview"] },
+      "whatToDo": "Ask a customer admin to install the app or pre-approve it under their account policy.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Scope changes can trigger another review and consent",
       "detail": "Submit the updated scopes for Marketplace review. Zoom uses development credentials to test updates. Users can be asked to authorize again when scopes or webhook settings change.",
-      "evidence": { "status": "sourced", "sourceIds": ["rejections", "publish", "oauth"] }
+      "evidence": { "status": "sourced", "sourceIds": ["rejections", "publish", "oauth"] },
+      "whatToDo": "Submit the updated scopes for Marketplace review and have users authorize again if Zoom prompts them.",
+      "whatToDoFrom": "/blockers/2"
     }
   ],
   "nuances": [
@@ -196,16 +220,39 @@
     { "id": "prod-prep", "title": "Prepare your app for production", "url": "https://developers.zoom.us/docs/build-flow/prep-app-for-prod/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "publish", "title": "Publish", "url": "https://developers.zoom.us/docs/build-flow/publish/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "discoverability", "title": "EU and discoverability", "url": "https://developers.zoom.us/docs/build-flow/app-listing/eu-and-discoverability/", "retrieved": "2026-12-05", "kind": "official-docs" },
-    { "id": "review", "title": "App Review Process", "url": "https://developers.zoom.us/docs/distribute/app-review-process/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    {
+      "id": "review",
+      "title": "App Review Process",
+      "url": "https://developers.zoom.us/docs/distribute/app-review-process/",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
     { "id": "rejections", "title": "Common reasons for app submission rejection", "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "security", "title": "Security requirements for Zoom Marketplace apps", "url": "https://developers.zoom.us/docs/distribute/security-requirements/", "retrieved": "2026-12-05", "kind": "policy" },
     { "id": "sharing", "title": "Sharing Private and Beta Apps", "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "beta-faq", "title": "Authorization URL FAQ", "url": "https://developers.zoom.us/docs/distribute/app-submission/authorization-url-faq/", "retrieved": "2026-12-05", "kind": "official-docs" },
-    { "id": "response-target", "title": "Zoom staff update on submission response time, October 2026", "url": "https://devforum.zoom.us/t/important-update-to-our-app-review-submission-response-time/147049", "retrieved": "2026-12-05", "kind": "forum" },
-    { "id": "timing-estimate", "title": "Zoom staff estimate for Marketplace publishing, May 2025", "url": "https://devforum.zoom.us/t/is-there-a-way-to-allow-users-to-use-zoom-now-length-of-verification-process/132859", "retrieved": "2026-12-05", "kind": "forum" },
+    {
+      "id": "response-target",
+      "title": "Zoom staff update on submission response time, October 2026",
+      "url": "https://devforum.zoom.us/t/important-update-to-our-app-review-submission-response-time/147049",
+      "retrieved": "2026-12-06",
+      "kind": "forum"
+    },
+    {
+      "id": "timing-estimate",
+      "title": "Zoom staff estimate for Marketplace publishing, May 2025",
+      "url": "https://devforum.zoom.us/t/is-there-a-way-to-allow-users-to-use-zoom-now-length-of-verification-process/132859",
+      "retrieved": "2026-12-06",
+      "kind": "forum"
+    },
     { "id": "timing-delay", "title": "Developer report of an update pending after one month, November 2026", "url": "https://devforum.zoom.us/t/follow-up-rimo-update-request-still-waiting-for-app-approved-step-since-october-29-no-reply-since-nov-10/148432", "retrieved": "2026-12-05", "kind": "forum" },
     { "id": "composio", "title": "Composio Zoom toolkit", "url": "https://docs.composio.dev/toolkits/zoom.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
   ],
   "openQuestions": ["What is the current end-to-end approval time for a complete first submission with these scopes? Zoom publishes a first-response target and forum reports show variable total waits."],
-  "meta": { "generatedBy": "hand-reviewed", "model": "gpt-6.2-sol", "lastChecked": "2026-12-05", "reviewed": true }
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-06",
+    "reviewed": true
+  }
 }

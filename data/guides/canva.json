@@ -127,7 +127,9 @@
         "sourceIds": [
           "migration"
         ]
-      }
+      },
+      "whatToDo": "Create an App in the Developer Portal and enable REST API capabilities.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "Changes remove a submitted app from the queue",
@@ -137,7 +139,9 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "whatToDo": "Cancel the submission before editing and submit the updated app again.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

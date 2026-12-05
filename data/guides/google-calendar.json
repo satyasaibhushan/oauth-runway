@@ -9,7 +9,7 @@
     "slug": "GOOGLECALENDAR",
     "managedOAuth": true
   },
-  "summary": "Allow 15 to 45 minutes for test OAuth and up to 10 business days for Google's sensitive-scope review. External apps that read or write Calendar events generally need verification to remove the warning and unverified-user cap.",
+  "summary": "Allow 15 to 45 minutes for test OAuth with an existing account and callback. Google estimates 10 business days for sensitive Calendar scope review, and external apps generally need verification to remove the warning and unverified-user cap.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -24,9 +24,9 @@
       "min": 1,
       "max": 15
     },
-    "label": "Up to 10 business days for sensitive-scope verification",
+    "label": "Google estimates 10 business days for sensitive scopes",
     "gate": "Google OAuth verification",
-    "note": "Google's verification FAQ lists 10 business days for sensitive scopes. The range in calendar days is a planning estimate and assumes the submission and verified domains are ready. Requests for changes can extend the wait."
+    "note": "Google estimates 10 business days for sensitive-scope verification and 2 to 3 business days for brand verification. The calendar-day range is a planning estimate for a ready submission and can be exceeded if reviewers request changes."
   },
   "cost": {
     "level": "free",
@@ -202,7 +202,7 @@
       "title": "Google Calendar API scopes",
       "url": "https://developers.google.com/workspace/calendar/api/auth",
       "kind": "official-docs",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "setup",
@@ -216,7 +216,7 @@
       "title": "OAuth verification FAQ",
       "url": "https://support.google.com/cloud/answer/13463817",
       "kind": "official-docs",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "policy",
@@ -237,7 +237,7 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "gpt-6.2-sol",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   },
   "blockers": [
@@ -249,7 +249,9 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "whatToDo": "Publish the production project and submit the brand and sensitive scopes for verification.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Publishing does not clear the warning",
@@ -260,7 +262,9 @@
           "review",
           "policy"
         ]
-      }
+      },
+      "whatToDo": "Submit the external app’s brand and sensitive scopes with the required policy links, scope justification and demo.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

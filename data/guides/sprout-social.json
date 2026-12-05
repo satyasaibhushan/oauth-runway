@@ -152,7 +152,9 @@
         "sourceIds": [
           "sprout-api"
         ]
-      }
+      },
+      "whatToDo": "Check that the customer’s plan enables the API and contact Sprout sales or support if it does not.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Monthly request cap",
@@ -162,7 +164,9 @@
         "sourceIds": [
           "sprout-api"
         ]
-      }
+      },
+      "whatToDo": "Budget requests against the shared monthly and per-minute ceilings.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

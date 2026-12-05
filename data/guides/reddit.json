@@ -133,7 +133,9 @@
           "policy",
           "forum"
         ]
-      }
+      },
+      "whatToDo": "Request Reddit’s approval for your Data API use case before registering or distributing the client.",
+      "whatToDoFrom": "/steps/0"
     }
   ],
   "nuances": [

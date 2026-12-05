@@ -203,7 +203,9 @@
         "sourceIds": [
           "auth"
         ]
-      }
+      },
+      "whatToDo": "Ask the user to revoke an old grant for this integration before authorizing again.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "The user must grant the target base",
@@ -213,7 +215,9 @@
         "sourceIds": [
           "auth"
         ]
-      }
+      },
+      "whatToDo": "Have a user with access authorize the integration and select the target base or workspace. Check the token against that base.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

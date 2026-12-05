@@ -142,7 +142,9 @@
         "sourceIds": [
           "record"
         ]
-      }
+      },
+      "whatToDo": "Register an HTTPS callback for your NetSuite web application.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Account preferences can block a distributed record",
@@ -152,7 +154,9 @@
         "sourceIds": [
           "distribute"
         ]
-      }
+      },
+      "whatToDo": "Ask the account administrator to enable the integration record if it shows Waiting for Approval.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

@@ -116,7 +116,9 @@
         "sourceIds": [
           "quick"
         ]
-      }
+      },
+      "whatToDo": "Call 866-289-2101 to request public access. After approval, test authorization from a separate customer account.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

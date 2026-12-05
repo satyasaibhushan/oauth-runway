@@ -29,12 +29,26 @@
   ],
   "steps": [
     {
+      "id": "observed-xero-sign-in",
+      "title": "Xero Developer opened account sign-in",
+      "detail": "The browser opened the public Xero Developer homepage and selected Log in. Xero opened login.xero.com/identity/user/login and the browser stopped before My Apps.",
+      "actor": "human",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [],
+        "note": "The browser opened the public Xero Developer homepage and selected Log in. Xero opened login.xero.com/identity/user/login and the browser stopped before My Apps."
+      }
+    },
+    {
       "id": "open-xero",
       "title": "Open Xero Developer and choose Log in",
       "detail": "The developer homepage opens Xero's sign-in form. Sign in to reach My Apps and use a free Xero account with a Demo Company for testing.",
       "actor": "human",
       "url": "https://developer.xero.com/",
-      "evidence": { "status": "tested", "sourceIds": ["getting-started"], "note": "Reached sign-in from the developer homepage. My Apps and the Demo Company setup are documented." }
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": ["getting-started"]
+      }
     },
     {
       "id": "create-client",
@@ -107,27 +121,37 @@
     {
       "title": "Uncertified apps hit two connection caps",
       "detail": "Starter allows five connections per app and Core allows 50. Each organisation or practice can also connect to at most five uncertified apps, regardless of how much capacity your own app has. Certified apps do not count against that tenant's uncertified-app cap.",
-      "evidence": { "status": "sourced", "sourceIds": ["limits", "pricing"] }
+      "evidence": { "status": "sourced", "sourceIds": ["limits", "pricing"] },
+      "whatToDo": "Apply for App Partner certification if customers are hitting their per-organisation cap on uncertified apps.",
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "The customer needs the right role",
       "detail": "The connecting user must have the appropriate Standard, Adviser or Administrator access with Connected Apps permission. Reporting and payroll endpoints also depend on the customer's Reports or Payroll Admin permissions.",
-      "evidence": { "status": "sourced", "sourceIds": ["faq"] }
+      "evidence": { "status": "sourced", "sourceIds": ["faq"] },
+      "whatToDo": "Ask a user with Connected Apps permission and the appropriate role to authorize. Check Reports or Payroll Admin access for those endpoints.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Some APIs require higher-tier approval",
       "detail": "For new multi-organisation connections, the Journals endpoint, Xero Practice Manager API and Bulk Connections require Advanced or Enterprise, a security assessment and use-case approval. The Manual Journals endpoint is available on all plans.",
-      "evidence": { "status": "sourced", "sourceIds": ["pricing", "faq"] }
+      "evidence": { "status": "sourced", "sourceIds": ["pricing", "faq"] },
+      "whatToDo": "Request Advanced or Enterprise access and complete security and use-case approval for the gated APIs.",
+      "whatToDoFrom": "/blockers/2"
     },
     {
       "title": "Starter has a lower daily API quota",
       "detail": "Per tenant, Starter allows 1,000 calls per day and higher tiers allow 5,000. Xero also limits each tenant to 60 calls per minute and five concurrent calls, and each app to 10,000 calls per minute across tenants.",
-      "evidence": { "status": "sourced", "sourceIds": ["limits", "faq"] }
+      "evidence": { "status": "sourced", "sourceIds": ["limits", "faq"] },
+      "whatToDo": "Budget each tenant’s sync within the plan’s daily allowance, per-minute rate and concurrency limits.",
+      "whatToDoFrom": "/blockers/3"
     },
     {
       "title": "Integration and listing timing varies",
       "detail": "Xero publishes what it reviews and provides a security-assessment estimate. There is no published range for certification, App Store approval or Enterprise contracting.",
-      "evidence": { "status": "uncertain", "sourceIds": ["partner-guide", "pricing-faq", "security-timing"], "note": "The assessment estimate covers its own review and excludes the other approvals." }
+      "evidence": { "status": "uncertain", "sourceIds": ["partner-guide", "pricing-faq", "security-timing"], "note": "The assessment estimate covers its own review and excludes the other approvals." },
+      "whatToDo": "Use direct onboarding on an eligible tier if your connection count and distribution needs fit it.",
+      "whatToDoFrom": "/shortcuts/1"
     }
   ],
   "nuances": [
@@ -222,5 +246,10 @@
     "How long will Xero take to certify this app, approve its listing and activate the quoted Enterprise plan?",
     "Does the reviewer expect Sign Up with Xero for this app? The current certification and onboarding guides describe it differently."
   ],
-  "meta": { "generatedBy": "hand-reviewed", "model": "gpt-6.2-sol", "lastChecked": "2026-12-05", "reviewed": true }
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-06",
+    "reviewed": true
+  }
 }

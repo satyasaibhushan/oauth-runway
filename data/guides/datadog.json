@@ -77,9 +77,27 @@
     { "label": "Out-of-the-box dashboard, tile images, monitor template", "when": "Official integration", "evidence": { "status": "sourced", "sourceIds": ["dd-integrations"] } }
   ],
   "blockers": [
-    { "title": "No standalone OAuth clients", "detail": "OAuth is available only to approved Technology Partners building official integrations.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
-    { "title": "Partner org only until published", "detail": "Until Datadog publishes the integration, the client can only be authorized from the partner developer organization that created it.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
-    { "title": "Limited scope set", "detail": "OAuth clients can only be assigned a limited set of authorization scopes; some permissions available to application keys are not OAuth scopes.", "evidence": { "status": "sourced", "sourceIds": ["dd-scopes", "composio"] } }
+    {
+      "title": "No standalone OAuth clients",
+      "detail": "OAuth is available only to approved Technology Partners building official integrations.",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] },
+      "whatToDo": "Apply to the Datadog Partner Network’s Technology Partner track to get access to official OAuth integrations.",
+      "whatToDoFrom": "/steps/0"
+    },
+    {
+      "title": "Partner org only until published",
+      "detail": "Until Datadog publishes the integration, the client can only be authorized from the partner developer organization that created it.",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] },
+      "whatToDo": "Submit the integration for review and wait for publication before authorizing customers outside the partner organization.",
+      "whatToDoFrom": "/steps/4"
+    },
+    {
+      "title": "Limited scope set",
+      "detail": "OAuth clients can only be assigned a limited set of authorization scopes; some permissions available to application keys are not OAuth scopes.",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-scopes", "composio"] },
+      "whatToDo": "Use API and application keys for your own Datadog organization if the OAuth scope set does not cover the actions you need.",
+      "whatToDoFrom": "/shortcuts/0"
+    }
   ],
   "nuances": [
     { "title": "Regions and sites", "detail": "Send users to app.datadoghq.com to pick their region. The domain parameter sets API endpoints; the site parameter only affects the handshake. Per-customer subdomains are not supported for multi-tenant apps.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth2", "dd-oauth-int"] } },

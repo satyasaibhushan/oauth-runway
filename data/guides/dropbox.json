@@ -9,7 +9,7 @@
     "slug": "DROPBOX",
     "managedOAuth": true
   },
-  "summary": "Plan on 10 to 30 minutes for a test connection and an open-ended wait for uncapped production. Dropbox usually starts production review at 50 linked users and responds to most requests within a few business days.",
+  "summary": "Allow 10 to 30 minutes for a Dropbox test connection with an existing account. Dropbox usually begins production review at 50 linked users and publishes no fixed time to reach that threshold or finish review.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -23,7 +23,7 @@
     "days": null,
     "label": "No published timeline to qualify for production review",
     "gate": "Dropbox production approval",
-    "note": "The time to reach 50 linked users is open-ended. Dropbox staff say a submitted production request generally takes a few business days to process. Dropbox can consider requests for early review."
+    "note": "Dropbox normally reviews after 50 users link their accounts and does not give a fixed turnaround. Linking new users freezes two weeks after the 50th link if Dropbox has not approved the app. You can request early review with a compelling reason and supporting evidence."
   },
   "cost": {
     "level": "free",
@@ -36,14 +36,6 @@
       "days": {
         "min": 0,
         "max": 1
-      }
-    },
-    {
-      "label": "Production review after qualifying (estimate)",
-      "kind": "review",
-      "days": {
-        "min": 2,
-        "max": 7
       }
     }
   ],
@@ -134,7 +126,9 @@
         "sourceIds": [
           "guide"
         ]
-      }
+      },
+      "whatToDo": "Apply for production status before reaching 50 linked users. Include evidence if you need Dropbox to consider early review.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [
@@ -149,15 +143,13 @@
       }
     },
     {
-      "title": "Production review after qualifying",
-      "detail": "Dropbox staff give a typical response time of a few business days once you submit.",
+      "title": "You can apply for production status before you qualify",
+      "detail": "Dropbox normally waits to review the request until 50 accounts have linked, even if you submit it earlier. Request early review if you have supporting evidence.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "dropbox-review-response",
           "guide"
-        ],
-        "note": "The phase estimates two to seven calendar days for a few business days. It excludes the time to qualify and any follow-up."
+        ]
       }
     }
   ],
@@ -237,7 +229,7 @@
       "id": "guide",
       "title": "DBX Platform developer guide",
       "url": "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -260,20 +252,13 @@
       "url": "https://docs.composio.dev/toolkits/dropbox.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
-    },
-    {
-      "id": "dropbox-review-response",
-      "title": "Dropbox staff estimate for production requests",
-      "url": "https://community.dropbox.com/en/discussion/comment/585681",
-      "retrieved": "2026-12-05",
-      "kind": "forum"
     }
   ],
   "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
     "model": "gpt-6.2-sol",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   }
 }

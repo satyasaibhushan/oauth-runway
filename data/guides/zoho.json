@@ -172,7 +172,9 @@
         "sourceIds": [
           "zoho-server"
         ]
-      }
+      },
+      "whatToDo": "Enable multi-data-center support and use the endpoint for each user’s region.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Access tokens last 1 hour",
@@ -183,7 +185,9 @@
           "zoho-server",
           "zoho-limits"
         ]
-      }
+      },
+      "whatToDo": "Reuse access tokens until expiry and refresh them instead of requesting a new token for each call.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Refresh token cap per user",
@@ -193,7 +197,9 @@
         "sourceIds": [
           "zoho-limits"
         ]
-      }
+      },
+      "whatToDo": "Keep and reuse each user’s refresh token to avoid exceeding the 20-token limit.",
+      "whatToDoFrom": "/blockers/2"
     }
   ],
   "nuances": [

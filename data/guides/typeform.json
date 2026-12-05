@@ -150,7 +150,9 @@
           "tf-apps",
           "tf-scopes"
         ]
-      }
+      },
+      "whatToDo": "Request the offline scope so you can refresh tokens before the one-week expiry.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Secret shown once",
@@ -160,7 +162,9 @@
         "sourceIds": [
           "tf-apps"
         ]
-      }
+      },
+      "whatToDo": "Save the client secret on first save. Regenerate it if you missed the display.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

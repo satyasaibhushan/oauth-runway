@@ -142,7 +142,9 @@
         "sourceIds": [
           "share"
         ]
-      }
+      },
+      "whatToDo": "Select Any workspace and send the authorization link to a user in the target workspace.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Enterprise admins can block installs",
@@ -152,7 +154,9 @@
         "sourceIds": [
           "share"
         ]
-      }
+      },
+      "whatToDo": "Send the customer’s Enterprise admin the app listing details if their workspace requires approval.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

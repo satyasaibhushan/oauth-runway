@@ -9,7 +9,7 @@
     "slug": "MICROSOFT_ENTRA_ID",
     "managedOAuth": false
   },
-  "summary": "Allow 15 to 45 minutes for test OAuth, and typically three to five business days for Partner Center verification if the publisher account is new. Warning-free onboarding depends on publisher verification, and each Microsoft Entra tenant controls consent for its users.",
+  "summary": "Allow 15 to 45 minutes for a test connection in your home tenant. For external work accounts, publisher identity verification, admin-required Graph permissions and each customer’s user consent policy are separate gates.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -21,9 +21,9 @@
   },
   "production": {
     "days": null,
-    "label": "No published end-to-end time for verification and tenant consent",
-    "gate": "Verified publisher and each customer's consent policy",
-    "note": "Microsoft quotes three to five business days for most Partner Center account verification cases. A verified partner can proceed to mark the app. There is no meaningful overall bound when external tenant admins must consent."
+    "label": "Tenant consent timing varies",
+    "gate": "Publisher identity verification when needed and consent from the user or their tenant admin",
+    "note": "Microsoft says Partner Center account checks usually take 3 to 5 business days. The developer marks the app using the verified partner account. Risk-based step-up for new unverified multitenant apps excludes basic sign-in and reading the user profile. Each customer tenant controls user consent, and admin approval can take an unknown amount of time."
   },
   "cost": {
     "level": "free",
@@ -31,7 +31,7 @@
   },
   "phases": [
     {
-      "label": "Set up OAuth",
+      "label": "Developer registers and tests the app",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -39,11 +39,19 @@
       }
     },
     {
-      "label": "Partner Center verification if needed",
+      "label": "Microsoft checks partner identity when needed",
       "kind": "review",
       "days": {
         "min": 3,
         "max": 7
+      }
+    },
+    {
+      "label": "Developer marks the app as publisher verified",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
       }
     }
   ],
@@ -93,8 +101,8 @@
     },
     {
       "id": "publisher",
-      "title": "Verify the publisher",
-      "detail": "Verify the business in Partner Center as needed. Configure the publisher domain and use the verified partner ID to mark the app as publisher verified.",
+      "title": "Verify the publisher’s identity when needed",
+      "detail": "The developer verifies the eligible partner account in Partner Center if needed. Configure a matching publisher domain and use the verified partner ID and required account roles to mark the app as publisher verified.",
       "actor": "both",
       "agentCan": "Check the domain match and prepare Partner Center details.",
       "humanMust": "Complete partner verification with an authorized account and link the partner ID.",
@@ -109,17 +117,17 @@
     },
     {
       "id": "tenant",
-      "title": "Get customer consent where required",
-      "detail": "Try the install from an external tenant. Ask the customer admin to grant consent if the selected permissions or tenant policies require it.",
+      "title": "Check external tenant policy and get customer consent",
+      "detail": "Check whether each Graph permission requires admin consent and test the flow in the customer tenant. Ask the customer tenant administrator to approve admin-required access or access blocked by their user consent policy.",
       "actor": "both",
       "agentCan": "Prepare the list of customer permissions and the install check.",
       "humanMust": "Have an eligible user or customer admin grant consent.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "register",
           "tenant",
-          "graph"
+          "graph",
+          "consent-policy"
         ]
       }
     }
@@ -206,7 +214,7 @@
       "title": "Publisher verification overview",
       "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
       "kind": "policy",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "mark",
@@ -218,16 +226,16 @@
     {
       "id": "partner",
       "title": "Partner Center verification process",
-      "url": "https://learn.microsoft.com/da-dk/partner-center/enroll/understand-the-verification-process",
+      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/understand-the-verification-process",
       "kind": "official-docs",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "tenant",
       "title": "Overview of user and admin consent",
       "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/user-admin-consent-overview",
       "kind": "official-docs",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "graph",
@@ -242,6 +250,13 @@
       "url": "https://docs.composio.dev/toolkits/microsoft_entra_id.md",
       "kind": "composio-docs",
       "retrieved": "2026-12-05"
+    },
+    {
+      "id": "consent-policy",
+      "title": "Configure how users consent to applications",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
@@ -250,19 +265,22 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "gpt-6.2-sol",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   },
   "blockers": [
     {
       "title": "Unverified publishers encounter consent restrictions",
-      "detail": "Risk-based consent can block ordinary users from approving newly registered, unverified multitenant apps.",
+      "detail": "When risk-based step-up consent is enabled, users in external tenants can be blocked from consenting to new unverified multitenant apps that request more than basic sign-in and profile access. The customer’s general consent policy still applies.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "publisher"
+          "publisher",
+          "consent-policy"
         ]
-      }
+      },
+      "whatToDo": "Use your verified partner account and matching publisher domain to mark the app as publisher verified.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "A verified publisher still needs tenant consent",
@@ -272,7 +290,9 @@
         "sourceIds": [
           "tenant"
         ]
-      }
+      },
+      "whatToDo": "Ask the customer tenant administrator to grant consent if the tenant policy blocks user consent.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Directory-wide scopes often need an admin",
@@ -283,7 +303,9 @@
           "tenant",
           "graph"
         ]
-      }
+      },
+      "whatToDo": "Check which Graph permissions require admin consent and ask the customer tenant administrator to approve them.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

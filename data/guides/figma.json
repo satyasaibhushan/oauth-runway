@@ -139,7 +139,9 @@
         "sourceIds": [
           "app"
         ]
-      }
+      },
+      "whatToDo": "Publish the app privately if members of the associated team or organization need to test.",
+      "whatToDoFrom": "/shortcuts/0"
     },
     {
       "title": "Public authorization waits for approval",
@@ -149,7 +151,9 @@
         "sourceIds": [
           "app"
         ]
-      }
+      },
+      "whatToDo": "Submit the public app for review and wait for approval before inviting outside users.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

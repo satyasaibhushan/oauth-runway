@@ -165,7 +165,9 @@
           "review",
           "handling"
         ]
-      }
+      },
+      "whatToDo": "Request Advanced Access for the permissions outside users need to grant.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Some advanced permissions trigger a Data Protection Assessment",
@@ -175,7 +177,9 @@
         "sourceIds": [
           "handling"
         ]
-      }
+      },
+      "whatToDo": "Complete Business Verification and prepare answers about how the app handles Platform Data for the permissions you request.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

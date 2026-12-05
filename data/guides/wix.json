@@ -126,7 +126,9 @@
         "sourceIds": [
           "install"
         ]
-      }
+      },
+      "whatToDo": "Release a major version and generate the app’s share link.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Legacy permission IDs can appear without granting access",
@@ -136,7 +138,9 @@
         "sourceIds": [
           "permissions"
         ]
-      }
+      },
+      "whatToDo": "Replace legacy permission IDs with their matching SCOPE-prefixed permissions.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

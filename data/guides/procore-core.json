@@ -131,7 +131,9 @@
           "production",
           "partner"
         ]
-      }
+      },
+      "whatToDo": "Submit the reusable app for technical certification before promoting it to production.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Private Developer is a single-customer route",
@@ -141,7 +143,9 @@
         "sourceIds": [
           "production"
         ]
-      }
+      },
+      "whatToDo": "Apply for Marketplace Partner verification if the same app will serve multiple customers.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

@@ -150,7 +150,9 @@
         "sourceIds": [
           "bb-oauth"
         ]
-      }
+      },
+      "whatToDo": "Refresh the access token before it expires and store the replacement refresh token.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Unused refresh tokens expire after 3 months",
@@ -160,7 +162,9 @@
         "sourceIds": [
           "bb-oauth"
         ]
-      }
+      },
+      "whatToDo": "Send the user through the full authorization flow again if the refresh token has expired.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

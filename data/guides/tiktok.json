@@ -162,7 +162,9 @@
         "sourceIds": [
           "sandbox"
         ]
-      }
+      },
+      "whatToDo": "Keep sandbox testing within ten target accounts.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Unaudited posting stays private",
@@ -172,7 +174,9 @@
         "sourceIds": [
           "post"
         ]
-      }
+      },
+      "whatToDo": "Request the Direct Post audit before offering public visibility.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

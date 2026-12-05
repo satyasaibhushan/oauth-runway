@@ -142,7 +142,9 @@
         "sourceIds": [
           "oauth"
         ]
-      }
+      },
+      "whatToDo": "Use the production client credentials and endpoints when authorizing a live seller.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

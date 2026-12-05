@@ -142,7 +142,9 @@
         "sourceIds": [
           "policy"
         ]
-      }
+      },
+      "whatToDo": "Mark the app as publisher verified, then test consent in the target tenant and involve its admin if policy requires it.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Partner ID and publisher domain must match verification rules",
@@ -152,7 +154,9 @@
         "sourceIds": [
           "verify"
         ]
-      }
+      },
+      "whatToDo": "Use the verified Partner Global Account ID from an eligible Partner Center account and link it in Entra.",
+      "whatToDoFrom": "/shortcuts/0"
     }
   ],
   "nuances": [

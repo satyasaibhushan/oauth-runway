@@ -185,7 +185,9 @@
         "sourceIds": [
           "source-5"
         ]
-      }
+      },
+      "whatToDo": "Sign in with your Harvest ID to reach Developers. Create an account first if you need one.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "The redirect override must match the registered URL prefix",
@@ -195,7 +197,9 @@
         "sourceIds": [
           "source-1"
         ]
-      }
+      },
+      "whatToDo": "Omit redirect_uri to use the registered default, or supply a URI that starts with that default.",
+      "whatToDoFrom": "/steps/2"
     },
     {
       "title": "Consent alone does not grant elevated account permissions",
@@ -205,7 +209,9 @@
         "sourceIds": [
           "source-4"
         ]
-      }
+      },
+      "whatToDo": "Authorize as a Harvest user who can perform the intended action in the Harvest interface.",
+      "whatToDoFrom": "/blockers/2"
     }
   ],
   "nuances": [

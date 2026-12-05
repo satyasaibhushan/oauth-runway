@@ -117,7 +117,9 @@
         "sourceIds": [
           "auth"
         ]
-      }
+      },
+      "whatToDo": "Ask the workspace owner or an admin to create the OAuth app under Settings, then Apps.",
+      "whatToDoFrom": "/steps/0"
     }
   ],
   "nuances": [

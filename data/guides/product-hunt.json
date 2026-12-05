@@ -130,7 +130,9 @@
           "api",
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Describe the write use case and request Product Hunt’s permission before enabling mutations.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Commercial API use is restricted",
@@ -140,7 +142,9 @@
         "sourceIds": [
           "api"
         ]
-      }
+      },
+      "whatToDo": "Request Product Hunt’s permission for commercial API use before launch.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

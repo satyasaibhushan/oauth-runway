@@ -212,7 +212,9 @@
         "sourceIds": [
           "gusto-intro"
         ]
-      }
+      },
+      "whatToDo": "Use the Gusto CLI or its MCP server if you only need to connect your own company.",
+      "whatToDoFrom": "/shortcuts/0"
     },
     {
       "title": "No production test accounts",
@@ -222,7 +224,9 @@
         "sourceIds": [
           "gusto-intro"
         ]
-      }
+      },
+      "whatToDo": "Exercise the integration against a demo company before switching to production.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Scopes are assigned by Gusto and enforced",
@@ -232,7 +236,9 @@
         "sourceIds": [
           "gusto-scopes"
         ]
-      }
+      },
+      "whatToDo": "Email developer@gusto.com to request changes to your assigned production scopes.",
+      "whatToDoFrom": "/blockers/2"
     },
     {
       "title": "Production redirect changes go through email",
@@ -242,7 +248,9 @@
         "sourceIds": [
           "gusto-oauth"
         ]
-      }
+      },
+      "whatToDo": "Request production callback changes by emailing developer@gusto.com.",
+      "whatToDoFrom": "/blockers/3"
     }
   ],
   "nuances": [

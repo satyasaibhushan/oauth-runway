@@ -148,7 +148,9 @@
           "permissions",
           "review"
         ]
-      }
+      },
+      "whatToDo": "Request Advanced Access for permissions that customer ad accounts need to grant.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Review access matters",
@@ -158,7 +160,9 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "whatToDo": "Give reviewers access to the app and a way to test the feature that uses each requested permission.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

@@ -8,7 +8,7 @@
     "slug": "JIRA",
     "managedOAuth": true
   },
-  "summary": "A Jira OAuth 2.0 app takes 10 to 30 minutes to create, and warning-free access takes an estimated one to three weeks. External users can authorize sooner if they accept the unreviewed-app warning.",
+  "summary": "Allow 10 to 30 minutes to register a Jira OAuth client. External users can connect after sharing is enabled by accepting a warning, and the one-to-three-week estimate for warning-free access is a proxy from related Marketplace guidance.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -19,10 +19,10 @@
     "note": "Create an OAuth 2.0 integration in the developer console, set the callback URL, add Jira API scopes and copy the client ID and secret. A new app is private: only its owner can install it until sharing is enabled."
   },
   "production": {
-    "days": { "min": 7, "max": 21 },
-    "label": "About 1 to 3 weeks for warning-free access",
+    "days": null,
+    "label": "Marketplace proxy: 7 to 21 days",
     "gate": "Atlassian review of the OAuth 2.0 integration to remove the unreviewed-app warning",
-    "note": "Sharing allows same-day access with a warning. Atlassian directs 3LO apps to its Marketplace review process, where published estimates vary between five and 15 business days. Treat the resulting one to three weeks as a planning estimate."
+    "note": "Sharing allows same-day access with a warning. The 7 to 21 calendar days is a proxy based on related Atlassian Marketplace guidance and a historic objective. Atlassian publishes no current turnaround for this exact 3LO review."
   },
   "cost": {
     "level": "free",
@@ -38,12 +38,9 @@
       }
     },
     {
-      "label": "Atlassian review to remove the warning (estimate)",
+      "label": "Atlassian 3LO warning removal (Marketplace timing proxy)",
       "kind": "review",
-      "days": {
-        "min": 7,
-        "max": 21
-      }
+      "days": { "min": 7, "max": 21 }
     }
   ],
   "steps": [
@@ -179,7 +176,9 @@
         "sourceIds": [
           "atl-3lo"
         ]
-      }
+      },
+      "whatToDo": "Request Atlassian approval for the 3LO integration and provide a test instance reviewers can use.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Scope changes force re-consent",
@@ -189,7 +188,9 @@
         "sourceIds": [
           "atl-3lo"
         ]
-      }
+      },
+      "whatToDo": "Ask current users to authorize again after you change the scope set.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "One app per product, not per customer",
@@ -199,7 +200,9 @@
         "sourceIds": [
           "atl-3lo"
         ]
-      }
+      },
+      "whatToDo": "Build and share one distributable 3LO integration for the product.",
+      "whatToDoFrom": "/blockers/2"
     }
   ],
   "nuances": [
@@ -245,8 +248,8 @@
       }
     },
     {
-      "title": "Review timing for warning-free access",
-      "detail": "Atlassian routes 3LO integrations through the Marketplace approval process and has previously cited a 10-business-day objective for Jira OAuth review requests.",
+      "title": "Warning removal uses a Marketplace timing proxy",
+      "detail": "Atlassian routes 3LO integrations through Marketplace approval. The 7 to 21 calendar days is a proxy based on related Marketplace guidance and a historic objective, with no current 3LO-specific turnaround.",
       "evidence": {
         "status": "inferred",
         "sourceIds": [
@@ -332,7 +335,7 @@
       "id": "atl-3lo",
       "title": "OAuth 2.0 (3LO) apps (Jira Cloud platform)",
       "url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -360,14 +363,14 @@
       "id": "atl-review-timing",
       "title": "Atlassian Marketplace app approval guidelines",
       "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines/",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "atl-review-workflow",
       "title": "Atlassian Marketplace security and review workflow",
       "url": "https://developer.atlassian.com/platform/marketplace/app-approval-security-workflow/",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -379,7 +382,7 @@
     }
   ],
   "openQuestions": [
-    "How long does Atlassian take to approve a 3LO integration? No official number appeared on the pages read; community reports describe delays but were not read in full.",
+    "What is the current turnaround for warning removal on a standalone Jira 3LO integration? The one-to-three-week range uses a related Marketplace process as a proxy.",
     "Which exact fields does the Distribution form ask for today? Composio lists vendor name, privacy URL and personal data declaration; Atlassian's page does not.",
     "Does Marketplace partner identity verification apply to approving a 3LO integration without a paid listing?"
   ],
@@ -387,7 +390,7 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "claude-sonnet-5-5",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   },
   "attempt": {

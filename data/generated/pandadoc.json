@@ -184,7 +184,9 @@
           "source-2",
           "source-3"
         ]
-      }
+      },
+      "whatToDo": "Use the API Developer Plan or obtain the Business or Enterprise API add-on to register the OAuth app.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "A working client ID does not establish permission for external use",
@@ -194,7 +196,9 @@
         "sourceIds": [
           "source-4"
         ]
-      }
+      },
+      "whatToDo": "Ask PandaDoc for the separate developer agreement and specific application ID before connecting external accounts.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Exhausted credits can stop document creation",
@@ -204,7 +208,9 @@
         "sourceIds": [
           "source-2"
         ]
-      }
+      },
+      "whatToDo": "Check production credits before launch and monitor their availability as you create documents.",
+      "whatToDoFrom": "/blockers/2"
     }
   ],
   "nuances": [

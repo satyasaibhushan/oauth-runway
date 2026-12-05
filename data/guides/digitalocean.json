@@ -132,7 +132,9 @@
           "do-oauth"
         ],
         "note": "The docs state single use; the lost-connection consequence is inferred."
-      }
+      },
+      "whatToDo": "Save the replacement refresh token after each use. Send the user through authorization again if you lose it.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Short public-client tokens",
@@ -142,7 +144,9 @@
         "sourceIds": [
           "do-oauth"
         ]
-      }
+      },
+      "whatToDo": "Refresh public-client access tokens before the one-hour expiry.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

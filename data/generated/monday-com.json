@@ -194,7 +194,9 @@
           "source-6"
         ],
         "note": "The banner is documented, but whether and how monday.com approves unlisted apps remains unresolved."
-      }
+      },
+      "whatToDo": "Ask monday.com to confirm the approval route. If you require warning-free access, wait until an external test account no longer sees the banner.",
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "The free sandbox is not for production",
@@ -204,7 +206,9 @@
         "sourceIds": [
           "source-2"
         ]
-      }
+      },
+      "whatToDo": "Keep the free sandbox for development and testing.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

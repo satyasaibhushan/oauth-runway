@@ -120,7 +120,9 @@
           "intro",
           "scope"
         ]
-      }
+      },
+      "whatToDo": "Use an account owner or admin to authorize operations that need organization-wide data.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Some webhook events depend on the plan",
@@ -130,7 +132,9 @@
         "sourceIds": [
           "webhooks"
         ]
-      }
+      },
+      "whatToDo": "Choose webhook events supported by the customer’s plan, or obtain access to the feature that emits the event.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

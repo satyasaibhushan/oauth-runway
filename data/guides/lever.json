@@ -156,7 +156,9 @@
           "partner",
           "oauth"
         ]
-      }
+      },
+      "whatToDo": "Complete Lever’s QA process and switch to the production client ID when Lever issues it.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

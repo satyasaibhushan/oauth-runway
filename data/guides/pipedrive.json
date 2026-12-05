@@ -138,7 +138,9 @@
         "sourceIds": [
           "private"
         ]
-      }
+      },
+      "whatToDo": "Make the private app live before sending customers its direct installation link.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

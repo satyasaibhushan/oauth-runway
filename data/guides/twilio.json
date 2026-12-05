@@ -141,7 +141,9 @@
         "sourceIds": [
           "org"
         ]
-      }
+      },
+      "whatToDo": "Have a Twilio administrator use an admin account with SSO deactivated to approve access.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Different scope sets for organization and account APIs",
@@ -152,7 +154,9 @@
           "account",
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Choose the Twilio API and grant first, then request the corresponding organization or account permissions.",
+      "whatToDoFrom": "/steps/0"
     }
   ],
   "nuances": [

@@ -149,7 +149,9 @@
         "sourceIds": [
           "trello-auth"
         ]
-      }
+      },
+      "whatToDo": "Add the callback’s origin to Allowed origins for the app key before attempting authorization.",
+      "whatToDoFrom": "/steps/2"
     },
     {
       "title": "Rate limits per key and per token",
@@ -159,7 +161,9 @@
         "sourceIds": [
           "trello-rate"
         ]
-      }
+      },
+      "whatToDo": "Throttle requests against both the key and token limits. Back off when Trello returns 429.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

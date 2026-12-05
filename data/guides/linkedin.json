@@ -53,13 +53,13 @@
   "steps": [
     {
       "id": "open-portal",
-      "title": "Open My Apps",
-      "detail": "The developer portal redirected to a LinkedIn member sign-in form with email or phone and password fields.",
+      "title": "LinkedIn My Apps redirected to member sign-in",
+      "detail": "The browser opened linkedin.com/developers/apps. LinkedIn redirected to /developers/login and displayed the member sign-in form.",
       "actor": "human",
       "evidence": {
         "status": "tested",
         "sourceIds": [],
-        "note": "Observed in the sign-in screenshot."
+        "note": "The browser opened linkedin.com/developers/apps. LinkedIn redirected to /developers/login and displayed the member sign-in form."
       }
     },
     {
@@ -194,7 +194,9 @@
           "community",
           "composio"
         ]
-      }
+      },
+      "whatToDo": "Request w_organization_social through Community Management and authorize with a member who has the required Page role.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Development access has production limits",
@@ -204,7 +206,9 @@
         "sourceIds": [
           "tiers"
         ]
-      }
+      },
+      "whatToDo": "Apply for the relevant LinkedIn product’s Standard access before scaling customer use.",
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "Sales Navigator is closed to new API partners",
@@ -215,7 +219,9 @@
           "sales",
           "access"
         ]
-      }
+      },
+      "whatToDo": null,
+      "whatToDoFrom": null
     }
   ],
   "nuances": [
@@ -419,7 +425,7 @@
   "meta": {
     "generatedBy": "hand-reviewed",
     "model": "gpt-6.2-astra",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": true
   }
 }

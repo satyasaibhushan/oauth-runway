@@ -146,7 +146,9 @@
         "sourceIds": [
           "auth"
         ]
-      }
+      },
+      "whatToDo": "Authorize with a Snap user who has access to the target organization and ad account.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Public Profile API requires allowlisting",
@@ -156,7 +158,9 @@
         "sourceIds": [
           "profile"
         ]
-      }
+      },
+      "whatToDo": "Request Public Profile API allowlisting if you need to access profile data.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

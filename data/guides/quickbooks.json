@@ -195,7 +195,9 @@
           "qb-key",
           "qb-sec"
         ]
-      }
+      },
+      "whatToDo": "Complete and submit the assessment questionnaire to unlock production credentials.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "500 companies triggers an annual vendor review",
@@ -205,7 +207,9 @@
         "sourceIds": [
           "qb-sec"
         ]
-      }
+      },
+      "whatToDo": "Confirm whether the annual vendor review applies to the app and address findings rated medium or higher.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Refresh token limits",
@@ -215,7 +219,9 @@
         "sourceIds": [
           "qb-key"
         ]
-      }
+      },
+      "whatToDo": "Send users through OAuth consent again after a refresh token expires.",
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "Scope changes force reauthorization",
@@ -225,7 +231,9 @@
         "sourceIds": [
           "qb-key"
         ]
-      }
+      },
+      "whatToDo": "Ask contacts for each connected company to authorize again after the scope set changes.",
+      "whatToDoFrom": "/blockers/3"
     }
   ],
   "nuances": [

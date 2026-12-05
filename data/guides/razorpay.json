@@ -195,7 +195,9 @@
         "sourceIds": [
           "rzp-become"
         ]
-      }
+      },
+      "whatToDo": "Request the Technology Partner switch and respond if Razorpay asks for more information about the use case.",
+      "whatToDoFrom": "/steps/1"
     },
     {
       "title": "Production client is live mode only",
@@ -205,7 +207,9 @@
         "sourceIds": [
           "rzp-steps"
         ]
-      }
+      },
+      "whatToDo": "Use the development client when you need to exercise test mode.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "India only",
@@ -215,7 +219,9 @@
         "sourceIds": [
           "rzp-steps"
         ]
-      }
+      },
+      "whatToDo": null,
+      "whatToDoFrom": null
     }
   ],
   "nuances": [

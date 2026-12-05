@@ -151,7 +151,9 @@
         "sourceIds": [
           "quota"
         ]
-      }
+      },
+      "whatToDo": "Apply for the quota extension if the app needs more than five authorized users and meets Spotify’s partner eligibility.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

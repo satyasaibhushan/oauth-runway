@@ -152,7 +152,9 @@
         "sourceIds": [
           "gl-oauth"
         ]
-      }
+      },
+      "whatToDo": "Refresh the token before its configured expiry.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Lost secret means renewing it",
@@ -163,7 +165,9 @@
           "composio",
           "gl-oauth"
         ]
-      }
+      },
+      "whatToDo": "Save the secret when GitLab shows it. Update the integration’s credentials if you renew it.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

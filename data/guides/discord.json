@@ -160,7 +160,9 @@
         "sourceIds": [
           "dc-oauth2"
         ]
-      }
+      },
+      "whatToDo": null,
+      "whatToDoFrom": null
     },
     {
       "title": "Intents removed if review is skipped",
@@ -170,7 +172,9 @@
         "sourceIds": [
           "dc-intents"
         ]
-      }
+      },
+      "whatToDo": "Apply for privileged intent approval within 90 days of Discord’s notice.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Annual reapplication",
@@ -180,7 +184,9 @@
         "sourceIds": [
           "dc-intents"
         ]
-      }
+      },
+      "whatToDo": "Use slash commands if they cover the feature so you can avoid privileged intents and annual reapplication.",
+      "whatToDoFrom": "/shortcuts/1"
     }
   ],
   "nuances": [

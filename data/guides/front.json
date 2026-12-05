@@ -168,7 +168,9 @@
           "front-oauth",
           "front-apps"
         ]
-      }
+      },
+      "whatToDo": "Have a Front admin authorize your private or public OAuth app.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Publication is at Front's discretion",
@@ -178,7 +180,9 @@
         "sourceIds": [
           "front-partner"
         ]
-      }
+      },
+      "whatToDo": "Keep the app private if you only need to serve one customer.",
+      "whatToDoFrom": "/shortcuts/0"
     }
   ],
   "nuances": [

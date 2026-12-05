@@ -65,8 +65,20 @@
     { "label": "100 customers, Marketplace Agreement, SOC 2 or similar audit", "when": "Marketplace listing", "evidence": { "status": "sourced", "sourceIds": ["bhr-marketplace"] } }
   ],
   "blockers": [
-    { "title": "API keys no longer allowed for new apps", "detail": "The OpenID Connect login flow was deprecated on April 14, 2025; applications created after that must use OAuth 2.0 tokens instead of user API keys.", "evidence": { "status": "sourced", "sourceIds": ["bhr-oidc"] } },
-    { "title": "Exact redirect URI match", "detail": "Small differences such as a trailing slash or capitalization cause authentication errors.", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } }
+    {
+      "title": "API keys no longer allowed for new apps",
+      "detail": "The OpenID Connect login flow was deprecated on April 14, 2025; applications created after that must use OAuth 2.0 tokens instead of user API keys.",
+      "evidence": { "status": "sourced", "sourceIds": ["bhr-oidc"] },
+      "whatToDo": "Implement the per-company OAuth flow for the new app.",
+      "whatToDoFrom": "/steps/1"
+    },
+    {
+      "title": "Exact redirect URI match",
+      "detail": "Small differences such as a trailing slash or capitalization cause authentication errors.",
+      "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] },
+      "whatToDo": "Match the registered redirect URI exactly, including capitalization and any trailing slash.",
+      "whatToDoFrom": "/blockers/1"
+    }
   ],
   "nuances": [
     { "title": "Every company has its own auth URLs", "detail": "Authorize and token URLs use the company subdomain, and the token response returns companyDomain.", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } },

@@ -9,7 +9,7 @@
     "slug": "GMAIL",
     "managedOAuth": true
   },
-  "summary": "A working Gmail client ID for you and up to 100 test users takes about 30 minutes, but letting any Google user connect with mailbox-reading scopes takes roughly 2 to 13 weeks. The gate is Google's restricted-scope verification, and if your servers store or transmit restricted Gmail data you also need a paid CASA security assessment renewed every 12 months; send-only apps skip both.",
+  "summary": "Allow 15 to 45 minutes to set up a Gmail test client with an existing account and callback. Public send-only apps need sensitive-scope review, while mailbox access needs restricted-scope review and a CASA assessment if your servers handle restricted data.",
   "difficulty": "audited",
   "devReady": {
     "minutes": {
@@ -20,13 +20,10 @@
     "note": "Create a Cloud project, enable the Gmail API, fill the Google Auth Platform branding and audience pages, add test users and create a Web client. In Testing, test users see an unverified-app warning and their authorizations expire after seven days."
   },
   "production": {
-    "days": {
-      "min": 14,
-      "max": 90
-    },
-    "label": "2 to 13 weeks with restricted scopes",
-    "gate": "Brand verification, restricted-scope review and a CASA security assessment by an authorized lab",
-    "note": "Google's own estimates: brand verification 2 to 3 business days, sensitive scope review 10 business days, restricted scope verification 6 weeks, all \"not guaranteed\". Developer reports put the CASA assessment at 5 to 20 days with a responsive lab and 6 to 8 weeks in bad cases. If you only need gmail.send (sensitive) the path is brand plus sensitive review, about 2 to 3 weeks, with no CASA."
+    "days": null,
+    "label": "Review depends on scopes and data handling",
+    "gate": "Sensitive or restricted scope review, plus CASA when servers store or transmit restricted data",
+    "note": "Google estimates 2 to 3 business days for brand verification, 10 business days for sensitive scopes and 6 weeks for restricted scopes. Developer reports put CASA at 5 to 20 days in some cases and 6 to 8 weeks in others. Google does not guarantee its estimates, and the sources do not establish how much review and assessment overlap. These figures describe different steps and do not support a combined launch range."
   },
   "cost": {
     "level": "$$",
@@ -34,7 +31,7 @@
   },
   "phases": [
     {
-      "label": "Project, consent screen, test users",
+      "label": "Set up the project, consent screen and test users",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -42,7 +39,7 @@
       }
     },
     {
-      "label": "Brand verification",
+      "label": "Brand verification estimate (2 to 3 business days)",
       "kind": "review",
       "days": {
         "min": 2,
@@ -50,19 +47,11 @@
       }
     },
     {
-      "label": "Restricted scope review",
+      "label": "Google estimates for sensitive or restricted scope verification",
       "kind": "review",
       "days": {
-        "min": 5,
-        "max": 30
-      }
-    },
-    {
-      "label": "CASA security assessment",
-      "kind": "audit",
-      "days": {
-        "min": 5,
-        "max": 56
+        "min": 14,
+        "max": 42
       }
     }
   ],
@@ -71,7 +60,7 @@
       "id": "pick-scopes",
       "title": "Pick the narrowest Gmail scopes",
       "actor": "agent",
-      "detail": "Map each feature to a scope and check its class on Google's Gmail scope list. Sending only needs gmail.send (sensitive). Reading, drafting, labelling messages or even reading headers (gmail.readonly, gmail.modify, gmail.compose, gmail.metadata, https://mail.google.com/) are restricted and pull in the CASA assessment.",
+      "detail": "Map each feature to the narrowest Gmail scope. Sending only needs gmail.send, a sensitive scope. Reading, drafting or labelling messages, including access to headers, uses restricted scopes. A security assessment applies if your servers store or transmit restricted data.",
       "agentCan": "Build the feature-to-scope table and flag every restricted scope with its cheaper alternative.",
       "duration": "15 minutes",
       "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
@@ -83,6 +72,20 @@
       }
     },
     {
+      "id": "observed-sign-in",
+      "title": "Google Cloud redirected to account sign-in",
+      "detail": "The browser requested console.cloud.google.com/projectcreate and was redirected to accounts.google.com for Google Account sign-in.",
+      "actor": "human",
+      "url": "https://console.cloud.google.com/projectcreate",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [
+          "google-credentials"
+        ],
+        "note": "The browser requested console.cloud.google.com/projectcreate and was redirected to accounts.google.com for Google Account sign-in."
+      }
+    },
+    {
       "id": "create-project",
       "title": "Sign in to Google Cloud and create a project",
       "actor": "human",
@@ -91,11 +94,11 @@
       "duration": "5 minutes",
       "url": "https://console.cloud.google.com/projectcreate",
       "evidence": {
-        "status": "tested",
+        "status": "sourced",
         "sourceIds": [
+          "google-credentials",
           "google-annual"
-        ],
-        "note": "The sandbox run opened console.cloud.google.com/projectcreate and was redirected to the Google sign-in page; it stopped there. Ownership advice comes from the annual recertification page, which says the team emails project owners and editors."
+        ]
       }
     },
     {
@@ -147,29 +150,31 @@
     },
     {
       "id": "submit",
-      "title": "Publish to production and submit for verification",
+      "title": "Submit your app for verification",
       "actor": "human",
-      "detail": "Switch the publishing status to In production and submit from the Verification Center. Brand verification runs first (Google estimate 2 to 3 business days), then scope review (10 business days for sensitive, 6 weeks for restricted). Answer reviewer emails quickly; Google says the estimates vary with developer responsiveness.",
-      "humanMust": "Submit the form and reply to the Trust and Safety team's emails.",
-      "duration": "1 to 6 weeks",
+      "detail": "Switch to In production and submit from the Verification Center. Google estimates 2 to 3 business days for brand verification, 10 business days for sensitive scopes and 6 weeks for restricted scopes. Answer reviewer emails promptly.",
+      "humanMust": "Publish the app, submit from the Verification Center and respond to verification emails.",
+      "duration": "Google estimates vary by verification type",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
+          "google-verification",
           "google-faq"
         ]
       }
     },
     {
       "id": "casa",
-      "title": "Pass the CASA security assessment",
+      "title": "Complete CASA if your servers handle restricted data",
       "actor": "both",
-      "detail": "For restricted scopes, Google's team contacts you when it is time for the assessment. You hire one of the App Defense Alliance's authorized labs, which assigns your app to assurance level AL1 or AL2, tests it against OWASP ASVS-based requirements and issues a Letter of Validation.",
+      "detail": "If your servers store or transmit restricted Gmail data, follow the assessment instructions from Google. Work with an authorized lab for the assigned assurance level and obtain a Letter of Validation.",
       "agentCan": "Collect the lab list, compare quotes, prepare the scan target and fix findings in code.",
       "humanMust": "Choose and pay a lab, sign its terms, and coordinate fixes and retests.",
-      "duration": "1 to 8 weeks",
+      "duration": "Varies by lab and remediation",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
+          "gmail-scopes",
           "google-casa",
           "ada-labs"
         ]
@@ -177,7 +182,7 @@
     },
     {
       "id": "recertify",
-      "title": "Recertify every 12 months",
+      "title": "Renew the security assessment when required",
       "actor": "human",
       "detail": "The 12-month clock runs from the effective date of the previous Letter of Validation. Google emails project owners and editors when reassessment is due, and the required assurance level can rise as your user base grows.",
       "humanMust": "Keep owner contacts current, budget for the yearly lab fee and complete the reassessment.",
@@ -253,10 +258,11 @@
     },
     {
       "label": "CASA security assessment and Letter of Validation, renewed yearly",
-      "when": "Restricted scopes",
+      "when": "When servers store or transmit restricted Gmail data",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
+          "gmail-scopes",
           "google-casa",
           "google-annual"
         ]
@@ -273,7 +279,9 @@
           "google-oauth2",
           "google-audience"
         ]
-      }
+      },
+      "whatToDo": "Move the External app to In production for longer-lived refresh tokens. Plan for the unverified warning and user cap until verification.",
+      "whatToDoFrom": "/nuances/2"
     },
     {
       "title": "100 test users in Testing",
@@ -283,7 +291,9 @@
         "sourceIds": [
           "google-audience"
         ]
-      }
+      },
+      "whatToDo": "Move to In production to let users outside the named test list connect, subject to the unverified warning and 100-user cap.",
+      "whatToDoFrom": "/nuances/2"
     },
     {
       "title": "Unverified production apps stop at 100 new users",
@@ -293,7 +303,9 @@
         "sourceIds": [
           "google-unverified"
         ]
-      }
+      },
+      "whatToDo": "Submit the production app for verification to remove the warning and user cap.",
+      "whatToDoFrom": "/steps/6"
     },
     {
       "title": "Scope changes can restart review",
@@ -304,7 +316,9 @@
           "google-verification",
           "google-faq"
         ]
-      }
+      },
+      "whatToDo": "Map features to the narrowest workable scope set before review.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "Yearly CASA renewal",
@@ -314,7 +328,9 @@
         "sourceIds": [
           "google-annual"
         ]
-      }
+      },
+      "whatToDo": "Arrange reassessment before the current Letter of Validation expires.",
+      "whatToDoFrom": "/steps/8"
     }
   ],
   "nuances": [
@@ -510,7 +526,7 @@
       "id": "gmail-scopes",
       "title": "Choose Gmail API scopes",
       "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -531,7 +547,7 @@
       "id": "google-faq",
       "title": "OAuth verification FAQ (review time estimates, fees)",
       "url": "https://support.google.com/cloud/answer/13463817",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -566,7 +582,7 @@
       "id": "google-casa",
       "title": "Security Assessment",
       "url": "https://support.google.com/cloud/answer/13465431",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -617,6 +633,13 @@
       "url": "https://community.latenode.com/t/is-casa-tier-2-assessment-necessary-for-all-gmail-api-apps-options-for-indie-developers/22861",
       "retrieved": "2026-12-05",
       "kind": "forum"
+    },
+    {
+      "id": "google-credentials",
+      "title": "Create Google Workspace access credentials",
+      "url": "https://developers.google.com/workspace/guides/create-credentials",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
@@ -628,7 +651,7 @@
   "meta": {
     "generatedBy": "hand-reviewed",
     "model": "claude-opus-5-5",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": true
   }
 }

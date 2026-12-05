@@ -127,7 +127,9 @@
         "sourceIds": [
           "auth"
         ]
-      }
+      },
+      "whatToDo": "Use authorization code and obtain consent from each customer business for a third-party Ramp app.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Some scopes are partner-only",
@@ -137,7 +139,9 @@
         "sourceIds": [
           "auth"
         ]
-      }
+      },
+      "whatToDo": "Apply for third-party production access if the feature needs partner-only scopes.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

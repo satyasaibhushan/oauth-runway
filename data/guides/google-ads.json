@@ -148,7 +148,9 @@
         "sourceIds": [
           "ads"
         ]
-      }
+      },
+      "whatToDo": "Request live Google Ads API access for the OAuth client’s Cloud project.",
+      "whatToDoFrom": "/steps/2"
     },
     {
       "title": "Testing refresh tokens last seven days",
@@ -158,7 +160,9 @@
         "sourceIds": [
           "tokens"
         ]
-      }
+      },
+      "whatToDo": "Publish the app and verify its requested scopes before relying on refresh tokens for background jobs.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

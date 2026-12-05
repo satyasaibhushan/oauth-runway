@@ -167,7 +167,9 @@
           "source-1"
         ],
         "note": "The official docs identify Launchpad as the registration path."
-      }
+      },
+      "whatToDo": "Sign in to 37signals and register the OAuth app in Launchpad to obtain its client ID and secret.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "A placeholder redirect URI does not complete authorization",
@@ -177,7 +179,9 @@
         "sourceIds": [
           "source-1"
         ]
-      }
+      },
+      "whatToDo": "Replace the placeholder with the working redirect URI before testing consent.",
+      "whatToDoFrom": "/shortcuts/1"
     },
     {
       "title": "External warning behavior is unverified",
@@ -188,7 +192,9 @@
           "source-2"
         ],
         "note": "The docs describe external authorization but do not establish what warnings or account-specific restrictions, if any, appear for a newly registered client."
-      }
+      },
+      "whatToDo": "Deploy the callback and have an external user authorize the app. Check the consent screen for warnings before rollout.",
+      "whatToDoFrom": "/steps/4"
     }
   ],
   "nuances": [

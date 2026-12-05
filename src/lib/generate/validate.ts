@@ -1,6 +1,20 @@
 import { Guide } from "../guide-schema";
 import { publicUrl } from "./input";
 
+function resolvesPointer(guide: Guide, pointer: string | null | undefined): boolean {
+  if (!pointer?.startsWith("/") || /~(?![01])/.test(pointer)) return false;
+
+  let value: unknown = guide;
+  for (const segment of pointer.slice(1).split("/")) {
+    const key = segment.replaceAll("~1", "/").replaceAll("~0", "~");
+    if (value === null || typeof value !== "object") return false;
+    if (Array.isArray(value) && !/^(0|[1-9]\d*)$/.test(key)) return false;
+    if (!Object.hasOwn(value, key)) return false;
+    value = (value as Record<string, unknown>)[key];
+  }
+  return value != null;
+}
+
 export function validateGuide(raw: unknown, slug: string):
   { guide: Guide; problems: [] } | { guide?: undefined; problems: string[] } {
   const parsed = Guide.safeParse(raw);
@@ -37,6 +51,13 @@ export function validateGuide(raw: unknown, slug: string):
     }
     if (claim.status === "uncertain" && !g.openQuestions.length) {
       problems.push(`${where}: "uncertain" needs an open question`);
+    }
+  }
+
+  for (const [index, blocker] of g.blockers.entries()) {
+    const pointer = blocker.whatToDoFrom;
+    if ((blocker.whatToDo != null || pointer != null) && !resolvesPointer(g, pointer)) {
+      problems.push(`blockers.${index}.whatToDoFrom: expected a JSON pointer to an existing item in this guide`);
     }
   }
 

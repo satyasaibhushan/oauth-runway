@@ -6,12 +6,12 @@
   "developerPortal": "https://neon.com/docs/guides/oauth-integration",
   "category": "Database",
   "composio": { "slug": "NEON", "managedOAuth": false },
-  "summary": "Neon offers OAuth integrations only to partners with an active commercial relationship, so there is no self-serve client ID and neither clock has a published bound. For most developers, Neon API keys are the practical alternative.",
+  "summary": "Neon issues OAuth clients only to active commercial partners, with no published wait for credentials or production. If you already have a client and callback, allow 30 to 60 minutes to wire and test the flow.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": { "min": 30, "max": 60 },
-    "label": "Minutes after Neon issues a client",
-    "note": "Once Neon registers your OAuth application and gives you a client ID, wiring the flow is quick. Getting the client requires contacting Neon's team and has no stated timeline."
+    "label": "Unknown until Neon issues credentials",
+    "note": "Neon provisions OAuth clients only for active commercial partners and publishes no time to get an agreement or credentials. The 30 to 60 minutes is a hands-on estimate for wiring and testing with a ready callback after receiving the client."
   },
   "production": {
     "days": null,
@@ -21,8 +21,7 @@
   },
   "cost": { "level": "$$$", "note": "Requires a commercial relationship with Neon; terms are not published. Marked $$$ as an inference from the commercial requirement." },
   "phases": [
-    { "label": "Commercial partnership (no stated time)", "kind": "partner", "days": { "min": 0, "max": 0 } },
-    { "label": "Client registration and build", "kind": "setup", "days": { "min": 0, "max": 1 } }
+    { "label": "Wire the flow after credentials arrive", "kind": "setup", "days": { "min": 0, "max": 1 } }
   ],
   "steps": [
     {
@@ -67,8 +66,20 @@
     { "label": "Registered callback URLs", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } }
   ],
   "blockers": [
-    { "title": "No self-serve OAuth", "detail": "Neon only provides OAuth integrations for partners with active commercial relationships.", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } },
-    { "title": "Fixed scope set", "detail": "Scopes outside the set registered for your app fail with invalid_scope, so adding a scope means going back to Neon.", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } }
+    {
+      "title": "No self-serve OAuth",
+      "detail": "Neon only provides OAuth integrations for partners with active commercial relationships.",
+      "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] },
+      "whatToDo": "Use a Neon API key if you do not have a partnership and key-based access fits the workflow.",
+      "whatToDoFrom": "/steps/3"
+    },
+    {
+      "title": "Fixed scope set",
+      "detail": "Scopes outside the set registered for your app fail with invalid_scope, so adding a scope means going back to Neon.",
+      "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] },
+      "whatToDo": "Ask Neon to register the scopes your app needs before requesting them in OAuth.",
+      "whatToDoFrom": "/steps/1"
+    }
   ],
   "nuances": [
     { "title": "Both offline scopes needed", "detail": "You must request both offline and offline_access to get a refresh token. Access token lifetime is not stated.", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } },
@@ -100,7 +111,13 @@
   },
   "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
   "sources": [
-    { "id": "neon-oauth", "title": "Neon OAuth integration", "url": "https://neon.com/docs/guides/oauth-integration", "retrieved": "2026-12-05", "kind": "official-docs" },
+    {
+      "id": "neon-oauth",
+      "title": "Neon OAuth integration",
+      "url": "https://neon.com/docs/guides/oauth-integration",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
     { "id": "neon-partner", "title": "Neon partner introduction", "url": "https://neon.com/docs/guides/partner-intro", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "neon-keys", "title": "Manage API keys", "url": "https://neon.com/docs/manage/api-keys", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "composio", "title": "Composio Neon toolkit", "url": "https://docs.composio.dev/toolkits/neon.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
@@ -110,5 +127,10 @@
     "How long do Neon access and refresh tokens last?",
     "Does Neon offer a test client for development before a partnership?"
   ],
-  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-opus-5-5",
+    "lastChecked": "2026-12-06",
+    "reviewed": false
+  }
 }

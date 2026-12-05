@@ -9,8 +9,8 @@
     "slug": "OUTLOOK",
     "managedOAuth": true
   },
-  "summary": "Allow about 15 to 30 minutes for a test client and usually three to five business days for Partner Center verification, plus any customer consent wait. Microsoft publisher verification requires a verified Partner Center account, and customer tenants control consent.",
-  "difficulty": "partner-gated",
+  "summary": "Allow 15 to 30 minutes for a test client with an existing account and callback. Publisher verification can matter for work or school accounts, and each customer tenant controls whether users can grant the requested permissions.",
+  "difficulty": "reviewed",
   "devReady": {
     "minutes": {
       "min": 15,
@@ -21,9 +21,9 @@
   },
   "production": {
     "days": null,
-    "label": "Partner verification usually 3 to 5 business days, plus tenant consent",
-    "gate": "Verified Partner Center identity and tenant consent",
-    "note": "Microsoft says most Partner Center checks take three to five business days. Customer consent is separate and may require a tenant admin."
+    "label": "Customer consent timing varies",
+    "gate": "Publisher identity verification when required, plus tenant consent for work or school accounts",
+    "note": "Microsoft says most Partner Center verification checks take 3 to 5 business days. That is the account identity check. Separate tenant policy and admin-required permissions can add customer wait with no published bound. Personal-account authorization uses scopes that support consumer mailboxes."
   },
   "cost": {
     "level": "free",
@@ -36,6 +36,14 @@
       "days": {
         "min": 0,
         "max": 1
+      }
+    },
+    {
+      "label": "Partner account verification when needed",
+      "kind": "review",
+      "days": {
+        "min": 3,
+        "max": 7
       }
     }
   ],
@@ -146,7 +154,9 @@
         "sourceIds": [
           "verify"
         ]
-      }
+      },
+      "whatToDo": "Verify the organization in Partner Center and associate its verified Partner One ID with your app.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [
@@ -238,28 +248,28 @@
       "title": "Microsoft Entra publisher verification",
       "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
       "kind": "policy",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "consent",
       "title": "Configure user consent",
       "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent",
       "kind": "policy",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "graph",
       "title": "Microsoft Graph permissions reference",
       "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
       "kind": "official-docs",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "partner",
       "title": "Microsoft Partner Center verification timelines",
-      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/verification-responses",
+      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/understand-the-verification-process",
       "kind": "policy",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "composio",
@@ -275,7 +285,7 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "gpt-6.2-sol",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   }
 }

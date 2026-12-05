@@ -236,7 +236,9 @@
         "sourceIds": [
           "oauth"
         ]
-      }
+      },
+      "whatToDo": "Apply as a Technology Partner before requesting OAuth client credentials.",
+      "whatToDoFrom": "/steps/1"
     },
     {
       "title": "OAuth rate limit applies per client",
@@ -246,7 +248,9 @@
         "sourceIds": [
           "limits"
         ]
-      }
+      },
+      "whatToDo": "Throttle OAuth requests to 50 per ten seconds per client.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

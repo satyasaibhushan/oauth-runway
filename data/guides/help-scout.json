@@ -66,8 +66,20 @@
     { "label": "Authorizing person is an active, invited user", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } }
   ],
   "blockers": [
-    { "title": "Shared rate limit", "detail": "Every user in a Help Scout account counts against the same plan-based rate limit, so heavy sync for one customer can throttle all their users.", "evidence": { "status": "sourced", "sourceIds": ["hs-rate"] } },
-    { "title": "Plan-gated endpoints", "detail": "Some endpoints, such as the busy times report, need a Plus or Pro plan according to Composio.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+    {
+      "title": "Shared rate limit",
+      "detail": "Every user in a Help Scout account counts against the same plan-based rate limit, so heavy sync for one customer can throttle all their users.",
+      "evidence": { "status": "sourced", "sourceIds": ["hs-rate"] },
+      "whatToDo": "Apply rate limiting across all sync jobs for the same Help Scout account.",
+      "whatToDoFrom": "/steps/2"
+    },
+    {
+      "title": "Plan-gated endpoints",
+      "detail": "Some endpoints, such as the busy times report, need a Plus or Pro plan according to Composio.",
+      "evidence": { "status": "sourced", "sourceIds": ["composio"] },
+      "whatToDo": "Check the customer’s plan before using plan-gated endpoints such as the busy times report.",
+      "whatToDoFrom": "/blockers/1"
+    }
   ],
   "nuances": [
     { "title": "No scopes", "detail": "The authorize and token requests carry no scopes, so the token has the user's full access.", "evidence": { "status": "inferred", "sourceIds": ["hs-auth"], "note": "No scope parameter appears in the documented requests." } },

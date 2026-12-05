@@ -158,7 +158,9 @@
           "pers-token"
         ],
         "note": "Inferred from the credentials living in each account's Marketplace settings and the client-credentials-only grant."
-      }
+      },
+      "whatToDo": "Ask each customer admin to create a custom integration and provide its client ID and secret.",
+      "whatToDoFrom": "/steps/1"
     },
     {
       "title": "No account, no credentials",
@@ -168,7 +170,9 @@
         "sourceIds": [
           "pers-start"
         ]
-      }
+      },
+      "whatToDo": "Apply through the Personio partnership form if you lack an account with API access.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

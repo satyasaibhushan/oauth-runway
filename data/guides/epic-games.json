@@ -181,7 +181,9 @@
         "sourceIds": [
           "epic-gs"
         ]
-      }
+      },
+      "whatToDo": "Verify the domain and submit the brand for review before inviting outside users.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "No changes during review",
@@ -191,7 +193,9 @@
         "sourceIds": [
           "epic-brand"
         ]
-      }
+      },
+      "whatToDo": "Cancel the open review if you need to edit the brand, then submit it again.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Permission changes apply instantly on live products",
@@ -201,7 +205,9 @@
         "sourceIds": [
           "epic-gs"
         ]
-      }
+      },
+      "whatToDo": "Update the authorization request to match the permissions enabled in the Developer Portal.",
+      "whatToDoFrom": "/nuances/2"
     }
   ],
   "nuances": [

@@ -217,7 +217,9 @@
           "source-2",
           "source-3"
         ]
-      }
+      },
+      "whatToDo": "Ask the external team’s admin to handle the installation or approve the app under its policy.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Some permissions require Enterprise or Enterprise Guard",
@@ -227,7 +229,9 @@
         "sourceIds": [
           "source-9"
         ]
-      }
+      },
+      "whatToDo": "Check that the customer has Enterprise for restricted scopes and Enterprise Guard for contentlogs:export or aiinteractionlogs:read.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Marketplace eligibility and screening can delay listing",
@@ -238,7 +242,9 @@
           "source-2",
           "source-4"
         ]
-      }
+      },
+      "whatToDo": "Use the direct Installation URL to build usage with teams that permit the app before applying for Marketplace listing.",
+      "whatToDoFrom": "/shortcuts/0"
     }
   ],
   "nuances": [

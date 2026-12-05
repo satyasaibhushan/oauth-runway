@@ -208,7 +208,9 @@
           "changes",
           "jobs"
         ]
-      }
+      },
+      "whatToDo": null,
+      "whatToDoFrom": null
     },
     {
       "title": "Policy violations can suspend OAuth",
@@ -219,7 +221,9 @@
           "oauth",
           "terms"
         ]
-      }
+      },
+      "whatToDo": "Keep the app’s API usage within the Dribbble developer terms during testing and rollout.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

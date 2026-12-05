@@ -125,7 +125,9 @@
           "register",
           "oauth"
         ]
-      }
+      },
+      "whatToDo": "Use an account with an eligible paid license and request Developer Tools activation.",
+      "whatToDoFrom": "/steps/0"
     }
   ],
   "nuances": [

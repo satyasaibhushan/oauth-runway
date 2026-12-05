@@ -77,9 +77,27 @@
     { "label": "Users aged 13 or older", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["rbx-overview"] } }
   ],
   "blockers": [
-    { "title": "10-user cap in private mode", "detail": "An unreviewed app is limited to 10 unique users.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
-    { "title": "Locked during review", "detail": "While under review you cannot edit the app or submit another request.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
-    { "title": "Approval cannot be undone", "detail": "An approved app cannot be reverted to private mode.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } }
+    {
+      "title": "10-user cap in private mode",
+      "detail": "An unreviewed app is limited to 10 unique users.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] },
+      "whatToDo": "Complete the app details and submit for review if the app must serve more than ten users.",
+      "whatToDoFrom": "/steps/4"
+    },
+    {
+      "title": "Locked during review",
+      "detail": "While under review you cannot edit the app or submit another request.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] },
+      "whatToDo": "Check the app details before submitting, since the draft is locked during review.",
+      "whatToDoFrom": "/steps/4"
+    },
+    {
+      "title": "Approval cannot be undone",
+      "detail": "An approved app cannot be reverted to private mode.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] },
+      "whatToDo": "Keep the app private if it only needs to serve a small group and must remain private.",
+      "whatToDoFrom": "/shortcuts/0"
+    }
   ],
   "nuances": [
     { "title": "Scopes must fit one category", "detail": "Categories are Account Linking, Creation and Productivity, Analytics and Insights, and User Tools. Composio notes some scopes only work for Creation and Productivity apps.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register", "composio"] } },

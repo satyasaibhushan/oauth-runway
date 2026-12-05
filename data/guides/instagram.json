@@ -258,7 +258,9 @@
           "login",
           "review"
         ]
-      }
+      },
+      "whatToDo": "Request Advanced Access for each permission unrelated professional accounts need to grant.",
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Personal accounts cannot connect",
@@ -268,7 +270,9 @@
         "sourceIds": [
           "login"
         ]
-      }
+      },
+      "whatToDo": "Use an Instagram professional account for the connection.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

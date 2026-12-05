@@ -164,7 +164,9 @@
           "stripe-oauth",
           "stripe-ref"
         ]
-      }
+      },
+      "whatToDo": "Set scope=read_write in the OAuth authorization link for a Connect platform.",
+      "whatToDoFrom": "/steps/2"
     },
     {
       "title": "Platform-controlled Standard accounts",
@@ -175,7 +177,9 @@
           "stripe-changes",
           "stripe-oauth"
         ]
-      }
+      },
+      "whatToDo": "Have the user create a separate Standard account if another platform already controls their account.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

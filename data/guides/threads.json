@@ -78,10 +78,34 @@
     { "label": "Meta Business Verification", "when": "Advanced Access permissions", "evidence": { "status": "sourced", "sourceIds": ["meta-bv"] } }
   ],
   "blockers": [
-    { "title": "Only role holders before review", "detail": "Until permissions are approved and the app is published, only people with a role on the app (such as Threads testers) can authorize it.", "evidence": { "status": "sourced", "sourceIds": ["th-start", "meta-review"] } },
-    { "title": "Reviewers must be able to test", "detail": "If Meta cannot access the app to test it, the whole submission is rejected.", "evidence": { "status": "sourced", "sourceIds": ["meta-review"] } },
-    { "title": "Submission limits", "detail": "A developer account can have 3 submissions in progress and 15 in a rolling 30 days.", "evidence": { "status": "sourced", "sourceIds": ["meta-review"] } },
-    { "title": "Search and profile lookup need Advanced Access", "detail": "Composio notes broad keyword search results and public profile lookup need Meta Advanced Access.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+    {
+      "title": "Only role holders before review",
+      "detail": "Until permissions are approved and the app is published, only people with a role on the app (such as Threads testers) can authorize it.",
+      "evidence": { "status": "sourced", "sourceIds": ["th-start", "meta-review"] },
+      "whatToDo": "Submit the required permissions for App Review and publish before inviting users without an app role.",
+      "whatToDoFrom": "/steps/4"
+    },
+    {
+      "title": "Reviewers must be able to test",
+      "detail": "If Meta cannot access the app to test it, the whole submission is rejected.",
+      "evidence": { "status": "sourced", "sourceIds": ["meta-review"] },
+      "whatToDo": "Give Meta reviewers access to a working app so they can test the requested permissions.",
+      "whatToDoFrom": "/blockers/1"
+    },
+    {
+      "title": "Submission limits",
+      "detail": "A developer account can have 3 submissions in progress and 15 in a rolling 30 days.",
+      "evidence": { "status": "sourced", "sourceIds": ["meta-review"] },
+      "whatToDo": "Leave room under the three-in-progress and 15-per-30-day limits before submitting another app.",
+      "whatToDoFrom": "/blockers/2"
+    },
+    {
+      "title": "Search and profile lookup need Advanced Access",
+      "detail": "Composio notes broad keyword search results and public profile lookup need Meta Advanced Access.",
+      "evidence": { "status": "sourced", "sourceIds": ["composio"] },
+      "whatToDo": "Complete Business Verification and request Advanced Access if you need broad keyword search or public profile lookup.",
+      "whatToDoFrom": "/steps/3"
+    }
   ],
   "nuances": [
     { "title": "Separate Threads app ID", "detail": "Each app has two IDs and secrets; the Threads ones are required for Threads OAuth.", "evidence": { "status": "sourced", "sourceIds": ["th-start"] } },

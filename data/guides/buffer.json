@@ -171,7 +171,9 @@
         "sourceIds": [
           "buf-limits"
         ]
-      }
+      },
+      "whatToDo": "Use a personal API key if you only need to automate your own Buffer account.",
+      "whatToDoFrom": "/shortcuts/0"
     },
     {
       "title": "Small starting quotas",
@@ -181,7 +183,9 @@
         "sourceIds": [
           "buf-limits"
         ]
-      }
+      },
+      "whatToDo": "Email developersupport@buffer.com to request higher app quotas.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Access tokens last about an hour",
@@ -191,7 +195,9 @@
         "sourceIds": [
           "buf-apps"
         ]
-      }
+      },
+      "whatToDo": "Request offline_access in the authorization flow so you can refresh instead of asking users to consent every hour.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

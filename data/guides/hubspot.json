@@ -9,7 +9,7 @@
     "slug": "HUBSPOT",
     "managedOAuth": true
   },
-  "summary": "A HubSpot OAuth app works in minutes for any HubSpot account, but users see an unverified-app warning until the app is listed in the HubSpot Marketplace, which takes about 2 weeks to 2 months after you have 3 active installs. The gate is the manual Marketplace listing review.",
+  "summary": "Allow 10 to 30 minutes to set up a HubSpot test client. Marketplace listing lifts the 25-install cap for current Marketplace-distributed apps, and submission requires three active unaffiliated production installs with no published time to recruit them.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -17,16 +17,13 @@
       "max": 30
     },
     "label": "About 15 minutes",
-    "note": "Create a developer account and an app, copy the client ID and secret, add the redirect URL and scopes. Install it in a developer test account by ticking the unverified-app checkbox."
+    "note": "Create a developer account and an app, copy the client ID and secret, add the redirect URL and scopes. Install it in a developer test account. Complete the confirmation if HubSpot shows it for your app."
   },
   "production": {
-    "days": {
-      "min": 14,
-      "max": 60
-    },
-    "label": "About 2 weeks to 2 months after listing",
-    "gate": "Marketplace listing review by the HubSpot Ecosystem Quality team, after 3 active installs",
-    "note": "HubSpot answers a listing within 10 business days and says the whole feedback loop should take no more than 60 days. Getting 3 active installs from unaffiliated accounts first has no published timeline."
+    "days": null,
+    "label": "No published end-to-end listing timeline",
+    "gate": "Marketplace review after three active installs from unaffiliated production accounts",
+    "note": "HubSpot completes initial review within 10 business days after submission and says review and feedback should take no more than 60 days from the date it shares feedback. Recruiting the three qualifying accounts has no published timeline."
   },
   "cost": {
     "level": "free",
@@ -34,7 +31,7 @@
   },
   "phases": [
     {
-      "label": "Create app and test install",
+      "label": "Create app and test installation",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -42,19 +39,19 @@
       }
     },
     {
-      "label": "Listing review, first response",
+      "label": "Initial listing review (within 10 business days)",
       "kind": "review",
       "days": {
-        "min": 10,
+        "min": 0,
         "max": 14
       }
     },
     {
-      "label": "Feedback rounds (60 day cap from first feedback)",
+      "label": "Feedback process (up to 60 days from feedback)",
       "kind": "wait",
       "days": {
         "min": 0,
-        "max": 46
+        "max": 60
       }
     }
   ],
@@ -95,7 +92,7 @@
     {
       "id": "composio-connect",
       "title": "Create the Composio auth config and install in a test account",
-      "detail": "Create an OAuth2 auth config with your own credentials, set scopes and optional_scopes to match HubSpot exactly, then connect. HubSpot asks the installer to tick an unverified-app checkbox while the app is unlisted.",
+      "detail": "Create an OAuth2 auth config with your own credentials. Match scopes and optional_scopes to HubSpot, then connect. HubSpot may show a confirmation for unreviewed third-party app installs.",
       "actor": "both",
       "agentCan": "Generate the exact scopes and optional_scopes strings.",
       "humanMust": "Approve the install in HubSpot.",
@@ -104,14 +101,14 @@
         "status": "sourced",
         "sourceIds": [
           "composio",
-          "hs-create"
+          "hs-install-confirmation"
         ]
       }
     },
     {
       "id": "first-installs",
       "title": "Get 3 active installs from unaffiliated accounts",
-      "detail": "Listing needs at least three unique production accounts, outside your organization, with successful OAuth-authenticated activity in the past 30 days.",
+      "detail": "Get three unaffiliated HubSpot production accounts to install the app. Each needs successful app activity in the past 30 days, such as OAuth-authenticated API calls or signed webhook or extension requests.",
       "actor": "human",
       "humanMust": "Recruit three customers or partners to install and use the app.",
       "duration": "Unknown",
@@ -140,7 +137,7 @@
     {
       "id": "submit-listing",
       "title": "Submit the listing and answer feedback",
-      "detail": "HubSpot does an initial review within 10 business days and contacts you about anything missing or misleading. Only one app can be in review at a time.",
+      "detail": "HubSpot completes initial review within 10 business days of submission. Address the feedback it sends. HubSpot says the review and feedback process should take no more than 60 days from that feedback and allows one app in review at a time.",
       "actor": "human",
       "humanMust": "Submit from the developer account and reply to reviewer feedback.",
       "duration": "10 business days for first response",
@@ -206,15 +203,16 @@
   ],
   "blockers": [
     {
-      "title": "Unverified-app warning until approved",
-      "detail": "While the app is unlisted, installers must tick a checkbox to authorize an unverified app. Composio says its own managed HubSpot app shows the same warning while it awaits HubSpot approval.",
+      "title": "Unreviewed third-party apps can show an installation confirmation",
+      "detail": "HubSpot asks users to confirm installation of unreviewed third-party apps. Its changelog says approved Marketplace apps and private apps for your own portals are unaffected. Check the install screen for the app you plan to ship.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "composio",
-          "hs-create"
+          "hs-install-confirmation"
         ]
-      }
+      },
+      "whatToDo": "Test the installation screen for the app you intend to ship and have the installer confirm if prompted.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Install needs a privileged HubSpot user",
@@ -224,7 +222,9 @@
         "sourceIds": [
           "hs-oauth"
         ]
-      }
+      },
+      "whatToDo": "Have a HubSpot Super Admin or a user with Marketplace Access install the app.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Classic CRM cards are not allowed",
@@ -234,17 +234,34 @@
         "sourceIds": [
           "hs-listing"
         ]
-      }
+      },
+      "whatToDo": null,
+      "whatToDoFrom": null
     },
     {
-      "title": "Webhooks need a public app",
-      "detail": "HubSpot webhooks require a public app with an app ID and developer API key. Private or internal apps cannot receive them.",
+      "title": "Legacy private app webhook subscriptions require manual setup",
+      "detail": "Existing legacy private apps support webhooks, but their subscriptions must be edited in the private app settings. HubSpot stopped allowing creation of legacy private apps on October 26, 2026.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "composio"
+          "hs-legacy-webhooks"
         ]
-      }
+      },
+      "whatToDo": "Open the existing legacy private app settings and edit webhook subscriptions there.",
+      "whatToDoFrom": "/blockers/3"
+    },
+    {
+      "title": "Marketplace distribution is capped before listing",
+      "detail": "Current Marketplace-distributed apps are limited to 25 installations before listing. HubSpot removes the cap when the listing is approved.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-install-cap",
+          "hs-listing"
+        ]
+      },
+      "whatToDo": "Submit the listing and respond to HubSpot’s feedback to lift the installation cap.",
+      "whatToDoFrom": "/steps/5"
     }
   ],
   "nuances": [
@@ -269,12 +286,12 @@
       }
     },
     {
-      "title": "Rate limit applies per connected account",
-      "detail": "The certification guidance cites 100 requests every 10 seconds per connected HubSpot account.",
+      "title": "Public OAuth rate limits apply per connected account",
+      "detail": "Legacy public apps and current Marketplace-distributed OAuth apps are generally limited to 110 requests per 10 seconds per installing HubSpot account. CRM Search has separate limits.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "hs-cert"
+          "hs-runtime-limits"
         ]
       }
     },
@@ -302,11 +319,11 @@
     },
     {
       "title": "Static-auth private app for one account",
-      "detail": "If only specific HubSpot accounts need access, a privately distributed app with static authentication limits installation to them and avoids OAuth.",
+      "detail": "Use static authentication in a privately distributed app if only one HubSpot account needs access. It avoids interactive OAuth and is limited to one standard portal.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "hs-create"
+          "hs-install-cap"
         ]
       }
     }
@@ -369,7 +386,7 @@
       "id": "hs-listing",
       "title": "App listing requirements in the HubSpot Marketplace",
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -399,10 +416,38 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "hs-legacy-webhooks",
+      "title": "Legacy private apps",
+      "url": "https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-runtime-limits",
+      "title": "API usage guidelines and limits",
+      "url": "https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-install-confirmation",
+      "title": "Confirmation for unverified third-party app installs",
+      "url": "https://developers.hubspot.com/changelog/new-confirmation-step-for-unverified-third-party-app-installs",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hs-install-cap",
+      "title": "Marketplace distribution app install limits",
+      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
-    "Does HubSpot remove the unverified-app warning once a listing is approved? The pages read tie the warning to unlisted apps but do not state it outright.",
+    "Does an already-shared installation link stop showing the confirmation immediately when a listing is approved? HubSpot’s changelog excludes approved Marketplace installs, and does not describe how the transition affects existing links.",
     "How long does it usually take to collect the 3 active installs needed before a listing can be submitted?",
     "A search snippet suggested certification needs six months of listing history. That was not on the live page read, so it is not claimed here."
   ],
@@ -414,7 +459,7 @@
   "meta": {
     "generatedBy": "agent-batch",
     "model": "claude-sonnet-5-5",
-    "lastChecked": "2026-12-05",
+    "lastChecked": "2026-12-06",
     "reviewed": false
   }
 }

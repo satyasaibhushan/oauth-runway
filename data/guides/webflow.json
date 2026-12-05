@@ -166,7 +166,9 @@
           "app",
           "submit"
         ]
-      }
+      },
+      "whatToDo": "Request external testing through Webflow before asking users outside your workspace to install.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

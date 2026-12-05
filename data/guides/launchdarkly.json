@@ -129,7 +129,9 @@
         "sourceIds": [
           "register"
         ]
-      }
+      },
+      "whatToDo": "Apply for partner client verification before connecting other organizations.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

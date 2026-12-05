@@ -149,7 +149,9 @@
           "deletion",
           "start"
         ]
-      }
+      },
+      "whatToDo": "Configure account deletion notifications or get an exemption before making Production API calls.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Limited-release Buy access requires approval",
@@ -159,7 +161,9 @@
         "sourceIds": [
           "buy"
         ]
-      }
+      },
+      "whatToDo": "Apply through the eBay Partner Network and meet the Buy API use-case and contract requirements.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

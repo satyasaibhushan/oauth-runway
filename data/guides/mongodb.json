@@ -145,7 +145,9 @@
         "sourceIds": [
           "atlas-sa"
         ]
-      }
+      },
+      "whatToDo": "Have the customer’s organization owner create a service account for their organization.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "Admin API cannot read data",
@@ -155,7 +157,9 @@
         "sourceIds": [
           "atlas-sa"
         ]
-      }
+      },
+      "whatToDo": "Use database user credentials if you need to read or write cluster data.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "403 without an allowed IP",
@@ -165,7 +169,9 @@
         "sourceIds": [
           "atlas-grant"
         ]
-      }
+      },
+      "whatToDo": "Add the caller’s IP to the Atlas access list when the organization enforces it.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

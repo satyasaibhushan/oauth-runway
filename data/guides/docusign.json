@@ -131,7 +131,9 @@
         "sourceIds": [
           "esign"
         ]
-      }
+      },
+      "whatToDo": "Use Go-Live to promote the tested demo key to a production management account.",
+      "whatToDoFrom": "/blockers/0"
     },
     {
       "title": "Demo OAuth settings do not transfer",
@@ -141,7 +143,9 @@
         "sourceIds": [
           "after"
         ]
-      }
+      },
+      "whatToDo": "Recreate production redirect URIs, secrets and any RSA keys after promotion.",
+      "whatToDoFrom": "/steps/3"
     }
   ],
   "nuances": [

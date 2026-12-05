@@ -192,7 +192,9 @@
         "sourceIds": [
           "clio-dev"
         ]
-      }
+      },
+      "whatToDo": "Start a seven-day Clio Manage trial in each region you need to test.",
+      "whatToDoFrom": "/steps/0"
     },
     {
       "title": "Permission changes force reauthorization",
@@ -202,7 +204,9 @@
         "sourceIds": [
           "clio-perm"
         ]
-      }
+      },
+      "whatToDo": "Have users authorize again after changing app permissions.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "Missing permission returns 403",
@@ -212,7 +216,9 @@
         "sourceIds": [
           "clio-perm"
         ]
-      }
+      },
+      "whatToDo": "Enable the target resource’s read or read/write permission for the operation that returns 403.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

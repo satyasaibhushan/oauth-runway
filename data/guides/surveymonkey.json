@@ -118,7 +118,9 @@
           "api",
           "public"
         ]
-      }
+      },
+      "whatToDo": "Submit the listing for approval before inviting external users.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Draft access has a 90-day lifetime",
@@ -128,7 +130,9 @@
         "sourceIds": [
           "api"
         ]
-      }
+      },
+      "whatToDo": "Deploy the draft or request an extension before its 90-day term expires.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [

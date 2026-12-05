@@ -165,7 +165,9 @@
         "sourceIds": [
           "lin-oauth"
         ]
-      }
+      },
+      "whatToDo": "Refresh before the access token expires and store each replacement token pair.",
+      "whatToDoFrom": "/nuances/0"
     },
     {
       "title": "Expired or revoked refresh token forces re-authorization",
@@ -175,7 +177,9 @@
         "sourceIds": [
           "lin-oauth"
         ]
-      }
+      },
+      "whatToDo": "Send the user through OAuth authorization again if their refresh token expires or is revoked.",
+      "whatToDoFrom": "/blockers/1"
     },
     {
       "title": "app actor cannot request admin",
@@ -185,7 +189,9 @@
         "sourceIds": [
           "lin-agents"
         ]
-      }
+      },
+      "whatToDo": "Choose the user actor if your integration needs the admin scope.",
+      "whatToDoFrom": "/steps/2"
     }
   ],
   "nuances": [

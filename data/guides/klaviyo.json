@@ -231,7 +231,9 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "whatToDo": "Submit the listing for review to remove the draft-app warning.",
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "Unnecessary scopes can cause rejection",
@@ -241,7 +243,9 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "whatToDo": "Keep only scopes tied to features the app actually uses.",
+      "whatToDoFrom": "/blockers/1"
     }
   ],
   "nuances": [
