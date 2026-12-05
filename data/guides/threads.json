@@ -1,0 +1,134 @@
+{
+  "slug": "threads",
+  "name": "Threads",
+  "provider": "Meta",
+  "website": "https://www.threads.com/",
+  "developerPortal": "https://developers.facebook.com/apps/",
+  "category": "Social media",
+  "composio": { "slug": "THREADS", "managedOAuth": false },
+  "summary": "A Meta app with the Threads use case works for you and invited Threads testers within an hour, but anyone else can connect only after Meta App Review approves each permission and the app is published, which Meta says can take up to several weeks. Apps that need Advanced Access must also belong to a business that has passed Meta Business Verification.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": { "min": 20, "max": 60 },
+    "label": "20 to 60 minutes",
+    "note": "Create an app with the Threads use case, set redirect, deauthorize and data deletion URLs, and invite Threads testers, who accept in their Threads account settings."
+  },
+  "production": {
+    "days": { "min": 7, "max": 42 },
+    "label": "About 1 to 6 weeks",
+    "gate": "Meta App Review for each Threads permission, app publishing, and Business Verification for Advanced Access",
+    "note": "Meta's App Review FAQ says the process may take up to several weeks and business verification a few days. The range is our reading of that and of forum reports of reviews past two weeks."
+  },
+  "cost": { "level": "free", "note": "No fee for App Review or Business Verification was found." },
+  "phases": [
+    { "label": "App and testers", "kind": "setup", "days": { "min": 0, "max": 1 } },
+    { "label": "Business Verification", "kind": "review", "days": { "min": 2, "max": 7 } },
+    { "label": "App Review", "kind": "review", "days": { "min": 7, "max": 42 } }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create a Meta app with the Threads use case",
+      "detail": "Create an app and pick the Threads use case. Use the Threads app ID and secret, not the Meta app ID. In settings add OAuth redirect URIs, a deauthorize callback URL and a data deletion URL.",
+      "actor": "human",
+      "humanMust": "Sign in with a Meta developer account and create the app.",
+      "duration": "15 minutes",
+      "url": "https://developers.facebook.com/apps/",
+      "evidence": { "status": "sourced", "sourceIds": ["th-start", "th-usecase"] }
+    },
+    {
+      "id": "testers",
+      "title": "Invite Threads testers",
+      "detail": "Under App roles add people as Threads Tester. They accept under Website permissions in their Threads account settings and can then grant any permission without review.",
+      "actor": "human",
+      "humanMust": "Invite tester accounts and have them accept.",
+      "evidence": { "status": "sourced", "sourceIds": ["th-start"] }
+    },
+    {
+      "id": "tokens",
+      "title": "Build the token flow with long-lived tokens",
+      "detail": "Codes last 1 hour; short-lived tokens last 1 hour. Exchange server-side for a 60-day long-lived token with th_exchange_token and refresh it with th_refresh_token after it is at least 24 hours old.",
+      "actor": "agent",
+      "agentCan": "Implement the exchange, scheduled refresh before day 60, and publishing-limit checks.",
+      "evidence": { "status": "sourced", "sourceIds": ["th-tokens", "th-longlived"] }
+    },
+    {
+      "id": "business-verify",
+      "title": "Complete Meta Business Verification if you need Advanced Access",
+      "detail": "Apps requesting Advanced Access must be connected to a business that completed Business Verification, or users from other businesses cannot grant the permissions.",
+      "actor": "human",
+      "humanMust": "Submit legal business documents in the business portfolio.",
+      "url": "https://developers.facebook.com/docs/development/release/business-verification",
+      "evidence": { "status": "sourced", "sourceIds": ["meta-bv", "meta-review-faq"] }
+    },
+    {
+      "id": "app-review",
+      "title": "Submit each permission for App Review and publish",
+      "detail": "Request review for threads_basic and each other permission you use, give reviewers working access to test the app, add an app icon and privacy policy URL, and publish the app.",
+      "actor": "both",
+      "agentCan": "Write per-permission justifications, reviewer test instructions and the screencast shot list.",
+      "humanMust": "Record the walkthrough, submit, and publish the app.",
+      "duration": "Up to several weeks",
+      "evidence": { "status": "sourced", "sourceIds": ["th-start", "meta-review", "meta-review-faq", "th-usecase"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Privacy policy URL, data deletion URL, app icon", "when": "Publishing the app", "evidence": { "status": "sourced", "sourceIds": ["th-usecase"] } },
+    { "label": "App Review approval per permission", "when": "Users without an app role", "evidence": { "status": "sourced", "sourceIds": ["th-start"] } },
+    { "label": "Meta Business Verification", "when": "Advanced Access permissions", "evidence": { "status": "sourced", "sourceIds": ["meta-bv"] } }
+  ],
+  "blockers": [
+    { "title": "Only role holders before review", "detail": "Until permissions are approved and the app is published, only people with a role on the app (such as Threads testers) can authorize it.", "evidence": { "status": "sourced", "sourceIds": ["th-start", "meta-review"] } },
+    { "title": "Reviewers must be able to test", "detail": "If Meta cannot access the app to test it, the whole submission is rejected.", "evidence": { "status": "sourced", "sourceIds": ["meta-review"] } },
+    { "title": "Submission limits", "detail": "A developer account can have 3 submissions in progress and 15 in a rolling 30 days.", "evidence": { "status": "sourced", "sourceIds": ["meta-review"] } },
+    { "title": "Search and profile lookup need Advanced Access", "detail": "Composio notes broad keyword search results and public profile lookup need Meta Advanced Access.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+  ],
+  "nuances": [
+    { "title": "Separate Threads app ID", "detail": "Each app has two IDs and secrets; the Threads ones are required for Threads OAuth.", "evidence": { "status": "sourced", "sourceIds": ["th-start"] } },
+    { "title": "Grants expire after 90 days for private profiles", "detail": "Permission grants last 90 days; refresh extends them only for public profiles, so private-profile users must re-grant.", "evidence": { "status": "sourced", "sourceIds": ["th-longlived"] } },
+    { "title": "Publishing caps", "detail": "250 API posts and 1000 replies per profile per rolling 24 hours.", "evidence": { "status": "sourced", "sourceIds": ["th-overview"] } }
+  ],
+  "shortcuts": [
+    { "title": "Request only threads_basic and publishing", "detail": "threads_basic is the only required permission; fewer permissions means fewer review items.", "evidence": { "status": "inferred", "sourceIds": ["th-usecase"], "note": "Each permission is reviewed separately, so fewer permissions is less to justify." } },
+    { "title": "Testers for a private beta", "detail": "Threads testers can use all permissions without review, which covers a small beta while review runs.", "evidence": { "status": "sourced", "sourceIds": ["th-start"] } }
+  ],
+  "scopes": [
+    { "name": "threads_basic", "tier": "basic", "note": "Required for all endpoints." },
+    { "name": "threads_content_publish", "tier": "sensitive" },
+    { "name": "threads_read_replies", "tier": "sensitive" },
+    { "name": "threads_manage_replies", "tier": "sensitive" },
+    { "name": "threads_manage_insights", "tier": "sensitive" },
+    { "name": "threads_keyword_search", "tier": "restricted", "note": "Broad results need Advanced Access." },
+    { "name": "threads_profile_discovery", "tier": "restricted", "note": "Broad lookup needs Advanced Access." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the token exchange and long-lived refresh schedule",
+      "Write permission justifications, reviewer notes and the screencast shot list",
+      "Draft the privacy policy and data deletion endpoint"
+    ],
+    "humanMust": [
+      "Create the Meta app and invite testers",
+      "Complete Business Verification with legal documents",
+      "Record the screencast, submit App Review and publish the app"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "th-start", "title": "Threads API: Get started", "url": "https://developers.facebook.com/docs/threads/get-started", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "th-usecase", "title": "Create an app with the Threads use case", "url": "https://developers.facebook.com/documentation/development/create-an-app/threads-use-case", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "th-tokens", "title": "Get access tokens and permissions", "url": "https://developers.facebook.com/docs/threads/get-started/get-access-tokens-and-permissions", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "th-longlived", "title": "Long-lived tokens", "url": "https://developers.facebook.com/docs/threads/get-started/long-lived-tokens", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "th-overview", "title": "Threads API overview", "url": "https://developers.facebook.com/docs/threads/overview", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "meta-review", "title": "App Review", "url": "https://developers.facebook.com/docs/resp-plat-initiatives/individual-processes/app-review", "retrieved": "2026-12-05", "kind": "policy" },
+    { "id": "meta-review-faq", "title": "App Review FAQs", "url": "https://developers.facebook.com/documentation/resp-plat-initiatives/appreview/FAQs", "retrieved": "2026-12-05", "kind": "policy" },
+    { "id": "meta-bv", "title": "Business Verification", "url": "https://developers.facebook.com/docs/development/release/business-verification", "retrieved": "2026-12-05", "kind": "policy" },
+    { "id": "composio", "title": "Composio Threads toolkit", "url": "https://docs.composio.dev/toolkits/threads.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "Is Business Verification required for standard Threads permissions, or only for Advanced Access?",
+    "What is a typical App Review time for Threads permissions specifically? Meta only says up to several weeks.",
+    "Which Threads permissions are restricted to Advanced Access beyond keyword search and profile discovery?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

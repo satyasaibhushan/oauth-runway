@@ -1,0 +1,126 @@
+{
+  "slug": "roblox",
+  "name": "Roblox",
+  "provider": "Roblox",
+  "website": "https://www.roblox.com/",
+  "developerPortal": "https://create.roblox.com/dashboard/credentials",
+  "category": "Gaming",
+  "composio": { "slug": "ROBLOX", "managedOAuth": false },
+  "summary": "An ID-verified Roblox creator can register an Open Cloud OAuth 2.0 app in minutes, but it stays private with a limit of 10 unique users until Roblox reviews and approves it. Review needs a public demo video under one minute, privacy and terms URLs and a scope justification, and Roblox does not state how long it takes.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": { "min": 10, "max": 30 },
+    "label": "10 to 30 minutes if already ID verified",
+    "note": "Create an app on the Creator Dashboard OAuth 2.0 Apps page, copy the secret (shown once), and configure redirect URIs and scopes. Government ID verification is required first and may take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "No published review time",
+    "gate": "Roblox app review to lift the 10-user private-mode limit",
+    "note": "The registration docs describe the review submission and the email on approval or rejection but give no turnaround. OAuth 2.0 is still labelled beta."
+  },
+  "cost": { "level": "free", "note": "No fee for registration or review was found." },
+  "phases": [
+    { "label": "ID verification and app registration", "kind": "setup", "days": { "min": 0, "max": 1 } },
+    { "label": "Roblox app review (no stated time)", "kind": "review", "days": { "min": 0, "max": 0 } }
+  ],
+  "steps": [
+    {
+      "id": "id-verify",
+      "title": "Verify your identity on Roblox",
+      "detail": "You must be ID verified to register and publish OAuth 2.0 apps. Apps can only be registered for accounts or groups you own.",
+      "actor": "human",
+      "humanMust": "Complete government ID verification on the Roblox account.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-overview", "rbx-register"] }
+    },
+    {
+      "id": "register-app",
+      "title": "Register the app and save the secret",
+      "detail": "On the Creator Dashboard OAuth 2.0 Apps page click Create App, enter a globally unique name, agree to the Terms of Service, and copy the client ID and secret. The secret cannot be viewed again.",
+      "actor": "human",
+      "humanMust": "Create the app and store the secret.",
+      "duration": "5 minutes",
+      "url": "https://create.roblox.com/dashboard/credentials",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] }
+    },
+    {
+      "id": "configure",
+      "title": "Configure redirect URIs and scopes within one category",
+      "detail": "Add up to 10 redirect URIs (HTTPS, localhost or a custom scheme, 256 characters max). Pick the minimum scopes, all within a single app category; profile requires openid.",
+      "actor": "both",
+      "agentCan": "Choose the category and minimum scopes and validate redirect URI formats.",
+      "humanMust": "Save the configuration in the dashboard.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the flow with single-use refresh tokens",
+      "detail": "Access tokens last 15 minutes and refresh tokens 90 days. Each refresh token works once and the response carries a new one. Authorization codes last one minute.",
+      "actor": "agent",
+      "agentCan": "Implement PKCE-ready auth code flow and atomic refresh-token storage.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-reference", "rbx-develop"] }
+    },
+    {
+      "id": "submit-review",
+      "title": "Complete app details and submit for review",
+      "detail": "Add a description, thumbnail, entry link, and HTTPS privacy and terms URLs. Submit with a public demo video under one minute that starts signed out and shows the whole authorization flow, plus a justification of category and scopes.",
+      "actor": "both",
+      "agentCan": "Write the description, scope justification and demo video shot list.",
+      "humanMust": "Record and host the demo video, host the policy pages, and submit.",
+      "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Government ID verification", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["rbx-overview"] } },
+    { "label": "Privacy policy and terms of service URLs (HTTPS)", "when": "Review", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
+    { "label": "Public demo video under one minute", "when": "Review", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
+    { "label": "Users aged 13 or older", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["rbx-overview"] } }
+  ],
+  "blockers": [
+    { "title": "10-user cap in private mode", "detail": "An unreviewed app is limited to 10 unique users.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
+    { "title": "Locked during review", "detail": "While under review you cannot edit the app or submit another request.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
+    { "title": "Approval cannot be undone", "detail": "An approved app cannot be reverted to private mode.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } }
+  ],
+  "nuances": [
+    { "title": "Scopes must fit one category", "detail": "Categories are Account Linking, Creation and Productivity, Analytics and Insights, and User Tools. Composio notes some scopes only work for Creation and Productivity apps.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register", "composio"] } },
+    { "title": "Not every scope is available to third parties", "detail": "The discovery document lists scopes such as email, verification and age, but Roblox says not all are available to third-party apps.", "evidence": { "status": "sourced", "sourceIds": ["rbx-reference"] } },
+    { "title": "Beta feature", "detail": "Roblox labels OAuth 2.0 a beta feature that might change.", "evidence": { "status": "sourced", "sourceIds": ["rbx-reference"] } }
+  ],
+  "shortcuts": [
+    { "title": "Stay under 10 users", "detail": "For a personal tool or small group, private mode avoids review entirely.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
+    { "title": "API keys for your own experiences", "detail": "Composio supports Roblox API keys, which suit automation on resources you own without OAuth review.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+  ],
+  "scopes": [
+    { "name": "openid", "tier": "basic" },
+    { "name": "profile", "tier": "basic", "note": "Requires openid." },
+    { "name": "asset:read", "tier": "basic" },
+    { "name": "asset:write", "tier": "sensitive", "note": "Seen as an API-key permission in Composio; OAuth availability not confirmed." },
+    { "name": "universe-messaging-service:publish", "tier": "sensitive", "note": "Appears in official example responses." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose the app category and minimum scopes",
+      "Build the OAuth flow with single-use refresh tokens",
+      "Write the description, scope justification and demo video shot list"
+    ],
+    "humanMust": [
+      "Complete Roblox ID verification",
+      "Register the app and store the secret",
+      "Record the demo video, host policy pages and submit for review"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "rbx-overview", "title": "OAuth 2.0 overview", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-overview", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "rbx-register", "title": "OAuth 2.0 app registration and review", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-registration", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "rbx-develop", "title": "Implement OAuth 2.0 authorization", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-develop", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "rbx-reference", "title": "OAuth 2.0 reference", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-reference", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio Roblox toolkit", "url": "https://docs.composio.dev/toolkits/roblox.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "How long does Roblox OAuth app review take?",
+    "What is the full list of OAuth scopes available to third-party apps, including datastore scopes?",
+    "Is there a limit on the number of OAuth apps per account?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

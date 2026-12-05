@@ -1,0 +1,114 @@
+{
+  "slug": "bamboohr",
+  "name": "BambooHR",
+  "provider": "BambooHR",
+  "website": "https://www.bamboohr.com/",
+  "developerPortal": "https://developers.bamboohr.com/",
+  "category": "HR",
+  "composio": { "slug": "BAMBOOHR", "managedOAuth": false },
+  "summary": "BambooHR has a free self-serve developer portal where you create an application and get an OAuth client ID and secret in minutes, and BambooHR says it does not restrict API access. Whether customers can connect an unlisted app without review is not documented, while a Marketplace listing needs 100 customers, a signed agreement and a third-party security audit such as SOC 2.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": { "min": 15, "max": 45 },
+    "label": "15 to 45 minutes",
+    "note": "Create a free developer portal account, create an application, and copy the client ID and secret. Testing needs a BambooHR company to authorize against."
+  },
+  "production": {
+    "days": { "min": 0, "max": 1 },
+    "label": "Likely same day for unlisted apps",
+    "gate": "None documented for unlisted OAuth apps; Marketplace listing is gated by customer count, agreement and security audit",
+    "note": "BambooHR says anyone can build an integration and the OAuth docs describe no review. That any customer can authorize an unlisted app is an inference, not a stated policy."
+  },
+  "cost": { "level": "free", "note": "The developer portal is free. Marketplace partnership costs vary by program and are not published; a SOC 2 style audit costs money if you list." },
+  "phases": [
+    { "label": "Developer portal app", "kind": "setup", "days": { "min": 0, "max": 1 } }
+  ],
+  "steps": [
+    {
+      "id": "portal-app",
+      "title": "Create an application in the developer portal",
+      "detail": "Create a free account at the BambooHR developer portal, create an application, set the redirect URI and copy the client ID and secret. Use is subject to the BambooHR Developer Terms of Service.",
+      "actor": "human",
+      "humanMust": "Sign up for the portal, accept the developer terms, and create the app.",
+      "duration": "10 minutes",
+      "url": "https://developers.bamboohr.com/",
+      "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the per-company OAuth flow",
+      "detail": "Authorize at https://{companyDomain}.bamboohr.com/authorize.php and exchange at https://{companyDomain}.bamboohr.com/token.php?request=token. Ask the user for their company subdomain first. Add offline_access to get a refresh token; access tokens expire in 3600 seconds.",
+      "actor": "agent",
+      "agentCan": "Build the subdomain prompt, exact-match redirect URI, token exchange and refresh.",
+      "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] }
+    },
+    {
+      "id": "pick-scopes",
+      "title": "Pick scopes per endpoint",
+      "detail": "Scopes are passed plus-separated and appear on individual endpoint pages (for example company:info, employee:custom_fields). No single scope catalog was found.",
+      "actor": "agent",
+      "agentCan": "Collect the scope named on each endpoint you call.",
+      "evidence": { "status": "sourced", "sourceIds": ["bhr-start", "bhr-llms"] }
+    },
+    {
+      "id": "marketplace",
+      "title": "Apply for the Marketplace program (optional)",
+      "detail": "To be listed, BambooHR requires at least 100 total customers, a signed Marketplace Agreement, and a third-party security audit such as SOC 2 approved by a Partner Manager.",
+      "actor": "human",
+      "humanMust": "Apply, sign the agreement and provide the audit report.",
+      "url": "https://www.bamboohr.com/partner-programs/marketplace-program",
+      "evidence": { "status": "sourced", "sourceIds": ["bhr-marketplace"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Developer Terms of Service acceptance", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } },
+    { "label": "100 customers, Marketplace Agreement, SOC 2 or similar audit", "when": "Marketplace listing", "evidence": { "status": "sourced", "sourceIds": ["bhr-marketplace"] } }
+  ],
+  "blockers": [
+    { "title": "API keys no longer allowed for new apps", "detail": "The OpenID Connect login flow was deprecated on April 14, 2025; applications created after that must use OAuth 2.0 tokens instead of user API keys.", "evidence": { "status": "sourced", "sourceIds": ["bhr-oidc"] } },
+    { "title": "Exact redirect URI match", "detail": "Small differences such as a trailing slash or capitalization cause authentication errors.", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } }
+  ],
+  "nuances": [
+    { "title": "Every company has its own auth URLs", "detail": "Authorize and token URLs use the company subdomain, and the token response returns companyDomain.", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } },
+    { "title": "Refresh token only with offline_access", "detail": "The refresh_token field is returned only when offline_access was requested. Refresh token lifetime is not stated.", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } },
+    { "title": "Marketplace text still mentions OpenID Connect", "detail": "The Marketplace program page still asks for the OpenID Connect Login API, which the docs mark as deprecated.", "evidence": { "status": "uncertain", "sourceIds": ["bhr-marketplace", "bhr-oidc"], "note": "Conflict between the partner page and API docs." } }
+  ],
+  "shortcuts": [
+    { "title": "Per-user API key for one customer", "detail": "For a single customer, BambooHR points to per-user API keys with HTTP Basic auth, which skips OAuth setup. Check whether this still applies to new apps given the 2025 deprecation.", "evidence": { "status": "sourced", "sourceIds": ["bhr-start", "composio"] } },
+    { "title": "Skip the Marketplace", "detail": "BambooHR says it does not restrict API access, so an unlisted integration avoids the customer count and audit requirements.", "evidence": { "status": "sourced", "sourceIds": ["bhr-marketplace"] } }
+  ],
+  "scopes": [
+    { "name": "offline_access", "tier": "basic", "note": "Needed for a refresh token." },
+    { "name": "company:info", "tier": "basic" },
+    { "name": "employee:custom_fields", "tier": "sensitive" },
+    { "name": "hiring:applications", "tier": "sensitive" },
+    { "name": "meta", "tier": "basic" }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the per-company OAuth flow and refresh handling",
+      "Collect the scopes each endpoint requires",
+      "Prepare Marketplace application material if you list"
+    ],
+    "humanMust": [
+      "Create the developer portal account and application",
+      "Accept the Developer Terms of Service",
+      "Sign the Marketplace Agreement and supply a security audit if listing"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "bhr-start", "title": "BambooHR API: Getting started", "url": "https://documentation.bamboohr.com/docs/getting-started", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "bhr-oidc", "title": "OpenID Connect Login API (deprecated)", "url": "https://documentation.bamboohr.com/page/openid-connect-login-api.md", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "bhr-llms", "title": "BambooHR documentation index", "url": "https://documentation.bamboohr.com/llms.txt", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "bhr-marketplace", "title": "BambooHR Marketplace program", "url": "https://www.bamboohr.com/partner-programs/marketplace-program", "retrieved": "2026-12-05", "kind": "policy" },
+    { "id": "composio", "title": "Composio BambooHR toolkit", "url": "https://docs.composio.dev/toolkits/bamboohr.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "Can any BambooHR customer authorize an unlisted developer portal app, or is there an approval or allowlist step after sign-in?",
+    "Is there a full scope catalog for BambooHR OAuth?",
+    "How long do BambooHR refresh tokens last?",
+    "Does the Marketplace still require the OpenID Connect Login API after its deprecation?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

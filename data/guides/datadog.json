@@ -1,0 +1,128 @@
+{
+  "slug": "datadog",
+  "name": "Datadog",
+  "provider": "Datadog",
+  "website": "https://www.datadoghq.com/",
+  "developerPortal": "https://app.datadoghq.com/publishing-platform",
+  "category": "Monitoring and observability",
+  "composio": { "slug": "DATADOG", "managedOAuth": false },
+  "summary": "Datadog OAuth is only for approved Technology Partners building official integrations, so dev-ready means joining the Datadog Partner Network first and production has no published timeline. Until Datadog reviews and publishes your integration tile, the OAuth client works only inside your partner developer organization.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": { "min": 30, "max": 60 },
+    "label": "30 to 60 minutes after partner approval",
+    "note": "Once you have a partner developer organization and a Developer Platform listing, creating the OAuth client is a short form. Getting into the Technology Partner track comes first and has no stated timeline."
+  },
+  "production": {
+    "days": null,
+    "label": "No published timeline",
+    "gate": "Technology Partner approval, then Datadog review and publication of the integration",
+    "note": "Standalone OAuth clients are not supported. Production client credentials are issued when the integration is submitted; review time is not stated."
+  },
+  "cost": { "level": "free", "note": "No partner or review fee was found in the pages read; a Datadog partner sandbox account is provided through the program." },
+  "phases": [
+    { "label": "Technology Partner application (no stated time)", "kind": "partner", "days": { "min": 0, "max": 0 } },
+    { "label": "Build in partner sandbox", "kind": "setup", "days": { "min": 0, "max": 1 } },
+    { "label": "Integration review and publication (no stated time)", "kind": "review", "days": { "min": 0, "max": 0 } }
+  ],
+  "steps": [
+    {
+      "id": "partner-apply",
+      "title": "Apply to the Datadog Partner Network Technology Partner track",
+      "detail": "Apply at partners.datadoghq.com. After approval a Technology Partner team member schedules an introductory call and you get a partner developer organization.",
+      "actor": "human",
+      "humanMust": "Submit the company application and attend the intro call.",
+      "url": "https://partners.datadoghq.com/",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-integrations"] }
+    },
+    {
+      "id": "create-client",
+      "title": "Create the OAuth client in the Developer Platform",
+      "detail": "In your listing's Configuration Method tab choose API with OAuth, enter the client name, onboarding URL and redirect URIs, generate the client secret (shown once), and select the minimum scopes.",
+      "actor": "both",
+      "agentCan": "Choose the minimum scopes and prepare redirect and onboarding URLs.",
+      "humanMust": "Fill in the form in the partner org and store the secret.",
+      "url": "https://app.datadoghq.com/publishing-platform",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the PKCE flow with site handling",
+      "detail": "Use authorization code with PKCE (S256) and the client secret. Start the flow from Datadog so the domain and site parameters arrive, and call the API on the user's region domain.",
+      "actor": "agent",
+      "agentCan": "Implement PKCE, per-site API base URLs, refresh and revocation.",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-oauth2", "dd-endpoints", "dd-oauth-int"] }
+    },
+    {
+      "id": "build-tile",
+      "title": "Build the integration assets",
+      "detail": "An official integration needs an out-of-the-box dashboard, tile images, and a monitor template for metric integrations, and must submit telemetry to Datadog.",
+      "actor": "both",
+      "agentCan": "Draft the dashboard JSON, monitor template and tile copy.",
+      "humanMust": "Supply final images and confirm the product is generally available.",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-integrations", "dd-oauth-int"] }
+    },
+    {
+      "id": "submit-review",
+      "title": "Submit the integration for review",
+      "detail": "Replace testing URLs in the onboarding and redirect fields, then submit. Production client credentials are provided on submission, and Datadog publishes the integration after approval.",
+      "actor": "human",
+      "humanMust": "Submit and respond to the Datadog review.",
+      "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int", "dd-integrations"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Datadog Technology Partner approval", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int", "dd-integrations"] } },
+    { "label": "Generally available product that hosts the code calling Datadog and submits telemetry", "when": "Publishing the integration", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
+    { "label": "Out-of-the-box dashboard, tile images, monitor template", "when": "Official integration", "evidence": { "status": "sourced", "sourceIds": ["dd-integrations"] } }
+  ],
+  "blockers": [
+    { "title": "No standalone OAuth clients", "detail": "OAuth is available only to approved Technology Partners building official integrations.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
+    { "title": "Partner org only until published", "detail": "Until Datadog publishes the integration, the client can only be authorized from the partner developer organization that created it.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
+    { "title": "Limited scope set", "detail": "OAuth clients can only be assigned a limited set of authorization scopes; some permissions available to application keys are not OAuth scopes.", "evidence": { "status": "sourced", "sourceIds": ["dd-scopes", "composio"] } }
+  ],
+  "nuances": [
+    { "title": "Regions and sites", "detail": "Send users to app.datadoghq.com to pick their region. The domain parameter sets API endpoints; the site parameter only affects the handshake. Per-customer subdomains are not supported for multi-tenant apps.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth2", "dd-oauth-int"] } },
+    { "title": "Refresh tokens never expire", "detail": "Access tokens last 1 hour; refresh tokens have no expiration unless revoked.", "evidence": { "status": "sourced", "sourceIds": ["dd-endpoints"] } },
+    { "title": "Token endpoint path differs between pages", "detail": "One page shows /oauth2/v1/token and the endpoints reference shows /api/v2/oauth2/token.", "evidence": { "status": "uncertain", "sourceIds": ["dd-oauth2", "dd-endpoints"], "note": "Conflicting paths in official docs; confirm with a live request." } },
+    { "title": "One active secret", "detail": "Only one client secret can be active; rotation goes through ecosystems@datadog.com.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } }
+  ],
+  "shortcuts": [
+    { "title": "API and application keys for a single org", "detail": "For your own Datadog org, Composio also supports API key auth, which skips the partner program entirely.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+  ],
+  "scopes": [
+    { "name": "api_keys_write", "tier": "restricted", "note": "Private scope; needed to submit metrics, logs or events." },
+    { "name": "monitors_read", "tier": "unknown", "note": "Common name; not confirmed in the part of the scopes page read." },
+    { "name": "hosts_read", "tier": "unknown", "note": "Seen in a partial read of the scopes page." },
+    { "name": "apm_read", "tier": "unknown", "note": "Seen in a partial read of the scopes page." },
+    { "name": "synthetics_read", "tier": "unknown", "note": "Seen in a partial read of the scopes page." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick minimum scopes and build the PKCE flow with region handling",
+      "Draft dashboard, monitor template and tile copy",
+      "Check testing URLs are removed before submission"
+    ],
+    "humanMust": [
+      "Apply to the Technology Partner track and attend the intro call",
+      "Create the OAuth client in the partner org and store the secret",
+      "Submit the integration and work through Datadog review"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "dd-oauth-int", "title": "OAuth for integrations", "url": "https://docs.datadoghq.com/developers/integrations/oauth_for_integrations/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "dd-oauth2", "title": "OAuth2 in Datadog", "url": "https://docs.datadoghq.com/developers/authorization/oauth2_in_datadog/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "dd-endpoints", "title": "OAuth2 authorization endpoints reference", "url": "https://docs.datadoghq.com/developers/authorization/oauth2_endpoints/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "dd-integrations", "title": "Build an integration", "url": "https://docs.datadoghq.com/developers/integrations/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "dd-scopes", "title": "Authorization scopes", "url": "https://docs.datadoghq.com/api/latest/scopes.md", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio Datadog toolkit", "url": "https://docs.composio.dev/toolkits/datadog.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "How long do Technology Partner approval and integration review take?",
+    "Which scopes are on the OAuth-assignable list? Only part of the scopes page was read.",
+    "Which token endpoint path is current: /oauth2/v1/token or /api/v2/oauth2/token?",
+    "Are there fees or revenue requirements for the Technology Partner track?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

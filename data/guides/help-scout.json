@@ -1,0 +1,107 @@
+{
+  "slug": "help-scout",
+  "name": "Help Scout",
+  "provider": "Help Scout",
+  "website": "https://www.helpscout.com/",
+  "developerPortal": "https://developer.helpscout.com/",
+  "category": "Customer support",
+  "composio": { "slug": "HELP_SCOUT", "managedOAuth": false },
+  "summary": "A Help Scout OAuth2 app is created from your profile in minutes and the documentation describes no review before other Help Scout accounts authorize it, so production is effectively same day. Plan for two-day access tokens, account-wide rate limits that depend on the customer's plan, and the rule that the authorizing person must be an active invited user.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": { "min": 5, "max": 15 },
+    "label": "5 to 15 minutes",
+    "note": "Go to Your Profile, My Apps, Create My App, and enter a redirect URL to get the app ID and secret."
+  },
+  "production": {
+    "days": { "min": 0, "max": 0 },
+    "label": "Same day",
+    "gate": "None documented",
+    "note": "The authentication docs describe no approval step. Help Scout asks public integrations to follow its brand guidelines and to let it know at launch, which reads as voluntary."
+  },
+  "cost": { "level": "free", "note": "No developer fee found. Rate limits depend on the customer's Help Scout plan; whether every plan includes API access was not confirmed." },
+  "phases": [
+    { "label": "Create app and build flow", "kind": "setup", "days": { "min": 0, "max": 1 } }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create an OAuth2 app under My Apps",
+      "detail": "In Help Scout go to Your Profile, My Apps, and click Create My App. Enter the redirect URL used by the authorization code flow (https://backend.composio.dev/api/v1/auth-apps/add for Composio, assumed from Composio's usual callback).",
+      "actor": "human",
+      "humanMust": "Sign in to a Help Scout account and create the app.",
+      "duration": "5 minutes",
+      "url": "https://secure.helpscout.net/",
+      "evidence": { "status": "sourced", "sourceIds": ["hs-auth"], "note": "The Composio callback is not stated on Composio's Help Scout page; it is Composio's standard redirect URI." }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the authorization code flow",
+      "detail": "Exchange the code for an access and refresh token pair. Access tokens last 172800 seconds (2 days); on a 401, use the refresh token to get a new pair. There are no scopes.",
+      "actor": "agent",
+      "agentCan": "Write the token exchange, refresh-on-401 handling and token storage.",
+      "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] }
+    },
+    {
+      "id": "rate-limits",
+      "title": "Handle account-wide rate limits",
+      "detail": "All users of an account share one rate limit that depends on the plan. Write requests and Search v3 calls count as 2. Read X-RateLimit-Limit-Minute and back off on 429.",
+      "actor": "agent",
+      "agentCan": "Add header-driven throttling and retry.",
+      "evidence": { "status": "sourced", "sourceIds": ["hs-rate"] }
+    },
+    {
+      "id": "brand-check",
+      "title": "Check brand guidelines before a public launch",
+      "detail": "For a public integration, read Help Scout's brand guidelines and tell Help Scout when it launches so they can announce it. No submission form or review process is documented.",
+      "actor": "both",
+      "agentCan": "Review your copy and logo use against the brand guidelines.",
+      "humanMust": "Contact Help Scout about the launch if you want a mention.",
+      "url": "https://style.helpscout.com/",
+      "evidence": { "status": "sourced", "sourceIds": ["hs-home"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Redirect URL", "when": "Authorization code flow", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } },
+    { "label": "Authorizing person is an active, invited user", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } }
+  ],
+  "blockers": [
+    { "title": "Shared rate limit", "detail": "Every user in a Help Scout account counts against the same plan-based rate limit, so heavy sync for one customer can throttle all their users.", "evidence": { "status": "sourced", "sourceIds": ["hs-rate"] } },
+    { "title": "Plan-gated endpoints", "detail": "Some endpoints, such as the busy times report, need a Plus or Pro plan according to Composio.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+  ],
+  "nuances": [
+    { "title": "No scopes", "detail": "The authorize and token requests carry no scopes, so the token has the user's full access.", "evidence": { "status": "inferred", "sourceIds": ["hs-auth"], "note": "No scope parameter appears in the documented requests." } },
+    { "title": "Refresh returns a new pair", "detail": "Each refresh returns a new refresh token; store it. Refresh token lifetime is not stated.", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } },
+    { "title": "Client credentials for your own account", "detail": "A client credentials flow exists for your own account; its token lasts 2 days and has no refresh token.", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } }
+  ],
+  "shortcuts": [
+    { "title": "Placeholder redirect for client credentials", "detail": "If you only use client credentials, Help Scout allows a placeholder redirect URL when creating the app.", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } }
+  ],
+  "scopes": [
+    { "name": "(none)", "tier": "unknown", "note": "Help Scout OAuth has no scopes." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the OAuth flow with refresh-on-401",
+      "Add plan-aware rate-limit handling",
+      "Check launch copy against brand guidelines"
+    ],
+    "humanMust": [
+      "Create the app under Your Profile, My Apps",
+      "Tell Help Scout about a public launch if you want a mention"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "hs-auth", "title": "Inbox API: Authentication", "url": "https://developer.helpscout.com/mailbox-api/overview/authentication/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "hs-rate", "title": "Inbox API: Rate limiting", "url": "https://developer.helpscout.com/mailbox-api/overview/rate-limiting/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "hs-home", "title": "Help Scout developers", "url": "https://developer.helpscout.com/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio Help Scout toolkit", "url": "https://docs.composio.dev/toolkits/help_scout.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "Which Help Scout plans include Inbox API access, and what are the per-minute limits per plan?",
+    "Is there an app directory with a review process for public integrations?",
+    "How long do Help Scout refresh tokens last?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

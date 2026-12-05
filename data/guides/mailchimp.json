@@ -1,0 +1,105 @@
+{
+  "slug": "mailchimp",
+  "name": "Mailchimp",
+  "provider": "Intuit Mailchimp",
+  "website": "https://mailchimp.com/",
+  "developerPortal": "https://mailchimp.com/developer/",
+  "category": "Email marketing",
+  "composio": { "slug": "MAILCHIMP", "managedOAuth": true },
+  "summary": "A Mailchimp OAuth app takes minutes to register and the documentation describes no review before other Mailchimp users authorize it, so dev-ready and production are both effectively same day. The main limits are on the user side: some API features need a paid Mailchimp plan, and each user gets 10 simultaneous requests.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": { "min": 5, "max": 15 },
+    "label": "5 to 15 minutes",
+    "note": "Register an app on the Registered Apps page of your Mailchimp account and copy the client ID and secret. The secret is shown only once."
+  },
+  "production": {
+    "days": { "min": 0, "max": 0 },
+    "label": "Same day",
+    "gate": "None documented for OAuth authorization; a Mailchimp Marketplace listing is optional and requires OAuth",
+    "note": "The OAuth guide and concept pages describe no approval step before other accounts can authorize. That is an inference from absence, not an explicit statement."
+  },
+  "cost": { "level": "free", "note": "Registering an app is free. Some API features return 403 on plans that do not include them; Composio notes some tools need at least the Essentials plan." },
+  "phases": [
+    { "label": "Register app and build flow", "kind": "setup", "days": { "min": 0, "max": 1 } }
+  ],
+  "steps": [
+    {
+      "id": "register-app",
+      "title": "Register an app in your Mailchimp account",
+      "detail": "Open Registered Apps (https://us1.admin.mailchimp.com/account/oauth2/), click Register An App, fill in the form with your redirect URI, and save the client ID and secret.",
+      "actor": "human",
+      "humanMust": "Sign in to a Mailchimp account and copy the secret immediately, because it is shown only once.",
+      "duration": "5 minutes",
+      "url": "https://us1.admin.mailchimp.com/account/oauth2/",
+      "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-guide"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the authorization code flow",
+      "detail": "Send users to https://login.mailchimp.com/oauth2/authorize with response_type=code, client_id and redirect_uri, then exchange the code at https://login.mailchimp.com/oauth2/token. There is no scope parameter.",
+      "actor": "agent",
+      "agentCan": "Write the redirect handler and token exchange, and store the token per Mailchimp user.",
+      "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-guide"] }
+    },
+    {
+      "id": "resolve-dc",
+      "title": "Resolve each user's data center before API calls",
+      "detail": "Mailchimp accounts live in data centers (the us1 prefix in admin URLs). Look up the account's API endpoint after the token exchange instead of hard-coding one.",
+      "actor": "agent",
+      "agentCan": "Add the endpoint lookup and cache it with the token.",
+      "evidence": { "status": "uncertain", "note": "The pages read in this run did not describe the OAuth metadata endpoint or data center prefix; the us1 admin host suggests per-account data centers." }
+    },
+    {
+      "id": "handle-revocation",
+      "title": "Handle revocation and rate limits",
+      "detail": "Access tokens do not expire and there is no refresh token. A token that stops working means the user revoked access; delete it. Keep each user under 10 simultaneous requests to avoid 429 errors.",
+      "actor": "agent",
+      "agentCan": "Add 401 handling that removes the token and a per-user concurrency limit.",
+      "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-concept", "mc-errors"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Redirect URI reachable by the user's browser", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-guide"] } },
+    { "label": "OAuth implementation", "when": "Listing in the Mailchimp Marketplace", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-concept"] } }
+  ],
+  "blockers": [
+    { "title": "Plan-gated features", "detail": "A 403 can mean the user's pricing plan does not include a feature. Free accounts are limited to one audience according to Composio.", "evidence": { "status": "sourced", "sourceIds": ["mc-errors", "composio"] } },
+    { "title": "10 concurrent requests per user", "detail": "The Marketing API allows 10 simultaneously processing requests per user, counted per user rather than per client.", "evidence": { "status": "sourced", "sourceIds": ["mc-errors"] } }
+  ],
+  "nuances": [
+    { "title": "Tokens never expire", "detail": "There is no refresh token. Tokens stop working only when the user revokes access or leaves the account.", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-concept"] } },
+    { "title": "No scopes", "detail": "The authorize request carries no scope parameter, so the token has the authorizing user's full access.", "evidence": { "status": "inferred", "sourceIds": ["mc-oauth-guide"], "note": "No scope parameter appears in the documented authorize URL." } },
+    { "title": "Rotating the secret breaks old requests", "detail": "Rotating the client secret makes requests signed with the old secret fail with 401.", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-guide"] } }
+  ],
+  "shortcuts": [
+    { "title": "Use Composio's managed app", "detail": "Composio lists managed OAuth as available for Mailchimp.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } },
+    { "title": "Local redirect for development", "detail": "A http://127.0.0.1 redirect URI works for local testing.", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-guide"] } }
+  ],
+  "scopes": [
+    { "name": "(none)", "tier": "unknown", "note": "Mailchimp OAuth has no scopes; tokens carry the user's full account access." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the OAuth flow, data center lookup and token storage",
+      "Add revocation handling and the per-user concurrency limit"
+    ],
+    "humanMust": [
+      "Register the app in a Mailchimp account and store the secret",
+      "Decide whether to apply for a Mailchimp Marketplace listing"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "mc-oauth-guide", "title": "Access data on behalf of other users with OAuth 2", "url": "https://mailchimp.com/developer/marketing/guides/access-user-data-oauth-2/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "mc-oauth-concept", "title": "OAuth 2 (API concepts)", "url": "https://mailchimp.com/developer/marketing/api-concepts/authentication/oauth-2", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "mc-errors", "title": "Marketing API errors", "url": "https://mailchimp.com/developer/marketing/api-concepts/errors", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio Mailchimp toolkit", "url": "https://docs.composio.dev/toolkits/mailchimp.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "Is there any undocumented review or user cap for newly registered OAuth apps?",
+    "What is the current documented way to resolve a user's data center after the token exchange?",
+    "What are the Mailchimp Marketplace listing requirements and review time?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

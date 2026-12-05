@@ -1,0 +1,129 @@
+{
+  "slug": "paypal",
+  "name": "Paypal",
+  "provider": "PayPal",
+  "website": "https://www.paypal.com/",
+  "developerPortal": "https://developer.paypal.com/dashboard/",
+  "category": "Payments",
+  "composio": { "slug": "PAYPAL", "managedOAuth": false },
+  "summary": "PayPal sandbox credentials are ready in minutes, but user-consent OAuth (Log in with PayPal) on live needs PayPal to review and approve the app, which PayPal says typically takes a few weeks. Acting on behalf of other merchants is a separate path that needs platform or marketplace approval from PayPal.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": { "min": 10, "max": 30 },
+    "label": "10 to 30 minutes in sandbox",
+    "note": "Create a REST app under Apps & Credentials and copy the sandbox client ID and secret. Sandbox apps need no review, and the developer account comes with sandbox personal and business accounts."
+  },
+  "production": {
+    "days": { "min": 14, "max": 42 },
+    "label": "A few weeks for Log in with PayPal",
+    "gate": "PayPal review of the live app; all Log in with PayPal scopes require approval",
+    "note": "PayPal states the review typically takes a few weeks; the 14 to 42 day range is our reading of that phrase. Multiparty (acting for other merchants) approval has no stated timeline."
+  },
+  "cost": { "level": "free", "note": "No fee found for API access or review. Going live needs a verified PayPal Business or Premier account; transaction fees are separate." },
+  "phases": [
+    { "label": "Sandbox app", "kind": "setup", "days": { "min": 0, "max": 1 } },
+    { "label": "Live app review", "kind": "review", "days": { "min": 14, "max": 42 } }
+  ],
+  "steps": [
+    {
+      "id": "sandbox-app",
+      "title": "Create a REST app and get sandbox credentials",
+      "detail": "In the developer dashboard open Apps & Credentials, select Create App, and copy the sandbox client ID and secret.",
+      "actor": "human",
+      "humanMust": "Sign in with a PayPal account and create the app.",
+      "duration": "10 minutes",
+      "url": "https://developer.paypal.com/dashboard/applications/sandbox",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-rest"] }
+    },
+    {
+      "id": "configure-login",
+      "title": "Enable Log in with PayPal and set advanced settings",
+      "detail": "Under Other features enable Log in with PayPal. In Advanced Settings set the return URL, privacy policy URL and user agreement URL, and select only the attributes you need (openid, profile, email, address and so on).",
+      "actor": "both",
+      "agentCan": "Choose the minimum attributes and draft the privacy policy and user agreement.",
+      "humanMust": "Host the policy pages and save the settings in the dashboard.",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] }
+    },
+    {
+      "id": "business-account",
+      "title": "Use a verified Business account for live credentials",
+      "detail": "Live credentials need a verified Premier or Business PayPal account. Switch to the Live tab in Apps & Credentials to create the live app.",
+      "actor": "human",
+      "humanMust": "Open and verify a PayPal Business account with the company's legal details.",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-rest", "pp-production"] }
+    },
+    {
+      "id": "live-review",
+      "title": "Submit the live app for review",
+      "detail": "Saving a live app with Log in with PayPal submits it automatically. PayPal's privacy and security team reviews the policy URLs, and all scopes require approval.",
+      "actor": "both",
+      "agentCan": "Check that policy URLs are live and match the requested attributes before saving.",
+      "humanMust": "Save the live app and respond to any PayPal questions.",
+      "duration": "A few weeks",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] }
+    },
+    {
+      "id": "multiparty",
+      "title": "Apply for platform approval if acting for other merchants",
+      "detail": "Platforms and marketplaces that call APIs on behalf of other merchants apply through a form; a PayPal representative evaluates the business before live credentials.",
+      "actor": "human",
+      "humanMust": "Submit the platform application and work with the PayPal representative.",
+      "url": "https://developer.paypal.com/docs/multiparty/",
+      "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Verified PayPal Business or Premier account", "when": "Live credentials", "evidence": { "status": "sourced", "sourceIds": ["pp-production"] } },
+    { "label": "Privacy policy and user agreement URLs", "when": "Live Log in with PayPal", "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] } },
+    { "label": "Business evaluation by PayPal", "when": "Acting on behalf of other merchants", "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] } }
+  ],
+  "blockers": [
+    { "title": "Every scope needs approval", "detail": "PayPal must review and approve the app before live, and all Log in with PayPal scopes require approval.", "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] } },
+    { "title": "Merchant actions need partner approval", "detail": "Going live as a platform or marketplace happens only after PayPal approves the platform.", "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] } }
+  ],
+  "nuances": [
+    { "title": "Two different OAuth uses", "detail": "Client credentials (your own account) return an access token with no refresh token; Log in with PayPal is the user-consent flow with refresh tokens.", "evidence": { "status": "sourced", "sourceIds": ["pp-rest", "pp-lipp"] } },
+    { "title": "Separate sandbox and live hosts", "detail": "Sandbox uses api-m.sandbox.paypal.com and live uses api-m.paypal.com, with separate credentials.", "evidence": { "status": "sourced", "sourceIds": ["pp-rest", "pp-production"] } },
+    { "title": "Eight-hour access tokens", "detail": "Log in with PayPal access tokens default to 28800 seconds. Refresh token lifetime is not stated.", "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] } },
+    { "title": "Composio uses S2S OAuth", "detail": "Composio lists PayPal auth as S2S_OAUTH2 with no managed app, which suggests client credentials for your own account rather than end-user consent.", "evidence": { "status": "inferred", "sourceIds": ["composio"], "note": "Composio does not explain what S2S_OAUTH2 means for PayPal." } },
+    { "title": "Email attribute is not marketing permission", "detail": "Selecting the email attribute does not authorize you to email users.", "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] } }
+  ],
+  "shortcuts": [
+    { "title": "Client credentials for your own account", "detail": "If you only act on your own PayPal account, client credentials avoid the Log in with PayPal review; merchant API live review is stated as 24 to 72 hours.", "evidence": { "status": "sourced", "sourceIds": ["pp-production"] } },
+    { "title": "Request fewer attributes", "detail": "PayPal asks for the minimum amount of information; fewer attributes means less to justify in review.", "evidence": { "status": "inferred", "sourceIds": ["pp-lipp"], "note": "The docs ask for minimal attributes; the effect on review speed is not stated." } }
+  ],
+  "scopes": [
+    { "name": "openid", "tier": "basic" },
+    { "name": "profile", "tier": "basic", "note": "Requires PayPal approval like all scopes." },
+    { "name": "email", "tier": "basic", "note": "Requires PayPal approval like all scopes." },
+    { "name": "address", "tier": "sensitive" },
+    { "name": "https://uri.paypal.com/services/paypalattributes", "tier": "unknown", "note": "Account verification status and payer ID; exact name not read in this run." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build sandbox and live auth flows with separate hosts",
+      "Pick minimal attributes and draft privacy policy and user agreement",
+      "Check policy URLs before the live save"
+    ],
+    "humanMust": [
+      "Open and verify a PayPal Business account",
+      "Save the live app to trigger review and answer PayPal",
+      "Apply for platform approval if acting for other merchants"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "pp-rest", "title": "Get started with PayPal REST APIs", "url": "https://developer.paypal.com/api/rest/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "pp-production", "title": "Move your app to production", "url": "https://developer.paypal.com/api/rest/production/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "pp-lipp", "title": "Integrate Log in with PayPal", "url": "https://developer.paypal.com/docs/log-in-with-paypal/integrate/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "pp-multiparty", "title": "PayPal multiparty", "url": "https://developer.paypal.com/docs/multiparty/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio PayPal toolkit", "url": "https://docs.composio.dev/toolkits/paypal.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "What does a few weeks mean in practice for Log in with PayPal review?",
+    "What is the exact paypalattributes scope name and does it need extra justification?",
+    "Does Composio's PayPal toolkit support user consent, or only client credentials for one account?",
+    "How long is multiparty platform approval?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

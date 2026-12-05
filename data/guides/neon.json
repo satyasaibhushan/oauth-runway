@@ -1,0 +1,114 @@
+{
+  "slug": "neon",
+  "name": "Neon",
+  "provider": "Neon (Databricks)",
+  "website": "https://neon.com/",
+  "developerPortal": "https://neon.com/docs/guides/oauth-integration",
+  "category": "Database",
+  "composio": { "slug": "NEON", "managedOAuth": false },
+  "summary": "Neon offers OAuth integrations only to partners with an active commercial relationship, so there is no self-serve client ID and neither clock has a published bound. For most developers, Neon API keys are the practical alternative.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": { "min": 30, "max": 60 },
+    "label": "Minutes after Neon issues a client",
+    "note": "Once Neon registers your OAuth application and gives you a client ID, wiring the flow is quick. Getting the client requires contacting Neon's team and has no stated timeline."
+  },
+  "production": {
+    "days": null,
+    "label": "Depends on a commercial partnership",
+    "gate": "Active commercial partnership with Neon",
+    "note": "Neon states it only provides OAuth integrations for partners it has active commercial relationships with. No review process or timeline is published."
+  },
+  "cost": { "level": "$$$", "note": "Requires a commercial relationship with Neon; terms are not published. Marked $$$ as an inference from the commercial requirement." },
+  "phases": [
+    { "label": "Commercial partnership (no stated time)", "kind": "partner", "days": { "min": 0, "max": 0 } },
+    { "label": "Client registration and build", "kind": "setup", "days": { "min": 0, "max": 1 } }
+  ],
+  "steps": [
+    {
+      "id": "contact-neon",
+      "title": "Contact Neon about a partnership",
+      "detail": "The partner page's only route is Talk to our team. OAuth clients are registered by Neon for active commercial partners.",
+      "actor": "human",
+      "humanMust": "Reach Neon sales and agree commercial terms.",
+      "url": "https://neon.com/contact-sales",
+      "evidence": { "status": "sourced", "sourceIds": ["neon-oauth", "neon-partner"] }
+    },
+    {
+      "id": "register-client",
+      "title": "Give Neon your callback URLs and scope set",
+      "detail": "Neon registers the app with your callback URLs and an allowed set of scopes. Requests outside that set fail with invalid_scope, and custom scopes are not supported.",
+      "actor": "both",
+      "agentCan": "List the callback URLs and the minimum urn:neoncloud scopes.",
+      "humanMust": "Send them to your Neon point of contact.",
+      "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the OAuth flow",
+      "detail": "Use the authorization code flow against Neon's OIDC discovery document. Request offline and offline_access to receive a refresh token. The Neon Branches Visualizer is a complete working example.",
+      "actor": "agent",
+      "agentCan": "Implement the flow and refresh handling based on the sample app.",
+      "url": "https://github.com/neondatabase/neon-branches-visualizer",
+      "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] }
+    },
+    {
+      "id": "api-key-fallback",
+      "title": "Use API keys if no partnership",
+      "detail": "Without a partnership, users can create a personal, organization or project-scoped API key (napi_ prefix) and paste it into your app. Keys do not expire until revoked.",
+      "actor": "both",
+      "agentCan": "Build a key-entry screen and recommend project-scoped keys.",
+      "humanMust": "Each user creates and pastes their own key.",
+      "evidence": { "status": "sourced", "sourceIds": ["neon-keys", "composio"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Active commercial partnership with Neon", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } },
+    { "label": "Registered callback URLs", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } }
+  ],
+  "blockers": [
+    { "title": "No self-serve OAuth", "detail": "Neon only provides OAuth integrations for partners with active commercial relationships.", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } },
+    { "title": "Fixed scope set", "detail": "Scopes outside the set registered for your app fail with invalid_scope, so adding a scope means going back to Neon.", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } }
+  ],
+  "nuances": [
+    { "title": "Both offline scopes needed", "detail": "You must request both offline and offline_access to get a refresh token. Access token lifetime is not stated.", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } },
+    { "title": "Personal keys reach every org", "detail": "A personal API key reaches everything the account can, in every organization. Only org admins can create organization or project keys.", "evidence": { "status": "sourced", "sourceIds": ["neon-keys"] } },
+    { "title": "Some tools need extra scopes", "detail": "Composio notes project transfer needs urn:neoncloud:orgs:delete, which is not in its default scope set.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+  ],
+  "shortcuts": [
+    { "title": "API keys instead of OAuth", "detail": "Composio supports Neon API key auth, which needs no partnership.", "evidence": { "status": "sourced", "sourceIds": ["composio", "neon-keys"] } }
+  ],
+  "scopes": [
+    { "name": "urn:neoncloud:projects:read", "tier": "basic" },
+    { "name": "urn:neoncloud:projects:create", "tier": "sensitive" },
+    { "name": "urn:neoncloud:projects:update", "tier": "sensitive" },
+    { "name": "urn:neoncloud:projects:delete", "tier": "sensitive" },
+    { "name": "urn:neoncloud:orgs:read", "tier": "basic" },
+    { "name": "urn:neoncloud:orgs:delete", "tier": "admin" },
+    { "name": "offline_access", "tier": "basic", "note": "Request with offline for a refresh token." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "List callback URLs and minimum scopes for Neon",
+      "Build the OAuth flow from the sample app",
+      "Build an API key fallback"
+    ],
+    "humanMust": [
+      "Negotiate a commercial partnership with Neon",
+      "Send registration details to the Neon contact"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "neon-oauth", "title": "Neon OAuth integration", "url": "https://neon.com/docs/guides/oauth-integration", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "neon-partner", "title": "Neon partner introduction", "url": "https://neon.com/docs/guides/partner-intro", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "neon-keys", "title": "Manage API keys", "url": "https://neon.com/docs/manage/api-keys", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio Neon toolkit", "url": "https://docs.composio.dev/toolkits/neon.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "What commercial terms does Neon require for an OAuth partnership?",
+    "How long do Neon access and refresh tokens last?",
+    "Does Neon offer a test client for development before a partnership?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

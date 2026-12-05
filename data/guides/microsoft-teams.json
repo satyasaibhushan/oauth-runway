@@ -1,0 +1,408 @@
+{
+  "slug": "microsoft-teams",
+  "name": "Microsoft Teams",
+  "provider": "Microsoft",
+  "website": "https://www.microsoft.com/microsoft-teams",
+  "developerPortal": "https://entra.microsoft.com/",
+  "category": "Team chat",
+  "composio": {
+    "slug": "MICROSOFT_TEAMS",
+    "managedOAuth": true
+  },
+  "summary": "A multitenant Entra app registration with Teams Graph permissions works for your own tenant in minutes, while outside tenants depend on publisher verification, which Microsoft says usually takes 3 to 5 business days. Even then, scopes such as ChannelMessage.Read.All need a tenant admin's consent in every customer tenant.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 30
+    },
+    "label": "15 to 30 minutes",
+    "note": "Register an app in the Entra admin center, choose a multitenant account type, add a Web redirect URI and client secret, and add delegated Graph permissions. You can grant admin consent in your own tenant."
+  },
+  "production": {
+    "days": {
+      "min": 3,
+      "max": 30
+    },
+    "label": "About 1 to 4 weeks for a verified publisher",
+    "gate": "Microsoft AI Cloud Partner Program verification and publisher verification, plus per-tenant admin consent for admin scopes",
+    "note": "Microsoft says partner account verification usually takes 3 to 5 business days; forum reports describe waits of about four weeks. Admin consent is a separate, customer-side step with no Microsoft timeline."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Microsoft does not charge for publisher verification and no license is required for it."
+  },
+  "phases": [
+    {
+      "label": "Register app and permissions",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Partner account verification",
+      "kind": "review",
+      "days": {
+        "min": 3,
+        "max": 28
+      }
+    },
+    {
+      "label": "Mark publisher verified",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register-app",
+      "title": "Register a multitenant app in Entra",
+      "detail": "In the Entra admin center go to App registrations, New registration, and choose Multiple Entra ID tenants. Add the redirect URI on the Web platform (https://backend.composio.dev/api/v1/auth-apps/add for Composio) and create a client secret.",
+      "actor": "human",
+      "humanMust": "Sign in with a work or school account that has at least the Application Developer role.",
+      "duration": "10 minutes",
+      "url": "https://entra.microsoft.com/",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-register",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "add-permissions",
+      "title": "Add delegated Microsoft Graph permissions",
+      "detail": "Add the Teams permissions you need. Chat.Read, ChannelMessage.Send, Team.ReadBasic.All, Channel.ReadBasic.All and User.Read do not need admin consent as delegated permissions; ChannelMessage.Read.All does.",
+      "actor": "agent",
+      "agentCan": "Map each feature to the least-privileged delegated permission and flag the ones that need admin consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-perms"
+        ]
+      }
+    },
+    {
+      "id": "partner-account",
+      "title": "Enroll and verify in the Microsoft AI Cloud Partner Program",
+      "detail": "Publisher verification needs a verified Partner One ID for the partner global account. Verification has several checks and usually takes 3 to 5 business days.",
+      "actor": "human",
+      "humanMust": "Enroll the business, pass identity and business checks, and use an email on a domain you control.",
+      "url": "https://learn.microsoft.com/partner-center/verification-responses",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-pubver",
+          "ms-cpp-verify",
+          "ms-forum"
+        ],
+        "note": "3 to 5 business days is Microsoft's figure; longer waits come from forum reports and are not verified."
+      }
+    },
+    {
+      "id": "publisher-verify",
+      "title": "Set the publisher domain and mark the app publisher verified",
+      "detail": "Set a publisher domain that is not *.onmicrosoft.com and matches the partner verification email domain, then add the Partner One ID on the app's Branding page. The user needs Application Administrator or Cloud Application Administrator and must sign in with MFA.",
+      "actor": "both",
+      "agentCan": "Check the domain match and the role prerequisites before the attempt.",
+      "humanMust": "Verify the DNS domain, add the Partner One ID and accept the developer terms.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-pubver"
+        ]
+      }
+    },
+    {
+      "id": "admin-consent",
+      "title": "Get admin consent in each customer tenant for admin scopes",
+      "detail": "For permissions that require admin consent, or tenants that restrict user consent, a customer tenant admin must grant consent before users can connect.",
+      "actor": "both",
+      "agentCan": "Write the admin consent link and a one-page explanation of each permission for customer IT.",
+      "humanMust": "Reach the customer's tenant admin and get approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-consent",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Work or school account (not a personal Microsoft account) to register the app",
+      "when": "Publisher verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-pubver"
+        ]
+      }
+    },
+    {
+      "label": "Verified Microsoft AI Cloud Partner Program account",
+      "when": "Publisher verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-pubver"
+        ]
+      }
+    },
+    {
+      "label": "DNS-verified publisher domain",
+      "when": "Publisher verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-pubver"
+        ]
+      }
+    },
+    {
+      "label": "Tenant admin consent",
+      "when": "Admin-consent scopes or tenants that restrict user consent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-consent",
+          "ms-perms"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unverified multitenant apps blocked under step-up consent",
+      "detail": "Since November 2020, if risk-based step-up consent is enabled, users cannot consent to most newly registered multitenant apps that are not publisher verified.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-pubver"
+        ]
+      }
+    },
+    {
+      "title": "Default consent policy favors verified publishers",
+      "detail": "Microsoft recommends allowing user consent only for verified publishers, and the microsoft-user-default-low policy enforces that. Tenants using it block your unverified app for every user.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-consent"
+        ]
+      }
+    },
+    {
+      "title": "Admin consent per tenant",
+      "detail": "ChannelMessage.Read.All and all application permissions need admin consent, so a user alone cannot finish the connection.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-perms"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Personal accounts cannot connect",
+      "detail": "Composio's setup supports organizational directory accounts only, not personal Microsoft accounts.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Client secrets expire",
+      "detail": "Entra client secrets have an expiry (Composio's example uses 180 days) and must be rotated before they lapse.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Refresh tokens last 90 days and cannot be configured",
+      "detail": "The default refresh token lifetime is 90 days (24 hours for single-page apps), and token lifetime policies no longer change it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-refresh"
+        ]
+      }
+    },
+    {
+      "title": "Some Teams APIs are protected",
+      "detail": "Microsoft has historically required a separate request for some Teams message APIs used with application permissions. The page describing this returned 404 in this run.",
+      "evidence": {
+        "status": "uncertain",
+        "note": "teams-protected-apis page returned 404; current requirement unknown."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed app",
+      "detail": "Composio lists managed OAuth as available for Teams, which avoids running your own publisher verification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Single-tenant for internal tools",
+      "detail": "If only your own organization connects, a single-tenant registration avoids cross-tenant consent and verification entirely.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-register"
+        ]
+      }
+    },
+    {
+      "title": "Prefer scopes without admin consent",
+      "detail": "Chat.Read, ChannelMessage.Send, Team.ReadBasic.All and Channel.ReadBasic.All are user-consentable as delegated permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ms-perms"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "User.Read",
+      "tier": "basic"
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Returns a refresh token."
+    },
+    {
+      "name": "Team.ReadBasic.All",
+      "tier": "basic",
+      "note": "Delegated: no admin consent."
+    },
+    {
+      "name": "Channel.ReadBasic.All",
+      "tier": "basic",
+      "note": "Delegated: no admin consent."
+    },
+    {
+      "name": "Chat.Read",
+      "tier": "sensitive",
+      "note": "Delegated only; no admin consent."
+    },
+    {
+      "name": "ChannelMessage.Send",
+      "tier": "sensitive",
+      "note": "Delegated only; no admin consent."
+    },
+    {
+      "name": "ChannelMessage.Read.All",
+      "tier": "admin",
+      "note": "Admin consent required."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick least-privileged delegated permissions and flag admin-consent ones",
+      "Build the auth code flow against the common or organizations endpoint",
+      "Write the admin consent URL and permission explainer for customer IT"
+    ],
+    "humanMust": [
+      "Register the app with a work or school account and create the secret",
+      "Enroll and verify the business in the Microsoft AI Cloud Partner Program",
+      "Verify the publisher domain and mark the app publisher verified",
+      "Obtain admin consent from each customer tenant that needs it"
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from documentation only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "ms-register",
+      "title": "Register an application in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "ms-pubver",
+      "title": "Publisher verification",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "ms-consent",
+      "title": "Configure how users consent to applications",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "ms-perms",
+      "title": "Microsoft Graph permissions reference",
+      "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "ms-refresh",
+      "title": "Refresh tokens in the Microsoft identity platform",
+      "url": "https://learn.microsoft.com/entra/identity-platform/refresh-tokens",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "ms-cpp-verify",
+      "title": "Verify your account information when you enroll in a Partner Center program",
+      "url": "https://learn.microsoft.com/en-us/partner-center/verification-responses",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio Microsoft Teams toolkit",
+      "url": "https://docs.composio.dev/toolkits/microsoft_teams.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "ms-forum",
+      "title": "Partner compliance forum: verification delays",
+      "url": "https://techcommunity.microsoft.com/discussions/partnercomplianceforum/verification/4574617",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    }
+  ],
+  "openQuestions": [
+    "Which Teams message APIs still require a protected API request for application permissions? The documentation page returned 404.",
+    "How long does partner verification take in practice? Microsoft says 3 to 5 business days; forum posts report about four weeks.",
+    "What share of customer tenants enforce the verified-publisher-only consent policy?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-opus-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

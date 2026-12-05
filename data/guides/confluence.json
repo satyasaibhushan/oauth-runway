@@ -1,0 +1,132 @@
+{
+  "slug": "confluence",
+  "name": "Confluence",
+  "provider": "Atlassian",
+  "website": "https://www.atlassian.com/software/confluence",
+  "developerPortal": "https://developer.console.atlassian.com/",
+  "category": "Documentation and knowledge base",
+  "composio": { "slug": "CONFLUENCE", "managedOAuth": true },
+  "summary": "A Confluence OAuth 2.0 (3LO) client works for you in minutes, and turning on sharing lets any Atlassian user connect the same day, but they see a warning that the app has not been reviewed by Atlassian. Removing that warning means submitting the integration for Atlassian review, which needs a test instance of your product and has no stated turnaround for 3LO apps.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": { "min": 10, "max": 30 },
+    "label": "10 to 30 minutes",
+    "note": "Create an OAuth 2.0 integration in the developer console, set the callback URL, add Confluence scopes, and copy the client ID and secret. The app is private by default: only you can install it."
+  },
+  "production": {
+    "days": { "min": 0, "max": 21 },
+    "label": "Same day with a warning; about 2 to 3 weeks for a reviewed app",
+    "gate": "Atlassian approval of the 3LO integration to remove the unreviewed-app warning",
+    "note": "Enabling sharing lets outside users install on day 0 with a warning. The 21-day upper bound comes from the Marketplace guideline of 10 to 15 business days for new publicly listed apps; whether that applies to 3LO approval is not stated."
+  },
+  "cost": { "level": "free", "note": "No fee found for creating or sharing a 3LO integration or for submitting it for approval." },
+  "phases": [
+    { "label": "Create integration and scopes", "kind": "setup", "days": { "min": 0, "max": 1 } },
+    { "label": "Optional Atlassian approval to remove warning", "kind": "review", "days": { "min": 14, "max": 21 } }
+  ],
+  "steps": [
+    {
+      "id": "create-integration",
+      "title": "Create an OAuth 2.0 integration",
+      "detail": "In the Atlassian developer console choose Create, then OAuth 2.0 integration. Enter a name and pick account-level or resource-level grant.",
+      "actor": "human",
+      "humanMust": "Sign in with an Atlassian account and create the integration.",
+      "duration": "5 minutes",
+      "url": "https://developer.console.atlassian.com/",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] }
+    },
+    {
+      "id": "callback-and-scopes",
+      "title": "Set the callback URL and add Confluence scopes",
+      "detail": "Under Authorization configure OAuth 2.0 (3LO) with the callback URL (https://backend.composio.dev/api/v1/auth-apps/add for Composio). Under Permissions add the Confluence API and the scopes you need. Every scope your auth request asks for, except offline_access, must also be added here or the consent fails.",
+      "actor": "both",
+      "agentCan": "Pick classic scopes first (Atlassian recommends them), keep under 50 scopes, and match the requested scope list to the Permissions tab.",
+      "humanMust": "Click through the console and save the callback URL and scopes.",
+      "duration": "10 minutes",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo", "atl-scopes", "composio"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the authorization flow and resolve the cloud ID",
+      "detail": "Send users to https://auth.atlassian.com/authorize with audience=api.atlassian.com and prompt=consent, exchange the code at /oauth/token, then call accessible-resources to get the site cloud ID. API calls go to https://api.atlassian.com/ex/confluence/{cloudid}/.",
+      "actor": "agent",
+      "agentCan": "Write the redirect handler, token exchange, refresh logic and accessible-resources lookup.",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] }
+    },
+    {
+      "id": "enable-sharing",
+      "title": "Enable sharing so other Atlassian users can install",
+      "detail": "In Distribution turn on Enable sharing and fill in the vendor and privacy details it asks for. Users can then authorize, with a warning that Atlassian has not reviewed the app. Sharing does not create a Marketplace listing.",
+      "actor": "both",
+      "agentCan": "Draft the privacy policy and the personal data declaration answers.",
+      "humanMust": "Supply the vendor name and a hosted privacy policy URL, and accept the terms.",
+      "duration": "15 minutes",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo", "composio"], "note": "The vendor name, privacy policy and personal data declaration fields are named on the Composio page, not the Atlassian 3LO page." }
+    },
+    {
+      "id": "submit-approval",
+      "title": "Submit the integration for Atlassian approval (optional)",
+      "detail": "Follow Atlassian's third-party integration listing process: publish a new app as not directly installable. A Marketplace team member reviews it and needs access to a test instance of your software. An informative Marketplace listing is not required to submit.",
+      "actor": "both",
+      "agentCan": "Prepare the listing text, reviewer notes and test-instance instructions.",
+      "humanMust": "Create the Marketplace vendor account, submit, and give reviewers a working test instance.",
+      "url": "https://developer.atlassian.com/platform/marketplace/knowledge-base/listing-a-third-party-integration-on-the-atlassian-marketplace/",
+      "evidence": { "status": "sourced", "sourceIds": ["atl-3lo", "atl-kb-3p"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Privacy policy URL and vendor details", "when": "Enabling sharing for outside users", "evidence": { "status": "sourced", "sourceIds": ["composio"] } },
+    { "label": "Test instance of your software for reviewers", "when": "Submitting for Atlassian approval", "evidence": { "status": "sourced", "sourceIds": ["atl-kb-3p"] } },
+    { "label": "Privacy policy and no basic authentication", "when": "Publicly listed approved apps", "evidence": { "status": "sourced", "sourceIds": ["atl-guidelines"] } }
+  ],
+  "blockers": [
+    { "title": "Private by default", "detail": "Until sharing is enabled, only the developer can install and use the integration.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } },
+    { "title": "Scope mismatch breaks consent", "detail": "Each scope requested at authorization, except offline_access, must also be added on the Permissions tab or the connection fails with a generic error.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } },
+    { "title": "Rotating refresh tokens expire after 90 days idle", "detail": "Each refresh disables the old refresh token. An unused refresh token expires after 90 days of inactivity and the user must authorize again.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } }
+  ],
+  "nuances": [
+    { "title": "One token, many sites", "detail": "Account-level grants can cover several Atlassian sites. Call accessible-resources after each grant and again later, because a grant can change over time.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } },
+    { "title": "Classic vs granular scopes", "detail": "Atlassian recommends classic scopes and says to use granular scopes only when a classic scope is not available. Composio's default config requests granular scopes.", "evidence": { "status": "sourced", "sourceIds": ["atl-scopes", "composio"] } },
+    { "title": "Refresh token reuse leeway", "detail": "Rotating refresh tokens have a default 10-minute reuse interval, so retries shortly after a refresh still work.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } },
+    { "title": "Forge and Connect apps skip this", "detail": "Forge and Connect apps have OAuth built in and do not need a separate 3LO integration.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } }
+  ],
+  "shortcuts": [
+    { "title": "Use Composio's managed app", "detail": "Composio lists managed OAuth as available for Confluence, so you can connect users without creating your own integration.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } },
+    { "title": "Ship shared but unreviewed", "detail": "Enable sharing and accept the unreviewed-app warning to let real users connect on day 0 while approval is pending.", "evidence": { "status": "sourced", "sourceIds": ["atl-3lo"] } }
+  ],
+  "scopes": [
+    { "name": "read:confluence-content.all", "tier": "basic", "note": "Classic. Read page and blog content." },
+    { "name": "write:confluence-content", "tier": "basic", "note": "Classic. Create and update content." },
+    { "name": "read:confluence-space.summary", "tier": "basic", "note": "Classic." },
+    { "name": "search:confluence", "tier": "basic", "note": "Classic. CQL search." },
+    { "name": "read:page:confluence", "tier": "basic", "note": "Granular." },
+    { "name": "write:page:confluence", "tier": "basic", "note": "Granular." },
+    { "name": "offline_access", "tier": "basic", "note": "Returns a refresh token." }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose the minimum classic scopes and keep the Permissions tab in sync",
+      "Implement the 3LO flow, refresh-token rotation and cloud ID lookup",
+      "Draft the privacy policy, personal data declaration and reviewer notes"
+    ],
+    "humanMust": [
+      "Sign in to the developer console and create the integration",
+      "Enable sharing and supply vendor and privacy details",
+      "Submit for approval and provide a test instance if you want the warning removed"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "atl-3lo", "title": "OAuth 2.0 (3LO) apps", "url": "https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "atl-scopes", "title": "Confluence scopes for OAuth 2.0 (3LO) and Forge apps", "url": "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "atl-kb-3p", "title": "Listing a third-party integration on the Atlassian Marketplace", "url": "https://developer.atlassian.com/platform/marketplace/knowledge-base/listing-a-third-party-integration-on-the-atlassian-marketplace/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "atl-guidelines", "title": "Marketplace app approval guidelines", "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines/", "retrieved": "2026-12-05", "kind": "policy" },
+    { "id": "composio", "title": "Composio Confluence toolkit", "url": "https://docs.composio.dev/toolkits/confluence.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "Does the 10 to 15 business day approval time apply to 3LO integration approval, or only to installable Marketplace apps?",
+    "Does the unreviewed-app warning reduce install rates enough that approval is effectively required?",
+    "Rate limits for 3LO apps were not read in this run."
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}

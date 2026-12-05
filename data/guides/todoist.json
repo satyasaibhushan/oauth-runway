@@ -1,0 +1,107 @@
+{
+  "slug": "todoist",
+  "name": "Todoist",
+  "provider": "Doist",
+  "website": "https://www.todoist.com/",
+  "developerPortal": "https://developer.todoist.com/",
+  "category": "Task management",
+  "composio": { "slug": "TODOIST", "managedOAuth": true },
+  "summary": "A Todoist OAuth app is created in the App Management Console in minutes and the documentation describes no review before other users authorize it, so production is effectively same day. The things to plan for are one-hour access tokens with strictly rotating refresh tokens and a per-app token limit.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": { "min": 5, "max": 15 },
+    "label": "5 to 15 minutes",
+    "note": "Create an app in the App Management Console inside Todoist settings, add redirect URLs, and copy the client ID and secret."
+  },
+  "production": {
+    "days": { "min": 0, "max": 0 },
+    "label": "Same day",
+    "gate": "None documented",
+    "note": "The authorization docs describe no review step. The only app status errors mentioned are exceeding the maximum token limit or suspension for abuse. The token limit value is not stated."
+  },
+  "cost": { "level": "free", "note": "No fee found for creating an app or using the API." },
+  "phases": [
+    { "label": "Create app and build flow", "kind": "setup", "days": { "min": 0, "max": 1 } }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create an app in the App Management Console",
+      "detail": "Open Settings, Integrations, App Management in Todoist, create an app, and add one or more OAuth redirect URLs. Copy the client ID and secret.",
+      "actor": "human",
+      "humanMust": "Sign in to Todoist and create the app.",
+      "duration": "5 minutes",
+      "url": "https://app.todoist.com/app/settings/integrations/app-management",
+      "evidence": { "status": "sourced", "sourceIds": ["td-auth"], "note": "The console itself did not load without sign-in; steps come from the authorization docs." }
+    },
+    {
+      "id": "pick-scopes",
+      "title": "Pick scopes",
+      "detail": "Request comma-separated scopes: data:read for read-only, data:read_write for full read and write, plus data:delete or project:delete only if needed.",
+      "actor": "agent",
+      "agentCan": "Choose the narrowest scope set for the features you ship.",
+      "evidence": { "status": "sourced", "sourceIds": ["td-auth"] }
+    },
+    {
+      "id": "build-flow",
+      "title": "Build the flow with refresh-token rotation",
+      "detail": "New apps get refresh tokens by default and access tokens expire after one hour (expires_in 3600). Each refresh returns a new refresh token; reusing an old one outside a 60-second window revokes all of that user's tokens for the app.",
+      "actor": "agent",
+      "agentCan": "Implement token exchange, atomic refresh-token storage and 401 (error_code 477) handling.",
+      "evidence": { "status": "sourced", "sourceIds": ["td-auth"] }
+    },
+    {
+      "id": "respect-limits",
+      "title": "Respect sync rate limits",
+      "detail": "Per user: 1000 partial sync requests and 100 full sync requests per 15 minutes, up to 100 commands per request, 1 MiB request bodies.",
+      "actor": "agent",
+      "agentCan": "Batch commands and back off on limits.",
+      "evidence": { "status": "sourced", "sourceIds": ["td-limits"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Registered redirect URL", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } }
+  ],
+  "blockers": [
+    { "title": "Refresh token reuse revokes everything", "detail": "Reusing a consumed refresh token outside the 60-second grace window revokes all of the user's tokens for the app, so concurrent refreshes must be serialized.", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } },
+    { "title": "Maximum token limit per app", "detail": "An app that exceeds the maximum token limit gets an Invalid Application Status error. The limit is not stated.", "evidence": { "status": "uncertain", "sourceIds": ["td-auth"], "note": "The docs name the error but not the number." } }
+  ],
+  "nuances": [
+    { "title": "Legacy apps have non-expiring tokens", "detail": "Apps created before refresh tokens get 10-year tokens. Opting in to refresh tokens in the console cannot be undone.", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } },
+    { "title": "API v1 replaces Sync v9 and REST v2", "detail": "API v1 unifies the older Sync v9 and REST v2 APIs. The old docs remain for reference; no sunset date is stated.", "evidence": { "status": "sourced", "sourceIds": ["td-migrate"] } },
+    { "title": "access_level only for dynamic clients", "detail": "The read_only access_level option is offered only to Dynamic Client Registration or Client ID Metadata Document apps, not console-created apps.", "evidence": { "status": "sourced", "sourceIds": ["td-auth"] } }
+  ],
+  "shortcuts": [
+    { "title": "Use Composio's managed app", "detail": "Composio lists managed OAuth as available for Todoist.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
+  ],
+  "scopes": [
+    { "name": "data:read", "tier": "basic" },
+    { "name": "data:read_write", "tier": "basic", "note": "Includes data:read and task:add." },
+    { "name": "task:add", "tier": "basic" },
+    { "name": "data:delete", "tier": "sensitive" },
+    { "name": "project:delete", "tier": "sensitive" },
+    { "name": "backups:read", "tier": "sensitive" }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick scopes and build the OAuth flow",
+      "Implement serialized refresh-token rotation",
+      "Add rate-limit handling for sync requests"
+    ],
+    "humanMust": [
+      "Sign in to Todoist and create the app in the App Management Console"
+    ]
+  },
+  "attempt": { "performed": false, "summary": "Not attempted. Batch guide built from documentation only.", "steps": [] },
+  "sources": [
+    { "id": "td-auth", "title": "Todoist API v1: Authorization", "url": "https://developer.todoist.com/api/v1/authorization.md", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "td-limits", "title": "Todoist API v1: Request limits", "url": "https://developer.todoist.com/api/v1/request-limits.md", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "td-migrate", "title": "Migrating from Sync v9", "url": "https://developer.todoist.com/api/v1/migrating-from-v9.md", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "composio", "title": "Composio Todoist toolkit", "url": "https://docs.composio.dev/toolkits/todoist.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": [
+    "What is the maximum token limit per app, and can it be raised?",
+    "Is there a process to list an integration on todoist.com/integrations?"
+  ],
+  "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
+}
