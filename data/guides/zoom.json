@@ -1,0 +1,211 @@
+{
+  "slug": "zoom",
+  "name": "Zoom",
+  "provider": "Zoom",
+  "website": "https://www.zoom.com/",
+  "developerPortal": "https://marketplace.zoom.us/",
+  "category": "Video conferencing",
+  "composio": { "slug": "ZOOM", "managedOAuth": true },
+  "summary": "Budget 15 to 30 minutes for an internal OAuth test and about 2 to 4 weeks after a complete submission for external access. Zoom reviews both listed and unlisted apps before general external installation.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": { "min": 15, "max": 30 },
+    "label": "15 to 30 minutes",
+    "note": "Estimate for an existing Zoom account with the right developer role, a ready callback and a test user in the same Zoom account."
+  },
+  "production": {
+    "days": { "min": 14, "max": 28 },
+    "label": "About 2 to 4 weeks",
+    "gate": "Zoom Marketplace review and activation",
+    "note": "Estimate after a complete submission based on Zoom staff guidance in the developer forum. Zoom's current first-response target is five US business days. Remediation and security review can extend the full wait beyond four weeks."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Zoom allows free accounts to develop and publish apps. Features used by the integration can require a paid Zoom license. For example, Zoom cloud recording requires an eligible host account."
+  },
+  "phases": [
+    { "label": "Create and test General app", "kind": "setup", "days": { "min": 0, "max": 1 } },
+    { "label": "Marketplace review, including security", "kind": "review", "days": { "min": 14, "max": 28 } },
+    { "label": "Activate and verify an external install", "kind": "setup", "days": { "min": 0, "max": 1 } }
+  ],
+  "steps": [
+    {
+      "id": "open-marketplace",
+      "title": "Open Marketplace and choose Sign In",
+      "detail": "The public Marketplace opens the Zoom sign-in page. Sign in as an account owner, admin, or user with Zoom for developers view and edit permissions to reach the app builder.",
+      "actor": "human",
+      "url": "https://marketplace.zoom.us/",
+      "evidence": { "status": "tested", "sourceIds": ["general-app"], "note": "Reached sign-in from the public Marketplace. The account permissions come from Zoom's app creation guide." }
+    },
+    {
+      "id": "create-general-app",
+      "title": "Create a General app",
+      "detail": "Open Developers, then Build an app. Select General app and choose User-managed for individual authorization or Admin-managed for installation by a customer's account admin. Zoom generates separate development and production credentials.",
+      "actor": "both",
+      "agentCan": "Map the integration's features to the required management type and prepare the app settings.",
+      "humanMust": "Create the app in the right Zoom account and store the client secret securely.",
+      "url": "https://developers.zoom.us/docs/build-flow/create-oauth-apps/",
+      "evidence": { "status": "sourced", "sourceIds": ["general-app"] }
+    },
+    {
+      "id": "configure-oauth",
+      "title": "Set the callback and granular scopes",
+      "detail": "Set the development OAuth redirect URL and its allow list. Select granular scopes for the endpoints you call, using optional scopes for features that can be enabled separately. For a custom Composio app, register https://backend.composio.dev/api/v1/auth-apps/add and match it to the Composio auth config.",
+      "actor": "agent",
+      "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview/",
+      "evidence": { "status": "sourced", "sourceIds": ["general-app", "scope-overview", "composio"] }
+    },
+    {
+      "id": "try-local",
+      "title": "Authorize the development client",
+      "detail": "Use Development, then Local Test, to authorize the app inside your Zoom account. Exchange the returned code and make an API call for a requested scope. Repeat the flow on production credentials with the Production callback when preparing the first submission.",
+      "actor": "both",
+      "agentCan": "Implement the callback, token exchange and a test API request.",
+      "humanMust": "Authorize the app with a test user in your Zoom account.",
+      "evidence": { "status": "sourced", "sourceIds": ["beta-faq", "prod-prep", "oauth", "rejections"] }
+    },
+    {
+      "id": "prepare-external-release",
+      "title": "Prepare the production submission",
+      "detail": "Fill App Listing and Technical Design. Provide links to privacy, terms, support and self-serve docs on your company domain. Verify the applicable domains, supply a test plan covering install, use and removal, and provide review accounts for each required role.",
+      "actor": "both",
+      "agentCan": "Draft the listing, scope explanations, technical design and test plan.",
+      "humanMust": "Verify domain ownership, approve the policies and provision reviewer access.",
+      "url": "https://developers.zoom.us/docs/build-flow/publish/",
+      "evidence": { "status": "sourced", "sourceIds": ["publish", "distribution", "review", "rejections"] }
+    },
+    {
+      "id": "submit-review",
+      "title": "Submit for external review",
+      "detail": "Choose external users and select whether to make the app discoverable. Zoom reviews completeness, branding, functionality, usability and compliance, then checks scope justification and security. Respond in the submission if Zoom asks for changes.",
+      "actor": "both",
+      "agentCan": "Check the submission for missing fields and address technical findings.",
+      "humanMust": "Submit the app and respond to requests involving ownership, access or business terms.",
+      "url": "https://developers.zoom.us/docs/distribute/app-review-process/",
+      "evidence": { "status": "sourced", "sourceIds": ["publish", "review", "discoverability"] }
+    },
+    {
+      "id": "activate",
+      "title": "Activate and test from another account",
+      "detail": "Select immediate activation at approval or activate manually when ready. Confirm that an authorized user or admin from another Zoom account can install and complete OAuth against the production client.",
+      "actor": "both",
+      "agentCan": "Check the production OAuth configuration and verify the callback and API response.",
+      "humanMust": "Activate if you selected manual release and authorize the external test installation.",
+      "evidence": { "status": "sourced", "sourceIds": ["publish", "oauth"] }
+    }
+  ],
+  "requirements": [
+    { "label": "Zoom account and developer permissions", "when": "Creating a General app", "evidence": { "status": "sourced", "sourceIds": ["general-app"] } },
+    { "label": "HTTPS production callback and domain ownership verification", "when": "External release, for the domains the Publish screen marks for verification", "evidence": { "status": "sourced", "sourceIds": ["publish", "security"] } },
+    { "label": "App icon, listing details, privacy policy, terms, support and self-serve documentation", "when": "Marketplace submission", "evidence": { "status": "sourced", "sourceIds": ["prod-prep", "distribution", "rejections"] } },
+    { "label": "Technical Design and reviewer instructions with test access as needed", "when": "Marketplace submission", "evidence": { "status": "sourced", "sourceIds": ["review", "publish", "rejections"] } },
+    { "label": "TLS 1.2 or later, privacy policy, development lifecycle documentation, SAST and DAST results, and three further security artifacts", "when": "Requesting an external beta authorization URL", "evidence": { "status": "sourced", "sourceIds": ["sharing", "security"] } }
+  ],
+  "blockers": [
+    {
+      "title": "Unpublished access is account-bound by default",
+      "detail": "External beta testing requires approval to share an authorization URL. The standard limits are 10 additions for account-level apps and 100 for user-level apps. Sharing lasts four weeks and Zoom offers up to two four-week extensions. Zoom says it responds to sharing requests within three to four business days. You can also ask for a higher install limit.",
+      "evidence": { "status": "sourced", "sourceIds": ["sharing", "beta-faq"] }
+    },
+    {
+      "title": "Customer administrators can gate installation",
+      "detail": "An admin installs an Admin-managed app. A customer account's pre-approval settings can also make a User-managed app require approval before a member can install it.",
+      "evidence": { "status": "sourced", "sourceIds": ["general-app", "scope-overview"] }
+    },
+    {
+      "title": "Scope changes can trigger another review and consent",
+      "detail": "Submit the updated scopes for Marketplace review. Zoom uses development credentials to test updates. Users can be asked to authorize again when scopes or webhook settings change.",
+      "evidence": { "status": "sourced", "sourceIds": ["rejections", "publish", "oauth"] }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Account-level General apps and Server-to-Server OAuth",
+      "detail": "An Admin-managed General app uses interactive authorization and can serve external customer accounts after review. Server-to-Server OAuth is for your own Zoom account. It uses account_credentials with your account ID, issues a one-hour token, and gets another token by repeating that grant.",
+      "evidence": { "status": "sourced", "sourceIds": ["general-app", "publish", "server-oauth"] }
+    },
+    {
+      "title": "General app refresh tokens rotate",
+      "detail": "Access tokens last one hour and refresh tokens last 90 days. Store the latest refresh token returned by Zoom. If it expires, send the user through authorization again.",
+      "evidence": { "status": "sourced", "sourceIds": ["oauth"] }
+    },
+    {
+      "title": "Unlisted apps still pass review",
+      "detail": "After approval, distribute an unlisted app by its direct authorization URL or listing link. You can switch a published app between listed and unlisted without another review.",
+      "evidence": { "status": "sourced", "sourceIds": ["review", "discoverability"] }
+    },
+    {
+      "title": "The response target covers the first reply",
+      "detail": "In October 2026, Zoom staff announced a five-US-business-day initial response target. Staff gave a typical end-to-end estimate of two to four weeks in 2025. A November 2026 developer report describes an update pending after more than a month.",
+      "evidence": { "status": "uncertain", "sourceIds": ["response-target", "timing-estimate", "timing-delay"], "note": "The first response has a published target. Recent end-to-end timing is anecdotal and Zoom gives no guaranteed approval deadline." }
+    },
+    {
+      "title": "Development and production use different credentials",
+      "detail": "Keep each environment's client ID, client secret and callback together. Zoom expects the production client ID for an initial review and the development client ID when testing an update.",
+      "evidence": { "status": "sourced", "sourceIds": ["general-app", "rejections"] }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with Composio's managed Zoom app",
+      "detail": "Use Composio-managed OAuth to connect without creating your own Zoom app if its scopes and consent branding fit. Customer Zoom admin policies still apply.",
+      "evidence": { "status": "sourced", "sourceIds": ["composio", "scope-overview"] }
+    },
+    {
+      "title": "Use internal distribution for one Zoom account",
+      "detail": "Select users within your Zoom account to distribute a General app internally without the standard Marketplace review. If the flow only calls your own account's APIs from a server, use Server-to-Server OAuth.",
+      "evidence": { "status": "sourced", "sourceIds": ["publish", "server-oauth"] }
+    },
+    {
+      "title": "Submit the smallest working scope set",
+      "detail": "Tie each selected scope to a step reviewers can reproduce. Use a walkthrough with working test data and credentials, and choose immediate activation if users should be able to connect as soon as Zoom approves.",
+      "evidence": { "status": "sourced", "sourceIds": ["review", "rejections", "publish"] }
+    }
+  ],
+  "scopes": [
+    { "name": "user:read:user", "tier": "basic", "note": "User scope for reading the connected user's profile." },
+    { "name": "meeting:read:list_meetings", "tier": "basic", "note": "User scope for listing the connected user's meetings." },
+    { "name": "meeting:write:meeting", "tier": "basic", "note": "User scope for creating meetings for the connected user." },
+    { "name": "meeting:write:meeting:admin", "tier": "admin", "note": "Admin scope for creating meetings for users in the authorizing account." },
+    { "name": "cloud_recording:read:list_recording_files", "tier": "basic", "note": "User scope for reading meeting recording files available to the connected user." },
+    { "name": "user:read:list_users:admin", "tier": "admin", "note": "Admin scope for listing users in the authorizing account." }
+  ],
+  "handoff": {
+    "agentCan": ["Map API calls to granular scopes and set per-environment callback values.", "Implement and test code exchange, refresh and removal behavior.", "Draft reviewer instructions and the listing, then address technical findings."],
+    "humanMust": ["Sign in with developer permissions and authorize the test app.", "Verify production domains and supply policy approval and reviewer credentials.", "Submit, choose the activation timing and authorize an external smoke test."]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "Opened Zoom App Marketplace in headless Chromium and selected Sign In.",
+    "stoppedAt": "Zoom sign-in, before the Developers and Created Apps screens.",
+    "steps": [
+      { "action": "Open the public Zoom App Marketplace", "result": "The Marketplace home loaded with a Sign In control.", "screenshot": "01-portal.png" },
+      { "action": "Select Sign In", "result": "Zoom opened its sign-in page at zoom.us/signin.", "screenshot": "02-sign-in.png" }
+    ]
+  },
+  "sources": [
+    { "id": "general-app", "title": "Select general app features", "url": "https://developers.zoom.us/docs/build-flow/create-oauth-apps/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "server-oauth", "title": "Server-to-Server OAuth", "url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "oauth", "title": "OAuth 2.0", "url": "https://developers.zoom.us/docs/integrations/oauth/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "scope-overview", "title": "OAuth scopes overview", "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "granular", "title": "Granular scopes", "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-granular/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "meetings", "title": "Zoom Meetings API", "url": "https://developers.zoom.us/docs/api/meetings/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "cloud-recording", "title": "Starting a cloud recording", "url": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0062627", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "distribution", "title": "App distribution", "url": "https://developers.zoom.us/docs/distribute/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "prod-prep", "title": "Prepare your app for production", "url": "https://developers.zoom.us/docs/build-flow/prep-app-for-prod/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "publish", "title": "Publish", "url": "https://developers.zoom.us/docs/build-flow/publish/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "discoverability", "title": "EU and discoverability", "url": "https://developers.zoom.us/docs/build-flow/app-listing/eu-and-discoverability/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "review", "title": "App Review Process", "url": "https://developers.zoom.us/docs/distribute/app-review-process/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "rejections", "title": "Common reasons for app submission rejection", "url": "https://developers.zoom.us/docs/distribute/app-submission/common-rejection-issues/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "security", "title": "Security requirements for Zoom Marketplace apps", "url": "https://developers.zoom.us/docs/distribute/security-requirements/", "retrieved": "2026-12-05", "kind": "policy" },
+    { "id": "sharing", "title": "Sharing Private and Beta Apps", "url": "https://developers.zoom.us/docs/distribute/sharing-private-and-beta-apps/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "beta-faq", "title": "Authorization URL FAQ", "url": "https://developers.zoom.us/docs/distribute/app-submission/authorization-url-faq/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "response-target", "title": "Zoom staff update on submission response time, October 2026", "url": "https://devforum.zoom.us/t/important-update-to-our-app-review-submission-response-time/147049", "retrieved": "2026-12-05", "kind": "forum" },
+    { "id": "timing-estimate", "title": "Zoom staff estimate for Marketplace publishing, May 2025", "url": "https://devforum.zoom.us/t/is-there-a-way-to-allow-users-to-use-zoom-now-length-of-verification-process/132859", "retrieved": "2026-12-05", "kind": "forum" },
+    { "id": "timing-delay", "title": "Developer report of an update pending after one month, November 2026", "url": "https://devforum.zoom.us/t/follow-up-rimo-update-request-still-waiting-for-app-approved-step-since-october-29-no-reply-since-nov-10/148432", "retrieved": "2026-12-05", "kind": "forum" },
+    { "id": "composio", "title": "Composio Zoom toolkit", "url": "https://docs.composio.dev/toolkits/zoom.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+  ],
+  "openQuestions": ["What is the current end-to-end approval time for a complete first submission with these scopes? Zoom publishes a first-response target and forum reports show variable total waits."],
+  "meta": { "generatedBy": "hand-reviewed", "model": "gpt-6.2-sol", "lastChecked": "2026-12-05", "reviewed": true }
+}
