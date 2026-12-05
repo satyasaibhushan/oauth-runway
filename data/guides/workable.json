@@ -1,0 +1,277 @@
+{
+  "slug": "workable",
+  "name": "Workable",
+  "provider": "Workable",
+  "website": "https://www.workable.com/",
+  "developerPortal": "https://www.workable.com/developers",
+  "category": "Recruiting",
+  "composio": {
+    "slug": "WORKABLE",
+    "managedOAuth": false
+  },
+  "summary": "Allow 15 to 45 minutes for test OAuth after Workable issues credentials, with no published turnaround from application to production. Workable authorizes official partners before it provisions their OAuth client ID and secret.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes after credential issuance",
+    "note": "This planning estimate starts after Workable issues credentials. The time from zero includes partner approval and cannot be bounded from the published OAuth instructions."
+  },
+  "production": {
+    "days": null,
+    "label": "Partner authorization with no published turnaround",
+    "gate": "Workable partner approval before OAuth credentials",
+    "note": "Workable publishes the partner process and an integration-build expectation. That expectation does not bound application approval or credential issuance."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Workable describes reciprocal revenue sharing under the partner agreement. The public page does not list an OAuth registration fee or standard commercial terms for this integration."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Map API access to the integration",
+      "detail": "List the jobs and candidates actions you need and the Workable scopes each requires.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "apply",
+      "title": "Apply as a Technology Partner",
+      "detail": "Submit company and integration details and review the partner agreement and directory terms.",
+      "actor": "both",
+      "agentCan": "Draft the integration and customer use case.",
+      "humanMust": "Submit company details and accept applicable terms.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "apply"
+        ]
+      }
+    },
+    {
+      "id": "provision",
+      "title": "Get a client provisioned",
+      "detail": "Provide the planned redirect URI to Workable and obtain the OAuth client ID and secret after approval. Supply your own credentials in Composio.",
+      "actor": "both",
+      "agentCan": "Check that the provisioned callback matches the auth config.",
+      "humanMust": "Get the credentials from Workable and store them.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "connect",
+      "title": "Test customer authorization",
+      "detail": "Ask a test user to grant the scopes, exchange the code, and confirm refresh works with the new returned token pair.",
+      "actor": "both",
+      "agentCan": "Prepare the authorization and refresh checks.",
+      "humanMust": "Grant access from an eligible test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Complete partner launch requirements",
+      "detail": "Coordinate the agreed launch and directory listing with Workable after the integration is working.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Official partner authorization",
+      "when": "Before Workable provisions OAuth credentials",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "label": "Partner agreement and company details",
+      "when": "Technology Partner program",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "apply"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "r_jobs",
+      "note": "Read jobs.",
+      "tier": "unknown"
+    },
+    {
+      "name": "r_candidates",
+      "note": "Read candidates.",
+      "tier": "unknown"
+    },
+    {
+      "name": "w_candidates",
+      "note": "Write candidates.",
+      "tier": "unknown"
+    },
+    {
+      "name": "r_account",
+      "note": "Read account settings.",
+      "tier": "unknown"
+    },
+    {
+      "name": "r_employees",
+      "note": "Read employees.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map scopes and draft the application and test flow."
+    ],
+    "humanMust": [
+      "Submit partner details, agree to the commercial terms and obtain credentials from Workable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "oauth",
+      "title": "Workable OAuth 2.0",
+      "url": "https://workable.readme.io/page/oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "partner",
+      "title": "Workable technology partnerships",
+      "url": "https://www.workable.com/partnership-program/technology-partners",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "apply",
+      "title": "Technology Partner application",
+      "url": "https://www.workable.com/partnership-program/third-party-partners/apply",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "limits",
+      "title": "Workable API rate limits",
+      "url": "https://workable.readme.io/reference/rate-limits",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "developers",
+      "title": "Workable API and partner program",
+      "url": "https://www.workable.com/developers",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Workable toolkit",
+      "url": "https://docs.composio.dev/toolkits/workable.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "How long does Workable take to approve the partnership and issue credentials for this category?",
+    "Which commercial terms and launch checks apply to this integration?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Credentials require prior approval",
+      "detail": "The public OAuth docs describe client IDs and secrets issued by Workable to authorized partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "title": "OAuth rate limit applies per client",
+      "detail": "The documented OAuth quota is 50 requests per 10 seconds. Throttle requests before a high-volume rollout.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "limits"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "The account token path is separate",
+      "detail": "A direct customer integration can use the documented customer API access path. Customer account credentials do not provision an OAuth app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "developers",
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Prove one account's API workflow first",
+      "detail": "If the project also has a single-account use case, use its customer API access while the partner request is pending.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "developers"
+        ]
+      }
+    }
+  ]
+}

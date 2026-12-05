@@ -1,0 +1,271 @@
+{
+  "slug": "klaviyo",
+  "name": "Klaviyo",
+  "provider": "Klaviyo",
+  "website": "https://www.klaviyo.com/",
+  "developerPortal": "https://developers.klaviyo.com/",
+  "category": "Marketing automation",
+  "composio": {
+    "slug": "KLAVIYO",
+    "managedOAuth": false
+  },
+  "summary": "Allow 15 to 45 minutes for draft OAuth, with no published bound for a warning-free production launch. Customers can install by direct link before review, and Klaviyo requires five active customer installs to submit for App Marketplace approval.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": null,
+    "label": "Five active customer installs plus Marketplace review",
+    "gate": "Review to remove the unreviewed-app warning",
+    "note": "The qualification clock starts with live customer adoption. Klaviyo publishes no overall turnaround for reaching five active installs and completing app review."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The OAuth and review docs list no registration fee. Plan-dependent Klaviyo features can still require an entitlement."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Create a draft OAuth app",
+      "detail": "Set up a draft app, save the exact redirect URL and obtain the credentials for the Composio OAuth configuration.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Choose scopes and test authorization",
+      "detail": "Keep accounts:read and map the remaining scopes to endpoints. Use the authorization-code flow with S256 PKCE and exercise the account install.",
+      "actor": "both",
+      "agentCan": "Check the callback, scope list and PKCE parameters.",
+      "humanMust": "Authorize the app from a test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "pilot",
+      "title": "Recruit five active customers",
+      "detail": "Share the installation URL and connect five real customer accounts with live API activity. Test accounts do not qualify.",
+      "actor": "both",
+      "agentCan": "Prepare the installation instructions and collect activation counts.",
+      "humanMust": "Invite customers and have them approve the installs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Prepare and submit the listing",
+      "detail": "Provide company and listing details, testing instructions based on Klaviyo's template and the registration and security forms.",
+      "actor": "both",
+      "agentCan": "Draft the listing, testing instructions and scope explanations.",
+      "humanMust": "Submit the app and arrange reviewer access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Verify the public install",
+      "detail": "After approval, check that installation no longer shows the unreviewed-app warning.",
+      "actor": "both",
+      "agentCan": "Prepare a clean-account install check.",
+      "humanMust": "Confirm the warning-free install in an eligible customer account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Five real installs with live API activity",
+      "when": "Before Marketplace submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Testing instructions and registration and security forms",
+      "when": "Marketplace review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "S256 PKCE",
+      "when": "OAuth authorization-code exchange",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "accounts:read",
+      "note": "Required by default. Reads the Klaviyo account.",
+      "tier": "unknown"
+    },
+    {
+      "name": "profiles:read",
+      "note": "Read profiles.",
+      "tier": "unknown"
+    },
+    {
+      "name": "events:read",
+      "note": "Read events.",
+      "tier": "unknown"
+    },
+    {
+      "name": "lists:read",
+      "note": "Read lists.",
+      "tier": "unknown"
+    },
+    {
+      "name": "lists:write",
+      "note": "Create or modify lists.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map scopes and draft the listing, install instructions and review materials."
+    ],
+    "humanMust": [
+      "Create the app, recruit pilot customers and submit the Marketplace application."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "oauth",
+      "title": "Make API calls using OAuth",
+      "url": "https://developers.klaviyo.com/en/docs/set_up_oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "review",
+      "title": "Submit your app for review",
+      "url": "https://developers.klaviyo.com/en/docs/submit_your_app_for_review",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "user",
+      "title": "Build a user-scoped app",
+      "url": "https://developers.klaviyo.com/en/docs/user_scoped_apps",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Klaviyo toolkit",
+      "url": "https://docs.composio.dev/toolkits/klaviyo.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "What turnaround does Klaviyo currently quote for marketplace review and any resubmissions?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Draft installs display a warning",
+      "detail": "Direct-link installs are available before review. Klaviyo approval removes the warning.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Unnecessary scopes can cause rejection",
+      "detail": "The review checks that every requested scope matches the app's use cases.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Company installs are the default",
+      "detail": "A company-scoped app installs once per account. A user-scoped app requires customer admin allowlisting before individuals install it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "user"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the direct install link for the pilot",
+      "detail": "Invite real customers through the draft app's installation URL so their API activity counts toward review eligibility.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ]
+}

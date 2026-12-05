@@ -1,0 +1,287 @@
+{
+  "slug": "databricks",
+  "name": "Databricks",
+  "provider": "Databricks",
+  "website": "https://www.databricks.com/",
+  "developerPortal": "https://accounts.cloud.databricks.com/",
+  "category": "Data platforms",
+  "composio": {
+    "slug": "DATABRICKS",
+    "managedOAuth": false
+  },
+  "summary": "Allow 15 to 60 minutes for test OAuth and same-day production in each customer account after an account admin enables the integration. A custom OAuth registration is account-specific, so one client does not onboard unrelated accounts by itself.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "15 to 60 minutes",
+    "note": "Planning estimate with a Databricks account admin available. Databricks says enablement can take 30 minutes to process."
+  },
+  "production": {
+    "days": null,
+    "label": "Same day per customer after admin setup",
+    "gate": "Account-level OAuth client registration",
+    "note": "Databricks documents up to 30 minutes for enablement to propagate. Rollout depends on each account admin. Databricks tells partners to contact it about a default client and does not publish a turnaround for that path."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The custom OAuth instructions list no client registration fee. Databricks workspaces and compute can incur their normal charges."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Customer account enablement",
+      "kind": "wait",
+      "days": {
+        "min": 0,
+        "max": 0.03
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "account",
+      "title": "Open the account console",
+      "detail": "Ask a Databricks account admin to open Settings and App connections for the target account.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable"
+        ]
+      }
+    },
+    {
+      "id": "client",
+      "title": "Create the custom connection",
+      "detail": "Add the application name and callback. Generate a secret for a confidential client and save the client ID and secret.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and client settings.",
+      "humanMust": "Register the app in the account and store the secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable",
+          "custom"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Set the permitted scopes",
+      "detail": "Choose SQL for BI work. Use the custom app integration API to limit permissions more finely when the UI choices are too broad.",
+      "actor": "both",
+      "agentCan": "Map the intended endpoints to the required scopes.",
+      "humanMust": "Apply the account configuration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable",
+          "custom"
+        ]
+      }
+    },
+    {
+      "id": "connect",
+      "title": "Authorize a user in the target account",
+      "detail": "Wait for enablement to take effect and use your own OAuth credentials in Composio. Have a user authorize and check access to the intended workspace.",
+      "actor": "both",
+      "agentCan": "Check the intended account, workspace and endpoint.",
+      "humanMust": "Authorize as a user with access to the target workspace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "rollout",
+      "title": "Repeat setup for each customer account",
+      "detail": "Give customer account admins the registration steps and keep the resulting client credentials separate by account. Contact Databricks if you need a default client for customer accounts.",
+      "actor": "both",
+      "agentCan": "Prepare the customer setup instructions.",
+      "humanMust": "Have each customer account admin enable the integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable",
+          "custom",
+          "published",
+          "rollout"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Databricks account admin",
+      "when": "Register or enable the integration in a customer account",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable"
+        ]
+      }
+    },
+    {
+      "label": "Redirect URL and confidential client secret",
+      "when": "Server-side custom OAuth client",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable",
+          "custom"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "sql",
+      "note": "Databricks SQL access.",
+      "tier": "unknown"
+    },
+    {
+      "name": "all-apis",
+      "note": "Access permitted Databricks APIs.",
+      "tier": "unknown"
+    },
+    {
+      "name": "offline_access",
+      "note": "Issue refresh tokens.",
+      "tier": "unknown"
+    },
+    {
+      "name": "openid",
+      "note": "Request an ID token.",
+      "tier": "unknown"
+    },
+    {
+      "name": "profile",
+      "note": "Include profile claims.",
+      "tier": "unknown"
+    },
+    {
+      "name": "email",
+      "note": "Include email claims.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose allowed scopes and prepare per-account setup instructions."
+    ],
+    "humanMust": [
+      "Create or enable the integration as account admin and authorize an eligible user."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "enable",
+      "title": "Enable or disable partner OAuth applications",
+      "url": "https://docs.databricks.com/aws/en/integrations/enable-disable-oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "custom",
+      "title": "Create a custom OAuth app integration",
+      "url": "https://docs.databricks.com/api/o-auth/v1/create-custom-o-auth-app-integration",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "published",
+      "title": "Published OAuth app integrations",
+      "url": "https://docs.databricks.com/api/o-auth/v1/create-published-o-auth-app-integration",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Databricks toolkit",
+      "url": "https://docs.composio.dev/toolkits/databricks.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "rollout",
+      "title": "OAuth Integration Guide for Cloud-Based Partners",
+      "url": "https://docs.databricks.com/aws/en/assets/files/partner-oauth-integration-guide-11f212f32b2b33a1330f54cb31d564cc.pdf",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is Databricks' current admission process and turnaround for publishing a new OAuth client for broad distribution?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Account setup is per customer",
+      "detail": "Custom OAuth app registrations are made on an account-specific endpoint. Customer users need an enabled app in their account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable",
+          "custom"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Propagation can take 30 minutes",
+      "detail": "Allow Databricks to process the app enablement before testing authorization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable"
+        ]
+      }
+    },
+    {
+      "title": "Published apps still have account integrations",
+      "detail": "The API distinguishes available published OAuth apps from the published apps enabled in an account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "published"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start in a single test account",
+      "detail": "Use a custom registration and the SQL scope to test a BI-only integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "enable"
+        ]
+      }
+    }
+  ]
+}

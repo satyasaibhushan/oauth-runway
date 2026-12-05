@@ -1,0 +1,244 @@
+{
+  "slug": "airtable",
+  "name": "Airtable",
+  "provider": "Airtable",
+  "website": "https://www.airtable.com/",
+  "developerPortal": "https://airtable.com/create/oauth",
+  "category": "Databases",
+  "composio": {
+    "slug": "AIRTABLE",
+    "managedOAuth": true
+  },
+  "summary": "Allow 10 to 25 minutes for test OAuth and same-day external authorization once the support and legal links are ready. Airtable requires a support email, privacy policy link and terms of service link for other users to authorize.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day with published support and legal details",
+    "gate": "Builder Hub support fields",
+    "note": "The Builder Hub instructions enable outside authorization by saving the support fields. The calendar-day range assumes the links already exist."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The registration instructions list no OAuth review or registration fee."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register an OAuth integration",
+      "detail": "Open OAuth integrations in Builder Hub. Register the integration name and its exact redirect URL.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "builder"
+        ]
+      }
+    },
+    {
+      "id": "permissions",
+      "title": "Configure scopes and client credentials",
+      "detail": "Set the record and schema permissions your feature uses. Generate the client secret for a server-side Composio config and register the callback shown in that config.",
+      "actor": "both",
+      "agentCan": "Map record and schema actions to scopes.",
+      "humanMust": "Save scopes and store the client secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "builder",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "external",
+      "title": "Enable other Airtable users",
+      "detail": "Fill the support email, privacy policy URL and terms of service URL and save the changes.",
+      "actor": "both",
+      "agentCan": "Draft the support and legal fields.",
+      "humanMust": "Publish the legal pages and save the fields.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "builder"
+        ]
+      }
+    },
+    {
+      "id": "authorize",
+      "title": "Connect an external account",
+      "detail": "Have a user select the bases or workspaces to grant, then check whether the authorized token has the required scope and base access.",
+      "actor": "both",
+      "agentCan": "Prepare a limited-scope read check.",
+      "humanMust": "Choose a test base and authorize it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "builder"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Support email, privacy policy and terms of service URLs",
+      "when": "Authorization by other Airtable users",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "builder"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "data.records:read",
+      "note": "Read records.",
+      "tier": "unknown"
+    },
+    {
+      "name": "data.records:write",
+      "note": "Create and update records.",
+      "tier": "unknown"
+    },
+    {
+      "name": "schema.bases:read",
+      "note": "Read base schema.",
+      "tier": "unknown"
+    },
+    {
+      "name": "schema.bases:write",
+      "note": "Modify base schema.",
+      "tier": "unknown"
+    },
+    {
+      "name": "data.recordComments:read",
+      "note": "Read record comments.",
+      "tier": "unknown"
+    },
+    {
+      "name": "user.email:read",
+      "note": "Read the consenting user's email.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose scopes and check the redirect URL and resource grant."
+    ],
+    "humanMust": [
+      "Create the integration, publish the legal pages and authorize a base."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "builder",
+      "title": "Using Builder Hub in Airtable",
+      "url": "https://support.airtable.com/articles/9362950318-using-builder-hub-in-airtable",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "auth",
+      "title": "Third-party integrations via OAuth",
+      "url": "https://support.airtable.com/articles/6811769763-third-party-integrations-via-oauth-overview",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "rotation",
+      "title": "Troubleshooting disconnected OAuth integrations",
+      "url": "https://support.airtable.com/articles/6412360049-troubleshooting-disconnected-oauth-integrations-in-airtable",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Airtable toolkit",
+      "url": "https://docs.composio.dev/toolkits/airtable.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "A user can authorize an integration 20 times",
+      "detail": "Airtable counts distinct grants per user and integration. The user can revoke an old grant to make room.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "The user must grant the target base",
+      "detail": "Scopes alone cannot open a base outside the grant or one where the user lost access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Protect rotated refresh tokens",
+      "detail": "Airtable may revoke a refresh token when it is reused outside the duplicate-refresh grace period or after 60 days of inactivity.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "rotation"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed OAuth app",
+      "detail": "Use managed OAuth if Composio's consent branding and available scopes fit the integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ]
+}

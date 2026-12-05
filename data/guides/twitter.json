@@ -1,0 +1,252 @@
+{
+  "slug": "twitter",
+  "name": "Twitter",
+  "provider": "X",
+  "website": "https://x.com/",
+  "developerPortal": "https://console.x.com/",
+  "category": "Social media",
+  "composio": {
+    "slug": "TWITTER",
+    "managedOAuth": false
+  },
+  "summary": "Allow 10 to 30 minutes for a test client and same-day production for standard endpoints once API access and credits are active. X bills API usage per operation, and a successful OAuth grant does not provide credits.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day once API access and credits are active",
+    "gate": "Developer access and prepaid API credits",
+    "note": "This estimate assumes self-serve pay-per-use access. The developer account, permitted use case, billing and endpoint access must be ready. Enterprise access follows a separate path."
+  },
+  "cost": {
+    "level": "$",
+    "note": "X lists no minimum spend or subscription for pay-per-use. Its published rates include $0.005 per post read and $0.015 per post created without a URL. Cost rises with volume and varies by endpoint."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "app",
+      "title": "Create a developer app",
+      "detail": "Sign in to the X Developer Console and create an app for your stated use case.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "policy",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "auth",
+      "title": "Set up user authentication",
+      "detail": "Choose a confidential web app and register the exact callback and website URL. Use the OAuth 2.0 client ID and secret from Keys & Tokens.",
+      "actor": "both",
+      "agentCan": "Check the exact redirect URL and client type.",
+      "humanMust": "Save settings and store the client secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Map actions to scopes",
+      "detail": "Request the scopes for your endpoints and add offline.access if the connection needs refresh tokens. Supply the same app's bearer token if using Composio app-only actions.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "billing",
+      "title": "Activate usage credits",
+      "detail": "Fund the developer account and check usage controls. Authorize a test user and make a permitted API call before relying on the connection.",
+      "actor": "both",
+      "agentCan": "Estimate cost against the intended endpoints.",
+      "humanMust": "Activate billing and authorize a user.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pricing",
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Developer account and policy-compliant use case",
+      "when": "X API access",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy",
+          "composio"
+        ]
+      }
+    },
+    {
+      "label": "Available credits",
+      "when": "Billable API requests",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pricing"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "tweet.read",
+      "note": "Read posts.",
+      "tier": "unknown"
+    },
+    {
+      "name": "tweet.write",
+      "note": "Write posts.",
+      "tier": "unknown"
+    },
+    {
+      "name": "users.read",
+      "note": "Read user information.",
+      "tier": "unknown"
+    },
+    {
+      "name": "offline.access",
+      "note": "Receive refresh tokens.",
+      "tier": "unknown"
+    },
+    {
+      "name": "like.read",
+      "note": "Read liked posts.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map endpoint access to scopes and calculate credit consumption."
+    ],
+    "humanMust": [
+      "Register the app, supply its credentials and activate billing."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "oauth",
+      "title": "OAuth 2.0 with PKCE",
+      "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "pricing",
+      "title": "X API pay-per-usage pricing and credits",
+      "url": "https://docs.x.com/x-api/getting-started/pricing",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "policy",
+      "title": "X Developer Agreement and Policy",
+      "url": "https://developer.x.com/en/developer-terms/agreement-and-policy",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Twitter toolkit",
+      "url": "https://docs.composio.dev/toolkits/twitter.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Credits are separate from scopes",
+      "detail": "If the developer account runs out of credits, valid user tokens do not keep paid endpoints working.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pricing",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Enterprise threshold",
+      "detail": "X caps pay-per-use at three million post reads per monthly billing cycle. Higher volumes require Enterprise.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pricing"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Use the OAuth 2.0 keys",
+      "detail": "The OAuth 2.0 client ID and secret are separate from the app-only bearer token used by some Composio actions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with the endpoints the feature needs",
+      "detail": "X bills by resource or request, depending on the endpoint. Check the rate before planning volume.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pricing"
+        ]
+      }
+    }
+  ]
+}

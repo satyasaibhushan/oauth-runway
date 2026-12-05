@@ -1,0 +1,296 @@
+{
+  "slug": "vimeo",
+  "name": "Vimeo",
+  "provider": "Vimeo",
+  "website": "https://vimeo.com/",
+  "developerPortal": "https://developer.vimeo.com/apps",
+  "category": "Video",
+  "composio": {
+    "slug": "VIMEO",
+    "managedOAuth": false
+  },
+  "summary": "Allow 10 to 25 minutes for test OAuth and same-day production for standard video metadata access. Enable other Vimeo accounts when creating the app, and budget up to five business days for manual upload approval if the feature uploads video.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day for metadata, up to five business days for upload review",
+    "gate": "Enable other Vimeo accounts and request upload access if needed",
+    "note": "The same-day estimate covers the documented multi-account OAuth configuration for metadata access with no separate review step. Vimeo Help quotes up to five business days for manual upload review."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Vimeo offers free API access. Upload authorization is available by support request on free accounts, and certain API features require a paid plan."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create",
+      "title": "Create an app with multi-account access",
+      "detail": "Sign in as the primary account holder, register the app and select that other Vimeo accounts can use it.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Select scopes and configure OAuth",
+      "detail": "Use public plus private for the corresponding metadata needs. Register your callback and supply the Vimeo client ID and secret in the Composio configuration.",
+      "actor": "both",
+      "agentCan": "Map the metadata operations to scopes and check the callback.",
+      "humanMust": "Save the app credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "authorize",
+      "title": "Test with a second Vimeo account",
+      "detail": "Have a user authorize the app and verify the returned token against that user's video metadata.",
+      "actor": "both",
+      "agentCan": "Prepare the authenticated metadata request.",
+      "humanMust": "Authorize from another Vimeo account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "create"
+        ]
+      }
+    },
+    {
+      "id": "upload",
+      "title": "Request upload approval if needed",
+      "detail": "Request Upload Access for the app. Qualify the upload feature with an external user and the upload and edit scopes after approval.",
+      "actor": "both",
+      "agentCan": "Describe the upload use case and list the required scopes.",
+      "humanMust": "Submit the request and authorize the test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "upload",
+          "uploadtime"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Primary account holder",
+      "when": "Create the app for a Vimeo account",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create"
+        ]
+      }
+    },
+    {
+      "label": "Other Vimeo accounts enabled",
+      "when": "External user OAuth",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create"
+        ]
+      }
+    },
+    {
+      "label": "Upload Access approval",
+      "when": "Uploading videos through the API",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "upload",
+          "uploadtime"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "public",
+      "note": "Public member and video data.",
+      "tier": "unknown"
+    },
+    {
+      "name": "private",
+      "note": "Private data in the authorized account.",
+      "tier": "unknown"
+    },
+    {
+      "name": "edit",
+      "note": "Edit resources.",
+      "tier": "unknown"
+    },
+    {
+      "name": "upload",
+      "note": "Upload videos after app approval.",
+      "tier": "unknown"
+    },
+    {
+      "name": "video_files",
+      "note": "Access video files when the account and API allow it.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map metadata and upload operations to scopes and prepare any upload request."
+    ],
+    "humanMust": [
+      "Create the app as owner, authorize an outside account and request upload access if needed."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "create",
+      "title": "How to create an API app",
+      "url": "https://help.vimeo.com/hc/en-us/articles/12427832381457-How-to-create-an-API-app",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "oauth",
+      "title": "Working with authentication",
+      "url": "https://developer.vimeo.com/api/authentication",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "upload",
+      "title": "Uploading videos with the Vimeo API",
+      "url": "https://developer.vimeo.com/api/upload/videos",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "uploadtime",
+      "title": "Vimeo Help on requesting upload access",
+      "url": "https://help.vimeo.com/hc/de/articles/12427803706001-Wie-du-API-Upload-Zugang-anfordern-kannst",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "access",
+      "title": "API prerequisites",
+      "url": "https://help.vimeo.com/hc/en-us/articles/12427702473105-API-technical-and-developer-prerequisites",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "terms",
+      "title": "Vimeo Developer Addendum",
+      "url": "https://vimeo.com/legal/service-terms/api",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "report",
+      "title": "Developer report of multi-user OAuth issues",
+      "url": "https://videosphere.sarahpoulin.ca/setup/vimeo/vimeo-oauth.html",
+      "kind": "other",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Vimeo toolkit",
+      "url": "https://docs.composio.dev/toolkits/vimeo.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "Does Vimeo impose any additional multi-account authorization restrictions for newly registered apps after the documented setting is enabled?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Upload requires Vimeo's approval",
+      "detail": "The upload and edit scopes alone cannot authorize uploads without app access approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "upload",
+          "uploadtime"
+        ]
+      }
+    },
+    {
+      "title": "External authorization may need support",
+      "detail": "A developer report describes failures despite selecting other accounts. Vimeo's instructions document the setting, and the current conditions for any additional restriction are unclear.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "create",
+          "report"
+        ],
+        "note": "Vimeo's public setup page and a third-party implementation report do not establish when additional approval is needed."
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Use an authenticated token for each user",
+      "detail": "Each account that grants private video access has its own token. The Vimeo Developer Addendum governs use of authenticated or permissioned content.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "terms"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Launch metadata first",
+      "detail": "The upload-approval step applies to video uploads. A metadata-only integration can use its documented OAuth scopes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create",
+          "oauth",
+          "upload"
+        ]
+      }
+    }
+  ]
+}

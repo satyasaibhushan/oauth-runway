@@ -1,0 +1,303 @@
+{
+  "slug": "instagram",
+  "name": "Instagram",
+  "provider": "Meta",
+  "website": "https://www.instagram.com/",
+  "developerPortal": "https://developers.facebook.com/apps/",
+  "category": "Social media",
+  "composio": {
+    "slug": "INSTAGRAM",
+    "managedOAuth": true
+  },
+  "summary": "Allow 20 to 60 minutes for test OAuth with an existing professional account, and usually two to seven days for App Review alone. External professional accounts require Advanced Access, and business or Tech Provider verification can add days with no combined published timeline.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 20,
+      "max": 60
+    },
+    "label": "20 to 60 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": null,
+    "label": "App Review plus applicable business checks",
+    "gate": "Advanced Access for external professional accounts",
+    "note": "Meta says App Review often takes two to three days and typically takes less than a week. There is no documented combined bound for business verification, Access Verification and App Review."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Meta's instructions list no app registration or App Review fee."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "App Review only",
+      "kind": "review",
+      "days": {
+        "min": 2,
+        "max": 7
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create",
+      "title": "Create the Meta app",
+      "detail": "Add Instagram API with Instagram Login and register the callback URL for Instagram Business Login.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Authorize an owned professional account",
+      "detail": "Use a Business or Creator account you own or manage and give the test user the required app role.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "permissions",
+      "title": "Choose permissions and record each feature",
+      "detail": "Use the instagram_business_ scope names for Instagram Login. Record consent and each action that needs Advanced Access.",
+      "actor": "both",
+      "agentCan": "Map actions to permissions and write the recording script.",
+      "humanMust": "Record the working feature and sign-in flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "changes",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "verify",
+      "title": "Complete the verification checks",
+      "detail": "Complete Business Verification when required for Advanced Access. Check Access Verification if your app serves other businesses as a Tech Provider.",
+      "actor": "both",
+      "agentCan": "List the permissions that trigger the checks.",
+      "humanMust": "Complete business identity and Tech Provider verification where applicable.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify",
+          "tech"
+        ]
+      }
+    },
+    {
+      "id": "submit",
+      "title": "Request Advanced Access",
+      "detail": "In App Review, describe each permission, provide reviewer access and attach the recordings. Confirm the approved permissions with an external professional account.",
+      "actor": "both",
+      "agentCan": "Prepare permission explanations and reviewer instructions.",
+      "humanMust": "Submit the app and authorize an external professional account after approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "login",
+          "tech"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Instagram Business or Creator account",
+      "when": "Instagram API authorization",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login"
+        ]
+      }
+    },
+    {
+      "label": "Permission demo and reviewer access",
+      "when": "Advanced Access App Review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Business Verification and applicable Access Verification",
+      "when": "Advanced Access and third-party business use",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify",
+          "tech"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "instagram_business_basic",
+      "note": "Read professional profile and media. Standard or Advanced Access.",
+      "tier": "unknown"
+    },
+    {
+      "name": "instagram_business_content_publish",
+      "note": "Publish media. Standard or Advanced Access.",
+      "tier": "unknown"
+    },
+    {
+      "name": "instagram_business_manage_comments",
+      "note": "Manage comments. Standard or Advanced Access.",
+      "tier": "unknown"
+    },
+    {
+      "name": "instagram_business_manage_messages",
+      "note": "Manage messages. Standard or Advanced Access.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose permissions and draft the demo, reviewer instructions and justifications."
+    ],
+    "humanMust": [
+      "Configure the Meta app, verify the business, record the demo and submit for review."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "login",
+      "title": "Instagram API with Instagram Login",
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "changes",
+      "title": "Instagram API changelog",
+      "url": "https://developers.facebook.com/docs/instagram/platform/instagram-api/changelog/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "review",
+      "title": "Meta App Review",
+      "url": "https://developers.facebook.com/docs/resp-plat-initiatives/app-review/introduction/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "verify",
+      "title": "Insights APIs access and verification",
+      "url": "https://developers.facebook.com/docs/insights/overview",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "tech",
+      "title": "Tech Provider Access Verification",
+      "url": "https://developers.facebook.com/docs/development/release/tech-providers/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Instagram toolkit",
+      "url": "https://docs.composio.dev/toolkits/instagram.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "How long will business and Tech Provider Access Verification take for this organization?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Standard Access covers owned or managed accounts",
+      "detail": "Connecting an unrelated professional account requires Advanced Access for the permissions it grants.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login",
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Personal accounts cannot connect",
+      "detail": "Instagram Login here supports professional accounts.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Instagram Login does not require a Facebook Page",
+      "detail": "Choose the login flow first because the two Instagram APIs use different scope names.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login",
+          "changes"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use an owned or managed account to develop",
+      "detail": "Standard Access can cover this test path before App Review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "login",
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio's managed OAuth app",
+      "detail": "Use managed OAuth if it grants the permissions needed. Composio documents that comment replies can require approval for a permission missing from the managed app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ]
+}

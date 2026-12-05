@@ -1,0 +1,307 @@
+{
+  "slug": "intercom",
+  "name": "Intercom",
+  "provider": "Intercom",
+  "website": "https://www.intercom.com/",
+  "developerPortal": "https://app.intercom.com/a/developer-hub",
+  "category": "Customer support",
+  "composio": {
+    "slug": "INTERCOM",
+    "managedOAuth": true
+  },
+  "summary": "Allow 15 to 40 minutes for test OAuth and 7 to 14 days for a typical public app review after submission. Intercom reviews both App Store listings and unlisted apps installed from your site.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 40
+    },
+    "label": "15 to 40 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 7,
+      "max": 15
+    },
+    "label": "7 to 14 days for public app review",
+    "gate": "Intercom review, including unlisted apps",
+    "note": "Intercom's developer guidelines give a typical 7 to 14 day review window. Its submission guide says the Developer Hub banner quotes up to seven business days. Both apply after submission, and changes can require resubmission."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Intercom offers a free development workspace. Customers need an Intercom workspace to install the app."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Public app review",
+      "kind": "review",
+      "days": {
+        "min": 7,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create",
+      "title": "Create an app in a development workspace",
+      "detail": "Open Developer Hub from a free development workspace and create an app for testing. Create a separate app for production before submission.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hub"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure OAuth and permissions",
+      "detail": "Add your redirect URL and choose the permission labels needed by the REST API calls and webhooks.",
+      "actor": "both",
+      "agentCan": "Map each API call and webhook to a permission.",
+      "humanMust": "Save credentials and test OAuth with a development workspace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "distribute",
+      "title": "Choose public distribution",
+      "detail": "Pick listed for discovery or unlisted for installation from your site. Add the appropriate installation URL under Test & Publish.",
+      "actor": "both",
+      "agentCan": "Prepare the installation URL.",
+      "humanMust": "Select distribution in Developer Hub.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "install"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Submit the production app",
+      "detail": "Submit the app description and end-to-end video in Test and publish. Show the OAuth flow and the functionality that uses your requested scopes, then address review feedback before publishing the install link.",
+      "actor": "both",
+      "agentCan": "Draft the app description and walkthrough script.",
+      "humanMust": "Record the video, submit the production app and respond to review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hub",
+          "review",
+          "submit"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Development workspace",
+      "when": "Building a public app",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hub"
+        ]
+      }
+    },
+    {
+      "label": "OAuth and an installation URL",
+      "when": "Public distribution",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "install"
+        ]
+      }
+    },
+    {
+      "label": "App description and end-to-end video",
+      "when": "Public app submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit"
+        ]
+      }
+    },
+    {
+      "label": "Privacy policy presented to end users",
+      "when": "Intercom Developer Terms",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "terms"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Read users",
+      "note": "Read contacts.",
+      "tier": "unknown"
+    },
+    {
+      "name": "Read and write users",
+      "note": "Create or update users and leads.",
+      "tier": "unknown"
+    },
+    {
+      "name": "Read conversations",
+      "note": "Read conversations.",
+      "tier": "unknown"
+    },
+    {
+      "name": "Read and write conversations",
+      "note": "Modify or reply to conversations.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map Intercom permission labels to actions and prepare the install and review materials."
+    ],
+    "humanMust": [
+      "Create the apps, authorize a development workspace and submit the production app."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "hub",
+      "title": "Intercom developer platform overview",
+      "url": "https://developers.intercom.com/docs",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "oauth",
+      "title": "Setting up OAuth",
+      "url": "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "install",
+      "title": "Installing your app",
+      "url": "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/installing-uninstalling-apps",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "review",
+      "title": "Building successful apps",
+      "url": "https://developers.intercom.com/docs/build-an-integration/learn-more/building-successful-apps",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Intercom toolkit",
+      "url": "https://docs.composio.dev/toolkits/intercom.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "submit",
+      "title": "App review and publishing",
+      "url": "https://developers.intercom.com/docs/publish-to-the-app-store/review-publish-your-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "terms",
+      "title": "Intercom Developer Terms",
+      "url": "https://developers.intercom.com/docs/publish-to-the-app-store/intercom-developer-terms",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Unlisted apps also require review",
+      "detail": "An install link on your own site still needs public app approval before any customer can install.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "install"
+        ]
+      }
+    },
+    {
+      "title": "The demo must cover the requested scopes",
+      "detail": "Intercom can require a new video or a smaller permission set if the demo leaves out the OAuth flow or the relevant functionality.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Installation grants workspace access",
+      "detail": "A teammate authorizes data access for the selected workspace. The free development environment is available in the US region.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "install",
+          "hub"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use a private token for a single owned workspace",
+      "detail": "An internal integration can use a workspace access token without public OAuth review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hub",
+          "oauth"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio's managed OAuth app",
+      "detail": "Use Composio's managed app if its workspace permissions cover your actions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ]
+}

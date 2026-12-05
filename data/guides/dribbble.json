@@ -1,0 +1,249 @@
+{
+  "slug": "dribbble",
+  "name": "Dribbble",
+  "provider": "Dribbble",
+  "website": "https://dribbble.com/",
+  "developerPortal": "https://developer.dribbble.com/",
+  "category": "Design",
+  "composio": {
+    "slug": "DRIBBBLE",
+    "managedOAuth": false
+  },
+  "summary": "Allow 10 to 25 minutes for test OAuth and same-day production for documented v2 account and shot access. Dribbble documents app registration and user consent, and reserves some endpoints for special access.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day for documented v2 access",
+    "gate": "Register the app and collect user consent",
+    "note": "The same-day estimate is inferred from the normal OAuth flow. Special endpoints and terms exceptions are outside that estimate."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Dribbble's developer terms permit compliant commercial API use and list no OAuth registration fee."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Open the developer portal's app registration link and enter the callback. Save the client ID and secret for server-side use.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dev",
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Choose v2 scopes",
+      "detail": "Request public for read-only access and upload only for managing shots and attachments.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure the code exchange",
+      "detail": "Use your own credentials in Composio and match your registered callback. Include state in the web authorization flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "authorize",
+      "title": "Authorize another Dribbble user",
+      "detail": "Have the test user grant access and use the token to fetch the authenticated user or their shots. Keep usage within the developer terms.",
+      "actor": "both",
+      "agentCan": "Prepare a read of the signed-in user's profile or shots.",
+      "humanMust": "Authorize from a second Dribbble account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "api",
+          "terms",
+          "changes"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "App registration and API terms",
+      "when": "Any v2 OAuth use",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dev",
+          "api",
+          "terms"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "public",
+      "note": "Default scope for reading public information.",
+      "tier": "unknown"
+    },
+    {
+      "name": "upload",
+      "note": "Create, update and delete shots and attachments.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Check the v2 endpoint and scope list and prepare the authorization test."
+    ],
+    "humanMust": [
+      "Register the app and approve consent from a test account."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "dev",
+      "title": "Dribbble developer portal",
+      "url": "https://developer.dribbble.com/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "oauth",
+      "title": "Dribbble v2 OAuth",
+      "url": "https://developer.dribbble.com/v2/oauth/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "api",
+      "title": "Dribbble v2 overview",
+      "url": "https://developer.dribbble.com/v2/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "terms",
+      "title": "Dribbble API terms and guidelines",
+      "url": "https://developer.dribbble.com/terms/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "changes",
+      "title": "Dribbble API v2 scope of access",
+      "url": "https://developer.dribbble.com/changes/2017-12-05-api-v2/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "jobs",
+      "title": "Dribbble jobs endpoint",
+      "url": "https://developer.dribbble.com/v2/jobs/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Dribbble toolkit",
+      "url": "https://docs.composio.dev/toolkits/dribbble.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "Is new access to any case-by-case endpoints available for this use case, and what approval is required?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Aggregated shot feeds are outside v2",
+      "detail": "Dribbble removed v1 aggregate feeds. The jobs endpoint has its own special token requirement.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "changes",
+          "jobs"
+        ]
+      }
+    },
+    {
+      "title": "Policy violations can suspend OAuth",
+      "detail": "Dribbble can suspend applications for abuse, spam or misuse of the API.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "terms"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Dribbble documents two OAuth scopes",
+      "detail": "public is the default. upload grants creation, updates and deletion for shots and attachments.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the default read scope for a read-only connection",
+      "detail": "The web flow uses public if no scope is supplied.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    }
+  ]
+}

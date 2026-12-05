@@ -1,0 +1,336 @@
+{
+  "slug": "microsoft-entra-id",
+  "name": "Microsoft Entra ID",
+  "provider": "Microsoft",
+  "website": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id",
+  "developerPortal": "https://entra.microsoft.com/",
+  "category": "Identity",
+  "composio": {
+    "slug": "MICROSOFT_ENTRA_ID",
+    "managedOAuth": false
+  },
+  "summary": "Allow 15 to 45 minutes for test OAuth, and typically three to five business days for Partner Center verification if the publisher account is new. Warning-free onboarding depends on publisher verification, and each Microsoft Entra tenant controls consent for its users.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": null,
+    "label": "Usually 3 to 5 business days for new publisher account verification, plus tenant consent",
+    "gate": "Verified publisher and each customer's consent policy",
+    "note": "Microsoft quotes three to five business days for most Partner Center account verification cases. A verified partner can proceed to mark the app. There is no meaningful overall bound when external tenant admins must consent."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Microsoft documents no separate publisher verification fee. Customer tenant licenses and Graph feature entitlements are separate."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Partner Center verification if needed",
+      "kind": "review",
+      "days": {
+        "min": 3,
+        "max": 7
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register a multitenant application",
+      "detail": "In Entra App registrations, select accounts in any organizational directory and add your Web redirect URI. For Composio, match the redirect URL in the auth configuration.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "permissions",
+      "title": "Add delegated Graph permissions",
+      "detail": "Map each tool action to the minimum Graph delegated permission and create the credential value for the confidential client.",
+      "actor": "both",
+      "agentCan": "Map Graph permissions and identify the ones requiring admin consent.",
+      "humanMust": "Save the client configuration and store the secret value.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "graph",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "dev",
+      "title": "Test in the home tenant",
+      "detail": "Have a test user authorize the app and check Graph access with the issued token. Use your own Entra credentials in Composio.",
+      "actor": "both",
+      "agentCan": "Check the Graph operation, redirect and cloud setting.",
+      "humanMust": "Authorize as an eligible tenant user.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "publisher",
+      "title": "Verify the publisher",
+      "detail": "Verify the business in Partner Center as needed. Configure the publisher domain and use the verified partner ID to mark the app as publisher verified.",
+      "actor": "both",
+      "agentCan": "Check the domain match and prepare Partner Center details.",
+      "humanMust": "Complete partner verification with an authorized account and link the partner ID.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "publisher",
+          "partner",
+          "mark"
+        ]
+      }
+    },
+    {
+      "id": "tenant",
+      "title": "Get customer consent where required",
+      "detail": "Try the install from an external tenant. Ask the customer admin to grant consent if the selected permissions or tenant policies require it.",
+      "actor": "both",
+      "agentCan": "Prepare the list of customer permissions and the install check.",
+      "humanMust": "Have an eligible user or customer admin grant consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register",
+          "tenant",
+          "graph"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Verified Cloud Partner Program account, matching domain and MFA",
+      "when": "Publisher verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "publisher",
+          "mark"
+        ]
+      }
+    },
+    {
+      "label": "Customer tenant administrator consent",
+      "when": "Admin-only permissions or tenant policies that restrict user consent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tenant",
+          "graph"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "User.Read",
+      "note": "Read the signed-in user's profile. Delegated.",
+      "tier": "unknown"
+    },
+    {
+      "name": "User.ReadBasic.All",
+      "note": "Read basic profiles of directory users. Delegated.",
+      "tier": "unknown"
+    },
+    {
+      "name": "User.Read.All",
+      "note": "Read full user profiles. Delegated admin consent.",
+      "tier": "admin"
+    },
+    {
+      "name": "Group.Read.All",
+      "note": "Read group data. Delegated admin consent.",
+      "tier": "admin"
+    },
+    {
+      "name": "Directory.Read.All",
+      "note": "Read directory data. Delegated admin consent.",
+      "tier": "admin"
+    },
+    {
+      "name": "offline_access",
+      "note": "Request refresh tokens.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map toolkit actions to Graph scopes and prepare publisher and customer consent instructions."
+    ],
+    "humanMust": [
+      "Create the registration, verify the publisher and obtain each required customer consent."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "register",
+      "title": "Establish applications in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/architecture/establish-applications",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "publisher",
+      "title": "Publisher verification overview",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "mark",
+      "title": "Mark an app as publisher verified",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/mark-app-as-publisher-verified",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "partner",
+      "title": "Partner Center verification process",
+      "url": "https://learn.microsoft.com/da-dk/partner-center/enroll/understand-the-verification-process",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "tenant",
+      "title": "Overview of user and admin consent",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/user-admin-consent-overview",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "graph",
+      "title": "Microsoft Graph permissions reference",
+      "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Microsoft Entra ID toolkit",
+      "url": "https://docs.composio.dev/toolkits/microsoft_entra_id.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "Which customer tenants allow self-service consent for the selected scopes, and how long will their admin approval take?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Unverified publishers encounter consent restrictions",
+      "detail": "Risk-based consent can block ordinary users from approving newly registered, unverified multitenant apps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "publisher"
+        ]
+      }
+    },
+    {
+      "title": "A verified publisher still needs tenant consent",
+      "detail": "Customer policy can require administrator approval even for a verified publisher.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tenant"
+        ]
+      }
+    },
+    {
+      "title": "Directory-wide scopes often need an admin",
+      "detail": "Graph marks application permissions and some delegated directory permissions as requiring admin consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tenant",
+          "graph"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Match the Microsoft cloud",
+      "detail": "Composio distinguishes the global and GCC High environments. Keep the app registration and auth config in the same cloud.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "App-only Graph access has a different consent path",
+      "detail": "Choose application permissions and get tenant admin consent for the Composio server-to-server auth mode.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tenant",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with delegated User.Read",
+      "detail": "Read the signed-in user's profile first. Request directory-wide permissions only for the tools that require them.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "graph",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Use the organization's verified partner account",
+      "detail": "If your organization already completed Partner Center verification, use its eligible partner ID to mark the app as verified.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "mark",
+          "publisher"
+        ]
+      }
+    }
+  ]
+}

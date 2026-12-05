@@ -1,0 +1,242 @@
+{
+  "slug": "wordpress-com",
+  "name": "WordPress.com",
+  "provider": "Automattic",
+  "website": "https://wordpress.com/",
+  "developerPortal": "https://developer.wordpress.com/apps/",
+  "category": "Publishing",
+  "composio": {
+    "slug": "WORDPRESS_COM",
+    "managedOAuth": false
+  },
+  "summary": "Allow 10 to 25 minutes for a test client and same-day production for standard site authorization. WordPress.com documents a developer registration form followed by user consent for the site the app will access.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day for standard site authorization",
+    "gate": "App registration and site owner consent",
+    "note": "Same-day production is inferred from the documented registration and authorization flow for ordinary scopes. No separate app review step appears in that flow."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The app registration and OAuth docs list no registration charge. Site features and hosting plans are separate."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register the WordPress.com app",
+      "detail": "Create an application in the developer portal and enter its callback. Store the client ID and secret from the application settings.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "api"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Select the site and permissions",
+      "detail": "Use the blog parameter to target one site when appropriate. Request posts, media or other scopes only for actions the feature needs.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "title": "Configure the callback",
+      "detail": "Use the authorization-code flow and validate state. Match the registered redirect URI and provide your own OAuth credentials for the WordPress.com toolkit.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "authorize",
+      "title": "Connect a site",
+      "detail": "Have an external user authorize the site and use the returned token to make a request permitted by that user's site role.",
+      "actor": "both",
+      "agentCan": "Prepare a read-only check for the connected site.",
+      "humanMust": "Authorize the target site.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "api"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Registered callback and application credentials",
+      "when": "Authorization-code flow",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "label": "Follow Automattic's API use guidelines",
+      "when": "Applications using Automattic APIs",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "sites",
+      "note": "Read site information and options.",
+      "tier": "unknown"
+    },
+    {
+      "name": "posts",
+      "note": "Read and manage posts.",
+      "tier": "unknown"
+    },
+    {
+      "name": "media",
+      "note": "Manage site media.",
+      "tier": "unknown"
+    },
+    {
+      "name": "comments",
+      "note": "Read and manage comments.",
+      "tier": "unknown"
+    },
+    {
+      "name": "auth",
+      "note": "Basic identity access through /me.",
+      "tier": "unknown"
+    },
+    {
+      "name": "global",
+      "note": "Account-wide access across connected sites.",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose site and scope parameters and check the redirect and site ID."
+    ],
+    "humanMust": [
+      "Register the app and authorize a test site."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "oauth",
+      "title": "WordPress.com OAuth2 authentication",
+      "url": "https://developer.wordpress.com/docs/api/oauth2/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "api",
+      "title": "Build your first REST API app",
+      "url": "https://developer.wordpress.com/docs/api/getting-started/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "WordPress.com toolkit",
+      "url": "https://docs.composio.dev/toolkits/wordpress_com.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "policy",
+      "title": "Guidelines for responsible use of Automattic APIs",
+      "url": "https://developer.wordpress.com/docs/api/guidelines-for-responsible-use-of-automattics-apis/",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Wrong site or insufficient role",
+      "detail": "Choose a WordPress.com or connected Jetpack site the user can access. Site permissions govern what the user can do there.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Global and site-specific access differ",
+      "detail": "Global authorizes account-wide access across connected sites. A site-specific grant targets one blog.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use a site-specific grant",
+      "detail": "Request only the scopes needed at the target site when the app does not need account-wide discovery.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    }
+  ]
+}

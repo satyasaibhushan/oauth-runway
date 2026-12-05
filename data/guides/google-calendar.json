@@ -1,0 +1,312 @@
+{
+  "slug": "google-calendar",
+  "name": "Google Calendar",
+  "provider": "Google",
+  "website": "https://calendar.google.com/",
+  "developerPortal": "https://console.cloud.google.com/",
+  "category": "Calendar",
+  "composio": {
+    "slug": "GOOGLECALENDAR",
+    "managedOAuth": true
+  },
+  "summary": "Allow 15 to 45 minutes for test OAuth and up to 10 business days for Google's sensitive-scope review. External apps that read or write Calendar events generally need verification to remove the warning and unverified-user cap.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+  },
+  "production": {
+    "days": {
+      "min": 1,
+      "max": 15
+    },
+    "label": "Up to 10 business days for sensitive-scope verification",
+    "gate": "Google OAuth verification",
+    "note": "Google's verification FAQ lists 10 business days for sensitive scopes. The range in calendar days is a planning estimate and assumes the submission and verified domains are ready. Requests for changes can extend the wait."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Google documents no application fee for sensitive-scope verification. Restricted scopes from other APIs can introduce a separate security assessment."
+  },
+  "phases": [
+    {
+      "label": "Set up OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Sensitive-scope verification",
+      "kind": "review",
+      "days": {
+        "min": 1,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "project",
+      "title": "Create the Cloud project",
+      "detail": "Create or select a project and enable the Google Calendar API.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "setup",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "consent",
+      "title": "Set the testing audience",
+      "detail": "Configure branding and an External audience in Google Auth Platform. Add the accounts that will authorize the test client.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Pick Calendar scopes",
+      "detail": "Map the endpoints to the smallest scope set and enter those scopes under Data Access.",
+      "actor": "both",
+      "agentCan": "Map endpoints to scopes.",
+      "humanMust": "Save the scope list in Cloud Console.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "policy",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "client",
+      "title": "Register the web client",
+      "detail": "Enter the exact callback and create a Web application client. For Composio's default config use https://backend.composio.dev/api/v1/auth-apps/add.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "setup",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "verify",
+      "title": "Submit for verification",
+      "detail": "Publish the production project and submit the brand and sensitive scopes with the app website, privacy policy, justification and a demo of the OAuth flow and scope use.",
+      "actor": "both",
+      "agentCan": "Draft each scope justification and demo script.",
+      "humanMust": "Verify domain ownership, record the demo and submit.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Verified domains and public homepage",
+      "when": "External production verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "policy"
+        ]
+      }
+    },
+    {
+      "label": "Privacy policy",
+      "when": "External production verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "policy"
+        ]
+      }
+    },
+    {
+      "label": "Demo video and scope justification",
+      "when": "Sensitive-scope verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "https://www.googleapis.com/auth/calendar.events.readonly",
+      "note": "Read events.",
+      "tier": "sensitive"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/calendar.events",
+      "note": "Read and edit events.",
+      "tier": "sensitive"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+      "note": "List subscribed calendars. Confirm the category in Cloud Console.",
+      "tier": "unknown"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/calendar.freebusy",
+      "note": "Check availability. Confirm the category in Cloud Console.",
+      "tier": "unknown"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/calendar",
+      "note": "Manage calendars and events.",
+      "tier": "sensitive"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map endpoints to scopes and draft the verification submission."
+    ],
+    "humanMust": [
+      "Create the Google Cloud client, verify the domains and submit the demo."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Document review only. No developer console or OAuth flow was tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "api",
+      "title": "Google Calendar API scopes",
+      "url": "https://developers.google.com/workspace/calendar/api/auth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "setup",
+      "title": "Create access credentials",
+      "url": "https://developers.google.com/workspace/guides/create-credentials",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "review",
+      "title": "OAuth verification FAQ",
+      "url": "https://support.google.com/cloud/answer/13463817",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "policy",
+      "title": "Google OAuth policies",
+      "url": "https://developers.google.com/identity/protocols/oauth2/policies",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Google Calendar toolkit",
+      "url": "https://docs.composio.dev/toolkits/googlecalendar.md",
+      "kind": "composio-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "blockers": [
+    {
+      "title": "Testing is temporary",
+      "detail": "External Testing supports at most 100 test users. Calendar authorizations in Testing expire after seven days.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Publishing does not clear the warning",
+      "detail": "An external app requesting unapproved sensitive scopes can show a warning and hit Google's unverified-user cap.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Scope tier comes from Cloud Console",
+      "detail": "Data Access lists the current sensitivity category for each selected scope. Google describes access to stored Calendar events as sensitive.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "review"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use an Internal audience",
+      "detail": "A Workspace organization can use Internal for users in its own organization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Request only the event access you need",
+      "detail": "Use events.readonly for read-only event workflows and add availability or calendar-list scopes only for endpoints that need them.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio's managed OAuth app",
+      "detail": "Use the managed app if its granted scopes and consent branding fit the feature.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ]
+}
