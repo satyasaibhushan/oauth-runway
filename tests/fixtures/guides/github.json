@@ -1,0 +1,451 @@
+{
+  "slug": "github",
+  "name": "GitHub",
+  "provider": "GitHub (Microsoft)",
+  "website": "https://github.com",
+  "developerPortal": "https://github.com/settings/developers",
+  "category": "developer tools",
+  "composio": {
+    "slug": "GITHUB",
+    "managedOAuth": true
+  },
+  "summary": "A GitHub OAuth App works for any GitHub user about 10 minutes after you register it, with no review, so both clocks are effectively zero. The only gate is per organization: new orgs have OAuth app access restrictions on by default, so an org owner must approve your app before it can reach that org's private resources.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 15
+    },
+    "label": "About 10 minutes",
+    "note": "Register an OAuth App (name, homepage, up to 10 callback URLs), copy the client ID and generate a secret. Any signed-in GitHub user can authorize it right away."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "Immediately",
+    "gate": "None for individual users; org owner approval for orgs with OAuth app access restrictions",
+    "note": "There is no app review for OAuth Apps or public GitHub Apps. Marketplace listing is optional and only matters if you want to sell through GitHub."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Registering and running OAuth Apps and GitHub Apps is free. Paid Marketplace listings need an organization that is a verified publisher."
+  },
+  "phases": [
+    {
+      "label": "Register app and wire the callback",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose-type",
+      "title": "Choose OAuth App or GitHub App",
+      "actor": "agent",
+      "detail": "GitHub prefers GitHub Apps: fine-grained permissions, per-repository access chosen by the installer, higher rate limits, and they are not subject to org OAuth app policies. Pick an OAuth App when you need broad user-level access across everything the user can see, enterprise-level resources, or the simplest setup (Composio's walkthrough uses one).",
+      "agentCan": "Compare the two against the product's features and recommend one.",
+      "duration": "10 minutes",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-differences",
+          "gh-composio"
+        ]
+      }
+    },
+    {
+      "id": "sign-in",
+      "title": "Sign in with the owning account",
+      "actor": "human",
+      "detail": "Register the app under an organization if a team should own it, or under a personal account. Developer settings require a signed-in GitHub account.",
+      "humanMust": "Sign in to GitHub as the account or org that will own the app.",
+      "duration": "1 minute",
+      "url": "https://github.com/settings/developers",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [
+          "gh-composio"
+        ],
+        "note": "The sandbox run opened github.com/settings/applications/new and was redirected to github.com/login; it stopped there."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the app",
+      "actor": "both",
+      "detail": "Fill in the application name, homepage URL and authorization callback URL. OAuth Apps can now hold up to 10 callback URLs. With Composio the callback is https://backend.composio.dev/api/v1/auth-apps/add and must match the auth config exactly. Leave device flow off unless you build a CLI.",
+      "agentCan": "Prepare the field values and check the callback URL.",
+      "humanMust": "Submit the form, copy the client ID and generate the client secret (shown once).",
+      "duration": "3 minutes",
+      "url": "https://github.com/settings/applications/new",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-creating",
+          "gh-composio"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Request the narrowest scopes",
+      "actor": "agent",
+      "detail": "OAuth App scopes are coarse: repo grants read and write to all public and private repositories. Use public_repo, read:user, user:email or read:org where they suffice. Scopes never exceed what the user can already do. Composio's default scope list is broad (repo, user, gist, notifications, project, workflow, codespace), so trim it.",
+      "agentCan": "Map features to scopes and trim the default list.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-scopes",
+          "gh-composio"
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "title": "Implement the web flow with PKCE and refresh",
+      "actor": "agent",
+      "detail": "Redirect to /login/oauth/authorize with state and an S256 code_challenge, then exchange the code (valid 10 minutes) for a token. New apps get expiring tokens by default: 8-hour access tokens with 6-month refresh tokens, so build the refresh path now.",
+      "agentCan": "Write the authorize, callback and refresh handlers and test with a real account.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-authorizing",
+          "gh-changelog-2026-08",
+          "gh-pkce"
+        ]
+      }
+    },
+    {
+      "id": "org-approval",
+      "title": "Get org owners to approve the app",
+      "actor": "human",
+      "detail": "When a user in an org with OAuth app access restrictions authorizes your app, it can still reach their personal resources, but not the org's private ones. The member requests approval and the org owner is notified and approves.",
+      "humanMust": "Ask each customer's org owner to approve the app (or install the GitHub App) on their org.",
+      "duration": "Depends on the customer",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-org-restrictions"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Homepage URL and callback URL",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-creating"
+        ]
+      }
+    },
+    {
+      "label": "Org owner approval",
+      "when": "accessing private resources of an org with OAuth app access restrictions (default for new orgs)",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-org-restrictions"
+        ]
+      }
+    },
+    {
+      "label": "Verified publisher organization",
+      "when": "paid Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-marketplace-reqs"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Org OAuth app access restrictions",
+      "detail": "Restrictions are on by default for new organizations. Until an owner approves your OAuth App, members cannot authorize it for that org's resources, so repos and data in customer orgs stay invisible.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-org-restrictions"
+        ]
+      }
+    },
+    {
+      "title": "Ten tokens per user, app and scope set",
+      "detail": "GitHub keeps at most ten tokens per user/application/scope combination and creates at most ten per hour. An eleventh token revokes an older one, which breaks apps that mint a token per device or session.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-authorizing"
+        ]
+      }
+    },
+    {
+      "title": "OAuth App rate limits do not scale",
+      "detail": "Requests with a user token count toward that user's 5,000 requests per hour. GitHub App installations scale with repositories up to 12,500 per hour (15,000 on Enterprise Cloud).",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-ratelimits",
+          "gh-differences"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Expiring tokens are now the default",
+      "detail": "Since August 2026 new OAuth Apps get 8-hour access tokens with refresh tokens by default (existing apps can opt in), and GitHub's docs say newly registered GitHub Apps and OAuth Apps on GitHub.com will only support expiring user tokens from January 5, 2027. Code that assumes a forever token will break.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-changelog-2026-08",
+          "gh-authorizing"
+        ]
+      }
+    },
+    {
+      "title": "Unused or leaked tokens are revoked",
+      "detail": "GitHub revokes OAuth tokens unused for a year and any token pushed to a public repository or public gist.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-token-expiry"
+        ]
+      }
+    },
+    {
+      "title": "Redirect matching and wildcard legacy",
+      "detail": "Without wildcard matching the redirect must match a callback URL exactly. Apps with a single callback URL have wildcard (subdirectory) matching on as legacy behaviour; GitHub asks you to turn it off if you do not need it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-authorizing",
+          "gh-changelog-2026-08"
+        ]
+      }
+    },
+    {
+      "title": "GitHub App needs a separate install",
+      "detail": "With a GitHub App, a user signing in is not enough: someone must install the app on the account or org and choose repositories. Installation on an org needs an org owner or repo admin.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-differences",
+          "gh-composio"
+        ]
+      }
+    },
+    {
+      "title": "100 apps per owner",
+      "detail": "A user or organization can own up to 100 OAuth Apps and register up to 100 GitHub Apps, which matters if you create one app per customer or environment.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-creating",
+          "gh-registering"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed GitHub app",
+      "detail": "Composio offers managed OAuth for GitHub, so you can skip registration entirely. Register your own OAuth App when you want your name on the consent screen.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-composio"
+        ]
+      }
+    },
+    {
+      "title": "Ask for read-only scopes to ease org approval",
+      "detail": "Org owners approve narrower requests more readily. Prefer read:org and public_repo over repo where the product allows.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "gh-scopes",
+          "gh-org-restrictions"
+        ],
+        "note": "Owner behaviour is an inference; scope breadth is sourced."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "repo",
+      "tier": "sensitive",
+      "note": "Read and write to all public and private repositories."
+    },
+    {
+      "name": "public_repo",
+      "tier": "basic",
+      "note": "Public repositories only."
+    },
+    {
+      "name": "read:user",
+      "tier": "basic",
+      "note": "Profile data."
+    },
+    {
+      "name": "user:email",
+      "tier": "basic",
+      "note": "Email addresses."
+    },
+    {
+      "name": "read:org",
+      "tier": "basic",
+      "note": "Org membership, projects and teams."
+    },
+    {
+      "name": "workflow",
+      "tier": "sensitive",
+      "note": "Add and update GitHub Actions workflow files."
+    },
+    {
+      "name": "admin:org",
+      "tier": "admin",
+      "note": "Full org management; avoid unless required."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose between OAuth App and GitHub App for the product",
+      "Prepare registration values and the exact callback URL",
+      "Trim scopes to the minimum",
+      "Implement the web flow with PKCE, state and token refresh",
+      "Handle the ten-token limit and rate-limit headers"
+    ],
+    "humanMust": [
+      "Sign in and register the app under the right owner",
+      "Generate and store the client secret",
+      "Ask customer org owners to approve the app or install the GitHub App"
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "Headless Chromium opened GitHub's public guide to creating an OAuth App, then the new OAuth App form, which redirected to the GitHub sign-in page.",
+    "stoppedAt": "GitHub sign-in (github.com/login) before the new OAuth App form",
+    "steps": [
+      {
+        "action": "Open https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+        "result": "Public docs page loaded without an account.",
+        "screenshot": "01-docs-github-com-en-apps-oauth-apps-build.png"
+      },
+      {
+        "action": "Open https://github.com/settings/applications/new",
+        "result": "Redirected to github.com/login with return_to set to the new-app form. Stopped: no sign-in attempted.",
+        "screenshot": "02-github-com-login.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "gh-creating",
+      "title": "Creating an OAuth app",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-differences",
+      "title": "Differences between GitHub Apps and OAuth apps",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-authorizing",
+      "title": "Authorizing OAuth apps",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-scopes",
+      "title": "Scopes for OAuth apps",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-org-restrictions",
+      "title": "About OAuth app access restrictions",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-token-expiry",
+      "title": "Token expiration and revocation",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-registering",
+      "title": "Registering a GitHub App",
+      "url": "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-marketplace-reqs",
+      "title": "Requirements for listing an app on GitHub Marketplace",
+      "url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-ratelimits",
+      "title": "Rate limits for the REST API",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-changelog-2026-08",
+      "title": "Multiple redirect URIs and token refresh for OAuth apps (Aug 14, 2026)",
+      "url": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-pkce",
+      "title": "PKCE support for OAuth and GitHub App authentication (Jul 14, 2025)",
+      "url": "https://github.blog/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "gh-composio",
+      "title": "Composio GitHub toolkit",
+      "url": "https://docs.composio.dev/toolkits/github.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "The January 5, 2027 cutoff for non-expiring user tokens appears in GitHub's docs but no changelog entry announcing it was found; confirm before that date.",
+    "Does Composio's managed GitHub app use an OAuth App or a GitHub App, and is it already approved in common orgs? Its docs do not say."
+  ],
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "claude-opus-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": true
+  }
+}

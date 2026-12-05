@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="system-ui, sans-serif">
+  <rect width="960" height="600" fill="#f4f5f7"/>
+  <rect x="300" y="70" width="360" height="430" rx="10" fill="#ffffff" stroke="#dfe2e6"/>
+  <rect x="420" y="100" width="120" height="20" rx="4" fill="#1b2025"/>
+  <text x="480" y="170" font-size="22" font-weight="700" fill="#14181c" text-anchor="middle">Verify your email</text>
+  <text x="480" y="198" font-size="14" fill="#6b7480" text-anchor="middle">We sent a 6-digit code to your inbox</text>
+  <g fill="#ffffff" stroke="#aab3af">
+    <rect x="336" y="232" width="40" height="52" rx="6"/><rect x="386" y="232" width="40" height="52" rx="6"/><rect x="436" y="232" width="40" height="52" rx="6"/>
+    <rect x="486" y="232" width="40" height="52" rx="6"/><rect x="536" y="232" width="40" height="52" rx="6"/><rect x="586" y="232" width="40" height="52" rx="6"/>
+  </g>
+  <rect x="336" y="318" width="290" height="44" rx="6" fill="#c9ced4"/>
+  <text x="481" y="346" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Continue</text>
+  <rect x="400" y="392" width="160" height="10" rx="3" fill="#c9ced4"/>
+  <rect x="300" y="500" width="360" height="0" />
+  <rect x="270" y="524" width="420" height="40" rx="6" fill="#fff4d1" stroke="#f5c518"/>
+  <text x="480" y="549" font-size="14" font-weight="600" fill="#14181c" text-anchor="middle">Agent stopped here: email verification needs a person</text>
+  <text x="480" y="588" font-size="13" fill="#6b7480" text-anchor="middle">Scripted demo screenshot</text>
+</svg>
