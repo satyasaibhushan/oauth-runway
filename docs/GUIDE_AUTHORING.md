@@ -82,7 +82,7 @@ Batch guides: `attempt.performed` is false unless you actually opened the provid
 developer console. Deep guides: use Playwright (installed in `node_modules`) to walk the
 public developer-portal and sign-up flow headlessly until a sign-in, email verification,
 CAPTCHA or payment wall. Never sign in, never create accounts with real identities,
-never solve CAPTCHAs. Save screenshots to `public/attempts/<slug>/NN-name.png` and record
+never solve CAPTCHAs. Save screenshots to `data/attempts/<slug>/NN-name.png` (served at `/api/attempts/<slug>/NN-name.png`) and record
 each step in `attempt.steps`; `stoppedAt` names the wall.
 
 `meta`: `generatedBy` is `agent-batch` (batch) or `hand-reviewed` (deep), `model` is your

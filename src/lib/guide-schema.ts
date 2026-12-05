@@ -66,7 +66,7 @@ export const Scope = z.object({
 export const AttemptStep = z.object({
   action: z.string(),
   result: z.string(),
-  /** path under /public/attempts/<slug>/ */
+  /** file name under data/attempts/<slug>/, served at /api/attempts/<slug>/<file> */
   screenshot: z.string().optional(),
 });
 
