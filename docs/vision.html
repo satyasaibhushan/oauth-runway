@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preflight Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6f3; --panel:#ffffff; --ink:#16181d; --muted:#6b6f78; --line:#e4e3de; --soft:#f0efea;
+  --l0:#1f9d55; --l1:#3b82f6; --l2:#d97706; --l3:#dc2626; --l4:#7c3aed;
+  --agent:#0f766e; --agentbg:#e6f4f1; --human:#9a3412; --humanbg:#fdeee4;
+  --tested:#166534; --sourced:#1d4ed8; --uncertain:#a16207;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1013; --panel:#17191e; --ink:#eceef2; --muted:#9097a3; --line:#2a2d34; --soft:#1e2026;
+  --agentbg:#12302c; --humanbg:#3a2015; --agent:#5eead4; --human:#fdba74;
+  --tested:#4ade80; --sourced:#93c5fd; --uncertain:#fcd34d;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1013; --panel:#17191e; --ink:#eceef2; --muted:#9097a3; --line:#2a2d34; --soft:#1e2026;
+  --agentbg:#12302c; --humanbg:#3a2015; --agent:#5eead4; --human:#fdba74;
+  --tested:#4ade80; --sourced:#93c5fd; --uncertain:#fcd34d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}
+.lead{color:var(--muted);max-width:760px}
+.screen{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:26px 0 8px;overflow:hidden}
+.chrome{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.url{margin-left:10px;font-size:12px;color:var(--muted)}
+.caption{color:var(--muted);font-size:13px;margin:6px 2px 0;max-width:900px}
+.nav{display:flex;align-items:center;gap:22px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--l1),var(--l4))}
+.nav a{color:var(--muted);text-decoration:none;font-size:13px}
+.nav a.on{color:var(--ink);font-weight:600}
+.pad{padding:22px}
+.search{display:flex;gap:10px;margin:14px 0 18px}
+.search input{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 14px;font:inherit}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:600 13px Inter,sans-serif;background:var(--ink);color:var(--panel);white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.lvl i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.L0 i{background:var(--l0)} .L1 i{background:var(--l1)} .L2 i{background:var(--l2)} .L3 i{background:var(--l3)} .L4 i{background:var(--l4)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.map{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.map svg{width:100%;height:auto;display:block}
+.map text{fill:var(--muted);font-size:10px;font-family:Inter,sans-serif}
+.map .ap{fill:var(--ink);font-size:10.5px;font-weight:600}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.card .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.card .m{font-size:12px;color:var(--muted)}
+.card .m b{color:var(--ink);font-weight:600}
+.badge{font-size:10.5px;border-radius:6px;padding:2px 6px;background:var(--soft);color:var(--muted);font-weight:600}
+/* guide */
+.ghead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.verdict{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.v{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.v .big{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.v .sub{font-size:12px;color:var(--muted)}
+.clocks{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px}
+.track{position:relative;height:30px;margin:10px 0 4px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex}
+.seg{height:100%;display:flex;align-items:center;padding:0 8px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.num{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600}
+.who{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px}
+.who.a{background:var(--agentbg);color:var(--agent)} .who.h{background:var(--humanbg);color:var(--human)}
+.ev{font-size:11px;font-weight:600;margin-left:6px}
+.ev.t{color:var(--tested)} .ev.s{color:var(--sourced)} .ev.u{color:var(--uncertain)}
+.st{font-weight:600;margin-bottom:2px}
+.sd{color:var(--muted);font-size:13px}
+.side .box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.side ul{margin:0;padding-left:18px}
+.side li{margin:4px 0;font-size:13px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
+.kv:first-of-type{border-top:0}
+pre{margin:8px 0 0;background:var(--soft);border-radius:8px;padding:10px;font-size:11.5px;overflow:auto}
+/* live */
+.live{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+.trace{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;font-size:12.5px}
+.tr{display:grid;grid-template-columns:18px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.tr:first-child{border-top:0}
+.ok{color:var(--l0)} .run{color:var(--l1)} .stop{color:var(--human)}
+.shot{margin-top:8px;border:1px solid var(--line);border-radius:8px;height:96px;background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 8px,var(--panel) 8px,var(--panel) 16px);display:grid;place-items:center;color:var(--muted);font-size:11px}
+.skeleton{height:10px;border-radius:5px;background:var(--soft);margin:8px 0}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ins{border:1px solid var(--line);border-radius:12px;padding:14px}
+.ins .big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%}
+.section-title{margin-top:44px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+@media (max-width:860px){
+  .grid,.cols,.live,.insights{grid-template-columns:1fr}
+  .verdict{grid-template-columns:1fr 1fr}
+  .cards{grid-template-columns:1fr}
+  .nav{flex-wrap:wrap;gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label">Composio APM take-home · demo vision</div>
+  <h1>Preflight: know what it takes to ship OAuth for any app</h1>
+  <p class="lead">Four screens a reviewer clicks through in under five minutes. Data below is illustrative layout copy; the real build fills it from agent runs, each claim tagged as tested, sourced or uncertain.</p>
+
+  <!-- SCREEN 1 -->
+  <div class="label section-title">Screen 1 · The library</div>
+  <div class="screen">
+    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url mono">preflight.bhushan.fun</span></div>
+    <div class="nav"><span class="brand"><span class="logo"></span>Preflight</span><a class="on">Library</a><a>Generate</a><a>Findings</a><a>For agents</a></div>
+    <div class="pad">
+      <h2>How long until your users can connect?</h2>
+      <p class="lead">100 OAuth providers, rated on two clocks: minutes to a working dev app, and the wait until real users outside your team can connect.</p>
+      <div class="search"><input placeholder="Search an app, or paste a website to generate a new guide…" value=""><button class="btn">Generate guide</button></div>
+      <div class="chips">
+        <span class="chip on">All 100</span><span class="chip">Instant · 31</span><span class="chip">Self-serve · 27</span><span class="chip">Reviewed · 22</span><span class="chip">Audited · 9</span><span class="chip">Partner-gated · 11</span><span class="chip">Composio-managed</span><span class="chip">Bring your own app</span>
+      </div>
+      <div class="grid">
+        <div class="map">
+          <div class="label" style="margin-bottom:6px">Difficulty map · effort vs wait for production</div>
+          <svg viewBox="0 0 520 300" role="img" aria-label="Scatter of apps by hands-on effort and approval wait">
+            <line x1="40" y1="260" x2="510" y2="260" stroke="currentColor" opacity=".15"/>
+            <line x1="40" y1="10" x2="40" y2="260" stroke="currentColor" opacity=".15"/>
+            <text x="40" y="280">none</text><text x="150" y="280">days</text><text x="270" y="280">1–2 wks</text><text x="390" y="280">1–3 mo</text><text x="470" y="280">partner</text>
+            <text x="44" y="295">→ wait before real users can connect</text>
+            <text x="4" y="250">15m</text><text x="4" y="150">half day</text><text x="4" y="30">days</text>
+            <g>
+              <circle cx="62" cy="240" r="7" fill="var(--l0)"/><text class="ap" x="73" y="244">GitHub</text>
+              <circle cx="70" cy="222" r="7" fill="var(--l0)"/><text class="ap" x="81" y="226">Linear</text>
+              <circle cx="96" cy="210" r="7" fill="var(--l1)"/><text class="ap" x="107" y="214">Notion</text>
+              <circle cx="168" cy="196" r="7" fill="var(--l1)"/><text class="ap" x="179" y="200">Slack</text>
+              <circle cx="240" cy="168" r="7" fill="var(--l2)"/><text class="ap" x="251" y="172">Zoom</text>
+              <circle cx="286" cy="150" r="7" fill="var(--l2)"/><text class="ap" x="297" y="154">Shopify</text>
+              <circle cx="318" cy="120" r="7" fill="var(--l2)"/><text class="ap" x="329" y="124">Xero</text>
+              <circle cx="410" cy="62" r="9" fill="var(--l3)"/><text class="ap" x="372" y="48">Gmail</text>
+              <circle cx="380" cy="96" r="7" fill="var(--l3)"/><text class="ap" x="391" y="100">Salesforce</text>
+              <circle cx="482" cy="80" r="7" fill="var(--l4)"/><text class="ap" x="440" y="114">LinkedIn</text>
+              <circle cx="474" cy="40" r="7" fill="var(--l4)"/><text class="ap" x="420" y="28">X</text>
+            </g>
+          </svg>
+          <div class="legend"><span class="lvl L0"><i></i>Instant</span><span class="lvl L1"><i></i>Self-serve</span><span class="lvl L2"><i></i>Reviewed</span><span class="lvl L3"><i></i>Audited</span><span class="lvl L4"><i></i>Partner-gated</span></div>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="t">Gmail <span class="lvl L3"><i></i>Audited</span></div><div class="m">Dev <b>20 min</b> · Prod <b>4–12 wks</b></div><div class="m">Restricted scopes need a yearly CASA audit</div></div>
+          <div class="card"><div class="t">Slack <span class="lvl L1"><i></i>Self-serve</span></div><div class="m">Dev <b>10 min</b> · Prod <b>same day*</b></div><div class="m">*Marketplace review optional; rate limits differ</div></div>
+          <div class="card"><div class="t">GitHub <span class="lvl L0"><i></i>Instant</span></div><div class="m">Dev <b>5 min</b> · Prod <b>none</b></div><div class="m">No review for OAuth or GitHub Apps</div></div>
+          <div class="card"><div class="t">LinkedIn <span class="lvl L4"><i></i>Partner-gated</span></div><div class="m">Dev <b>30 min</b> · Prod <b>apply</b></div><div class="m">Most useful scopes need a partner program</div></div>
+          <div class="card"><div class="t">Salesforce <span class="lvl L3"><i></i>Audited</span></div><div class="m">Dev <b>30 min</b> · Prod <b>varies</b></div><div class="m">Org admin approval; AppExchange review to list</div></div>
+          <div class="card"><div class="t">Zoom <span class="lvl L2"><i></i>Reviewed</span></div><div class="m">Dev <b>15 min</b> · Prod <b>1–2 wks</b></div><div class="m">Marketplace review before other accounts can install</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The opening answer to "an hour or weeks?" is one glance. Two clocks are the core product decision: every provider gives a client ID in minutes; the expensive part is getting real users past the consent screen.</p>
+
+  <!-- SCREEN 2 -->
+  <div class="label section-title">Screen 2 · A guide (shareable permalink)</div>
+  <div class="screen">
+    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url mono">preflight.bhushan.fun/g/gmail</span></div>
+    <div class="pad">
+      <div class="ghead">
+        <div>
+          <div class="label">Google · Gmail API</div>
+          <h2>Gmail OAuth app: from client ID to verified production</h2>
+          <div class="sd">Last checked 5 Dec 2026 · 14 sources · 6 steps tested by agent · 2 open questions</div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn ghost">Copy as Markdown</button><button class="btn ghost">Open in your agent</button><button class="btn">Share link</button></div>
+      </div>
+      <div class="verdict">
+        <div class="v"><div class="label">Difficulty</div><div class="big lvl L3" style="font-size:20px"><i></i>Audited</div><div class="sub">4 of 5</div></div>
+        <div class="v"><div class="label">Dev-ready</div><div class="big">20 min</div><div class="sub">Testing mode, 100 test users max</div></div>
+        <div class="v"><div class="label">Production</div><div class="big">4–12 wks</div><div class="sub">Verification plus security audit</div></div>
+        <div class="v"><div class="label">Out-of-pocket</div><div class="big">$$</div><div class="sub">Third-party CASA audit, yearly</div></div>
+      </div>
+      <div class="clocks">
+        <div class="label">The path, to scale</div>
+        <div class="track">
+          <div class="seg" style="width:4%;background:var(--l0)"></div>
+          <div class="seg" style="width:14%;background:var(--l1)">Brand + domain</div>
+          <div class="seg" style="width:30%;background:var(--l2)">Google review</div>
+          <div class="seg" style="width:52%;background:var(--l3)">CASA Tier 2 assessment</div>
+        </div>
+        <div class="ticks"><span>Day 0</span><span>Week 1</span><span>Week 4</span><span>Week 8</span><span>Week 12</span></div>
+        <div class="sd" style="margin-top:8px"><b>Shortcut:</b> drop to <span class="mono">gmail.send</span> (sensitive, not restricted) and the audit disappears. Production falls to 1–3 weeks.</div>
+      </div>
+      <div class="cols">
+        <div>
+          <h3>Steps</h3>
+          <div class="step"><div class="num">1</div><div><div class="st"><span class="who h">You</span>Create a Google Cloud project <span class="ev t">● tested</span></div><div class="sd">Needs a Google account; the agent stops at sign-in and hands you the exact console URL.</div></div></div>
+          <div class="step"><div class="num">2</div><div><div class="st"><span class="who a">Agent</span>Pick the narrowest scopes <span class="ev s">● sourced</span></div><div class="sd">Maps your use case to scope tiers. Reading mail means <span class="mono">gmail.readonly</span>, which is restricted.</div></div></div>
+          <div class="step"><div class="num">3</div><div><div class="st"><span class="who a">Agent</span>Draft privacy policy and homepage checks <span class="ev t">● tested</span></div><div class="sd">Checks that your domain serves a homepage and a privacy policy that names Google user data. Drafts the missing paragraph.</div></div></div>
+          <div class="step"><div class="num">4</div><div><div class="st"><span class="who h">You</span>Verify domain ownership in Search Console <span class="ev s">● sourced</span></div><div class="sd">DNS TXT record on the domain listed on the consent screen.</div></div></div>
+          <div class="step"><div class="num">5</div><div><div class="st"><span class="who a">Agent</span><span class="who h">You</span>Record the demo video <span class="ev s">● sourced</span></div><div class="sd">The agent writes the shot list Google reviewers check for; you record it and upload it unlisted.</div></div></div>
+          <div class="step"><div class="num">6</div><div><div class="st"><span class="who h">You</span>Pass a CASA Tier 2 assessment <span class="ev u">● uncertain</span></div><div class="sd">Done by an authorised lab and renewed yearly. Price ranges in public reports vary widely; we could not confirm current pricing.</div></div></div>
+        </div>
+        <div class="side">
+          <div class="box"><h3>Blockers you might hit</h3><ul><li>Refresh tokens expire after 7 days while the app is in Testing.</li><li>Unverified apps show a warning screen and cap at 100 users.</li><li>Changing scopes after approval restarts review.</li></ul></div>
+          <div class="box"><h3>Requirements</h3>
+            <div class="kv"><span>Verified domain</span><span>required</span></div>
+            <div class="kv"><span>Privacy policy URL</span><span>required</span></div>
+            <div class="kv"><span>Demo video</span><span>sensitive+</span></div>
+            <div class="kv"><span>Security audit</span><span>restricted only</span></div>
+          </div>
+          <div class="box"><h3>On Composio</h3><p class="sd">Composio manages a Gmail OAuth app, so you can launch without any of this. Use your own app for your brand on the consent screen or your own quota.</p></div>
+          <div class="box"><h3>For your coding agent</h3><pre class="mono">GET /api/guides/gmail.json
+mcp: preflight.get_guide("gmail")</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Every step says who does it: the agent or you. Every claim shows its evidence, and the uncertain ones say so plainly. The guide is a permalink, copies cleanly as Markdown, and is served as JSON and MCP so a developer's own agent can follow it.</p>
+
+  <!-- SCREEN 3 -->
+  <div class="label section-title">Screen 3 · Live generation for an app outside the library</div>
+  <div class="screen">
+    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url mono">preflight.bhushan.fun/generate?app=pipedrive.com</span></div>
+    <div class="pad live">
+      <div class="trace">
+        <div class="label" style="margin-bottom:6px">Agent run · pipedrive.com · 1m 48s</div>
+        <div class="tr"><span class="ok">✓</span><span>Found developer portal and OAuth docs</span><span class="mono sd">4 pages</span></div>
+        <div class="tr"><span class="ok">✓</span><span>Extracted scopes, redirect rules, token lifetimes</span><span class="mono sd">sourced</span></div>
+        <div class="tr"><span class="ok">✓</span><span>Found Marketplace review policy for public apps</span><span class="mono sd">sourced</span></div>
+        <div class="tr"><span class="ok">✓</span><span>Opened Developer Hub sign-up in a sandbox browser</span><span class="mono sd">tested</span></div>
+        <div class="tr"><span class="stop">■</span><span>Stopped: a sandbox account needs email verification. Handed off to you as step 1.</span><span class="mono sd">handoff</span></div>
+        <div class="tr"><span class="run">◌</span><span>Cross-checking review time against developer forum reports…</span><span class="mono sd">running</span></div>
+        <div class="shot">screenshot · Developer Hub sign-up, step where the agent stopped</div>
+      </div>
+      <div>
+        <div class="label">Guide draft, filling in as evidence arrives</div>
+        <h2 style="margin-top:4px">Pipedrive OAuth app</h2>
+        <div class="verdict" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
+          <div class="v"><div class="label">Difficulty</div><div class="big lvl L2"><i></i>Reviewed</div></div>
+          <div class="v"><div class="label">Dev-ready</div><div class="big">15 min</div></div>
+          <div class="v"><div class="label">Production</div><div class="big sd" style="font-size:16px">checking…</div></div>
+        </div>
+        <div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:80%"></div>
+        <p class="sd" style="margin-top:12px">When the run ends, the guide gets a permalink and joins the library marked "agent-generated, not yet reviewed".</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">This is the moment that wins the demo: type any app and watch the agent research it, try the real sign-up flow, stop where a human is needed, and hand over a guide with a link to share.</p>
+
+  <!-- SCREEN 4 -->
+  <div class="label section-title">Screen 4 · Findings (the APM part)</div>
+  <div class="screen">
+    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url mono">preflight.bhushan.fun/findings</span></div>
+    <div class="pad">
+      <h2>What 100 providers taught us</h2>
+      <p class="lead">Composio's own docs list 548 toolkits where developers must bring their own OAuth app, against 139 where Composio supplies one. Its toolkit pages already explain how to create an app. What's missing is how long approval takes and what blocks it.</p>
+      <div class="insights">
+        <div class="ins"><div class="label">Ready in under 15 min</div><div class="big">58%</div><div class="sd">Instant or self-serve: no review for any user count</div></div>
+        <div class="ins"><div class="label">Median wait when reviewed</div><div class="big">9 days</div><div class="sd">Reviewed or audited providers only</div></div>
+        <div class="ins"><div class="label">Most common blocker</div><div class="big" style="font-size:20px">Privacy policy on a verified domain</div></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="label">Distribution across 100 providers</div>
+        <div class="bar"><span style="width:31%;background:var(--l0)"></span><span style="width:27%;background:var(--l1)"></span><span style="width:22%;background:var(--l2)"></span><span style="width:9%;background:var(--l3)"></span><span style="width:11%;background:var(--l4)"></span></div>
+      </div>
+      <div class="cols" style="margin-top:18px">
+        <div><h3>Product decisions</h3><ul class="sd" style="padding-left:18px;margin:0"><li>Two clocks, not one difficulty score. Dev-ready time misleads on its own.</li><li>Rank the library by what blocks launch, not by A to Z.</li><li>Mark evidence on every claim. A guide that hides uncertainty loses trust after one wrong date.</li><li>Agents stop at sign-in and payment. The handoff is part of the guide.</li></ul></div>
+        <div><h3>If this shipped inside Composio</h3><ul class="sd" style="padding-left:18px;margin:0"><li>Show the guide inline when a developer picks "use your own OAuth app" in auth config.</li><li>Pre-fill the redirect URI and scopes from the auth config.</li><li>Track approval status and remind the developer before test tokens expire.</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Placeholder numbers. The real page computes them from the guides, so the write-up reviewers read is the product's own data.</p>
+</div>
+</body>
+</html>
