@@ -1,6 +1,6 @@
 {
   "slug": "paypal",
-  "name": "Paypal",
+  "name": "PayPal",
   "provider": "PayPal",
   "website": "https://www.paypal.com/",
   "developerPortal": "https://developer.paypal.com/dashboard/",
