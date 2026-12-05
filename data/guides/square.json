@@ -1,0 +1,273 @@
+{
+  "slug": "square",
+  "name": "Square",
+  "provider": "Block",
+  "website": "https://squareup.com",
+  "developerPortal": "https://developer.squareup.com/console",
+  "category": "Payments",
+  "composio": {
+    "slug": "SQUARE",
+    "managedOAuth": true
+  },
+  "summary": "Allow about 15 to 30 minutes for Sandbox OAuth and plan on same-day production access. Square sellers can authorize directly through your production OAuth link.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 30
+    },
+    "label": "15 to 30 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day",
+    "gate": "Production OAuth credentials",
+    "note": "Use a public HTTPS callback and production credentials. Marketplace review applies to listing."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The OAuth walkthrough identifies no credential fee. Normal Square payment processing fees apply to live payments."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Create a Square application",
+      "detail": "Register an application in the Developer Console and locate its Sandbox OAuth credentials.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Choose permissions",
+      "detail": "Select the Square permissions required by your seller workflow and add them to the authorization URL.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions",
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Test a Sandbox seller",
+      "detail": "Set the Sandbox callback, connect a test seller and exercise refresh before token expiry.",
+      "actor": "both",
+      "agentCan": "Prepare the URL and test the token exchange.",
+      "humanMust": "Configure the callback and authorize with the test seller.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Onboard a production seller",
+      "detail": "Use the production application ID and secret, production endpoints and an HTTPS callback. Have a seller authorize from your application.",
+      "actor": "both",
+      "agentCan": "Check the production callback, scopes and token refresh.",
+      "humanMust": "Install production credentials and authorize a live seller.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Apply for a listing if needed",
+      "detail": "Contact Square Partnerships if you want App Marketplace discovery and prepare for listing review.",
+      "actor": "both",
+      "agentCan": "Prepare the listing and test flows.",
+      "humanMust": "Apply to Square Partnerships.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "forum"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Public HTTPS redirect URL",
+      "when": "Production",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "label": "Seller consent",
+      "when": "Every seller connection",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Sandbox credentials in production",
+      "detail": "Production uses separate credentials and endpoints. A Sandbox authorization cannot grant access to a live seller.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh within 30 days",
+      "detail": "Square authorization-code access tokens expire after 30 days.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "title": "Marketplace partnership",
+      "detail": "Square’s developer forum describes direct production installs without a listing and a signed partnership agreement for new listings.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "forum"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Square managed OAuth",
+      "detail": "Composio offers a managed Square OAuth configuration. Check the required seller permissions in the consent flow.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "The toolkit confirms managed availability."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "MERCHANT_PROFILE_READ",
+      "tier": "basic",
+      "note": "Read merchant and location information."
+    },
+    {
+      "name": "PAYMENTS_READ",
+      "tier": "basic",
+      "note": "Read payments."
+    },
+    {
+      "name": "PAYMENTS_WRITE",
+      "tier": "basic",
+      "note": "Take payments."
+    },
+    {
+      "name": "ORDERS_READ",
+      "tier": "basic",
+      "note": "Read orders."
+    },
+    {
+      "name": "ORDERS_WRITE",
+      "tier": "basic",
+      "note": "Create and update orders."
+    },
+    {
+      "name": "CUSTOMERS_READ",
+      "tier": "basic",
+      "note": "Read customer profiles."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose permissions.",
+      "Prepare the URL and test the token exchange.",
+      "Check the production callback, scopes and token refresh.",
+      "Prepare the listing and test flows."
+    ],
+    "humanMust": [
+      "Create a Square application.",
+      "Configure the callback and authorize with the test seller.",
+      "Install production credentials and authorize a live seller.",
+      "Apply to Square Partnerships."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "oauth",
+      "title": "Square OAuth walkthrough",
+      "url": "https://developer.squareup.com/docs/oauth-api/walkthrough",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "permissions",
+      "title": "Square OAuth permissions",
+      "url": "https://developer.squareup.com/docs/oauth-api/square-permissions",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "forum",
+      "title": "Square Developer Forum on unlisted production integrations",
+      "url": "https://developer.squareup.com/forums/t/clarification-on-square-app-marketplace-submission-process-for-existing-integration/28402/3",
+      "kind": "forum",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Square toolkit",
+      "url": "https://docs.composio.dev/toolkits/square.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long does Square currently take to evaluate optional marketplace partnership applications?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

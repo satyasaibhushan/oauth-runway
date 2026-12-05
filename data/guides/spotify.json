@@ -1,0 +1,279 @@
+{
+  "slug": "spotify",
+  "name": "Spotify",
+  "provider": "Spotify",
+  "website": "https://www.spotify.com",
+  "developerPortal": "https://developer.spotify.com/dashboard",
+  "category": "Music",
+  "composio": {
+    "slug": "SPOTIFY",
+    "managedOAuth": false
+  },
+  "summary": "Allow about 10 to 25 minutes for a Development Mode client and an open-ended wait for production. Spotify requires partner approval before it will review your app for Extended Quota Mode.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "Partner approval, then up to six weeks for review",
+    "gate": "Extended quota mode",
+    "note": "Spotify gives up to six weeks for app review after partner approval. It gives no bound for the preceding partner decision."
+  },
+  "cost": {
+    "level": "$",
+    "note": "Development Mode requires an active Spotify Premium subscription for the app owner. Confirm the local subscription price."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Extended quota app review",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 42
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Register a Web API app",
+      "detail": "Create an app in the Spotify Developer Dashboard and register the callback for your own OAuth credentials.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "apps",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Choose scopes and test with the allowlist",
+      "detail": "Add test accounts under Users Management and test the corresponding Web API calls.",
+      "actor": "both",
+      "agentCan": "Choose scopes and check endpoints available in Development Mode.",
+      "humanMust": "Add testers and authorize a test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota",
+          "scopes"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Check partner eligibility",
+      "detail": "Check legal registration, launched service, at least 250,000 monthly active users and availability in key Spotify markets.",
+      "actor": "both",
+      "agentCan": "Collect evidence for the eligibility criteria.",
+      "humanMust": "Confirm business and usage figures.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Apply for partner access",
+      "detail": "Send the partner application from a company email account.",
+      "actor": "both",
+      "agentCan": "Draft the partner application.",
+      "humanMust": "Submit the application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Submit the quota extension",
+      "detail": "Once Spotify accepts the partner application, submit the Dashboard questionnaire so Spotify can test the app against the Developer Policy.",
+      "actor": "both",
+      "agentCan": "Prepare the answers and review the integration against the policy.",
+      "humanMust": "Submit in the Dashboard and respond to Spotify.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Active Spotify Premium for app owner",
+      "when": "Development Mode",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    },
+    {
+      "label": "Eligible registered organization with at least 250,000 monthly active users",
+      "when": "Extended quota partner application",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Five authorized users in Development Mode",
+      "detail": "New apps are limited to five allowlisted users. A login can succeed for someone outside the allowlist while the API returns 403.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Partner decision and app review are separate",
+      "detail": "The published six-week estimate applies to the app review that follows partner acceptance.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the test allowlist",
+      "detail": "An eligible app owner can test privately while evaluating whether a partner application is viable.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "user-read-email",
+      "tier": "basic",
+      "note": "Read the signed-in user’s email."
+    },
+    {
+      "name": "user-library-read",
+      "tier": "basic",
+      "note": "Read saved content."
+    },
+    {
+      "name": "playlist-read-private",
+      "tier": "basic",
+      "note": "Read private playlists."
+    },
+    {
+      "name": "playlist-modify-private",
+      "tier": "basic",
+      "note": "Change private playlists."
+    },
+    {
+      "name": "playlist-modify-public",
+      "tier": "basic",
+      "note": "Change public playlists."
+    },
+    {
+      "name": "user-modify-playback-state",
+      "tier": "basic",
+      "note": "Control playback. Playback endpoints have separate Premium requirements."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose scopes and check endpoints available in Development Mode.",
+      "Collect evidence for the eligibility criteria.",
+      "Draft the partner application.",
+      "Prepare the answers and review the integration against the policy."
+    ],
+    "humanMust": [
+      "Register a Web API app.",
+      "Add testers and authorize a test account.",
+      "Confirm business and usage figures.",
+      "Submit the application.",
+      "Submit in the Dashboard and respond to Spotify."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "apps",
+      "title": "Spotify Web API apps",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/apps",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "quota",
+      "title": "Spotify quota modes",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "scopes",
+      "title": "Spotify scopes",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/scopes",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "policy",
+      "title": "Spotify Developer Policy",
+      "url": "https://developer.spotify.com/policy",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Spotify toolkit",
+      "url": "https://docs.composio.dev/toolkits/spotify.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What turnaround does Spotify quote for the initial partner application?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

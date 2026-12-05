@@ -1,0 +1,231 @@
+{
+  "slug": "product-hunt",
+  "name": "Product Hunt",
+  "provider": "Product Hunt",
+  "website": "https://www.producthunt.com",
+  "developerPortal": "https://www.producthunt.com/v2/oauth/applications",
+  "category": "Product discovery",
+  "composio": {
+    "slug": "PRODUCT_HUNT",
+    "managedOAuth": false
+  },
+  "summary": "Allow about 10 to 25 minutes for a test client, with same-day noncommercial read access and an open-ended wait for commercial or write access. Product Hunt handles commercial use and API write privileges by request.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "Same day for noncommercial reads; commercial approval timing unknown",
+    "gate": "Permission for commercial use or writes",
+    "note": "Public noncommercial reads can start with a registered client. Product Hunt directs commercial users and developers seeking write access to contact its team."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The API documentation lists no fee for noncommercial use and gives no pricing for commercial permission."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Register an API application",
+      "detail": "Use the Product Hunt API dashboard to create a client. Register the exact callback used by your OAuth configuration.",
+      "actor": "both",
+      "agentCan": "Verify the callback and choose the appropriate client type.",
+      "humanMust": "Create the client and store its credentials if issued.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Select read scopes",
+      "detail": "Use public for public data and add private when the feature needs the authorized user's context.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Test the user connection",
+      "detail": "Authorize a test account, exchange the code for an access token and verify a GraphQL read.",
+      "actor": "both",
+      "agentCan": "Prepare the GraphQL query and check scope and callback values.",
+      "humanMust": "Authorize the test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Request permission for commercial use or writes",
+      "detail": "Contact Product Hunt with the intended business use or mutations. For approved writes, request public private write and test the permitted mutation.",
+      "actor": "both",
+      "agentCan": "Draft the request and map each mutation to its use case.",
+      "humanMust": "Request approval from Product Hunt and authorize the approved scopes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Commercial-use permission",
+      "when": "Using the API for a business or other commercial purpose",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
+        ]
+      }
+    },
+    {
+      "label": "Write approval and write consent",
+      "when": "User-authorized GraphQL mutations",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Write scope alone cannot enable mutations",
+      "detail": "Product Hunt authorizes write access based on the use case. User consent is also required.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Commercial API use is restricted",
+      "detail": "Get permission for business use before launch.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Client-only authorization is available",
+      "detail": "A client-only token can query public endpoints without a signed-in user.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use public reads for a noncommercial pilot",
+      "detail": "Use a public-data query to verify your integration without requesting write privileges.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "public",
+      "tier": "basic",
+      "note": "Access public Product Hunt data."
+    },
+    {
+      "name": "private",
+      "tier": "sensitive",
+      "note": "Read in the authenticated user’s context."
+    },
+    {
+      "name": "write",
+      "tier": "restricted",
+      "note": "Perform approved actions as the user. Request alongside public and private."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Verify the callback and choose the appropriate client type.",
+      "Select read scopes.",
+      "Prepare the GraphQL query and check scope and callback values.",
+      "Draft the request and map each mutation to its use case."
+    ],
+    "humanMust": [
+      "Create the client and store its credentials if issued.",
+      "Authorize the test account.",
+      "Request approval from Product Hunt and authorize the approved scopes."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "api",
+      "title": "Product Hunt API 2.0 privileges and authentication",
+      "url": "https://api.producthunt.com/v2/docs",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Product Hunt toolkit",
+      "url": "https://docs.composio.dev/toolkits/product_hunt.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long does Product Hunt take to respond to commercial or write requests?",
+    "Are fees or additional terms attached to approval for this use case?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

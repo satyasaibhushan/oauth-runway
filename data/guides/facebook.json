@@ -1,0 +1,326 @@
+{
+  "slug": "facebook",
+  "name": "Facebook",
+  "provider": "Meta",
+  "website": "https://www.facebook.com",
+  "developerPortal": "https://developers.facebook.com/apps",
+  "category": "Social media",
+  "composio": {
+    "slug": "FACEBOOK",
+    "managedOAuth": true
+  },
+  "summary": "Allow about 15 to 40 minutes for a role-based test client once account prerequisites are in place, and an open-ended wait for customer Page access. Meta requires Advanced Access for external users to grant the reviewable Page permissions.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 40
+    },
+    "label": "15 to 40 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "App Review usually under a week, plus verification",
+    "gate": "Advanced Access for customer Page permissions",
+    "note": "Meta says App Review often takes two to three days and typically less than a week. Business Verification and any separate Tech Provider checks have their own turnaround."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No review fee is documented for this path."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Typical App Review",
+      "kind": "review",
+      "days": {
+        "min": 2,
+        "max": 7
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Set up a Meta app for Page access",
+      "detail": "In the App Dashboard, select the use case for your Page integration, connect the business account and register the OAuth callback.",
+      "actor": "both",
+      "agentCan": "Match the callback and list the Page operations.",
+      "humanMust": "Create the app and connect your Meta Business Account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "tutorial"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Exercise each requested permission",
+      "detail": "Use a person with an app role and access to the test Page. Capture the user consent flow and the action that needs each permission.",
+      "actor": "both",
+      "agentCan": "Prepare the test steps and recording outline.",
+      "humanMust": "Authorize a test Page and record the workflow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Verify the business and describe data handling",
+      "detail": "Complete Business Verification and answer the data handling questions for the privileges you request.",
+      "actor": "both",
+      "agentCan": "Draft answers based on actual data collection and retention.",
+      "humanMust": "Submit verification documents and the data handling answers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tutorial",
+          "handling"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Request Advanced Access",
+      "detail": "Submit permissions to App Review with reproducible instructions, screencasts and a working reviewer login if required.",
+      "actor": "both",
+      "agentCan": "Prepare per-permission explanations and instructions.",
+      "humanMust": "Submit the permissions and resolve reviewer feedback.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Complete Tech Provider access verification where required",
+      "detail": "For permissions covered by Meta’s Tech Provider policy, have a business admin complete the separate access verification process before onboarding customer Pages.",
+      "actor": "both",
+      "agentCan": "Identify whether the requested permissions are on the policy list.",
+      "humanMust": "Complete access verification and test an external Page.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tech"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Business Verification and data handling questions",
+      "when": "Advanced Access",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "handling",
+          "tutorial"
+        ]
+      }
+    },
+    {
+      "label": "Reviewer access and recordings",
+      "when": "App Review for Page permissions",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Tech Provider access verification",
+      "when": "Covered permissions for other businesses",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tech"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Standard Access is role-limited",
+      "detail": "Outside users cannot grant reviewable permissions that have only Standard Access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "handling"
+        ]
+      }
+    },
+    {
+      "title": "Some advanced permissions trigger a Data Protection Assessment",
+      "detail": "Meta assesses handling of Platform Data for certain advanced permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "handling"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Annual Data Use Checkup",
+      "detail": "Meta may require an annual self-certification for continued access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "handling"
+        ]
+      }
+    },
+    {
+      "title": "Page roles still apply",
+      "detail": "A Page token can perform only operations authorized by the applicable Page tasks and granted permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with a role-based pilot",
+      "detail": "Test with app-role users before applying for Advanced Access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Try the managed Facebook app",
+      "detail": "Composio lists a managed Facebook app. Check its granted scopes for your Page workflow.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "Managed availability does not establish coverage of every permission."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "public_profile",
+      "tier": "basic",
+      "note": "Read basic profile data."
+    },
+    {
+      "name": "pages_show_list",
+      "tier": "restricted",
+      "note": "List Pages the person can access. Advanced Access for customer use."
+    },
+    {
+      "name": "pages_read_engagement",
+      "tier": "restricted",
+      "note": "Read Page content and engagement."
+    },
+    {
+      "name": "pages_manage_posts",
+      "tier": "restricted",
+      "note": "Publish and manage Page posts."
+    },
+    {
+      "name": "pages_manage_metadata",
+      "tier": "restricted",
+      "note": "Manage Page metadata and subscriptions."
+    },
+    {
+      "name": "pages_messaging",
+      "tier": "restricted",
+      "note": "Send and receive Page messages where authorized."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Match the callback and list the Page operations.",
+      "Prepare the test steps and recording outline.",
+      "Draft answers based on actual data collection and retention.",
+      "Prepare per-permission explanations and instructions.",
+      "Identify whether the requested permissions are on the policy list."
+    ],
+    "humanMust": [
+      "Create the app and connect your Meta Business Account.",
+      "Authorize a test Page and record the workflow.",
+      "Submit verification documents and the data handling answers.",
+      "Submit the permissions and resolve reviewer feedback.",
+      "Complete access verification and test an external Page."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "review",
+      "title": "Meta App Review",
+      "url": "https://developers.facebook.com/docs/resp-plat-initiatives/app-review/introduction/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "handling",
+      "title": "Meta data handling questions FAQ",
+      "url": "https://developers.facebook.com/docs/resp-plat-initiatives/individual-processes/data-handling-questions/faqs/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "tutorial",
+      "title": "Meta data handling tutorial",
+      "url": "https://developers.facebook.com/docs/resp-plat-initiatives/individual-processes/data-handling-questions/tutorial",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "tech",
+      "title": "Meta Tech Providers",
+      "url": "https://developers.facebook.com/docs/development/release/tech-providers/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Facebook toolkit",
+      "url": "https://docs.composio.dev/toolkits/facebook.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What turnaround applies to Business Verification and Tech Provider access verification for this app?",
+    "Which requested permissions will trigger a Data Protection Assessment for this app?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

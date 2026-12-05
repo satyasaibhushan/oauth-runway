@@ -1,0 +1,262 @@
+{
+  "slug": "asana",
+  "name": "Asana",
+  "provider": "Asana",
+  "website": "https://asana.com",
+  "developerPortal": "https://app.asana.com/0/my-apps",
+  "category": "Work management",
+  "composio": {
+    "slug": "ASANA",
+    "managedOAuth": true
+  },
+  "summary": "Allow about 10 to 25 minutes for a test client and plan on same-day public OAuth. Switch distribution to Any workspace so external users can authorize the app.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day",
+    "gate": "Any workspace distribution",
+    "note": "Enable Any workspace in the developer console. Directory review is a separate step for discoverability."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No separate OAuth registration fee is documented."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Register the app",
+      "detail": "Create an app in the Asana developer console and save the client ID and secret.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Configure OAuth",
+      "detail": "Register the callback URI and enable the granular scopes needed for your workflow. Match both in the Composio auth config when using your own client.",
+      "actor": "both",
+      "agentCan": "Map endpoints to scopes and check the callback.",
+      "humanMust": "Save OAuth settings and store the client secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "scopes",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Authorize in a test workspace",
+      "detail": "Add a workspace you belong to under Manage distribution and connect a member account.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Enable public distribution",
+      "detail": "Select Any workspace and send the authorization link to a user in another workspace.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Submit a directory listing if needed",
+      "detail": "Apply separately if users should discover your integration in the Asana App Directory. Prepare app listing details such as a description and privacy policy URL.",
+      "actor": "both",
+      "agentCan": "Prepare the description and privacy policy URL for the listing.",
+      "humanMust": "Submit the app for listing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Registered redirect URI",
+      "when": "OAuth authorization",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "label": "Any workspace distribution",
+      "when": "Public installs",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Workspace missing from distribution",
+      "detail": "A user needs a workspace where the app is distributed. Use Any workspace for public onboarding.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    },
+    {
+      "title": "Enterprise admins can block installs",
+      "detail": "An Enterprise admin can control which apps members use. Give the customer your app listing details if their workspace requires approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Directory listing is separate",
+      "detail": "Asana lets users authorize public apps by URL and offers a separate App Directory submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Test with managed OAuth",
+      "detail": "Use Composio’s managed Asana app if its granted scopes cover your actions.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio"
+        ],
+        "note": "The toolkit lists managed OAuth availability. Scope coverage depends on the actions you use."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "tasks:read",
+      "tier": "basic",
+      "note": "Read tasks."
+    },
+    {
+      "name": "tasks:write",
+      "tier": "basic",
+      "note": "Change tasks."
+    },
+    {
+      "name": "projects:read",
+      "tier": "basic",
+      "note": "Read projects."
+    },
+    {
+      "name": "workspaces:read",
+      "tier": "basic",
+      "note": "Read workspaces."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map endpoints to scopes and check the callback.",
+      "Prepare the listing details."
+    ],
+    "humanMust": [
+      "Register the app.",
+      "Save OAuth settings and store the client secret.",
+      "Authorize in a test workspace.",
+      "Enable public distribution.",
+      "Submit the app for listing."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "oauth",
+      "title": "OAuth",
+      "url": "https://developers.asana.com/docs/oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "share",
+      "title": "Share your app",
+      "url": "https://developers.asana.com/docs/share-your-app",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "scopes",
+      "title": "OAuth scopes",
+      "url": "https://developers.asana.com/docs/oauth-scopes",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Asana toolkit",
+      "url": "https://docs.composio.dev/toolkits/asana.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What turnaround does Asana currently quote for optional App Directory review?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "slug": "snapchat",
+  "name": "Snapchat",
+  "provider": "Snap",
+  "website": "https://www.snapchat.com",
+  "developerPortal": "https://business.snapchat.com",
+  "category": "Advertising",
+  "composio": {
+    "slug": "SNAPCHAT",
+    "managedOAuth": false
+  },
+  "summary": "Allow about 10 to 30 minutes for a test client and plan on same-day access for standard Ads API users with the right account roles. An organization admin creates the app in Snap Business Manager and each customer authorizes access to their ad accounts.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day for standard Ads API",
+    "gate": "Snap Business Manager setup",
+    "note": "This estimate applies to standard Ads API endpoints. The Public Profile API requires allowlisting."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Snap documents an open Marketing API and no OAuth registration fee. Running ad campaigns incurs normal ad spend."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Create the Ads API OAuth app",
+      "detail": "Use Business Details in Snap Business Manager. An organization admin accepts the terms, enters the app name and callback, and saves the one-time client secret.",
+      "actor": "both",
+      "agentCan": "Check the auth configuration callback.",
+      "humanMust": "Accept the terms, register the app and store the client secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Request the Marketing API scope",
+      "detail": "Use snapchat-marketing-api in the authorization request for campaign and ad account actions.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Verify an ad account connection",
+      "detail": "Authorize as a user who has the right role in the ad account. Test a read and token refresh before inviting customer users.",
+      "actor": "both",
+      "agentCan": "Prepare the OAuth and ad account checks.",
+      "humanMust": "Authorize and confirm the expected ad account is accessible.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Connect external customer users",
+      "detail": "Send standard Ads API users through the same authorization flow. Their effective access follows their Snap business roles.",
+      "actor": "both",
+      "agentCan": "Prepare onboarding and identify which account role the workflow requires.",
+      "humanMust": "Have a permitted customer user approve the connection.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "home"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Request allowlisting if you need profile data",
+      "detail": "For the Public Profile API, give your Snap contact the client ID and intended use so they can coordinate allowlisting.",
+      "actor": "both",
+      "agentCan": "Draft the use case.",
+      "humanMust": "Contact Snap and wait for allowlisting.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "profile"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Organization Admin and acceptance of Snap developer and business terms",
+      "when": "Create Marketing API app",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "label": "Snap allowlisting",
+      "when": "Public Profile API",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "profile"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Marketing API access follows the user’s role",
+      "detail": "A valid token grants only the organizations and ad accounts the user can access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Public Profile API requires allowlisting",
+      "detail": "Registering an OAuth app and requesting the profile scope are only the first steps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "profile"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Snap Kit has a separate review",
+      "detail": "Composio targets Marketing API and Ads Manager. Snap Kit app review is for Snap Kit integrations.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "kit"
+        ]
+      }
+    },
+    {
+      "title": "Access tokens last an hour",
+      "detail": "The Ads API OAuth response includes a refresh token for renewing access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Request only standard Ads API access",
+      "detail": "If the app only needs ad accounts and campaign operations, start with the Marketing API scope and skip profile access.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "auth",
+          "profile"
+        ],
+        "note": "Only the separate Public Profile API is documented as allowlisted here."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "snapchat-marketing-api",
+      "tier": "basic",
+      "note": "Read and write Marketing API data within the user’s permissions."
+    },
+    {
+      "name": "snapchat-offline-conversions-api",
+      "tier": "basic",
+      "note": "Read and write Conversions API data."
+    },
+    {
+      "name": "snapchat-profile-api",
+      "tier": "restricted",
+      "note": "Public Profile API. App allowlisting required."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Check the auth configuration callback.",
+      "Request the Marketing API scope.",
+      "Prepare the OAuth and ad account checks.",
+      "Prepare onboarding and identify which account role the workflow requires.",
+      "Draft the use case."
+    ],
+    "humanMust": [
+      "Accept the terms, register the app and store the client secret.",
+      "Authorize and confirm the expected ad account is accessible.",
+      "Have a permitted customer user approve the connection.",
+      "Contact Snap and wait for allowlisting."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "auth",
+      "title": "Snap Marketing API authentication",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/authentication",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "home",
+      "title": "Snap Marketing API",
+      "url": "https://developers.snap.com/marketing-api/home",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "profile",
+      "title": "Snap Public Profile API access",
+      "url": "https://developers.snap.com/marketing-api/Public-Profile-API/GetStarted",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "kit",
+      "title": "Snap Kit app review",
+      "url": "https://www.developers.snap.com/snap-kit/app-review/overview",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Snapchat toolkit",
+      "url": "https://docs.composio.dev/toolkits/snapchat.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What turnaround applies if the integration needs separate Public Profile API allowlisting?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

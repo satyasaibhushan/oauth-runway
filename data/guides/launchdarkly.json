@@ -1,0 +1,257 @@
+{
+  "slug": "launchdarkly",
+  "name": "LaunchDarkly",
+  "provider": "LaunchDarkly",
+  "website": "https://launchdarkly.com",
+  "developerPortal": "https://app.launchdarkly.com",
+  "category": "Feature management",
+  "composio": {
+    "slug": "LAUNCH_DARKLY",
+    "managedOAuth": false
+  },
+  "summary": "Allow about 10 to 25 minutes for an internal test client and an open-ended wait for public OAuth. LaunchDarkly requires a verified partner client for users outside your organization.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 25
+    },
+    "label": "10 to 25 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "Partner verification, timing unknown",
+    "gate": "Verified OAuth client",
+    "note": "LaunchDarkly offers verification to partners for external organizations. Its registration guide gives no time bound."
+  },
+  "cost": {
+    "level": "free",
+    "note": "LaunchDarkly does not publish a fee for OAuth client registration or verification in the cited instructions."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Register an internal OAuth client",
+      "detail": "Use the OAuth2 client API with Admin privileges or an admin-created token that grants access to the acct resource. Save the client secret returned on creation.",
+      "actor": "both",
+      "agentCan": "Prepare the name, description and callback.",
+      "humanMust": "Have an authorized admin create the client and store the secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register",
+          "client",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Request the appropriate scope",
+      "detail": "Use reader for reads and writer when you need to modify LaunchDarkly resources.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "scope"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Test with an organization member",
+      "detail": "Have an internal member authorize the app and verify a real API action using the intended role.",
+      "actor": "both",
+      "agentCan": "Prepare a test action and check the effective permissions.",
+      "humanMust": "Authorize with a member of the registering organization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register",
+          "access"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Apply for partner client verification",
+      "detail": "Contact LaunchDarkly about becoming a partner and verifying the OAuth client. Once verified, test authorization from an organization outside yours.",
+      "actor": "both",
+      "agentCan": "Describe the integration and prepare the external onboarding test.",
+      "humanMust": "Apply for partnership, coordinate verification and authorize an external account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Admin privilege or qualifying admin-created token",
+      "when": "Register the OAuth client",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    },
+    {
+      "label": "Client verification through the partner path",
+      "when": "Authorization from outside the developer’s organization",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unverified clients are organization-only",
+      "detail": "LaunchDarkly limits unverified OAuth clients to the organization that registered them.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "One redirect URI per client",
+      "detail": "LaunchDarkly rejects multiple redirect URIs and query parameters on an OAuth client callback.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    },
+    {
+      "title": "Consent follows the member’s role",
+      "detail": "A role downgrade also reduces permissions for applications that member previously authorized.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "access"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Pilot within your organization",
+      "detail": "Use the unverified client to validate the integration internally before pursuing partner verification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "reader",
+      "tier": "basic",
+      "note": "Read access subject to the member’s permissions."
+    },
+    {
+      "name": "writer",
+      "tier": "sensitive",
+      "note": "Write access subject to the member’s permissions."
+    },
+    {
+      "name": "scim",
+      "tier": "restricted",
+      "note": "Special provisioning scope for SCIM-enabled clients."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the name, description and callback.",
+      "Request the appropriate scope.",
+      "Prepare a test action and check the effective permissions.",
+      "Describe the integration and prepare the external onboarding test."
+    ],
+    "humanMust": [
+      "Have an authorized admin create the client and store the secret.",
+      "Authorize with a member of the registering organization.",
+      "Apply for partnership, coordinate verification and authorize an external account."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "register",
+      "title": "Register a LaunchDarkly OAuth client",
+      "url": "https://launchdarkly.com/docs/integrations/partner-integrations/oauth-client-registration",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "client",
+      "title": "LaunchDarkly OAuth2 client API",
+      "url": "https://launchdarkly.com/docs/api/oauth2-client",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "access",
+      "title": "LaunchDarkly OAuth app permissions",
+      "url": "https://launchdarkly.com/docs/home/infrastructure/oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "scope",
+      "title": "LaunchDarkly integration OAuth scopes",
+      "url": "https://launchdarkly.com/docs/guides/integrations/build-eaas",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "scim",
+      "title": "LaunchDarkly SCIM API authentication",
+      "url": "https://launchdarkly.com/docs/home/account/scim-api",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "LaunchDarkly toolkit",
+      "url": "https://docs.composio.dev/toolkits/launch_darkly.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What timeline, fees or review evidence does LaunchDarkly require for partner client verification?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

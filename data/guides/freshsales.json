@@ -1,0 +1,279 @@
+{
+  "slug": "freshsales",
+  "name": "Freshsales",
+  "provider": "Freshworks",
+  "website": "https://www.freshworks.com/crm/sales",
+  "developerPortal": "https://developers.freshworks.com",
+  "category": "CRM",
+  "composio": {
+    "slug": "FRESHSALES",
+    "managedOAuth": false
+  },
+  "summary": "Allow about 15 to 35 minutes for a test client and plan for an unbounded Marketplace review on the documented production path. Freshworks tells external apps to submit to its Marketplace after testing their OAuth flow.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 35
+    },
+    "label": "15 to 35 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "Marketplace submission, timing unverified",
+    "gate": "External app publication",
+    "note": "Freshworks documents Marketplace submission as part of the external app flow. It does not establish whether outside tenants can use unlisted credentials."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The external OAuth documentation does not list a credential or submission fee."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Create OAuth credentials",
+      "detail": "Sign in with your Freshworks organization URL. Under Settings, create credentials with the app name, description and the external callback.",
+      "actor": "both",
+      "agentCan": "Prepare the app description and callback URL.",
+      "humanMust": "Sign in and store the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external",
+          "credentials"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Select Freshsales scopes",
+      "detail": "Add the scopes for your CRM endpoints and request a subset when a workflow needs fewer permissions.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Test against the organization URL",
+      "detail": "Send users through their Freshworks organization’s authorization endpoint. Test the callback, CRM API call and refresh with the test organization.",
+      "actor": "both",
+      "agentCan": "Check the organization URL, bundle alias and token header.",
+      "humanMust": "Authorize the test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external",
+          "crm"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Submit the External app",
+      "detail": "The documented path calls for publication on the third-party marketplace and submission as an External app to Freshworks Marketplace. After applicable reviews pass, publish from the submission portal.",
+      "actor": "both",
+      "agentCan": "Prepare the listing details and install instructions.",
+      "humanMust": "Submit the listing, address review feedback and publish.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external",
+          "review"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "OAuth credential name, description, redirect and scopes",
+      "when": "Credential creation",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "credentials",
+          "external"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unlisted cross-tenant access is unverified",
+      "detail": "Freshworks lists Marketplace submission in its external OAuth path. The docs do not say whether that submission is technically required for authorization from a second organization.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "external"
+        ],
+        "note": "The public OAuth flow gives publication steps without describing enforcement for unlisted clients."
+      }
+    },
+    {
+      "title": "Some operations require API keys",
+      "detail": "Composio documents an API-key requirement for changing sales account team membership because its available OAuth scopes do not cover that action.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh and reauthorization",
+      "detail": "Freshworks documents 30-minute access tokens and 365-day refresh tokens. Plan to request consent again when refresh expires.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external"
+        ]
+      }
+    },
+    {
+      "title": "CRM request header",
+      "detail": "The external app example sends the CRM access token with Authorization: Token token=<access_token>.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external"
+        ]
+      }
+    },
+    {
+      "title": "Marketplace review status",
+      "detail": "The submission portal shows which reviews apply, including QA, security and business review. Once those are complete, the developer publishes the listing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with deals or contacts only",
+      "detail": "Request the smallest subset of configured scopes that lets you test the core workflow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "external"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "freshsales.contacts.view",
+      "tier": "basic",
+      "note": "Read contacts."
+    },
+    {
+      "name": "freshsales.contacts.create",
+      "tier": "basic",
+      "note": "Create contacts."
+    },
+    {
+      "name": "freshsales.contacts.edit",
+      "tier": "basic",
+      "note": "Update contacts."
+    },
+    {
+      "name": "freshsales.deals.view",
+      "tier": "basic",
+      "note": "Read deals."
+    },
+    {
+      "name": "freshsales.deals.create",
+      "tier": "basic",
+      "note": "Create deals."
+    },
+    {
+      "name": "freshsales.deals.edit",
+      "tier": "basic",
+      "note": "Update deals."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the app description and callback URL.",
+      "Select Freshsales scopes.",
+      "Check the organization URL, bundle alias and token header.",
+      "Prepare the listing details and install instructions."
+    ],
+    "humanMust": [
+      "Sign in and store the credentials.",
+      "Authorize the test account.",
+      "Submit the listing and handle feedback."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "external",
+      "title": "Freshworks OAuth in external apps",
+      "url": "https://developers.freshworks.com/docs/app-sdk/v3.0/deal/oauth-implementation-in-apps/oauth-in-external-apps/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "credentials",
+      "title": "Freshworks OAuth credential setup",
+      "url": "https://developers.freshworks.com/docs/app-sdk/v3.0/deal/advanced-interfaces/request-method/oauth-access-freshworks-resources/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "crm",
+      "title": "Freshsales CRM API",
+      "url": "https://developers.freshworks.com/crm/api/",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "review",
+      "title": "Freshworks App Marketplace submission and review",
+      "url": "https://developers.freshworks.com/docs/app-sdk/v3.0/common/app-submission-process/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Freshsales toolkit",
+      "url": "https://docs.composio.dev/toolkits/freshsales.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can a Freshworks organization authorize an unlisted external OAuth client directly?",
+    "What review time applies to a Freshsales External app, and what is required if the integration has no third-party marketplace?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

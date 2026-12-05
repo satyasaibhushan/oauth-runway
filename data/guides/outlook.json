@@ -1,0 +1,281 @@
+{
+  "slug": "outlook",
+  "name": "Outlook",
+  "provider": "Microsoft",
+  "website": "https://outlook.com",
+  "developerPortal": "https://entra.microsoft.com",
+  "category": "Email and calendar",
+  "composio": {
+    "slug": "OUTLOOK",
+    "managedOAuth": true
+  },
+  "summary": "Allow about 15 to 30 minutes for a test client and usually three to five business days for Partner Center verification, plus any customer consent wait. Microsoft publisher verification requires a verified Partner Center account, and customer tenants control consent.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 30
+    },
+    "label": "15 to 30 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "Partner verification usually 3 to 5 business days, plus tenant consent",
+    "gate": "Verified Partner Center identity and tenant consent",
+    "note": "Microsoft says most Partner Center checks take three to five business days. Customer consent is separate and may require a tenant admin."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Microsoft documents no separate publisher verification charge. Exchange or Microsoft 365 licensing can apply to the customer mailbox."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Register a multitenant app",
+      "detail": "Choose the work, school and personal account audiences you support. Add the Web callback used by your auth config, then create a client secret.",
+      "actor": "both",
+      "agentCan": "Check supported account types and the configured callback.",
+      "humanMust": "Register the app and save the secret value.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Choose delegated Graph scopes",
+      "detail": "Match the permissions in Entra to the auth configuration. Use Mail.Read for reading email and Mail.Send for sending.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "graph",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Test mailbox consent",
+      "detail": "Authorize a mailbox of each supported account type and test the requested Graph operations.",
+      "actor": "both",
+      "agentCan": "Prepare mailbox authorization and API checks.",
+      "humanMust": "Authorize the test mailboxes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "graph",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Verify the publisher",
+      "detail": "Verify your organization in the Microsoft AI Cloud Partner Program and associate the verified Partner One ID with your app registration. Configure the publisher domain and required tenant roles.",
+      "actor": "both",
+      "agentCan": "Check domain and role prerequisites.",
+      "humanMust": "Verify the Partner Center account and associate its ID.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify",
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Handle blocked customer consent",
+      "detail": "If a customer tenant restricts user consent, have its administrator grant consent under its policy.",
+      "actor": "both",
+      "agentCan": "Identify the requested permissions for the customer administrator.",
+      "humanMust": "Obtain approval from the customer’s tenant administrator.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "consent",
+          "verify"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Verified Partner One ID and a publisher domain",
+      "when": "Publisher verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify"
+        ]
+      }
+    },
+    {
+      "label": "Tenant administrator consent",
+      "when": "Where the customer’s policy requires it, and for Graph application permissions",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify",
+          "consent",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Risk-based consent block",
+      "detail": "External work or school users can be blocked from granting nonbasic permissions to newly registered unverified multitenant apps when risk-based step-up consent applies.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Personal account compatibility",
+      "detail": "Composio’s defaults include Chat.ReadWrite for Teams chat. Leave out organization-only permissions when targeting Outlook.com accounts.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the managed Outlook app",
+      "detail": "Composio lists managed OAuth for Outlook. Customer tenant consent policy still applies.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio",
+          "consent"
+        ],
+        "note": "Using a managed registration leaves tenant consent decisions with the customer."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Mail.Read",
+      "tier": "basic",
+      "note": "Delegated read access to email."
+    },
+    {
+      "name": "Mail.ReadWrite",
+      "tier": "basic",
+      "note": "Read and change email."
+    },
+    {
+      "name": "Mail.Send",
+      "tier": "basic",
+      "note": "Send as the signed-in user."
+    },
+    {
+      "name": "Calendars.Read",
+      "tier": "basic",
+      "note": "Read calendars."
+    },
+    {
+      "name": "Calendars.ReadWrite",
+      "tier": "basic",
+      "note": "Read and change calendar events."
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Request continued access through refresh tokens."
+    },
+    {
+      "name": "User.Read",
+      "tier": "basic",
+      "note": "Read the signed-in user’s profile."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Check supported account types and the configured callback.",
+      "Choose delegated Graph scopes.",
+      "Prepare mailbox authorization and API checks.",
+      "Check domain and role prerequisites.",
+      "Identify the requested permissions for the customer administrator."
+    ],
+    "humanMust": [
+      "Register the app and save the secret value.",
+      "Authorize the test mailboxes.",
+      "Verify the Partner Center account and associate its ID.",
+      "Obtain approval from the customer’s tenant administrator."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "verify",
+      "title": "Microsoft Entra publisher verification",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "consent",
+      "title": "Configure user consent",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "graph",
+      "title": "Microsoft Graph permissions reference",
+      "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "partner",
+      "title": "Microsoft Partner Center verification timelines",
+      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/verification-responses",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Outlook toolkit",
+      "url": "https://docs.composio.dev/toolkits/outlook.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Which target tenants restrict consent for the requested mail permissions?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

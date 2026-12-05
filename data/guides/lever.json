@@ -1,0 +1,302 @@
+{
+  "slug": "lever",
+  "name": "Lever",
+  "provider": "Lever",
+  "website": "https://www.lever.co",
+  "developerPortal": "https://hire.lever.co/developer/partner",
+  "category": "Recruiting",
+  "composio": {
+    "slug": "LEVER",
+    "managedOAuth": false
+  },
+  "summary": "Sandbox OAuth has no published lead time, and production waits for Lever’s partner QA. Lever provisions both sets of credentials after their respective onboarding steps.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "Wait for sandbox provisioning",
+    "note": "Lever approves partners and creates the sandbox OAuth client manually. The schema requires a numeric range, so the displayed label carries the actual verdict."
+  },
+  "production": {
+    "days": null,
+    "label": "Partner onboarding and production QA",
+    "gate": "Lever issues production OAuth credentials after QA",
+    "note": "Lever also provisions the sandbox client manually. There is no verified turnaround for either stage."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The public onboarding instructions do not specify a partner fee. Some customer endpoints require a paid Lever package or add-on."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Apply to be an integration partner",
+      "detail": "Submit the partner interest form. Lever provides a sandbox account after approval.",
+      "actor": "both",
+      "agentCan": "Draft the use case and customer workflow.",
+      "humanMust": "Submit the partner application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Request sandbox OAuth credentials",
+      "detail": "Send the callback URL, a square logo and the required scopes to Lever. Lever creates the sandbox client.",
+      "actor": "both",
+      "agentCan": "Prepare the scope list and check the callback.",
+      "humanMust": "Submit registration and receive credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "partner",
+          "api"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Build and test the sandbox flow",
+      "detail": "Use the sandbox authorization and API endpoints and check refresh token rotation.",
+      "actor": "both",
+      "agentCan": "Prepare authorization, API and refresh checks.",
+      "humanMust": "Authorize a sandbox connection.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Prepare the production submission",
+      "detail": "Send a help article, two reviewer sandbox logins, ecosystem listing information and support contacts to Lever.",
+      "actor": "both",
+      "agentCan": "Draft the help article and listing and document the test flow.",
+      "humanMust": "Create reviewer accounts and submit the materials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "step-5",
+      "title": "Complete QA and switch credentials",
+      "detail": "Walk Lever through customer onboarding during the QA meeting. After sign-off, use the production credentials and endpoints and confirm launch.",
+      "actor": "both",
+      "agentCan": "Check the production endpoint and credential configuration.",
+      "humanMust": "Attend QA and confirm production activation with Lever.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Partner acceptance",
+      "when": "Access to the integrator sandbox",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "label": "Square logo, callback and approved scopes",
+      "when": "OAuth registration",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "label": "Sandbox access for reviewers and QA walkthrough",
+      "when": "Production approval",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Manual provisioning",
+      "detail": "Lever issues sandbox and production client IDs. Customers’ internal API keys are a separate auth path.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Scope ceiling",
+      "detail": "Lever documents a maximum of 20 scopes on an OAuth client. Write:admin scopes include the corresponding Read:admin access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "title": "Some requisitions access depends on plan",
+      "detail": "Requisitions endpoints require Lever TRM Enterprise or the Advanced HR feature.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "title": "Bring sandbox and production credentials",
+      "detail": "Composio offers both OAuth and API-key authentication for Lever. Use your own Lever OAuth credentials for a partner integration.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio",
+          "partner"
+        ],
+        "note": "Lever provisions partner clients and Composio lists no managed OAuth for this toolkit."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with the sandbox examples",
+      "detail": "Use Lever’s example app or Postman collection to exercise the OAuth flow while building the integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Request a refresh token."
+    },
+    {
+      "name": "opportunities:read:admin",
+      "tier": "admin",
+      "note": "Read opportunities."
+    },
+    {
+      "name": "opportunities:write:admin",
+      "tier": "admin",
+      "note": "Read and manage opportunities."
+    },
+    {
+      "name": "postings:read:admin",
+      "tier": "admin",
+      "note": "Read job postings."
+    },
+    {
+      "name": "applications:read:admin",
+      "tier": "admin",
+      "note": "Read opportunity applications."
+    },
+    {
+      "name": "notes:write:admin",
+      "tier": "admin",
+      "note": "Read and manage opportunity notes."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Draft the use case and customer workflow.",
+      "Prepare the scope list and check the callback.",
+      "Prepare authorization, API and refresh checks.",
+      "Draft the help article and listing and document the test flow.",
+      "Check the production endpoint and credential configuration."
+    ],
+    "humanMust": [
+      "Submit the partner application.",
+      "Submit registration and receive credentials.",
+      "Authorize a sandbox connection.",
+      "Create reviewer accounts and submit the materials.",
+      "Attend QA and confirm production activation with Lever."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "partner",
+      "title": "Lever partner integration process",
+      "url": "https://hire.lever.co/developer/partner",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "oauth",
+      "title": "OAuth for partner product integrations",
+      "url": "https://hire.lever.co/developer/oauth",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "api",
+      "title": "Lever API authentication and OAuth scopes",
+      "url": "https://hire.lever.co/developer/documentation",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Lever toolkit",
+      "url": "https://docs.composio.dev/toolkits/lever.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long will Lever take to approve partnership and issue the sandbox client?",
+    "What turnaround or fees apply to production approval for this integration?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

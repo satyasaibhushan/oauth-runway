@@ -1,0 +1,247 @@
+{
+  "slug": "snowflake",
+  "name": "Snowflake",
+  "provider": "Snowflake",
+  "website": "https://www.snowflake.com",
+  "developerPortal": "https://app.snowflake.com",
+  "category": "Data warehouse",
+  "composio": {
+    "slug": "SNOWFLAKE",
+    "managedOAuth": false
+  },
+  "summary": "Allow about 15 to 35 minutes for a test client and a same-day rollout per Snowflake account once its admin is available. Each customer account needs its own security integration and role grants.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 35
+    },
+    "label": "15 to 35 minutes",
+    "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
+  },
+  "production": {
+    "days": null,
+    "label": "Same day per account once an admin is available",
+    "gate": "Customer account security integration",
+    "note": "A single custom client does not unlock other accounts. The wait depends on each customer’s administrator."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No separate OAuth registration fee is documented. Snowflake account and compute charges are separate."
+  },
+  "phases": [
+    {
+      "label": "Configure and test OAuth",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-1",
+      "title": "Identify the account and role",
+      "detail": "Choose a Snowflake role with the grants needed for the intended queries and confirm the callback.",
+      "actor": "both",
+      "agentCan": "Map actions to minimum grants and prepare SQL.",
+      "humanMust": "Confirm the account and approve the role.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom",
+          "sql"
+        ]
+      }
+    },
+    {
+      "id": "step-2",
+      "title": "Create the account’s OAuth client",
+      "detail": "Run CREATE SECURITY INTEGRATION with TYPE=OAUTH, OAUTH_CLIENT=CUSTOM and your redirect URI. Enable refresh tokens if needed.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom",
+          "sql",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-3",
+      "title": "Configure and authorize a test user",
+      "detail": "Add that account’s client ID and secret to the OAuth configuration. Have a member sign in and test a query under the intended role.",
+      "actor": "both",
+      "agentCan": "Check the account identifier, redirect and requested scopes.",
+      "humanMust": "Store the credentials and authorize the test user.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "step-4",
+      "title": "Repeat for each customer account",
+      "detail": "Have the customer’s authorized administrator create the security integration and set role grants before sending users through consent.",
+      "actor": "both",
+      "agentCan": "Prepare account-specific instructions and a query to verify access.",
+      "humanMust": "Have the customer admin create the integration and grant access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom",
+          "sql",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Privilege to create a security integration",
+      "when": "Each Snowflake account",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "label": "Account role with appropriate object grants",
+      "when": "Every authorized session",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Custom credentials are account-specific",
+      "detail": "A test client registered in your own Snowflake account cannot cover every customer’s account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Role restricted by policy",
+      "detail": "A valid scope still fails if the user lacks its role or the integration blocks that role.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom",
+          "sql"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Roles control data access",
+      "detail": "A scope selects session behavior. The role grants determine which databases, schemas and warehouses the session can use.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "custom",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Pilot in a single provisioned account",
+      "detail": "Reuse one security integration for authorized users in the same test account.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "custom"
+        ],
+        "note": "The client is an account-level security integration."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "refresh_token",
+      "tier": "basic",
+      "note": "Request refresh tokens when enabled."
+    },
+    {
+      "name": "session:role:<role_name>",
+      "tier": "basic",
+      "note": "Select a granted role for the session."
+    },
+    {
+      "name": "session:role-encoded:<role_name>",
+      "tier": "basic",
+      "note": "Use the encoded syntax for role names with special characters."
+    },
+    {
+      "name": "session:role-any",
+      "tier": "admin",
+      "note": "Available when the integration explicitly permits role switching."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map actions to minimum grants and prepare SQL.",
+      "Check the account identifier, redirect and requested scopes.",
+      "Prepare account-specific instructions and a query to verify access."
+    ],
+    "humanMust": [
+      "Confirm the account and approve the role.",
+      "Create the account’s OAuth client.",
+      "Store the credentials and authorize the test user.",
+      "Have the customer admin create the integration and grant access."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Research only. No developer console walkthrough.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "custom",
+      "title": "Snowflake OAuth for custom clients",
+      "url": "https://docs.snowflake.com/en/user-guide/oauth-custom",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "sql",
+      "title": "CREATE SECURITY INTEGRATION for Snowflake OAuth",
+      "url": "https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-oauth-snowflake",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "composio",
+      "title": "Snowflake toolkit",
+      "url": "https://docs.composio.dev/toolkits/snowflake.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long will each customer’s security team take to approve account setup?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}
