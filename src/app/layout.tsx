@@ -8,17 +8,17 @@ const sans = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--
 const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-martian", display: "swap" });
 
 const description =
-  "Look up an app and see how long until your real users can connect through OAuth: minutes to a working dev app, days to production, and what blocks the way.";
+  "Pick the apps your users need to connect. Get one OAuth launch plan: which approval to start first, what an agent can do for you, and how to get unstuck.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "OAuth Runway: how long until your users can connect?", template: "%s | OAuth Runway" },
+  title: { default: "OAuth Runway: plan your OAuth app approvals", template: "%s | OAuth Runway" },
   description,
   applicationName: "OAuth Runway",
   openGraph: {
     type: "website",
     siteName: "OAuth Runway",
-    title: "OAuth Runway: how long until your users can connect?",
+    title: "OAuth Runway: plan your OAuth app approvals",
     description,
   },
   twitter: { card: "summary_large_image", title: "OAuth Runway", description },
