@@ -8,29 +8,40 @@
     "slug": "PIPEDRIVE",
     "managedOAuth": false
   },
-  "summary": "Pipedrive setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. A live private app can be shared with any company by unlisted installation link without marketplace review.",
+  "summary": "A Pipedrive sandbox client takes about 10 to 25 minutes and can go live by direct link the same day. Make a private app live to let any Pipedrive company install it from your direct link.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "10 to 25 minutes",
+    "note": "Estimate after the developer sandbox can sign in, including app registration and a test install. New sandbox signup is separate."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "A live private app can be shared with any company by unlisted installation link without marketplace review.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day with an install link",
+    "gate": "Make a private app live to let any Pipedrive company install it from your direct link.",
+    "note": "Pipedrive explicitly recommends the private app route for immediate customer distribution. Same-day timing assumes your callback and install flow are ready. Marketplace listing is a separate review."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "note": "Pipedrive provides a free developer sandbox. Connecting customers bring their own Pipedrive accounts."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "label": "Go live and share the private link",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,101 +52,52 @@
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a developer sandbox and register a private app in Developer Hub.",
+      "title": "Create a private app in Developer Hub",
+      "detail": "Sign in to your developer sandbox and choose Private app when registering.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "hub",
+          "private"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Configure the app\u2019s OAuth scopes and redirect URL.",
+      "title": "Set the callback and record scopes",
+      "detail": "Add the required callback URL, and choose read or full access for each object your app needs.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Map deals, contacts or activity operations to the appropriate access.",
+      "humanMust": "Save the configuration and copy the OAuth credentials.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "private",
+          "composio"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Test a sandbox install and refresh",
+      "detail": "Use the app's install flow and check the returned company domain and token refresh handling.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Exercise the callback and token refresh.",
+      "humanMust": "Install the app against the developer sandbox.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "auth",
+          "review"
+        ]
       }
     },
     {
       "id": "release",
-      "title": "Complete the production path",
-      "detail": "Make the private app live and share its installation link.",
-      "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
-      }
-    }
-  ],
-  "requirements": [
-    {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
-      }
-    }
-  ],
-  "blockers": [
-    {
-      "title": "Production access",
-      "detail": "A live private app can be shared with any company by unlisted installation link without marketplace review.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "provider"
-        ]
-      }
-    }
-  ],
-  "nuances": [
-    {
-      "title": "Distribution and access",
-      "detail": "Public marketplace apps follow a separate review process.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "provider"
-        ]
-      }
-    },
-    {
-      "title": "Separate app credentials",
-      "detail": "Private and public apps are separate registrations; users must install the public app if moving to it.",
+      "title": "Make the private app live",
+      "detail": "Open the Developer Hub app settings, make it live, and share its direct installation link.",
+      "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -144,57 +106,162 @@
       }
     }
   ],
-  "shortcuts": [
+  "requirements": [
     {
-      "title": "Use an unlisted private app",
-      "detail": "A live private app can be shared with any company using its direct install link, without marketplace approval.",
+      "label": "Developer sandbox account",
+      "when": "Access to Developer Hub",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "private",
+          "hub"
+        ]
+      }
+    },
+    {
+      "label": "One callback URL",
+      "when": "App registration",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "private"
         ]
       }
     }
   ],
-  "scopes": [],
+  "blockers": [
+    {
+      "title": "Draft registration stays in the sandbox",
+      "detail": "Make the private app live before distributing its direct link to a customer.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "private"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Private and public apps have separate installs",
+      "detail": "To switch from a private app to a Marketplace app, create the public app separately and have users install that app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "private"
+        ]
+      }
+    },
+    {
+      "title": "Access tokens last one hour",
+      "detail": "Implement refresh and keep the returned company domain with the connection to target the correct company.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "review"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Distribute an unlisted private app",
+      "detail": "Use the private app link if customers can install through your onboarding flow. Marketplace discovery requires a separate public app and review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "private",
+          "review"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Deals",
+      "tier": "basic",
+      "note": "Select read-only or full access in Developer Hub."
+    },
+    {
+      "name": "Contacts",
+      "tier": "basic",
+      "note": "Select read-only or full access in Developer Hub."
+    },
+    {
+      "name": "Activities",
+      "tier": "basic",
+      "note": "Select read-only or full access in Developer Hub."
+    },
+    {
+      "name": "Leads",
+      "tier": "basic",
+      "note": "Select read-only or full access in Developer Hub."
+    },
+    {
+      "name": "Products",
+      "tier": "basic",
+      "note": "Select read-only or full access in Developer Hub."
+    }
+  ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Map deals, contacts or activity operations to the appropriate access.",
+      "Exercise the callback and token refresh."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Sign in to your developer sandbox and choose Private app when registering.",
+      "Save the configuration and copy the OAuth credentials.",
+      "Install the app against the developer sandbox.",
+      "Open the Developer Hub app settings, make it live, and share its direct installation link."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Pipedrive Developer Hub",
+      "id": "private",
+      "title": "Register and make a private Pipedrive app live",
+      "url": "https://pipedrive.readme.io/docs/marketplace-registering-a-private-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "hub",
+      "title": "Pipedrive Developer Hub and sandbox",
       "url": "https://pipedrive.readme.io/docs/developer-hub",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "private",
-      "title": "Registering a private app",
-      "url": "https://pipedrive.readme.io/docs/marketplace-registering-a-private-app",
+      "id": "review",
+      "title": "Pipedrive Marketplace approval",
+      "url": "https://pipedrive.readme.io/docs/marketplace-app-approval-process",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "auth",
+      "title": "Pipedrive OAuth API",
+      "url": "https://developers.pipedrive.com/docs/api/v1/Oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Pipedrive toolkit",
+      "url": "https://docs.composio.dev/toolkits/pipedrive.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
     }
   ],
-  "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "The Composio toolkit page could not be retrieved during this research; confirm its current authentication requirements."
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

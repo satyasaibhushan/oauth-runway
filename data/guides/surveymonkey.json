@@ -9,29 +9,29 @@
     "slug": "SURVEY_MONKEY",
     "managedOAuth": false
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Public apps need approval before launch, while draft apps only access the developer account.",
+  "summary": "A SurveyMonkey test client takes about 10 to 25 minutes for the developer account, and public app review has no published turnaround. SurveyMonkey requires approval before a public app launches to other customers.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "10 to 25 minutes",
+    "note": "Estimate for registering a draft in My Apps and authorizing the developer's own account, with a callback ready."
   },
   "production": {
     "days": null,
-    "label": "Unknown",
-    "gate": "Public apps need approval before launch, while draft apps only access the developer account.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "label": "Public app approval queue",
+    "gate": "SurveyMonkey requires approval before a public app launches to other customers.",
+    "note": "The approval checklist describes testing, support and listing requirements. It does not give a decision target, and general SurveyMonkey Apply schedules concern a separate product."
   },
   "cost": {
     "level": "free",
-    "note": "The public developer account can be any plan, but some scopes require paid plans for users."
+    "note": "SurveyMonkey allows any developer account plan for a public app. Some API scopes are available only to customers on certain paid plans, and private-app licensing is separate."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,84 +41,115 @@
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Register a draft app in the developer portal and test it on your own account.",
+      "title": "Register a draft public app",
+      "detail": "Create an app in My Apps and pick Public for external OAuth distribution.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "public",
+          "api"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Choose required and optional scopes, and check whether users need a paid plan for them.",
+      "title": "Set the callback and survey scopes",
+      "detail": "Select the required permissions and set up the callback and code exchange.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Map actions to SurveyMonkey scopes and verify the redirect.",
+      "humanMust": "Save the credentials and scopes in My Apps.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "api"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test against the developer account",
+      "detail": "Authorize with the developer account and verify at least one operation that uses your intended launch permissions.",
+      "actor": "both",
+      "agentCan": "Check the returned access token and operation against a sample survey.",
+      "humanMust": "Authorize as the developer and prepare an account for review if needed.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
         ]
       }
     },
     {
       "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Prepare the public app listing and submit it for approval before deploying publicly.",
+      "title": "Submit the app listing for approval",
+      "detail": "Complete the listing with the app's purpose, customer account needs and a way to get help, then submit it for approval.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Draft the listing, support details and data-access explanation.",
+      "humanMust": "Submit the listing in My Apps and respond to SurveyMonkey review.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "public"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "Public apps need approval before launch, while draft apps only access the developer account.",
+      "label": "Public app approval and listing submission",
+      "when": "Outside customers",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "public"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "A draft app only accesses the developer account",
+      "detail": "Test your first OAuth flow with the account that created the draft. External installations are a production approval path.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api",
+          "public"
+        ]
+      }
+    },
+    {
+      "title": "Draft access has a 90-day lifetime",
+      "detail": "Deploy the draft or request an extension before it expires to keep the test integration working.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Draft apps expire after 90 days unless deployed or extended; private apps require eligible paid team accounts.",
+      "title": "SurveyMonkey expects early adoption",
+      "detail": "The public approval checklist expects at least five OAuth sign-ins in the first three months and accessible app support.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "public"
+        ]
+      }
+    },
+    {
+      "title": "OAuth scopes can be plan-limited",
+      "detail": "A free developer account can register a public app. Customer access to some scopes depends on the authorizing customer's SurveyMonkey plan.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "public",
+          "api"
         ]
       }
     }
@@ -127,64 +158,80 @@
   "scopes": [
     {
       "name": "surveys_read",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
+    },
+    {
+      "name": "responses_read",
+      "tier": "basic"
     },
     {
       "name": "responses_read_detail",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic",
+      "note": "The authorizing SurveyMonkey user needs a supported paid plan."
+    },
+    {
+      "name": "collectors_read",
+      "tier": "basic"
     },
     {
       "name": "contacts_write",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Map actions to SurveyMonkey scopes and verify the redirect.",
+      "Check the returned access token and operation against a sample survey.",
+      "Draft the listing, support details and data-access explanation."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Create an app in My Apps and pick Public for external OAuth distribution.",
+      "Save the credentials and scopes in My Apps.",
+      "Authorize as the developer and prepare an account for review if needed.",
+      "Submit the listing in My Apps and respond to SurveyMonkey review."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "SurveyMonkey developer documentation",
-      "url": "https://api.surveymonkey.com/v3/docs",
-      "retrieved": "2026-12-05",
-      "kind": "official-docs"
-    },
-    {
-      "id": "policy",
-      "title": "SurveyMonkey production and authorization guidance",
+      "id": "public",
+      "title": "SurveyMonkey public app approval checklist",
       "url": "https://www.surveymonkey.com/developer/build-a-public-app/",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
+      "id": "api",
+      "title": "SurveyMonkey API v3 OAuth, draft limits and scopes",
+      "url": "https://api.surveymonkey.com/v3/docs",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
       "id": "composio",
-      "title": "Composio SurveyMonkey toolkit",
+      "title": "SurveyMonkey toolkit",
       "url": "https://docs.composio.dev/toolkits/survey_monkey.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "overview",
+      "title": "SurveyMonkey API v3 developer docs source",
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_overview.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?"
+    "What is the current review turnaround for new SurveyMonkey public app listings?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

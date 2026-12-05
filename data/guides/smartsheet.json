@@ -8,144 +8,161 @@
     "slug": "SMARTSHEET",
     "managedOAuth": false
   },
-  "summary": "Smartsheet setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Developer Tools access requires acceptance by Smartsheet before registering an OAuth app.",
-  "difficulty": "reviewed",
+  "summary": "A Smartsheet test client takes about 10 to 25 minutes after activation, and new developers first wait for Developer Tools approval. Smartsheet must activate Developer Tools for a licensed Business plan user or above before they can register an OAuth app.",
+  "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "Developer Tools activation comes first",
+    "note": "Estimate for registering a client, adding the callback and completing the first consent after Smartsheet activates Developer Tools. Business-plan access and activation are prerequisites."
   },
   "production": {
     "days": null,
-    "label": "Timing varies",
-    "gate": "Developer Tools access requires acceptance by Smartsheet before registering an OAuth app.",
-    "note": "Developer Tools registration is subject to acceptance; a separate review requirement for external users was not established."
+    "label": "Developer Tools activation",
+    "gate": "Smartsheet must activate Developer Tools for a licensed Business plan user or above before they can register an OAuth app.",
+    "note": "Smartsheet documents acceptance and activation but gives no turnaround. Once activated, the documented end-user OAuth flow has no separate external app review."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "level": "$$",
+    "note": "A paid Business plan or higher is required for the registering developer. Smartsheet lists US Business at $19 per member per month on annual billing, with a three-member minimum."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
       }
     }
   ],
   "steps": [
     {
-      "id": "register",
-      "title": "Register the application",
-      "detail": "Register a Smartsheet user for Developer Tools and accept the developer agreement.",
+      "id": "access",
+      "title": "Register the licensed developer account",
+      "detail": "Submit the Developer Tools registration form with the email address of an existing licensed Business or Enterprise user and accept the Developer Agreement.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "register",
+          "oauth"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Create a developer profile, then register an app with its callback URL.",
-      "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "id": "register",
+      "title": "Create an app in Developer Tools",
+      "detail": "Once activated, open Developer Tools under Account and enter the required app details and callback.",
+      "actor": "human",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "oauth"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Exchange a Smartsheet code and verify scopes",
+      "detail": "Authorize a test account and exchange its code promptly. Check a read or write operation on a sheet that user can access.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Implement the consent and token exchange and check a sheet operation.",
+      "humanMust": "Authorize with a Smartsheet test user.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "oauth"
+        ]
       }
     },
     {
       "id": "release",
-      "title": "Complete the production path",
-      "detail": "Request the scopes needed and implement the OAuth authorization flow.",
+      "title": "Send customers into the OAuth flow",
+      "detail": "Direct each customer to Smartsheet consent with the scopes their workflow uses.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Add the production connection button and callback handling.",
+      "humanMust": "Confirm consent with an outside Smartsheet account.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "oauth"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Licensed Business plan user or higher",
+      "when": "Developer Tools registration",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "register"
+        ]
+      }
+    },
+    {
+      "label": "Acceptance into Developer Tools",
+      "when": "Before client creation",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Developer Tools access requires acceptance by Smartsheet before registering an OAuth app.",
+      "title": "Activation precedes app registration",
+      "detail": "Smartsheet activates Developer Tools when it accepts the request and can deny a request. The account must already have an eligible paid license.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Smartsheet says it accepts or denies Developer Tools registration; no separate external app review was established."
+          "register",
+          "oauth"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Smartsheet says it activates Developer Tools upon accepting the request, and may deny requests.",
+      "title": "Authorization codes expire in about ten minutes",
+      "detail": "Exchange the code on callback instead of waiting for an asynchronous job or for onboarding steps to finish.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "oauth"
         ]
       }
     },
     {
-      "title": "Authorization code expiry",
-      "detail": "The authorization code must be exchanged promptly; Smartsheet documents approximately ten minutes of validity.",
+      "title": "Scopes do not replace sheet permissions",
+      "detail": "The app acts on behalf of the authorizing user, and sheet operations must fit both the OAuth scopes and that user's resource permissions.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "oauth"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Use an API token for a single-account prototype",
+      "detail": "For direct access using the developer's own account, Smartsheet documents API-token use without registering a consent application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register",
+          "oauth"
+        ]
+      }
+    }
+  ],
   "scopes": [
     {
       "name": "READ_SHEETS",
@@ -174,36 +191,64 @@
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Implement the consent and token exchange and check a sheet operation.",
+      "Add the production connection button and callback handling."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Submit the Developer Tools registration form with the email address of an existing licensed Business or Enterprise user and accept the Developer Agreement.",
+      "Once activated, open Developer Tools under Account and enter the required app details and callback.",
+      "Authorize with a Smartsheet test user.",
+      "Confirm consent with an outside Smartsheet account."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Smartsheet OAuth",
+      "id": "register",
+      "title": "Register for Smartsheet Developer Tools",
+      "url": "https://developers.smartsheet.com/register",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "oauth",
+      "title": "Smartsheet OAuth walkthrough",
       "url": "https://developers.smartsheet.com/api/smartsheet/guides/advanced-topics/oauth",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "plans",
+      "title": "Smartsheet plan pricing",
+      "url": "https://www.smartsheet.com/pricing",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "forum",
+      "title": "Smartsheet Community Developer Tools access discussion",
+      "url": "https://community.smartsheet.com/en/discussion/145139/not-able-to-access-developer-tools",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    },
+    {
+      "id": "composio",
+      "title": "Smartsheet toolkit",
+      "url": "https://docs.composio.dev/toolkits/smartsheet.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "The Composio toolkit page could not be retrieved during this research; confirm its current authentication requirements.",
-    "After Developer Tools access is granted, is separate provider review required for OAuth access by external users?"
+    "How long is current Developer Tools activation taking for eligible new accounts?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

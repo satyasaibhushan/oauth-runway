@@ -9,29 +9,32 @@
     "slug": "CLICKUP",
     "managedOAuth": true
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. The documented OAuth flow allows other users to authorize their workspaces, but review requirements need confirmation.",
-  "difficulty": "self-serve",
+  "summary": "A ClickUp test client takes about 5 to 10 minutes, and customers can connect as soon as the callback is ready. ClickUp issues OAuth credentials when a workspace owner or admin creates the app, and other users can authorize their workspaces.",
+  "difficulty": "instant",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 5,
+      "max": 10
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "5 to 10 minutes",
+    "note": "Estimate for a workspace owner or admin to name the app, save a callback, copy credentials and authorize an existing test workspace."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "The documented OAuth flow allows other users to authorize their workspaces; the docs do not establish a review gate.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "Immediate after registration",
+    "gate": "ClickUp issues OAuth credentials when a workspace owner or admin creates the app, and other users can authorize their workspaces.",
+    "note": "ClickUp documents direct authorization for app users as soon as you have credentials and the redirect. The clock starts once the callback is operational."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "note": "ClickUp documents API access across plans. API limits do depend on the workspace plan."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,104 +44,128 @@
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "A workspace owner or admin creates an app in Settings, Apps, with a name and redirect URL.",
+      "title": "Create an app in ClickUp Settings",
+      "detail": "As a workspace owner or admin, open Settings, Apps, Create new app. Enter an app name and redirect URL.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Store the client ID and secret and implement the authorization-code exchange.",
-      "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "title": "Implement the direct OAuth link",
+      "detail": "Use the ClickUp authorization URL and retrieve an access token on callback. Validate state locally.",
+      "actor": "agent",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Select and verify a test workspace",
+      "detail": "Authorize one test workspace and call Get Authorized Teams to confirm the selected workspace appears in the result.",
+      "actor": "both",
+      "agentCan": "Check the authorized workspace response.",
+      "humanMust": "Pick a test workspace on the consent screen.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
         ]
       }
     },
     {
       "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Send users through the OAuth URL and let them select their authorized workspaces.",
+      "title": "Connect an outside workspace",
+      "detail": "Expose the same authorization URL to customers and let each user choose which workspaces to connect.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Wire the authorization URL into customer onboarding.",
+      "humanMust": "Confirm the OAuth flow with an outside account.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "auth"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "The documented OAuth flow allows other users to authorize their workspaces; the docs do not establish a review gate.",
+      "label": "Workspace owner or administrator",
+      "when": "Creating the app",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "auth"
         ]
       }
-    },
+    }
+  ],
+  "blockers": [
     {
-      "title": "Distribution rules need confirmation",
-      "detail": "The cited documentation does not settle every requirement for distributing this integration to external users.",
+      "title": "The apps menu has an owner or admin gate",
+      "detail": "Only a workspace owner or admin can create OAuth apps, even if ordinary members can use personal API tokens.",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The consulted documentation does not give a reliable end-to-end duration or establish all distribution requirements."
+          "auth"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Tokens are associated with the authorizing user and selected workspaces.",
+      "title": "Users can grant more than one workspace",
+      "detail": "Read the authorized workspaces from Get Authorized Teams and repeat OAuth consent when a user changes the set of workspaces.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "OAuth access tokens currently have no set expiry",
+      "detail": "ClickUp documents that OAuth access tokens currently do not expire and says this can change. Handle invalid credentials by reconnecting the workspace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "API rate limits depend on the workspace plan",
+      "detail": "Rate limits apply per token and differ by plan. Test retry handling on a workspace on the lowest plan you support.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "limits"
         ]
       }
     }
   ],
   "shortcuts": [
     {
+      "title": "Use a personal token for endpoint experiments",
+      "detail": "An app that only needs to exercise endpoints against your own workspace can start with a personal token before wiring OAuth.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
       "title": "Use Composio managed OAuth",
-      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -150,49 +177,48 @@
   "scopes": [],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Use the ClickUp authorization URL and retrieve an access token on callback. Validate state locally.",
+      "Check the authorized workspace response.",
+      "Wire the authorization URL into customer onboarding."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "As a workspace owner or admin, open Settings, Apps, Create new app. Enter an app name and redirect URL.",
+      "Pick a test workspace on the consent screen.",
+      "Confirm the OAuth flow with an outside account."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "ClickUp developer documentation",
+      "id": "auth",
+      "title": "ClickUp app registration and OAuth authorization",
       "url": "https://developer.clickup.com/docs/authentication",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "ClickUp production and authorization guidance",
-      "url": "https://help.clickup.com/hc/en-us/articles/6303422883095-Create-your-own-app-with-the-ClickUp-API",
+      "id": "limits",
+      "title": "ClickUp rate limits by workspace plan",
+      "url": "https://developer.clickup.com/docs/rate-limits",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
       "id": "composio",
-      "title": "Composio ClickUp toolkit",
+      "title": "ClickUp toolkit",
       "url": "https://docs.composio.dev/toolkits/clickup.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
     }
   ],
-  "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "Does this particular distribution path require any additional provider approval or impose user caps?"
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

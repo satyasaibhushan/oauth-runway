@@ -8,148 +8,175 @@
     "slug": "CANVA",
     "managedOAuth": true
   },
-  "summary": "Canva setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Public integrations for all Canva users require review; draft and private use have different eligibility.",
+  "summary": "A Canva draft test client takes about 20 to 40 minutes, and developers have reported waiting six weeks to two months for public review. Public apps with REST API access require Canva developer verification and app review.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 20,
+      "max": 40
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "20 to 40 minutes",
+    "note": "Estimate for creating a draft App with REST API capability, registering a redirect and testing user authorization with PKCE."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "Public integrations for all Canva users require review; draft and private use have different eligibility.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 42,
+      "max": 60
+    },
+    "label": "6 to 9 weeks reported waiting",
+    "gate": "Public apps with REST API access require Canva developer verification and app review.",
+    "note": "Canva staff confirmed a backlog in November 2026. Several developers in the unified App queue reported roughly six weeks to two months still waiting. The range reflects their observed waits. Canva gave no approval target and these reports do not establish an upper bound."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "note": "A public developer app does not require Canva Enterprise. Team-only private apps and some REST features have separate plan requirements."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
+      }
+    },
+    {
+      "label": "Observed review-queue wait",
+      "kind": "review",
+      "days": {
+        "min": 42,
+        "max": 60
       }
     }
   ],
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Register a Connect integration in the Canva developer portal and obtain credentials.",
+      "title": "Create an App with REST API capability",
+      "detail": "In the Developer Portal create an App and enable REST API capabilities for your external integration.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "migration"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Select only the Connect API scopes your integration needs.",
+      "title": "Configure public app OAuth",
+      "detail": "Set an authorized redirect URI and scopes. Implement authorization code with PKCE for user access.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Implement PKCE and map scopes to operations.",
+      "humanMust": "Create and store the credentials and save the callback.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "auth"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Test the draft before submitting",
+      "detail": "Run the OAuth round trip and exercise the endpoints you selected so reviewer instructions match the draft.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Provide reviewer instructions and check the callback and scope list.",
+      "humanMust": "Authorize against a test account and provide reviewer access if needed.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "auth",
+          "review"
+        ]
       }
     },
     {
       "id": "release",
-      "title": "Complete the production path",
-      "detail": "Submit the public integration for Canva review when it is ready for all users.",
+      "title": "Submit and release the public app",
+      "detail": "Complete Canva developer verification and submit your app and testing details from the Release page. Track review in the Jira Service Desk ticket.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Prepare a test walkthrough for review.",
+      "humanMust": "Complete developer verification and submit the app.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "review"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Canva developer verification and reviewer instructions",
+      "when": "Public release",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "review"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Public integrations for all Canva users require review; draft and private use have different eligibility.",
+      "title": "Create new work under Apps",
+      "detail": "Canva stopped accepting new registrations and review submissions under the legacy Integrations tab on September 21. Existing integrations keep working.",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
-          "provider",
-          "composio"
-        ],
-        "note": "Canva describes review for marketplace availability; Composio says all public integrations need approval. Direct public distribution is unclear."
+          "migration"
+        ]
+      }
+    },
+    {
+      "title": "Changes remove a submitted app from the queue",
+      "detail": "The submission is locked while under review. Cancel it to edit, then submit it again.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Draft mode supports building and testing before submission.",
+      "title": "PKCE applies to user apps",
+      "detail": "Use a verifier and challenge for a public or private app acting on behalf of a user. A service app uses client credentials and acts as itself.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "auth"
         ]
       }
     },
     {
-      "title": "Private integrations",
-      "detail": "Composio documents that private integrations are limited to the team and require Canva Enterprise.",
+      "title": "Review communications live in the ticket",
+      "detail": "Canva opens a Jira Service Desk ticket for the submission and asks developers to use it for review communication.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "composio"
+          "review"
         ]
+      }
+    },
+    {
+      "title": "The unified App review queue is backlogged",
+      "detail": "Canva staff say they review submissions in order and ask developers to avoid duplicate submissions.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "timing"
+        ],
+        "note": "The source reports open submissions rather than completed approval durations."
       }
     }
   ],
   "shortcuts": [
     {
-      "title": "Consider Composio managed OAuth",
-      "detail": "Composio lists a managed OAuth app for this toolkit. Confirm that its permissions and provider terms cover your use case.",
+      "title": "Use Composio managed OAuth",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -194,26 +221,43 @@
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Implement PKCE and map scopes to operations.",
+      "Provide reviewer instructions and check the callback and scope list.",
+      "Prepare a test walkthrough for review."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "In the Developer Portal create an App and enable REST API capabilities for your external integration.",
+      "Create and store the credentials and save the callback.",
+      "Authorize against a test account and provide reviewer access if needed.",
+      "Complete developer verification and submit the app."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Canva Connect integrations and review",
-      "url": "https://www.canva.dev/blog/developers/canva-and-coding-agents-platforms/",
+      "id": "migration",
+      "title": "Canva Developer Portal change for Connect integrations",
+      "url": "https://community.canva.dev/t/integrations-are-becoming-part-of-apps-in-the-developer-portal-soon/8881",
       "retrieved": "2026-12-05",
-      "kind": "blog"
+      "kind": "forum"
+    },
+    {
+      "id": "auth",
+      "title": "Canva REST app authentication",
+      "url": "https://www.canva.dev/docs/apps/rest-apis/authentication/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "Canva app submission and review",
+      "url": "https://www.canva.dev/docs/apps/submitting-apps/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
     },
     {
       "id": "composio",
@@ -221,15 +265,21 @@
       "url": "https://docs.composio.dev/toolkits/canva.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "timing",
+      "title": "Canva staff update and developer reports on the app review queue",
+      "url": "https://community.canva.dev/t/an-update-on-app-review-times/9032",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "How do Canva\u2019s current app-portal changes affect direct distribution without a Marketplace listing?"
+    "How long are approvals taking to complete for public REST-only Apps in the unified queue?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

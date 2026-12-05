@@ -8,154 +8,204 @@
     "slug": "BREVO",
     "managedOAuth": false
   },
-  "summary": "A test app may be ready in an estimated 15 to 60 minutes; Brevo generally emails a public review decision within 7 days. Public apps require approval before other Brevo accounts can authorize them.",
+  "summary": "A Brevo test client takes about 15 to 35 minutes, and Brevo generally responds to a production submission within seven days. Brevo reviews public consent-based OAuth apps before outside accounts can authorize them.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
       "min": 15,
-      "max": 60
+      "max": 35
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "15 to 35 minutes",
+    "note": "Estimate with a Brevo account and callback ready, including CLI setup, app config and a first PKCE connection."
   },
   "production": {
-    "days": null,
-    "label": "Generally 7 days for review",
-    "gate": "Public OAuth apps require Brevo review before accounts outside your organization can authorize them.",
-    "note": "Brevo says it generally emails a review decision within 7 days, not a guaranteed maximum; readiness and resubmission can add time."
+    "days": {
+      "min": 0,
+      "max": 7
+    },
+    "label": "Usually within 7 days of submission",
+    "gate": "Brevo reviews public consent-based OAuth apps before outside accounts can authorize them.",
+    "note": "Brevo generally emails a review decision within seven days. The range is inferred from that target for one complete submission. Fixes and resubmissions can take longer."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "level": "unknown",
+    "note": "Brevo has a free product plan. The public app instructions do not specify a mandatory developer plan or separate submission fee."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
+      }
+    },
+    {
+      "label": "Brevo submission review",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 7
       }
     }
   ],
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a public OAuth app using Brevo CLI 2.5.0 or later.",
-      "actor": "human",
+      "title": "Create a consent-based public app",
+      "detail": "Make a new Brevo CLI app with public visibility and at least one OAuth callback.",
+      "actor": "both",
+      "agentCan": "Prepare app-config.json with the URL and scopes.",
+      "humanMust": "Sign in to the CLI and create the app in the appropriate Brevo organization.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "public"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Configure the app scopes and registered redirect URLs.",
-      "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
-      }
-    },
-    {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Implement and test the PKCE flow",
+      "detail": "Store state and the verifier server-side. Exchange the code with the verifier at the Brevo partner realm token endpoint.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Implement the PKCE handshake and check the callback.",
+      "humanMust": "Authorize the app from a test Brevo account.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "public"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Submit the completed app for Brevo review before sharing its install link.",
-      "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "id": "upload",
+      "title": "Upload the exact submission configuration",
+      "detail": "Upload your local app configuration to Brevo and verify the scopes, logo, version and redirect URLs match.",
+      "actor": "agent",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "public"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Submit the app and check email",
+      "detail": "Run brevo app submit, accept the submission statement and finish the linked form. Track state in the CLI and look for feedback in email.",
+      "actor": "both",
+      "agentCan": "Check the uploaded configuration and assemble form details.",
+      "humanMust": "Accept the terms and submit the public app form.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "public"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "PKCE authorization code flow and at least one callback",
+      "when": "Public OAuth apps",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "public"
+        ]
+      }
+    },
+    {
+      "label": "Brevo approval",
+      "when": "Outside Brevo accounts",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "public"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Public OAuth apps require Brevo review before accounts outside your organization can authorize them.",
+      "title": "Public apps have no client secret",
+      "detail": "Exchange the authorization code with the PKCE verifier. A connector that requires a client secret for every OAuth client needs a compatible configuration first.",
       "evidence": {
-        "status": "sourced",
+        "status": "inferred",
         "sourceIds": [
-          "provider"
-        ]
+          "public",
+          "composio"
+        ],
+        "note": "Brevo explicitly requires PKCE without a secret. The Composio toolkit lists custom OAuth but does not establish support for this exact flow."
       }
     },
     {
-      "title": "Public client compatibility",
-      "detail": "Public apps use PKCE with no client secret. Confirm that the Composio auth configuration supports this flow.",
+      "title": "Definition mismatch stops submission",
+      "detail": "brevo app submit stops if local properties differ from the server. Run brevo app upload with the intended app configuration first.",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Compatibility with the current Composio auth config was not established."
+          "public"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Public apps use authorization code with PKCE and have no client secret.",
+      "title": "Review feedback arrives only by email",
+      "detail": "brevo app status shows the state. Monitor the app owner's email for reviewer feedback.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "public"
         ]
       }
     },
     {
-      "title": "Scope changes require review",
-      "detail": "Changing an approved public app\u2019s scopes requires another review.",
+      "title": "Withdrawing an approved app can disable availability",
+      "detail": "Withdrawing also removes the approved version from availability. Submit again for another review before outside accounts can authorize it.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "public"
+        ]
+      }
+    },
+    {
+      "title": "Brevo's typical review target",
+      "detail": "The clock starts when you finish the linked submission form. If Brevo requests changes, budget for another round.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "public"
+        ],
+        "note": "Brevo says a decision generally comes within seven days and gives no minimum or maximum."
+      }
+    },
+    {
+      "title": "The CLI defaults to private in scripts",
+      "detail": "Use Brevo CLI 2.5.0 or later and pass --distribution public in non-interactive runs. Distribution is fixed when the app is created.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "public"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Use a private app for in-organization access",
+      "detail": "A private app works as soon as you create it and can use machine-to-machine authentication if your own organization is the only audience.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "public"
+        ]
+      }
+    }
+  ],
   "scopes": [
     {
       "name": "contacts:read",
@@ -176,22 +226,25 @@
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Prepare app-config.json with the URL and scopes.",
+      "Implement the PKCE handshake and check the callback.",
+      "Upload your local app configuration to Brevo and verify the scopes, logo, version and redirect URLs match.",
+      "Check the uploaded configuration and assemble form details."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Sign in to the CLI and create the app in the appropriate Brevo organization.",
+      "Authorize the app from a test Brevo account.",
+      "Accept the terms and submit the public app form."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
+      "id": "public",
       "title": "Brevo private and public apps",
       "url": "https://developers.brevo.com/docs/apps-public-apps",
       "retrieved": "2026-12-05",
@@ -205,21 +258,19 @@
       "kind": "official-docs"
     },
     {
-      "id": "review-time",
-      "title": "Brevo public app release notes",
-      "url": "https://developers.brevo.com/changelog/2026/10/17",
+      "id": "composio",
+      "title": "Brevo toolkit",
+      "url": "https://docs.composio.dev/toolkits/brevo.md",
       "retrieved": "2026-12-05",
-      "kind": "official-docs"
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "The Composio toolkit page could not be retrieved during this research; confirm its current authentication requirements.",
-    "Is Composio\u2019s Brevo toolkit compatible with public PKCE clients that have no client secret?"
+    "Does the chosen Composio configuration support Brevo public app PKCE without a client secret?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

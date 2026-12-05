@@ -9,29 +9,29 @@
     "slug": "BREX",
     "managedOAuth": false
   },
-  "summary": "Unknown until credentials are issued; the production timeline is unknown. OAuth for other Brex accounts requires partner credentials issued by Brex support.",
+  "summary": "A Brex OAuth test takes about 20 to 45 minutes after staging credentials arrive, and production issuance depends on partner onboarding. Brex approves the partner, requests an API access agreement, and issues production credentials after a demo.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 0,
-      "max": 0
+      "min": 20,
+      "max": 45
     },
-    "label": "Unknown until credentials are issued",
-    "note": "No duration is published for credential issuance."
+    "label": "Staging access requires partner approval",
+    "note": "Estimate for configuring the issued staging client, testing the callback and calling a scoped endpoint. Brex approves the partner and provisions staging first, with no published wait."
   },
   "production": {
     "days": null,
-    "label": "Unknown",
-    "gate": "OAuth for other Brex accounts requires partner credentials issued by Brex support.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "label": "Partner approval and production credentials",
+    "gate": "Brex approves the partner, requests an API access agreement, and issues production credentials after a demo.",
+    "note": "Brex documents staged issuance and a demo video but gives no partner intake, staging or production issuance target."
   },
   "cost": {
-    "level": "free",
-    "note": "Partner pricing was not established."
+    "level": "unknown",
+    "note": "The onboarding guide describes a Unilateral API Access Agreement, but it does not specify partner fees or commercial terms."
   },
   "phases": [
     {
-      "label": "Setup, duration unknown",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,156 +41,235 @@
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
+      "id": "apply",
+      "title": "Apply for Brex partner access",
+      "detail": "Contact Brex developer support, apply for partner credentials and provide your company and signatory details for the API access agreement.",
+      "actor": "both",
+      "agentCan": "Prepare the API use case, required scopes and environment details.",
+      "humanMust": "Apply through Brex and complete the agreement process.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
+          "onboard",
+          "auth"
+        ]
       }
     },
     {
-      "id": "register",
-      "title": "Register the application",
-      "detail": "Contact Brex developer support for partner OAuth credentials and provide the redirect URI.",
+      "id": "stage",
+      "title": "Collect the staging credentials and request a test account",
+      "detail": "Save the credentials from SendSafely before its link expires. Ask Brex to provision a staging account if you need one.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "onboard"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Request only the scopes provided for your client and implement authorization code OAuth.",
+      "id": "test",
+      "title": "Test authorization on the staging issuer",
+      "detail": "Use staging OpenID discovery and authorize with an eligible account role. Exercise customer account selection and verify the expected API scope.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Implement code exchange, account selection and token refresh.",
+      "humanMust": "Authorize with an eligible staging user.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "auth",
+          "roles"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Have an eligible Brex user authorize the application and compare granted scopes with the requested scopes.",
+      "id": "production",
+      "title": "Send the integration demo for live credentials",
+      "detail": "Send Brex a video of the completed demo. Once the production credentials arrive, switch to the production issuer and API hosts.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Prepare the demo steps and verify the production issuer and API host.",
+      "humanMust": "Send the demo and securely receive the production credential set.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "onboard",
+          "auth"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "OAuth for other Brex accounts requires partner credentials issued by Brex support.",
+      "label": "Brex developer partnership and API agreement",
+      "when": "Customer OAuth access",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "onboard",
+          "auth"
+        ]
+      }
+    },
+    {
+      "label": "Integration demo video",
+      "when": "Production credential issuance",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "onboard"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Staging and production are issued separately",
+      "detail": "Receiving a staging client does not unlock live data. Brex generates production credentials after you share a demo video.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "onboard"
+        ]
+      }
+    },
+    {
+      "title": "The SendSafely staging handoff expires in seven days",
+      "detail": "Retrieve and store the issued staging credentials before the handoff expires.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "onboard"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Refresh tokens rotate and expire after 90 days; store the new token from each refresh.",
+      "title": "Consent can determine which Brex account is connected",
+      "detail": "Send prompt=consent when a user can access several Brex accounts. Brex does not implement prompt=select_account.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Use offline_access for refresh",
+      "detail": "Include offline_access if the app needs a refresh token. Fetch OpenID discovery from the correct environment.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Staging data can disappear",
+      "detail": "Brex can clear staging data at any time. Use disposable fixtures and keep a repeatable test setup.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "onboard",
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Refresh tokens rotate and expire after 90 days",
+      "detail": "Store the replacement refresh token on every successful refresh. A connection must reauthorize if its refresh token expires.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Use a user token for a company-only integration",
+      "detail": "If you only access your own Brex account, use the customer authentication path Brex documents separately from partner OAuth.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    }
+  ],
   "scopes": [
     {
       "name": "openid",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "offline_access",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "cards.readonly",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "accounting.integration.read",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Prepare the API use case, required scopes and environment details.",
+      "Implement code exchange, account selection and token refresh.",
+      "Prepare the demo steps and verify the production issuer and API host."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Apply through Brex and complete the agreement process.",
+      "Save the credentials from SendSafely before its link expires. Ask Brex to provision a staging account if you need one.",
+      "Authorize with an eligible staging user.",
+      "Send the demo and securely receive the production credential set."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "Brex developer documentation",
+      "id": "onboard",
+      "title": "Brex partner onboarding, staging and production credentials",
+      "url": "https://developer.brex.com/docs/partner_onboarding",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "auth",
+      "title": "Brex partner OAuth and consent",
       "url": "https://developer.brex.com/guides/partner_authentication",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "Brex production and authorization guidance",
+      "id": "roles",
+      "title": "Brex roles, permissions and OAuth scopes",
       "url": "https://developer.brex.com/guides/roles_permissions_scopes",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
       "id": "composio",
-      "title": "Composio Brex toolkit",
+      "title": "Brex toolkit",
       "url": "https://docs.composio.dev/toolkits/brex.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "How long does partner credential issuance take and what fees, if any, apply?"
+    "What timeline and terms will Brex offer for your partner application and production credential issuance?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

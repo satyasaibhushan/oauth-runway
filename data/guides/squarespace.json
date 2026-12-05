@@ -9,29 +9,29 @@
     "slug": "SQUARESPACE",
     "managedOAuth": false
   },
-  "summary": "Unknown until credentials are issued; the production timeline is unknown. Squarespace reviews client registrations and issues the credentials.",
+  "summary": "A Squarespace OAuth test takes about 15 to 35 minutes once credentials arrive, and the wait for those credentials has no published timeline. Squarespace reviews OAuth registrations and sends the client ID and secret.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 0,
-      "max": 0
+      "min": 15,
+      "max": 35
     },
-    "label": "Unknown until credentials are issued",
-    "note": "No duration is published for credential issuance."
+    "label": "Squarespace must issue credentials first",
+    "note": "Estimate for callback configuration and a first merchant consent once credentials arrive. Squarespace must review registration before any OAuth test and promises no issuance window."
   },
   "production": {
     "days": null,
-    "label": "Unknown",
-    "gate": "Squarespace reviews client registrations and issues the credentials.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "label": "Provider-issued credentials",
+    "gate": "Squarespace reviews OAuth registrations and sends the client ID and secret.",
+    "note": "The OAuth guide says Squarespace will respond as soon as possible. There is no published time bound for issuing credentials or a second gate documented for direct OAuth use once issued."
   },
   "cost": {
-    "level": "free",
-    "note": "OAuth client registration cost and required site plans were not established."
+    "level": "unknown",
+    "note": "Squarespace does not publish OAuth registration fees in the registration guide. Merchant site and extension costs depend on the site and product involved."
   },
   "phases": [
     {
-      "label": "Setup, duration unknown",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,100 +41,141 @@
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Prepare a client name, square icon, redirect URIs, terms and privacy links.",
-      "actor": "human",
+      "title": "Register an OAuth client with Squarespace",
+      "detail": "Send the application details and redirect URIs through the documented registration channel. Include an Initiate URL if Squarespace will link to your partner app.",
+      "actor": "both",
+      "agentCan": "Prepare the registration details and verify each callback URL.",
+      "humanMust": "Contact Squarespace and wait for the client ID and secret.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "oauth"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Submit the OAuth client registration form and wait for Squarespace to issue a client ID and secret.",
-      "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "title": "Request the site permissions you need",
+      "detail": "Set scopes and state on the authorization request. Request offline access if the app needs a refresh token.",
+      "actor": "agent",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Verify consent on a test site",
+      "detail": "Ask an eligible user to authorize the selected site and confirm a scoped Commerce API operation and refresh.",
+      "actor": "both",
+      "agentCan": "Validate state and test the token response against the selected site.",
+      "humanMust": "Authorize a test website with a Squarespace account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "access"
         ]
       }
     },
     {
       "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Request the minimum commerce permissions in the authorization URL and exchange the returned code.",
+      "title": "Connect merchant sites through your app",
+      "detail": "Deploy the install flow and record which website each OAuth token covers. If your partner app starts inside Squarespace, handle both logged-in and logged-out entry paths.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Implement both site selection paths and store the site binding.",
+      "humanMust": "Verify a merchant can authorize the correct website.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "oauth",
+          "access"
         ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Icon, terms and privacy links",
-      "when": "OAuth client registration",
+      "label": "Squarespace-issued client ID and secret",
+      "when": "Before first OAuth authorization",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "oauth"
+        ]
+      }
+    },
+    {
+      "label": "Initiate URL",
+      "when": "Partner apps linked from Squarespace",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
         ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production gate",
-      "detail": "Squarespace reviews client registrations and issues the credentials.",
+      "title": "Site API keys cannot onboard other merchants",
+      "detail": "A site key belongs to its source site. Squarespace requires Extensions to use OAuth.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "access"
+        ]
+      }
+    },
+    {
+      "title": "A changed permission needs new consent",
+      "detail": "Squarespace does not change permissions on an existing OAuth token. Reauthorize for a different permission set.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "faq"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Partner apps also provide an initiate URL for links inside Squarespace.",
+      "title": "Offline access is opt-in and expires",
+      "detail": "Send access_type=offline to request a refresh token. The access token lasts 30 minutes and the refresh token expires after seven days.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "oauth"
+        ]
+      }
+    },
+    {
+      "title": "Logged-out partner launches omit website_id",
+      "detail": "Pass back website_id when Squarespace supplies it. When it is missing, allow the user to choose a site on the authorization page.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Use a site API key to test your own site",
+      "detail": "A supported site plan can issue an API key for single-site endpoint testing while OAuth registration is in progress.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "access",
+          "api-keys"
+        ]
+      }
+    }
+  ],
   "scopes": [
     {
       "name": "website.orders.read",
@@ -164,42 +205,65 @@
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Prepare the registration details and verify each callback URL.",
+      "Set scopes and state on the authorization request. Request offline access if the app needs a refresh token.",
+      "Validate state and test the token response against the selected site.",
+      "Implement both site selection paths and store the site binding."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Contact Squarespace and wait for the client ID and secret.",
+      "Authorize a test website with a Squarespace account.",
+      "Verify a merchant can authorize the correct website."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "Squarespace developer documentation",
+      "id": "oauth",
+      "title": "Squarespace Commerce OAuth registration and token flow",
       "url": "https://commerce-apis.squarespace.com/oauth",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "Squarespace production and authorization guidance",
+      "id": "access",
+      "title": "Squarespace Commerce API authentication and permissions",
       "url": "https://commerce-apis.squarespace.com/commerce-apis/authentication-and-permissions",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "faq",
+      "title": "Squarespace Commerce API frequently asked questions",
+      "url": "https://commerce-apis.squarespace.com/commerce-apis/faq",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "api-keys",
+      "title": "Squarespace site API keys and plan access",
+      "url": "https://support.squarespace.com/hc/en-us/articles/236297987-Squarespace-API-keys",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Squarespace toolkit",
+      "url": "https://docs.composio.dev/toolkits/squarespace.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "The Composio toolkit page could not be retrieved. Are there current toolkit-specific setup constraints?"
+    "What is the registration turnaround and does Squarespace charge for this client or require a particular plan?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

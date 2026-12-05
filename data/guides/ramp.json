@@ -8,134 +8,130 @@
     "slug": "RAMP",
     "managedOAuth": false
   },
-  "summary": "Ramp setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Ramp directs integrations for other businesses to its partner program.",
+  "summary": "A Ramp test client takes about 15 to 30 minutes with admin access, and production for other businesses follows partner onboarding. Ramp directs integrations for other businesses to its Technology Partner Program.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
       "min": 15,
-      "max": 60
+      "max": 30
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "Ramp admin or sandbox access required",
+    "note": "Estimate for the dashboard registration, email verification, redirect setup and first consent. New developers request sandbox access separately."
   },
   "production": {
     "days": null,
-    "label": "Timing varies",
-    "gate": "Ramp directs integrations for other businesses to its partner program.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "label": "Partner onboarding",
+    "gate": "Ramp directs integrations for other businesses to its Technology Partner Program.",
+    "note": "Ramp publishes the developer and partner paths, but does not give a production onboarding or app approval turnaround. Sandbox access and approval for restricted endpoints are separate."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "level": "unknown",
+    "note": "Ramp has a free customer tier, but the Technology Partner materials do not establish any mandatory fee for a third-party integration."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
       }
     }
   ],
   "steps": [
     {
-      "id": "register",
-      "title": "Register the application",
-      "detail": "Request sandbox access or use an eligible Ramp account to create credentials.",
+      "id": "tenant",
+      "title": "Get a Ramp test environment",
+      "detail": "Use a Ramp testing environment you can administer or request a developer sandbox.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "sandbox"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Select the Ramp scopes required for the integration.",
-      "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "id": "register",
+      "title": "Create a Ramp developer app",
+      "detail": "In Settings, Company, Developer, create the app, accept the terms and enter the email code. Add Authorization Code and the callback.",
+      "actor": "human",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "composio",
+          "auth"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Test scopes against the sandbox host",
+      "detail": "Authorize the app as an eligible administrator and call a scoped endpoint against demo-api.ramp.com.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Map endpoints to scopes and implement the token exchange for the sandbox.",
+      "humanMust": "Authorize the app with the proper Ramp role.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "auth",
+          "sandbox"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Discuss production access for other businesses through Ramp\u2019s partner program.",
+      "id": "partner",
+      "title": "Apply for third-party production access",
+      "detail": "Contact Ramp through Technology Partner onboarding for multi-business access, then configure a distinct production app and credentials.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Provide an API and data flow description covering the required partner permissions.",
+      "humanMust": "Submit the partner application and coordinate production onboarding with Ramp.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "partner",
+          "sandbox"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Ramp Owner or Admin access",
+      "when": "Creating the developer app",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "composio"
+        ]
+      }
+    },
+    {
+      "label": "Technology Partner onboarding",
+      "when": "Integrations for other businesses",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "sandbox"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Ramp directs integrations for other businesses to its partner program.",
+      "title": "Internal credentials belong to that business",
+      "detail": "Ramp's client credentials grant is for internal service access. Third-party apps use the authorization code grant and obtain consent for the customer business.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
-        ]
-      }
-    }
-  ],
-  "nuances": [
-    {
-      "title": "Distribution and access",
-      "detail": "Sandbox and production use separate environments; access to some resources requires specific approvals.",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "provider"
+          "auth"
         ]
       }
     },
     {
-      "title": "Customer consent",
-      "detail": "An Admin or Business Owner must approve apps that access the whole business.",
+      "title": "Some scopes are partner-only",
+      "detail": "For example, the documented applications scopes and bank_accounts:write are partner-only.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -144,43 +140,102 @@
       }
     }
   ],
-  "shortcuts": [],
+  "nuances": [
+    {
+      "title": "Separate sandbox and production registrations",
+      "detail": "A sandbox app uses demo-api.ramp.com. Production calls use api.ramp.com and credentials from the production app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "title": "The verification email code expires in five minutes",
+      "detail": "Use the code immediately or resend it from the app creation flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use a company-only integration for internal automation",
+      "detail": "If your own Ramp business is the entire audience, register an app in your own production account and use the internal grant.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "sandbox"
+        ]
+      }
+    }
+  ],
   "scopes": [
     {
       "name": "transactions:read",
-      "tier": "unknown"
+      "tier": "basic"
     },
     {
       "name": "business:read",
-      "tier": "unknown"
+      "tier": "basic"
     },
     {
       "name": "approvals:read",
-      "tier": "unknown"
+      "tier": "basic"
+    },
+    {
+      "name": "accounting:read",
+      "tier": "basic"
+    },
+    {
+      "name": "bank_accounts:write",
+      "tier": "restricted",
+      "note": "Ramp lists this as partner-only."
     }
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Map endpoints to scopes and implement the token exchange for the sandbox.",
+      "Provide an API and data flow description covering the required partner permissions."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Use a Ramp testing environment you can administer or request a developer sandbox.",
+      "In Settings, Company, Developer, create the app, accept the terms and enter the email code. Add Authorization Code and the callback.",
+      "Authorize the app with the proper Ramp role.",
+      "Submit the partner application and coordinate production onboarding with Ramp."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Ramp Developer API",
-      "url": "https://docs.ramp.com/developer-api",
+      "id": "auth",
+      "title": "Ramp OAuth grants and scopes",
+      "url": "https://docs.ramp.com/llms-guides/authorization.txt",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "sandbox",
+      "title": "Ramp sandbox and production API access",
+      "url": "https://support.ramp.com/accessing-the-developer-api/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "partner",
+      "title": "Ramp Technology Partner Program",
+      "url": "https://ramp.com/blog/technology-partner-program",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
     },
     {
       "id": "composio",
@@ -188,21 +243,14 @@
       "url": "https://docs.composio.dev/toolkits/ramp.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
-    },
-    {
-      "id": "auth",
-      "title": "Ramp OAuth authorization",
-      "url": "https://docs.ramp.com/developer-api/v1/authorization",
-      "retrieved": "2026-12-05",
-      "kind": "official-docs"
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?"
+    "What onboarding time and partner terms does Ramp offer for your requested scopes?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

@@ -8,156 +8,210 @@
     "slug": "GOOGLEADS",
     "managedOAuth": true
   },
-  "summary": "Google Ads setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Live account access requires Explorer or higher in the Cloud project, and OAuth verification may also apply.",
+  "summary": "A Google Ads test client takes about 20 to 45 minutes, and a public launch typically needs up to about two weeks of OAuth review. A live connection needs Cloud project Explorer access or higher and an externally verified OAuth client.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 20,
+      "max": 45
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "20 to 45 minutes",
+    "note": "Estimate for creating the Cloud client, enabling the API, and setting up a Google Ads test account and user. Existing test accounts shorten setup."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "Live account access requires Explorer or higher in the Cloud project, and OAuth verification may also apply.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 14
+    },
+    "label": "Up to about 2 weeks for OAuth verification",
+    "gate": "A live connection needs Cloud project Explorer access or higher and an externally verified OAuth client.",
+    "note": "Google normally automates Explorer access. The planning range reflects Google's 10-business-day sensitive OAuth review, with brand verification included when eligible. Standard access is a separate application."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "note": "Google Ads API access levels have no published registration fee. Test accounts do not serve ads. Live ad spend is separate."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
+      }
+    },
+    {
+      "label": "Sensitive scope review",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 14
       }
     }
   ],
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Enable the Google Ads API in the Cloud project that owns the OAuth client.",
+      "title": "Enable Google Ads in the OAuth client project",
+      "detail": "Enable the Google Ads API in the Google Cloud project that owns your web OAuth client. Enabling the API grants Test access.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "ads",
+          "auth"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Use the adwords OAuth scope and configure the client and callback.",
-      "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
-      }
-    },
-    {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Test a customer query in a test account",
+      "detail": "Create or use a test Google Ads account, authorize with the adwords scope and run a query for its customer ID.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Implement the code exchange and verify a test-account query.",
+      "humanMust": "Create or authorize a Google Ads test account.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "test",
+          "auth"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Apply for Explorer access on the Google Ads API Overview page for production accounts.",
-      "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "id": "live",
+      "title": "Request live access for the Cloud project",
+      "detail": "Apply for Explorer access on the Google Ads API Overview page. Request Basic or Standard only if its limits or features are necessary.",
+      "actor": "human",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "ads",
+          "levels"
+        ]
+      }
+    },
+    {
+      "id": "verify",
+      "title": "Verify the OAuth client for external users",
+      "detail": "Submit the public OAuth consent configuration for Google verification before production customer onboarding.",
+      "actor": "both",
+      "agentCan": "Prepare the demonstration and scope justification.",
+      "humanMust": "Verify the domain and submit the OAuth verification request.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verification",
+          "timing"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Explorer or higher on the OAuth client's Cloud project",
+      "when": "Any live customer account",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "ads"
+        ]
+      }
+    },
+    {
+      "label": "Verified domain, home page and privacy policy",
+      "when": "External app verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verification"
+        ]
+      }
+    },
+    {
+      "label": "Scope justifications and demo video",
+      "when": "Sensitive scope verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verification"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Live account access requires Explorer or higher in the Cloud project, and OAuth verification may also apply.",
+      "title": "OAuth consent cannot grant project API access",
+      "detail": "A user can grant consent but live API calls still fail with CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION on API v25 and later if the project only has Test access.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "ads"
+        ]
+      }
+    },
+    {
+      "title": "Testing refresh tokens last seven days",
+      "detail": "With an External app in Testing, a refresh token expires after seven days unless it only requests identity scopes. Enable production and verify requested scopes before relying on background access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tokens"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Test access is limited to test accounts; Explorer grants up to 2,880 operations per day on production accounts.",
+      "title": "Developer tokens have retired",
+      "detail": "Google sunset developer tokens on September 9, 2026. The API ignores the old token header and uses the OAuth client's Cloud project to determine access.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "ads"
         ]
       }
     },
     {
-      "title": "Project-based access",
-      "detail": "Google sunset developer tokens on September 9, 2026; the OAuth client Cloud project now controls API access.",
+      "title": "Explorer has its own production quota",
+      "detail": "Explorer is normally approved automatically and allows up to 2,880 operations per day on production accounts. Basic access is automated within minutes after brand verification.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "ads",
+          "levels"
         ]
       }
     },
     {
-      "title": "OAuth scope",
-      "detail": "The Google Ads user-authentication scope is https://www.googleapis.com/auth/adwords.",
+      "title": "Google's sensitive-scope review timeline",
+      "detail": "The OAuth review is distinct from the Google Ads Explorer application. Google classifies the adwords scope as sensitive.",
       "evidence": {
-        "status": "sourced",
+        "status": "inferred",
         "sourceIds": [
-          "oauth"
-        ]
+          "timing",
+          "verification",
+          "adwords-scope"
+        ],
+        "note": "Google gives an upper planning target in business days. The guide allows up to two calendar weeks."
       }
     }
   ],
   "shortcuts": [
     {
-      "title": "Consider Composio managed OAuth",
-      "detail": "Composio lists a managed OAuth app for this toolkit. Confirm that its permissions and provider terms cover your use case.",
+      "title": "Start at Explorer access",
+      "detail": "Use Explorer for live onboarding while its quota and feature limits cover your use case. It avoids applying for Standard access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "ads",
+          "levels"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio managed OAuth",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -169,29 +223,74 @@
   "scopes": [
     {
       "name": "https://www.googleapis.com/auth/adwords",
-      "tier": "unknown"
+      "tier": "sensitive",
+      "note": "The Google Ads API uses this scope even for read-only API operations."
     }
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Implement the code exchange and verify a test-account query.",
+      "Prepare the demonstration and scope justification."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Enable the Google Ads API in the Google Cloud project that owns your web OAuth client. Enabling the API grants Test access.",
+      "Create or authorize a Google Ads test account.",
+      "Apply for Explorer access on the Google Ads API Overview page. Request Basic or Standard only if its limits or features are necessary.",
+      "Verify the domain and submit the OAuth verification request."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Google Ads API access migration",
+      "id": "ads",
+      "title": "Google Ads developer token sunset and project access",
       "url": "https://developers.google.com/google-ads/api/docs/api-policy/developer-token",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "auth",
+      "title": "Google Ads OAuth HTTP authorization",
+      "url": "https://developers.google.com/google-ads/api/rest/auth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "levels",
+      "title": "Google Ads API access levels",
+      "url": "https://developers.google.com/google-ads/api/docs/productionize/access-levels",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "test",
+      "title": "Create Google Ads test accounts",
+      "url": "https://developers.google.com/google-ads/api/docs/best-practices/test-accounts",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "timing",
+      "title": "Google OAuth verification FAQ",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "verification",
+      "title": "Google sensitive scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "tokens",
+      "title": "Google OAuth token expiration",
+      "url": "https://developers.google.com/identity/protocols/oauth2#expiration",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
@@ -203,19 +302,17 @@
       "kind": "composio-docs"
     },
     {
-      "id": "oauth",
-      "title": "Google Ads OAuth HTTP authorization",
-      "url": "https://developers.google.com/google-ads/api/rest/auth",
+      "id": "adwords-scope",
+      "title": "Google Ads API scope classification",
+      "url": "https://ads-developers.googleblog.com/2020/10/google-ads-and-adwords-apis-upgrading.html",
       "retrieved": "2026-12-05",
-      "kind": "official-docs"
+      "kind": "blog"
     }
   ],
-  "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?"
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

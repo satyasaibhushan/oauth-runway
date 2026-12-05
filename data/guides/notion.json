@@ -9,183 +9,258 @@
     "slug": "NOTION",
     "managedOAuth": true
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Public OAuth integrations select capabilities and users choose which pages to share.",
+  "summary": "A Notion test connection takes about 10 to 20 minutes and can reach outside workspaces the same day. Set public distribution to Any workspace and share the OAuth authorization URL.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 20
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "10 to 20 minutes",
+    "note": "Estimate for an existing workspace owner to create and convert a connection, save capabilities and a callback, and complete a test install."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "Public OAuth integrations select capabilities and users choose which pages to share.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day by direct OAuth link",
+    "gate": "Set public distribution to Any workspace and share the OAuth authorization URL.",
+    "note": "Notion says OAuth authorization is available as soon as client credentials and the redirect URI are configured. Marketplace submission and review apply to discovery, which is optional."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "note": "A Notion Free workspace owner can create a connection. Business and Enterprise plans can delegate creation to members. The direct OAuth path has no published approval fee."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
         "max": 0
       }
+    },
+    {
+      "label": "Distribute the public OAuth link",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
     }
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a Notion integration and select Public in its settings.",
+      "title": "Create a Notion connection",
+      "detail": "As a workspace owner or eligible member, create the connection in the Notion Developer Portal and set the public distribution option.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "create"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Configure the callback URL and select only the content and user capabilities needed.",
+      "title": "Set the audience and capabilities",
+      "detail": "Choose Any workspace and set the callback, organization details and the content or user capabilities the integration requires.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Map API operations to capabilities and verify the redirect.",
+      "humanMust": "Set the public audience and store the OAuth credentials.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "auth",
+          "create"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Copy the OAuth client credentials and test a connection by selecting pages to share.",
+      "id": "test",
+      "title": "Authorize and select a test page",
+      "detail": "Authorize as a workspace member who can share a test page, then read it through the new connection.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Check which pages are accessible and handle an empty selection.",
+      "humanMust": "Select and share a page during OAuth consent.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "production",
+      "title": "Distribute the authorization URL",
+      "detail": "Ship the direct authorization URL in your onboarding flow, then test installation in an outside Notion workspace.",
+      "actor": "both",
+      "agentCan": "Generate the URL and test the callback route.",
+      "humanMust": "Complete outside-workspace consent and select pages to share.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth",
+          "create"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "Public OAuth integrations select capabilities and users choose which pages to share.",
+      "label": "Workspace owner or member with creation access",
+      "when": "Registering the connection",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "create"
         ]
       }
     },
     {
-      "title": "Distribution rules need confirmation",
-      "detail": "The cited documentation does not settle every requirement for distributing this integration to external users.",
+      "label": "Any workspace distribution",
+      "when": "Public OAuth across workspaces",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The consulted documentation does not give a reliable end-to-end duration or establish all distribution requirements."
+          "create"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "The selected-workspace list is enforced on each install",
+      "detail": "A connection set to Selected workspaces blocks all other installs. Notion says changing that distribution choice later requires a new connection.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Notion controls page access through capabilities and page sharing rather than OAuth scope strings.",
+      "title": "Page access stays separate from capabilities",
+      "detail": "A connection with Read content still needs pages shared during consent or afterward. The user's ability to share pages limits the selection.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "auth",
+          "create"
+        ]
+      }
+    },
+    {
+      "title": "OAuth can duplicate a Notion template",
+      "detail": "Set a public template page if you want the installer to duplicate your template or choose existing pages.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
         ]
       }
     }
   ],
   "shortcuts": [
     {
-      "title": "Use Composio managed OAuth",
-      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "title": "Ship a direct connection before Marketplace listing",
+      "detail": "Notion explicitly allows the configured public OAuth flow before Marketplace review.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio managed OAuth",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
         ]
       }
     }
   ],
-  "scopes": [],
+  "scopes": [
+    {
+      "name": "Read content",
+      "tier": "basic"
+    },
+    {
+      "name": "Update content",
+      "tier": "basic"
+    },
+    {
+      "name": "Insert content",
+      "tier": "basic"
+    },
+    {
+      "name": "Read user information",
+      "tier": "basic"
+    },
+    {
+      "name": "Read user information including email",
+      "tier": "basic"
+    }
+  ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Map API operations to capabilities and verify the redirect.",
+      "Check which pages are accessible and handle an empty selection.",
+      "Generate the URL and test the callback route."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "As a workspace owner or eligible member, create the connection in the Notion Developer Portal and set the public distribution option.",
+      "Set the public audience and store the OAuth credentials.",
+      "Select and share a page during OAuth consent.",
+      "Complete outside-workspace consent and select pages to share."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "Notion developer documentation",
+      "id": "auth",
+      "title": "Notion OAuth authorization and page sharing",
+      "url": "https://developers.notion.com/docs/authorization",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "create",
+      "title": "Notion developer connections and workspace distribution",
       "url": "https://www.notion.com/help/create-integrations-with-the-notion-api",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "Notion production and authorization guidance",
+      "id": "market",
+      "title": "Notion community report on optional Marketplace review",
+      "url": "https://www.reddit.com/r/Notion/comments/1uuqg0u/if_you_submitted_a_connection_to_the_notion/",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    },
+    {
+      "id": "composio",
+      "title": "Notion toolkit",
       "url": "https://docs.composio.dev/toolkits/notion.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
     }
   ],
-  "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "Does this particular distribution path require any additional provider approval or impose user caps?"
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

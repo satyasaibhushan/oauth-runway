@@ -9,124 +9,206 @@
     "slug": "YOUTUBE",
     "managedOAuth": true
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Google OAuth verification applies to sensitive or restricted scopes; test mode and unverified apps have restrictions.",
+  "summary": "A YouTube test client takes about 10 to 25 minutes, and public channel connections need up to about two weeks of Google OAuth review after submission. External apps using sensitive YouTube channel scopes need Google OAuth verification.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "10 to 25 minutes",
+    "note": "Estimate for enabling YouTube Data API v3, creating the External web client and authorizing an account with a test channel."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "Google OAuth verification applies to sensitive or restricted scopes; test mode and unverified apps have restrictions.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 14
+    },
+    "label": "Up to about 2 weeks for OAuth verification",
+    "gate": "External apps using sensitive YouTube channel scopes need Google OAuth verification.",
+    "note": "Google lists 10 business days for sensitive scope review. The calendar ceiling is inferred for a complete review with branding included where eligible. YouTube quota audits are a separate process."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "note": "YouTube Data API uses a quota allocation. Google OAuth review has no published application fee for sensitive scopes."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
         "max": 0
       }
+    },
+    {
+      "label": "Sensitive scope review",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 14
+      }
     }
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a Google Cloud project, enable YouTube Data API v3 and create an OAuth client.",
+      "title": "Create a Google OAuth client",
+      "detail": "Enable YouTube Data API v3 in a Cloud project. Create an External OAuth app and a Web application client, then register your redirect URI.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "youtube"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Configure the consent screen and test users, then select only scopes used by the app.",
+      "id": "scopes",
+      "title": "Map scopes and add testers",
+      "detail": "Declare the scopes on the Data Access page and add your test accounts under Audience.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Map each API call to its smallest scope.",
+      "humanMust": "Save the consent settings and authorized test users in Google Cloud.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "youtube",
+          "verification"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Publish the app and submit for verification with scope justification and a demonstration when required.",
+      "id": "test",
+      "title": "Authorize a test account",
+      "detail": "Authorize a Google account that owns a test channel, then verify the identity returned by channels.list using mine=true.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Verify the callback, code exchange and API response.",
+      "humanMust": "Authorize using a configured Google test account.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "youtube"
+        ]
+      }
+    },
+    {
+      "id": "publish",
+      "title": "Submit for OAuth verification",
+      "detail": "Publish the External app and submit verification with your domain, public policy links, scope justifications and a video of the consent and data flows.",
+      "actor": "both",
+      "agentCan": "Prepare scope justifications and a demo script.",
+      "humanMust": "Verify domain ownership and submit the Google verification request.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verification"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "Google OAuth verification applies to sensitive or restricted scopes; test mode and unverified apps have restrictions.",
+      "label": "Verified domain, home page and privacy policy",
+      "when": "External app verification",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "verification"
+        ]
+      }
+    },
+    {
+      "label": "Scope justifications and demo video",
+      "when": "Sensitive scope verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verification"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unverified access has a lifetime cap",
+      "detail": "Unapproved sensitive scopes trigger the unverified app warning and count toward a lifetime cap of 100 users on the project.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "timing"
+        ]
+      }
+    },
+    {
+      "title": "Testing refresh tokens last seven days",
+      "detail": "With an External app in Testing, a refresh token expires after seven days unless it only requests identity scopes. Enable production and verify requested scopes before relying on background access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tokens"
+        ]
+      }
+    },
+    {
+      "title": "New unaudited projects upload only private videos",
+      "detail": "For API projects created after July 28, 2020, YouTube restricts videos uploaded through videos.insert to private viewing until the project passes an audit.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "uploads"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Additional YouTube API quota requires a separate compliance audit.",
+      "title": "OAuth verification and quota audit are separate",
+      "detail": "A verified OAuth client still uses the YouTube Data API quota allocation. Requesting more quota requires a YouTube API compliance audit.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "extra"
+          "audit"
         ]
+      }
+    },
+    {
+      "title": "Ordinary channels need user OAuth",
+      "detail": "YouTube Data API calls acting on a channel use the user's OAuth grant. The service account flow is unsupported for ordinary user channels.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "youtube"
+        ]
+      }
+    },
+    {
+      "title": "Google's sensitive-scope review timeline",
+      "detail": "The Google Cloud verification FAQ gives a 10-business-day sensitive-scope review target. YouTube reviews projects separately to lift upload or quota restrictions.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "timing",
+          "verification"
+        ],
+        "note": "Google gives an upper planning target in business days. The guide allows up to two calendar weeks."
       }
     }
   ],
   "shortcuts": [
     {
+      "title": "Use an API key for public data",
+      "detail": "If the integration only reads public search results or channel metadata, you can make supported requests with an API key and skip consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "youtube"
+        ]
+      }
+    },
+    {
       "title": "Use Composio managed OAuth",
-      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -138,72 +220,96 @@
   "scopes": [
     {
       "name": "https://www.googleapis.com/auth/youtube.readonly",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "sensitive"
     },
     {
       "name": "https://www.googleapis.com/auth/youtube.upload",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "sensitive"
     },
     {
       "name": "https://www.googleapis.com/auth/youtube.force-ssl",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "sensitive"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/youtube",
+      "tier": "sensitive"
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Map each API call to its smallest scope.",
+      "Verify the callback, code exchange and API response.",
+      "Prepare scope justifications and a demo script."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Enable YouTube Data API v3 in a Cloud project. Create an External OAuth app and a Web application client, then register your redirect URI.",
+      "Save the consent settings and authorized test users in Google Cloud.",
+      "Authorize using a configured Google test account.",
+      "Verify domain ownership and submit the Google verification request."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "YouTube developer documentation",
+      "id": "youtube",
+      "title": "YouTube Data API OAuth authentication",
       "url": "https://developers.google.com/youtube/data/guides/authentication",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "YouTube production and authorization guidance",
-      "url": "https://support.google.com/cloud/answer/13463073?hl=en",
+      "id": "audit",
+      "title": "YouTube Data API quota and compliance audits",
+      "url": "https://developers.google.com/youtube/data/guides/quota_and_compliance_audits",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "uploads",
+      "title": "YouTube videos.insert and unverified project upload limits",
+      "url": "https://developers.google.com/youtube/v3/docs/videos/insert",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "extra",
-      "title": "YouTube compliance audit",
-      "url": "https://developers.google.com/youtube/data/guides/quota_and_compliance_audits",
+      "id": "timing",
+      "title": "Google OAuth verification FAQ",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "verification",
+      "title": "Google sensitive scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "tokens",
+      "title": "Google OAuth token expiration",
+      "url": "https://developers.google.com/identity/protocols/oauth2#expiration",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
       "id": "composio",
-      "title": "Composio YouTube toolkit",
+      "title": "YouTube toolkit",
       "url": "https://docs.composio.dev/toolkits/youtube.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "How are the selected YouTube scopes classified in the current Google Cloud project, and does the use case require a security assessment?"
+    "For an uploader, what is YouTube's current audit turnaround to remove the private-upload restriction?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

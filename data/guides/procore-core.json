@@ -9,29 +9,29 @@
     "slug": "PROCORE_CORE",
     "managedOAuth": false
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. A reusable multi-customer app needs Marketplace partnership and per-app certification.",
+  "summary": "A Procore Developer Sandbox client takes about 15 to 30 minutes, and production depends on partner vetting and certification. Procore verifies Marketplace partners and certifies each multi-customer app before production.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
       "min": 15,
-      "max": 60
+      "max": 30
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "15 to 30 minutes",
+    "note": "Estimate for registering the app, waiting a few minutes for the automatically provisioned Developer Sandbox, setting its password and making an OAuth test call."
   },
   "production": {
     "days": null,
-    "label": "Unknown",
-    "gate": "A reusable multi-customer app needs Marketplace partnership and per-app certification.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "label": "Partner vetting and certification",
+    "gate": "Procore verifies Marketplace partners and certifies each multi-customer app before production.",
+    "note": "The program describes fit review, a feasibility assessment, app certification, and contracting. Procore publishes no reliable overall timeframe. A single-customer pilot is a separate arrangement."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "note": "Procore's published Technology Partner Program guide lists no participation fee. A customer needs a Procore account to install a production app."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,139 +41,213 @@
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a developer account and app and test it in the Developer Sandbox.",
+      "title": "Register the app and open its Developer Sandbox",
+      "detail": "Create an app in the Developer Portal. Procore provisions a seeded sandbox and emails a password setup link within a few minutes.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "sandbox"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Apply as a Marketplace Partner with a business email and complete technical feasibility and the partner agreement.",
+      "id": "test",
+      "title": "Authorize in the developer environment",
+      "detail": "Use the Developer Sandbox app credentials and the sandbox authentication host. Call the sandbox /rest/v1.0/me endpoint to verify the connection.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Wire the sandbox callback and run the identity check.",
+      "humanMust": "Set the sandbox password and authorize the test account.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "sandbox",
+          "keys"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Request app certification and promote the app version to production after approval.",
+      "id": "partner",
+      "title": "Apply for Marketplace partnership",
+      "detail": "Submit the Marketplace Partner application and the technical feasibility assessment describing the intended Procore integration and data flow.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Prepare the architecture and data flow diagram.",
+      "humanMust": "Submit the partner application and work with Procore through feasibility review.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "certify",
+      "title": "Certify the application and promote to production",
+      "detail": "Submit the completed technical review packet and demo, complete partner contracting and use production credentials for real customer installations.",
+      "actor": "both",
+      "agentCan": "Prepare a demo walkthrough and validate production credential handling.",
+      "humanMust": "Submit for certification, sign agreements and complete production promotion.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "production",
+          "keys"
         ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Partner agreement and technical feasibility",
-      "when": "Marketplace Partner verification",
+      "label": "Organization verification as Marketplace Partner",
+      "when": "Reusable multi-customer product",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "production"
+        ]
+      }
+    },
+    {
+      "label": "Per-app certification and a technical demo video",
+      "when": "Production promotion",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "production"
         ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production gate",
-      "detail": "A reusable multi-customer app needs Marketplace partnership and per-app certification.",
+      "title": "A verified organization still needs app certification",
+      "detail": "Marketplace Partner verification covers the organization. Each reusable app must also pass a technical certification before production installs.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "production",
+          "partner"
+        ]
+      }
+    },
+    {
+      "title": "Private Developer is a single-customer route",
+      "detail": "Procore reserves Private Developer verification for qualifying bespoke work. A SaaS app or an app reused across customers needs Marketplace Partner verification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "production"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "A single-customer Marketplace pilot can be arranged with the Marketplace team before certification.",
+      "title": "Two credential sets cover three kinds of sandbox",
+      "detail": "Developer Sandbox uses its own OAuth credentials. Monthly and On-Demand customer sandboxes use production app credentials.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "keys",
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "title": "Marketplace listing asks for a separate video",
+      "detail": "The technical review uses an end-to-end workflow demo. The eventual public listing asks for a distinct customer-facing marketing demo.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Arrange a single-customer pilot",
+      "detail": "Ask the Marketplace team about a named pilot if you need to validate in one customer's production environment before certification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "production"
+        ]
+      }
+    }
+  ],
   "scopes": [],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Wire the sandbox callback and run the identity check.",
+      "Prepare the architecture and data flow diagram.",
+      "Prepare a demo walkthrough and validate production credential handling."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Create an app in the Developer Portal. Procore provisions a seeded sandbox and emails a password setup link within a few minutes.",
+      "Set the sandbox password and authorize the test account.",
+      "Submit the partner application and work with Procore through feasibility review.",
+      "Submit for certification, sign agreements and complete production promotion."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "Procore Core developer documentation",
-      "url": "https://developers.procore.com/documentation/content/agentic-apis",
+      "id": "production",
+      "title": "Procore verification and production access",
+      "url": "https://developers.procore.com/documentation/content/verification-and-production-access",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "Procore Core production and authorization guidance",
-      "url": "https://developers.procore.com/documentation/content/verification-and-production-access",
+      "id": "partner",
+      "title": "Procore Technology Partner journey",
+      "url": "https://developers.procore.com/documentation/content/procore-partner-overview",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "sandbox",
+      "title": "Procore developer and customer sandboxes",
+      "url": "https://developers.procore.com/documentation/content/development-environments",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "keys",
+      "title": "Procore OAuth credentials by environment",
+      "url": "https://developers.procore.com/documentation/content/oauth-keys",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "fees",
+      "title": "Procore Technology Partner Program Guide, program fees",
+      "url": "https://assets.ctfassets.net/8pep15rt0kef/3cqMPZK5V9dt5VM9WvL4hA/5da40f3b8bbb1220b162631533b2eab4/25PRO0199-Procore_Technology_Partner_Program_Guide-FIN__1_.pdf#page=5",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "composio",
+      "title": "Procore Core toolkit",
+      "url": "https://docs.composio.dev/toolkits/procore_core.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "The Composio toolkit page could not be retrieved. Are there current toolkit-specific setup constraints?"
+    "What are the current partner intake and certification queues for your integration?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

@@ -8,156 +8,198 @@
     "slug": "GOOGLESHEETS",
     "managedOAuth": true
   },
-  "summary": "Google Sheets setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Sensitive Sheets scopes require verification for an unwarned public app; restricted Drive scopes can also require an assessment.",
+  "summary": "A Sheets test client takes about 10 to 25 minutes, and a broad-scope public launch takes up to about two weeks after submission. External apps using broad Sheets scopes must pass Google sensitive scope verification.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "10 to 25 minutes",
+    "note": "Estimate for enabling Sheets, creating the web client, and adding one test user with an existing Cloud project and callback."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "Sensitive Sheets scopes require verification for an unwarned public app; restricted Drive scopes can also require an assessment.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 14
+    },
+    "label": "Up to about 2 weeks for OAuth verification",
+    "gate": "External apps using broad Sheets scopes must pass Google sensitive scope verification.",
+    "note": "Google lists 10 business days for sensitive scope verification and can include brand verification in the same request. The calendar ceiling is inferred for a complete submission and excludes resubmissions."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "note": "The Sheets API has no additional usage charge. Asking for restricted Drive scopes can trigger a separately priced third-party assessment."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
+      }
+    },
+    {
+      "label": "Sensitive scope review",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 14
       }
     }
   ],
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Enable the Sheets API and configure a Google Cloud OAuth consent screen.",
+      "title": "Create a Google OAuth client",
+      "detail": "Enable the Google Sheets API in a Cloud project. Create an External OAuth app and a Web application client, then register your redirect URI.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "sheets"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Choose spreadsheets or spreadsheets.readonly only if file-level drive.file access is insufficient.",
+      "id": "scopes",
+      "title": "Map scopes and add testers",
+      "detail": "Declare the scopes on the Data Access page and add your test accounts under Audience.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Map each API call to its smallest scope.",
+      "humanMust": "Save the consent settings and authorized test users in Google Cloud.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "sheets",
+          "verification"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Authorize a test account",
+      "detail": "Authorize a test user and read a range in a sheet that account can access.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Verify the callback, code exchange and API response.",
+      "humanMust": "Authorize using a configured Google test account.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "sheets"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Submit sensitive or restricted scopes for Google verification before production.",
+      "id": "publish",
+      "title": "Submit for OAuth verification",
+      "detail": "Publish the External app and submit verification with your domain, public policy links, scope justifications and a video of the consent and data flows.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Prepare scope justifications and a demo script.",
+      "humanMust": "Verify domain ownership and submit the Google verification request.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "verification"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
-      }
-    },
-    {
-      "label": "Verified domains and sensitive scope verification",
-      "when": "For public production apps using sensitive or restricted scopes",
+      "label": "Verified domain, home page and privacy policy",
+      "when": "External app verification",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "verification"
+        ]
+      }
+    },
+    {
+      "label": "Scope justifications and demo video",
+      "when": "Sensitive scope verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verification"
         ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Sensitive Sheets scopes require verification for an unwarned public app; restricted Drive scopes can also require an assessment.",
+      "title": "Unverified access has a lifetime cap",
+      "detail": "Unapproved sensitive scopes trigger the unverified app warning and count toward a lifetime cap of 100 users on the project.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "timing"
+        ]
+      }
+    },
+    {
+      "title": "Testing refresh tokens last seven days",
+      "detail": "With an External app in Testing, a refresh token expires after seven days unless it only requests identity scopes. Enable production and verify requested scopes before relying on background access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tokens"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Apps transmitting or storing restricted-scope data through a server may need a third-party security assessment.",
+      "title": "A Sheets scope applies to the whole file",
+      "detail": "OAuth permissions cannot target a single tab in the spreadsheet. Use protected ranges to restrict editing within the sheet.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "sheets"
         ]
       }
     },
     {
-      "title": "Restricted data assessment",
-      "detail": "A third-party assessment is required when restricted scope data is stored or transmitted through a server.",
+      "title": "Broad Drive access can add an assessment",
+      "detail": "Google classifies drive and drive.readonly as restricted. Storing or transmitting their data on your servers can require a security assessment. Google lists six weeks for restricted scope verification.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "sheets",
+          "timing"
         ]
+      }
+    },
+    {
+      "title": "Google's sensitive-scope review timeline",
+      "detail": "Google can review app branding and sensitive sheet access together. If you request broad Drive access, the restricted scope process follows a different timeline.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "timing",
+          "verification"
+        ],
+        "note": "Google gives an upper planning target in business days. The guide allows up to two calendar weeks."
       }
     }
   ],
   "shortcuts": [
     {
-      "title": "Consider Composio managed OAuth",
-      "detail": "Composio lists a managed OAuth app for this toolkit. Confirm that its permissions and provider terms cover your use case.",
+      "title": "Use per-file Drive access",
+      "detail": "Use the non-sensitive drive.file scope if users only need files they pick or create through your app. Plan for brand verification where applicable.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sheets",
+          "timing"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio managed OAuth",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -190,24 +232,55 @@
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Map each API call to its smallest scope.",
+      "Verify the callback, code exchange and API response.",
+      "Prepare scope justifications and a demo script."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Enable the Google Sheets API in a Cloud project. Create an External OAuth app and a Web application client, then register your redirect URI.",
+      "Save the consent settings and authorized test users in Google Cloud.",
+      "Authorize using a configured Google test account.",
+      "Verify domain ownership and submit the Google verification request."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
+      "id": "sheets",
       "title": "Choose Google Sheets API scopes",
       "url": "https://developers.google.com/workspace/sheets/api/scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "timing",
+      "title": "Google OAuth verification FAQ",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "verification",
+      "title": "Google sensitive scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "tokens",
+      "title": "Google OAuth token expiration",
+      "url": "https://developers.google.com/identity/protocols/oauth2#expiration",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "limits",
+      "title": "Sheets API usage limits and pricing",
+      "url": "https://developers.google.com/workspace/sheets/api/limits",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
@@ -217,21 +290,12 @@
       "url": "https://docs.composio.dev/toolkits/googlesheets.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
-    },
-    {
-      "id": "policy",
-      "title": "Google OAuth production policy",
-      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance",
-      "retrieved": "2026-12-05",
-      "kind": "policy"
     }
   ],
-  "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?"
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

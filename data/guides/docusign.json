@@ -9,91 +9,102 @@
     "slug": "DOCUSIGN",
     "managedOAuth": false
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. A production management account and Go-Live promotion are required; some integrations qualify for automatic promotion.",
-  "difficulty": "reviewed",
+  "summary": "A Docusign demo client takes about 10 to 25 minutes, and Go-Live can be automatic or take up to two days for typical manual review. An eligible API plan and Go-Live promotion of the demo integration key are required.",
+  "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "10 to 25 minutes",
+    "note": "Estimate for creating a free developer account and demo integration key, adding the redirect and signing in to demo OAuth."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "A production management account and Go-Live promotion are required; some integrations qualify for automatic promotion.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 2
+    },
+    "label": "Same day to 2 days after Go-Live submission",
+    "gate": "An eligible API plan and Go-Live promotion of the demo integration key are required.",
+    "note": "Docusign can promote eligible keys automatically. It says manual reviews typically take 24 to 48 hours. The range assumes a ready production account and excludes buying a plan, fixes and resubmissions."
   },
   "cost": {
-    "level": "free",
-    "note": "A paid production management account is normally required; eligible ISV partners may qualify for a free account. Price is not established."
+    "level": "$$",
+    "note": "Docusign requires a paid production account with API access for the standard Go-Live route. US API Starter is $600 billed annually. Eligible ISV partners can apply for a free key management account."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
         "max": 0
       }
+    },
+    {
+      "label": "Go-Live promotion or manual review",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 2
+      }
     }
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a free developer account and an integration key for the demo environment.",
+      "title": "Create a demo integration key",
+      "detail": "Open a free Docusign developer account, then create the integration key under Apps and Keys.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "build",
+          "esign"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Configure authorization code OAuth, a callback and the eSignature scope, then test against demo.",
+      "id": "test",
+      "title": "Test eSignature in the demo environment",
+      "detail": "Configure the redirect URI and authorization code grant, then run a representative demo API operation.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Implement the callback and exercise the intended eSignature operation.",
+      "humanMust": "Create demo credentials and authorize the demo user.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy",
-          "scopes"
+          "build",
+          "esign"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Select a production account and submit the key for Go-Live; complete identity verification or review if required.",
+      "id": "promote",
+      "title": "Select the production management account",
+      "detail": "Open the integration key's Go-Live workflow, select a paid production account with API access and complete any requested review.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Check the key and demo activity against the Go-Live requirements.",
+      "humanMust": "Obtain the API plan and submit the integration key for promotion.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "golive",
+          "esign"
+        ]
+      }
+    },
+    {
+      "id": "production",
+      "title": "Configure OAuth again in production",
+      "detail": "Create new production credentials and register your production redirects on the promoted key. Check OAuth and the production API base URI using a real production account.",
+      "actor": "both",
+      "agentCan": "Check the production token hosts and API account base URI.",
+      "humanMust": "Store the new secret and authorize the production account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "after"
         ]
       }
     }
@@ -101,112 +112,162 @@
   "requirements": [
     {
       "label": "Production management account with API access",
-      "when": "Go-Live",
+      "when": "Standard eSignature Go-Live",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "golive",
+          "pricing"
         ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production gate",
-      "detail": "A production management account and Go-Live promotion are required; some integrations qualify for automatic promotion.",
+      "title": "Demo keys need promotion before live use",
+      "detail": "Create and test the key in demo. Go-Live transfers the key to a production management account for live use.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "esign"
+        ]
+      }
+    },
+    {
+      "title": "Demo OAuth settings do not transfer",
+      "detail": "Recreate secrets, RSA keys if used, redirect URIs and the integration's production settings after promoting.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "after"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Production OAuth settings, including secrets and redirect URIs, must be configured separately.",
+      "title": "Manual review only applies to some submissions",
+      "detail": "Eligible keys go through automatic promotion. Docusign quotes 24 to 48 hours for manual review when required.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "extra"
+          "golive",
+          "esign"
+        ]
+      }
+    },
+    {
+      "title": "Demo envelopes are not legally valid",
+      "detail": "Use the developer account to test behavior. Legally valid envelopes are sent in the live environment with an API-enabled production plan.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "build",
+          "pricing"
+        ]
+      }
+    },
+    {
+      "title": "Automatic promotion can require identity verification",
+      "detail": "Check for the Verification required link when a key qualifies for automatic promotion. Complete the one-time identity check if it appears.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "golive",
+          "esign"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Eligible ISVs can apply for a management account",
+      "detail": "Docusign's partner program can provide a free production key management account to eligible ISV partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "golive"
+        ]
+      }
+    }
+  ],
   "scopes": [
     {
       "name": "signature",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "impersonation",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "admin",
+      "note": "The JWT grant requires impersonation consent. The authorization code flow uses the user's own consent."
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Implement the callback and exercise the intended eSignature operation.",
+      "Check the key and demo activity against the Go-Live requirements.",
+      "Check the production token hosts and API account base URI."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Open a free Docusign developer account, then create the integration key under Apps and Keys.",
+      "Create demo credentials and authorize the demo user.",
+      "Obtain the API plan and submit the integration key for promotion.",
+      "Store the new secret and authorize the production account."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "DocuSign developer documentation",
+      "id": "build",
+      "title": "Docusign demo developer environment",
       "url": "https://developers.docusign.com/platform/build-integration",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "DocuSign production and authorization guidance",
+      "id": "golive",
+      "title": "Docusign Go-Live requirements and review timing",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "esign",
+      "title": "Docusign eSignature Go-Live and promotion",
       "url": "https://developers.docusign.com/docs/esign-rest-api/go-live",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "extra",
-      "title": "After Go-Live",
+      "id": "after",
+      "title": "Docusign configuration after Go-Live",
       "url": "https://developers.docusign.com/platform/go-live/after-go-live",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
+      "id": "pricing",
+      "title": "Docusign eSignature API pricing",
+      "url": "https://ecom.docusign.com/en-US/plans-and-pricing/developer",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
       "id": "composio",
-      "title": "Composio DocuSign toolkit",
+      "title": "DocuSign toolkit",
       "url": "https://docs.composio.dev/toolkits/docusign.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
-    },
-    {
-      "id": "scopes",
-      "title": "Docusign eSignature OAuth scopes",
-      "url": "https://developers.docusign.com/docs/esign-rest-api/sdks/php/auth",
-      "retrieved": "2026-12-05",
-      "kind": "official-docs"
     }
   ],
-  "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "What does an eligible production API plan cost for this integration?"
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

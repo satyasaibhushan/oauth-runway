@@ -8,140 +8,162 @@
     "slug": "WORKDAY",
     "managedOAuth": false
   },
-  "summary": "Workday setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Workday access depends on each customer tenant and its security configuration.",
+  "summary": "Workday setup takes about 45 to 120 minutes once a test tenant and admin are available, and production onboarding depends on each customer. A Workday security administrator must configure access in each customer tenant.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 45,
+      "max": 120
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "Tenant provisioning comes first",
+    "note": "Estimate for the tenant admin's registration, security grants, and a test call. Without a customer-provided or entitled development tenant, provisioning must happen first and Workday gives no reliable wait time."
   },
   "production": {
     "days": null,
-    "label": "Timing varies",
-    "gate": "Workday access depends on each customer tenant and its security configuration.",
-    "note": "Timing is tenant-dependent. The sources consulted do not establish a universal partner requirement or a public multi-tenant path."
+    "label": "Customer tenant rollout",
+    "gate": "A Workday security administrator must configure access in each customer tenant.",
+    "note": "There is no universal self-serve login for arbitrary Workday customers in the documented tenant-registered flow. Customer security review, tenant provisioning, and any Marketplace partnership run on separate schedules."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "level": "$$$",
+    "note": "A licensed Workday customer tenant or entitled developer environment is required. Workday describes tenant entitlements but does not publish a general production API price."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
       }
     }
   ],
   "steps": [
     {
-      "id": "register",
-      "title": "Register the application",
-      "detail": "Have a tenant administrator register an API client for integrations.",
+      "id": "tenant",
+      "title": "Get a test tenant and an admin contact",
+      "detail": "Ask the customer which sandbox or development tenant to use, or have an entitled Workday Company Administrator create a development tenant.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "tenants",
+          "dev"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Select the functional areas required for the tenant integration.",
+      "id": "register",
+      "title": "Register a tenant API client",
+      "detail": "Use Register API Client for interactive Authorization Code Grant. Record the tenant-specific authorization, token and REST API endpoints.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Prepare the callback and a checklist of tenant-specific endpoints.",
+      "humanMust": "Register the client in the correct tenant and grant it functional scopes.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "composio"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Grant domain security and test the API",
+      "detail": "Check the role or security group of the authorizing user as well as the client's functional areas. Run a representative call in the test tenant.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Map endpoint permissions and check a test response.",
+      "humanMust": "Have the security administrator grant the required domain permissions and authorize the test connection.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "wql",
+          "composio"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Have the tenant administrator grant the relevant domain security permissions.",
+      "id": "production",
+      "title": "Repeat the setup in production",
+      "detail": "Ask each customer's production administrator to register and configure the client in their own tenant and authorize the approved user.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Prepare a customer-specific configuration with the correct tenant endpoints.",
+      "humanMust": "Coordinate the production tenant setup with the customer's security administrator.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "composio",
+          "wql"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Access to a licensed customer or entitled development tenant",
+      "when": "Before the first OAuth test",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "tenants",
+          "dev"
+        ]
+      }
+    },
+    {
+      "label": "Domain security grants and functional scopes",
+      "when": "Per tenant and API operation",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "wql",
+          "composio"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Workday access depends on each customer tenant and its security configuration.",
+      "title": "Client registration is a tenant task",
+      "detail": "Register API Client can be missing for users without the relevant tenant security permissions. Composio uses this task for interactive OAuth.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Tenant registration and security prerequisites establish customer-controlled access, not a universal partner requirement."
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "The customer must grant domain access",
+      "detail": "For WQL, the client needs the System functional area and the caller needs Workday Query Language domain access. A working token alone is insufficient.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "wql"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "For WQL, Workday requires System in Scope (Functional Areas) and access to the Workday Query Language domain.",
+      "title": "Non-production credentials are tenant-specific",
+      "detail": "Keep the tenant URLs, client credentials and production configuration paired with the tenant where you registered the client.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "composio"
         ]
       }
     },
     {
-      "title": "Tenant security",
-      "detail": "The WQL example requires tenant API client registration and domain access; other APIs have their own functional areas and security policies.",
+      "title": "Check the customer's sandbox refresh schedule",
+      "detail": "Implementers report that sandbox refreshes can wipe test configuration. Arrange a suitable tenant for a test that must survive a refresh.",
       "evidence": {
-        "status": "sourced",
+        "status": "inferred",
         "sourceIds": [
-          "provider"
-        ]
+          "forum",
+          "tenants"
+        ],
+        "note": "Workday describes different tenant purposes and implementers report refresh behavior in customer sandboxes."
       }
     }
   ],
@@ -149,41 +171,78 @@
   "scopes": [
     {
       "name": "System",
-      "tier": "unknown"
+      "tier": "unknown",
+      "note": "Required functional area for WQL. Domain security still applies."
     }
   ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Prepare the callback and a checklist of tenant-specific endpoints.",
+      "Map endpoint permissions and check a test response.",
+      "Prepare a customer-specific configuration with the correct tenant endpoints."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Ask the customer which sandbox or development tenant to use, or have an entitled Workday Company Administrator create a development tenant.",
+      "Register the client in the correct tenant and grant it functional scopes.",
+      "Have the security administrator grant the required domain permissions and authorize the test connection.",
+      "Coordinate the production tenant setup with the customer's security administrator."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Workday Query Language setup",
-      "url": "https://developer.workday.com/documentation/GUID-6546152a-bcf0-447d-8d64-230f9e2ac291-enHYPHENus/ConceptWorkdayQueryLanguageWQL",
+      "id": "wql",
+      "title": "Workday Query Language security and scope",
+      "url": "https://developer.workday.com/doc/GUID-6546152a-bcf0-447d-8d64-230f9e2ac291-enHYPHENus.md",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "tenants",
+      "title": "Workday tenant entitlements",
+      "url": "https://www.workday.com/content/dam/web/en-us/documents/datasheets/workday-tenants-datasheet.pdf",
+      "retrieved": "2026-12-05",
+      "kind": "other"
+    },
+    {
+      "id": "dev",
+      "title": "Create and manage Workday Development tenants",
+      "url": "https://developer.workday.com/doc/sij1574178538082.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "program",
+      "title": "Workday partner programs and Marketplace",
+      "url": "https://www.workday.com/en-us/company/partners/partner-program-overview.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "forum",
+      "title": "Implementers on Workday sandbox credentials and refreshes",
+      "url": "https://www.reddit.com/r/workday/comments/1p5sg06/workday_sandboxapi_access/",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    },
+    {
+      "id": "composio",
+      "title": "Workday toolkit",
+      "url": "https://docs.composio.dev/toolkits/workday.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "The Composio toolkit page could not be retrieved during this research; confirm its current authentication requirements.",
-    "Does this particular integration require a Workday partnership or paid entitlement beyond customer tenant authorization?"
+    "Can your customer provide a test tenant, or do you need a Workday partner or customer entitlement to obtain one?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

@@ -9,124 +9,201 @@
     "slug": "ONE_DRIVE",
     "managedOAuth": true
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. A verified publisher removes the unverified publisher label; tenant consent policies can still require an administrator.",
+  "summary": "A OneDrive test client takes about 10 to 25 minutes, and a new organizational publisher typically needs three to seven calendar days for verification. Microsoft checks your organization in Partner Center before you can add the verified publisher badge.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 25
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "10 to 25 minutes with an Entra tenant",
+    "note": "Estimate for creating a multitenant app, adding a redirect and Graph delegated permissions, then connecting a test OneDrive account. Tenant provisioning is separate."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "A verified publisher removes the unverified publisher label; tenant consent policies can still require an administrator.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 3,
+      "max": 7
+    },
+    "label": "About 3 to 7 days for a new publisher",
+    "gate": "Microsoft checks your organization in Partner Center before you can add the verified publisher badge.",
+    "note": "Microsoft quotes three to five business days for most Partner Center verifications. The calendar range is inferred for a ready domain and complete business details. An already-verified Partner Center account can be linked immediately. Tenant admin consent can still add time."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "note": "Microsoft AI Cloud Partner Program enrollment is free. This assumes access to an existing Entra tenant. Microsoft restricts who can create additional workforce tenants, and customer OneDrive licensing is separate."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
         "max": 0
       }
+    },
+    {
+      "label": "Partner Center business verification",
+      "kind": "review",
+      "days": {
+        "min": 3,
+        "max": 7
+      }
     }
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Register an app in Microsoft Entra with the intended account types and a web redirect URI.",
+      "title": "Create an Entra app registration",
+      "detail": "Choose the account audience to match work, school and personal Microsoft accounts you support. Set the web redirect URI.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "register"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Add only the Microsoft Graph delegated permissions needed and create a client secret.",
+      "id": "permissions",
+      "title": "Use delegated Microsoft Graph permissions",
+      "detail": "Select the narrowest Files permission for the integration and include offline_access if the connector needs a refresh token.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Map features to Graph delegated permissions.",
+      "humanMust": "Save the API permissions and client credential in Entra.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "graph",
+          "composio"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Verify the publisher through a verified Microsoft AI Cloud Partner Program account and matching domain.",
+      "id": "test",
+      "title": "Connect a test OneDrive account",
+      "detail": "Authorize the Microsoft test user and check the file operation with the same delegated scopes you will request in production.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Run the OAuth callback and a Microsoft Graph file operation.",
+      "humanMust": "Consent using the matching personal or work test account.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
+          "graph",
+          "register"
+        ]
+      }
+    },
+    {
+      "id": "publisher",
+      "title": "Verify the publisher and test tenant consent",
+      "detail": "Enroll and complete Partner Center business verification, then link the Partner Global Account ID to the app in Entra. Check consent in a second organizational tenant.",
+      "actor": "both",
+      "agentCan": "Check domain, roles and admin-consent instructions.",
+      "humanMust": "Verify the company in Partner Center and link the approved Partner ID.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify",
+          "timing",
           "policy"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "A verified publisher removes the unverified publisher label; tenant consent policies can still require an administrator.",
+      "label": "Verified business and matching publisher domain",
+      "when": "Publisher verification for multitenant organizational apps",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
+          "verify",
+          "timing"
+        ]
+      }
+    },
+    {
+      "label": "Authorized Entra and Partner Center roles with MFA",
+      "when": "Linking the Partner ID",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Some tenants block user consent for unverified apps",
+      "detail": "Tenant policy can permit user consent only for verified publishers or designated permissions. Admin consent can still be necessary after publisher verification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
           "policy"
+        ]
+      }
+    },
+    {
+      "title": "Partner ID and publisher domain must match verification rules",
+      "detail": "Use the Partner Global Account ID. The app publisher domain must match a domain verified in Partner Center or the work account used to verify it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Some organizational tenants restrict user consent, so a tenant administrator may need to grant it.",
+      "title": "Application and delegated permissions differ",
+      "detail": "An application grant such as Files.ReadWrite.All grants access without a user and requires admin consent. Delegated permissions follow the signed-in user and tenant policy.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
+          "graph",
           "policy"
         ]
+      }
+    },
+    {
+      "title": "Account audience is part of registration",
+      "detail": "Select an account audience that includes personal Microsoft accounts if users need consumer OneDrive as well as work or school OneDrive.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "register"
+        ]
+      }
+    },
+    {
+      "title": "Microsoft's typical new-publisher turnaround",
+      "detail": "Check Verification Summary for each request. Microsoft can ask for documents or clarification on legal business details.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "verify",
+          "timing"
+        ],
+        "note": "Microsoft quotes three to five business days for Partner Center checks and allows for delays. The guide converts this to a calendar planning range."
       }
     }
   ],
   "shortcuts": [
     {
+      "title": "Reuse an already-verified Partner Center account",
+      "detail": "If the organization and domain are already verified, link the existing Partner Global Account ID in Entra and test for the badge after replication.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "verify"
+        ]
+      }
+    },
+    {
       "title": "Use Composio managed OAuth",
-      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -138,82 +215,109 @@
   "scopes": [
     {
       "name": "Files.Read",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "Files.ReadWrite",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "Files.ReadWrite.All",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "admin",
+      "note": "Application permission requires admin consent. Delegated permission follows the signed-in user and tenant policy."
     },
     {
       "name": "Sites.ReadWrite.All",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "admin",
+      "note": "Microsoft Graph treats delegated and application grants differently."
     },
     {
       "name": "offline_access",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Map features to Graph delegated permissions.",
+      "Run the OAuth callback and a Microsoft Graph file operation.",
+      "Check domain, roles and admin-consent instructions."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Choose the account audience to match work, school and personal Microsoft accounts you support. Set the web redirect URI.",
+      "Save the API permissions and client credential in Entra.",
+      "Consent using the matching personal or work test account.",
+      "Verify the company in Partner Center and link the approved Partner ID."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "OneDrive developer documentation",
+      "id": "register",
+      "title": "Microsoft identity app registration",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "verify",
+      "title": "Microsoft Entra publisher verification instructions",
       "url": "https://learn.microsoft.com/en-us/entra/identity-platform/mark-app-as-publisher-verified",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
       "id": "policy",
-      "title": "OneDrive production and authorization guidance",
-      "url": "https://learn.microsoft.com/en-us/azure/active-directory/develop/publisher-verification-overview",
+      "title": "Microsoft publisher badge and application consent policies",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "extra",
-      "title": "Graph permissions",
+      "id": "timing",
+      "title": "Microsoft Partner Center verification and timing",
+      "url": "https://learn.microsoft.com/en-us/partner-center/enroll/verification-responses",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "graph",
+      "title": "Microsoft Graph permissions",
       "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
+      "id": "tenant",
+      "title": "Microsoft Entra tenant creation requirements",
+      "url": "https://learn.microsoft.com/en-us/entra/fundamentals/create-new-tenant",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
       "id": "composio",
-      "title": "Composio OneDrive toolkit",
+      "title": "OneDrive toolkit",
       "url": "https://docs.composio.dev/toolkits/one_drive.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "enroll",
+      "title": "Microsoft AI Cloud Partner Program enrollment",
+      "url": "https://partner.microsoft.com/en-us/partnership",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "How long will publisher account verification take and which customer tenants require admin consent?"
+    "Will the target customer permit end-user consent for the selected Graph permissions?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

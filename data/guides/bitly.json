@@ -9,29 +9,32 @@
     "slug": "BITLY",
     "managedOAuth": false
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Bitly documents app registration by email, but its documentation does not establish a production review policy.",
-  "difficulty": "self-serve",
+  "summary": "A Bitly OAuth client takes about 5 to 15 minutes when the registration email arrives promptly, and direct customer authorization is available the same day. Bitly issues the client ID and secret when you finish the emailed registration form.",
+  "difficulty": "instant",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 5,
+      "max": 15
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "5 to 15 minutes if the registration email arrives promptly",
+    "note": "Estimate for completing the Developer Settings registration link, saving the callback and authorizing a Bitly test user. An email delivery delay adds time."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "Bitly documents app registration by email, but its documentation does not establish a production review policy.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "Immediate after email registration",
+    "gate": "Bitly issues OAuth credentials when you complete the emailed registration form, and the documented flow lets other users authorize directly.",
+    "note": "The form issues the client ID and secret when completed. Bitly's OAuth guide gives the user flow directly after registration without describing a separate approval queue."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "level": "unknown",
+    "note": "Bitly offers free accounts, but the OAuth registration guide does not specify which account plans can register a new client."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,129 +44,170 @@
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "In Developer settings select Register new app and follow the emailed registration link.",
+      "title": "Request the Bitly app registration link",
+      "detail": "Sign in to Developer settings and click Register new app. Open the resulting email and complete the registration to get credentials.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Record the client ID and secret and configure the redirect URI.",
-      "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "title": "Implement the Bitly OAuth callback",
+      "detail": "Send the client ID and redirect URI to Bitly's authorization endpoint. Generate and validate a state value, and send the same redirect URI when exchanging the code.",
+      "actor": "agent",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Check the token against the test account",
+      "detail": "Authorize your Bitly test account and verify which user owns the OAuth access token before shortening a link on their behalf.",
+      "actor": "both",
+      "agentCan": "Parse the code exchange and confirm the response's login.",
+      "humanMust": "Consent with the Bitly test account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
         ]
       }
     },
     {
       "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Send users to Bitly authorization and exchange the code for an OAuth access token.",
+      "title": "Enable the same flow for customers",
+      "detail": "Add the Bitly authorization URL to your app and verify a customer can authorize and see newly created links in their own history.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Add the authorization link and limit requests based on the API response.",
+      "humanMust": "Connect an outside Bitly account and verify the result.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
         ]
       }
     }
   ],
-  "requirements": [],
-  "blockers": [
+  "requirements": [
     {
-      "title": "Production gate",
-      "detail": "Bitly documents app registration by email, but its documentation does not establish a production review policy.",
+      "label": "Email access for Developer Settings registration",
+      "when": "Issuing a client ID and secret",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
         ]
       }
-    },
+    }
+  ],
+  "blockers": [
     {
-      "title": "Distribution rules need confirmation",
-      "detail": "The cited documentation does not settle every requirement for distributing this integration to external users.",
+      "title": "The emailed form must be completed",
+      "detail": "Clicking Register new app triggers an email. Bitly assigns credentials only after you finish the linked registration.",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
-          "docs"
-        ],
-        "note": "The consulted documentation does not give a reliable end-to-end duration or establish all distribution requirements."
+          "auth"
+        ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "The documented web flow returns an access token and user login.",
+      "title": "Token exchange returns a specific Bitly login",
+      "detail": "Store the Bitly user binding with the connection. Short links made on behalf of that user appear in their history.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Do not ask for a new token for every shortened link",
+      "detail": "Bitly warns that frequent calls to its token endpoint for the documented credential flows can rate-limit the account. Reuse the stored access token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
         ]
       }
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "title": "Test your own account with a generic API token",
+      "detail": "A generic access token is enough to exercise supported endpoints on your own account while setting up the customer OAuth callback.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    }
+  ],
   "scopes": [],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Send the client ID and redirect URI to Bitly's authorization endpoint. Generate and validate a state value, and send the same redirect URI when exchanging the code.",
+      "Parse the code exchange and confirm the response's login.",
+      "Add the authorization link and limit requests based on the API response."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Sign in to Developer settings and click Register new app. Open the resulting email and complete the registration to get credentials.",
+      "Consent with the Bitly test account.",
+      "Connect an outside Bitly account and verify the result."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "Bitly developer documentation",
+      "id": "auth",
+      "title": "Bitly OAuth app registration and web flow",
       "url": "https://dev.bitly.com/docs/getting-started/authentication/",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "limits",
+      "title": "Bitly API rate limits",
+      "url": "https://dev.bitly.com/docs/getting-started/rate-limits/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "plans",
+      "title": "Bitly plans and limits",
+      "url": "https://bitly.com/pages/pricing",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Bitly toolkit",
+      "url": "https://docs.composio.dev/toolkits/bitly.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?",
-    "Does this particular distribution path require any additional provider approval or impose user caps?",
-    "The Composio toolkit page could not be retrieved. Are there current toolkit-specific setup constraints?"
+    "Can a new Bitly Free account complete OAuth client registration in Developer settings?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

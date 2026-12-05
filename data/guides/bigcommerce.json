@@ -8,175 +8,268 @@
     "slug": "BIGCOMMERCE",
     "managedOAuth": false
   },
-  "summary": "BigCommerce setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Installing in stores you do not own requires the Marketplace approval path, including for unlisted apps.",
-  "difficulty": "reviewed",
+  "summary": "A BigCommerce draft client takes about 20 to 45 minutes, and a historical first-pass Marketplace estimate is one to two weeks after partner onboarding. BigCommerce requires an active Technology Partner account and Marketplace approval even for an unlisted app.",
+  "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 20,
+      "max": 45
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "20 to 45 minutes",
+    "note": "Estimate for a Developer Portal draft plus sandbox install with the callback endpoints already running."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "Installing in stores you do not own requires the Marketplace approval path, including for unlisted apps.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 7,
+      "max": 14
+    },
+    "label": "About 1 to 2 weeks for a clean review",
+    "gate": "BigCommerce requires an active Technology Partner account and Marketplace approval even for an unlisted app.",
+    "note": "A 2022 BigCommerce developer AMA gave one to two weeks if a submission passes on the first round. Treat it as a historical estimate for review after partner approval, not a current SLA or an end-to-end onboarding estimate."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "level": "$",
+    "note": "BigCommerce charges a $99 app review and listing fee. A new submission can require another fee after a late response to review feedback."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
+      }
+    },
+    {
+      "label": "First-pass Marketplace review, historical estimate",
+      "kind": "review",
+      "days": {
+        "min": 7,
+        "max": 14
       }
     }
   ],
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Register a single-click app in the BigCommerce Developer Portal.",
+      "title": "Create a draft app for your sandbox",
+      "detail": "Register a single-click app in the Developer Portal and install it in an eligible store you control.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "types"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Configure the OAuth callback and the API scopes needed by the app.",
+      "id": "install",
+      "title": "Test the merchant installation callbacks",
+      "detail": "Set the app's Auth and Load callbacks and check the installation, permissions and subsequent control-panel launch in a sandbox store.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Implement the callbacks and test tenant isolation.",
+      "humanMust": "Install the draft and verify the merchant flow in a sandbox store.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "publish",
+          "review"
+        ]
       }
     },
     {
-      "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
-      "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "id": "partner",
+      "title": "Get a Technology Partner ID",
+      "detail": "Complete Technology Partner onboarding and attach the active Partner ID to the Marketplace profile.",
+      "actor": "human",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "publish"
+        ]
       }
     },
     {
       "id": "release",
-      "title": "Complete the production path",
-      "detail": "Test in an owned sandbox store and submit the app for Marketplace approval.",
+      "title": "Submit the app and pay the review fee",
+      "detail": "Submit the app in the Developer Portal, include test instructions and pay $99. Request unlisted status in the test instructions if distributing by link.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Prepare test instructions, legal links and an install or user guide.",
+      "humanMust": "Pay the fee, submit the app, and respond to any review feedback.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "types",
+          "publish"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Active Technology Partner account and Partner ID",
+      "when": "Marketplace submission, including unlisted apps",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "publish",
+          "types"
+        ]
+      }
+    },
+    {
+      "label": "$99 review and listing fee",
+      "when": "Completing Marketplace submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "publish"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Installing in stores you do not own requires the Marketplace approval path, including for unlisted apps.",
+      "title": "Draft apps are email-limited",
+      "detail": "Install a draft only where the developer's email is tied to the store as owner or a user with Install Applications permission.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "types"
+        ]
+      }
+    },
+    {
+      "title": "An unlisted link still requires review",
+      "detail": "An unlisted app can reach any store with the link only once the Marketplace team approves it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "types"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Draft apps can be installed in stores you own; unlisted apps are not a bypass around the Marketplace program.",
+      "title": "Late fixes can trigger a new fee",
+      "detail": "Reply within 30 days of reviewer feedback. BigCommerce requires a new paid submission after that window.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "publish"
         ]
       }
     },
     {
-      "title": "Unlisted is still reviewed",
-      "detail": "An unlisted approved app is installable through a direct link, but still passes Marketplace review.",
+      "title": "Installability can precede listing visibility",
+      "detail": "An approved single-click URL works immediately. The Marketplace listing can take up to 24 hours to appear.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "publish"
         ]
+      }
+    },
+    {
+      "title": "Historical first-pass approval estimate",
+      "detail": "The estimate assumes one review round. BigCommerce says app complexity, the review queue and fixes affect the turnaround.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "timing",
+          "publish"
+        ],
+        "note": "The first-pass estimate comes from a 2022 BigCommerce developer AMA. The current publishing guide gives no review timing."
       }
     }
   ],
   "shortcuts": [],
-  "scopes": [],
+  "scopes": [
+    {
+      "name": "store_v2_orders_read_only",
+      "tier": "basic"
+    },
+    {
+      "name": "store_v2_products_read_only",
+      "tier": "basic"
+    },
+    {
+      "name": "store_v2_products",
+      "tier": "basic"
+    },
+    {
+      "name": "store_v2_customers_read_only",
+      "tier": "basic"
+    }
+  ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Implement the callbacks and test tenant isolation.",
+      "Prepare test instructions, legal links and an install or user guide."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Register a single-click app in the Developer Portal and install it in an eligible store you control.",
+      "Install the draft and verify the merchant flow in a sandbox store.",
+      "Complete Technology Partner onboarding and attach the active Partner ID to the Marketplace profile.",
+      "Pay the fee, submit the app, and respond to any review feedback."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "BigCommerce app distribution",
+      "id": "types",
+      "title": "BigCommerce draft, unlisted and listed apps",
       "url": "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/types-of-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "publish",
+      "title": "BigCommerce app Marketplace submission and fee",
+      "url": "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/publishing-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "BigCommerce Marketplace approval requirements",
+      "url": "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/approval-requirements",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "timing",
+      "title": "BigCommerce developer AMA on first-pass review time",
+      "url": "https://medium.com/bigcommerce-developer-blog/ama-recap-everything-you-need-to-know-about-building-apps-with-bigcommerce-645e0533750f",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    },
+    {
+      "id": "composio",
+      "title": "BigCommerce toolkit",
+      "url": "https://docs.composio.dev/toolkits/bigcommerce.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "api-scopes",
+      "title": "BigCommerce API accounts and OAuth scopes",
+      "url": "https://docs.bigcommerce.com/developer/docs/overview/api-fundamentals/api-accounts",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "The Composio toolkit page could not be retrieved during this research; confirm its current authentication requirements."
+    "How long are Technology Partner onboarding and Marketplace reviews taking for new entrants now?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

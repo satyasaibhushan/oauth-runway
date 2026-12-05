@@ -9,135 +9,198 @@
     "slug": "FIGMA",
     "managedOAuth": true
   },
-  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Public OAuth apps require Figma approval.",
+  "summary": "A Figma draft client takes about 10 to 20 minutes, and the submission page reportedly quotes one to two weeks for public review, with longer waits reported. Figma reviews public REST OAuth apps before they can authorize outside users.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 20
     },
-    "label": "About 15 to 60 minutes, estimated",
-    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+    "label": "10 to 20 minutes",
+    "note": "Estimate for selecting a team, configuring a draft client and authorizing the creator or a plan administrator."
   },
   "production": {
-    "days": null,
-    "label": "Unknown",
-    "gate": "Public OAuth apps require Figma approval.",
-    "note": "No reliable end-to-end duration was established from the sources."
+    "days": {
+      "min": 7,
+      "max": 14
+    },
+    "label": "About 1 to 2 weeks quoted, longer in practice",
+    "gate": "Figma reviews public REST OAuth apps before they can authorize outside users.",
+    "note": "A developer on Figma's forum reported the submission page quoted 5 to 10 business days, converted here to about 7 to 14 calendar days. Figma staff confirmed a backlog and the same thread reports a wait past one month. Treat the quoted range as a baseline with no reliable upper bound."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+    "note": "Figma's OAuth setup does not list a registration or review fee. Specific API endpoints and organization data can require paid plans or eligible seats."
   },
   "phases": [
     {
-      "label": "Setup, estimated",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
         "max": 0
       }
+    },
+    {
+      "label": "Quoted Figma review estimate",
+      "kind": "review",
+      "days": {
+        "min": 7,
+        "max": 14
+      }
     }
   ],
   "steps": [
     {
-      "id": "prepare",
-      "title": "Prepare the integration",
-      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
-      "actor": "agent",
-      "evidence": {
-        "status": "inferred",
-        "sourceIds": [
-          "docs",
-          "policy"
-        ],
-        "note": "The chosen audience and API operations determine the authorization configuration."
-      }
-    },
-    {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create an OAuth app under My Apps and set its callback URL.",
+      "title": "Create a Figma OAuth app in a team",
+      "detail": "Associate the draft OAuth app with a Figma team or organization when registering it.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs"
+          "app"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Select granular scopes and explain why the app needs each one.",
+      "title": "Set the OAuth redirect and scopes",
+      "detail": "Register the callback and choose the REST API scopes the integration requires.",
       "actor": "both",
-      "agentCan": "Prepare the callback and identify the permissions needed.",
-      "humanMust": "Sign in and configure or request the credentials.",
+      "agentCan": "Choose scopes and verify the callback URI.",
+      "humanMust": "Save the configuration and securely retain the client secret.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "app",
+          "scopes"
         ]
       }
     },
     {
-      "id": "launch",
-      "title": "Test and reach production",
-      "detail": "Add the app name, logo, description and reviewer testing instructions, then submit the public app.",
+      "id": "test",
+      "title": "Use a draft-eligible Figma account",
+      "detail": "Authorize as the creator or a plan administrator and read a test file using the same scopes you plan to submit.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow.",
-      "humanMust": "Complete account authorization and any provider submission.",
+      "agentCan": "Verify a file request made on behalf of the test user.",
+      "humanMust": "Authorize as the creator or an administrator for the plan.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "app"
+        ]
+      }
+    },
+    {
+      "id": "release",
+      "title": "Publish the app and submit for review",
+      "detail": "Choose public distribution, prepare reviewer steps and a test account or free trial if needed, and submit the app.",
+      "actor": "both",
+      "agentCan": "Write reviewer instructions and prepare an accessible test flow.",
+      "humanMust": "Submit from the Developer Portal and check your Figma account email for the decision.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "review"
         ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Logo, description and testing instructions",
-      "when": "Public app submission",
+      "label": "Associated Figma team or organization",
+      "when": "App creation",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "app"
+        ]
+      }
+    },
+    {
+      "label": "Reviewer test steps and an accessible login if needed",
+      "when": "Public app review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
         ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production gate",
-      "detail": "Public OAuth apps require Figma approval.",
+      "title": "Draft access excludes ordinary team members",
+      "detail": "Only the creator and plan administrators can test in draft. Publish a private app for broader testing inside its associated team.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "docs",
-          "policy"
+          "app"
+        ]
+      }
+    },
+    {
+      "title": "Public authorization waits for approval",
+      "detail": "A public client does not authorize outside users while it is under review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Access details",
-      "detail": "Private apps are limited to the team or organization and do not require Figma approval.",
+      "title": "New scopes can trigger re-review",
+      "detail": "Check the re-publication rules before changing OAuth scopes. Figma treats API and scope changes differently from some app metadata edits.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "policy"
+          "changes"
         ]
+      }
+    },
+    {
+      "title": "File access follows the user's own access",
+      "detail": "The token represents the Figma user and selected scopes. That user still needs access to the target file or organization data.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "scopes"
+        ]
+      }
+    },
+    {
+      "title": "The Figma review queue can exceed the quoted range",
+      "detail": "Figma staff confirmed a backlog in the developer forum, and a developer reported that their OAuth app was still queued after a month.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "timing",
+          "review"
+        ],
+        "note": "The 5 to 10 business-day quote is developer-reported. Figma has confirmed delays and does not promise that range."
       }
     }
   ],
   "shortcuts": [
     {
+      "title": "Publish privately for team-only use",
+      "detail": "A private app can be published without Figma review for members of the associated team or organization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    },
+    {
       "title": "Use Composio managed OAuth",
-      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -149,76 +212,93 @@
   "scopes": [
     {
       "name": "file_content:read",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "file_metadata:read",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "file_comments:read",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
     },
     {
       "name": "file_comments:write",
-      "tier": "unknown",
-      "note": "Check the provider documentation and account eligibility for this permission."
+      "tier": "basic"
+    },
+    {
+      "name": "current_user:read",
+      "tier": "basic"
     }
   ],
   "handoff": {
     "agentCan": [
-      "Prepare the redirect URI and identify the minimum access needed.",
-      "Implement and check the OAuth flow."
+      "Choose scopes and verify the callback URI.",
+      "Verify a file request made on behalf of the test user.",
+      "Write reviewer instructions and prepare an accessible test flow."
     ],
     "humanMust": [
-      "Sign in and manage application credentials.",
-      "Complete provider or customer approvals when applicable."
+      "Associate the draft OAuth app with a Figma team or organization when registering it.",
+      "Save the configuration and securely retain the client secret.",
+      "Authorize as the creator or an administrator for the plan.",
+      "Submit from the Developer Portal and check your Figma account email for the decision."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "No developer console was opened or tested.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "docs",
-      "title": "Figma developer documentation",
+      "id": "app",
+      "title": "Figma OAuth app creation, testing and publishing",
       "url": "https://developers.figma.com/docs/rest-api/oauth-apps/",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "policy",
-      "title": "Figma production and authorization guidance",
+      "id": "review",
+      "title": "Figma Community Apps review guidelines",
+      "url": "https://help.figma.com/hc/en-us/articles/34963247780247-App-review-guidelines",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "changes",
+      "title": "Figma OAuth app updates and re-publication",
       "url": "https://developers.figma.com/docs/rest-api/republish-oauth-apps/",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
-      "id": "extra",
-      "title": "Figma scopes",
+      "id": "scopes",
+      "title": "Figma REST API scopes",
       "url": "https://developers.figma.com/docs/rest-api/scopes/",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
     {
+      "id": "timing",
+      "title": "Figma forum on OAuth approval timing and backlog",
+      "url": "https://forum.figma.com/ask-the-community-7/how-long-does-it-take-for-a-figma-oauth-app-to-get-approved-52433",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    },
+    {
       "id": "composio",
-      "title": "Composio Figma toolkit",
+      "title": "Figma toolkit",
       "url": "https://docs.composio.dev/toolkits/figma.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
     }
   ],
   "openQuestions": [
-    "What is the current end-to-end time for this exact app and account?"
+    "Does the current submission queue still exceed the reported 5 to 10 business-day estimate?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

@@ -8,29 +8,40 @@
     "slug": "WIX",
     "managedOAuth": false
   },
-  "summary": "Wix setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Release a version and distribute an unlisted install link without marketplace review.",
+  "summary": "A Wix test app takes about 15 to 30 minutes and can reach outside sites the same day. Release a major version and share the unlisted Wix install link.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {
       "min": 15,
-      "max": 60
+      "max": 30
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "15 to 30 minutes",
+    "note": "Estimate for making a Wix app and test site, selecting permissions, and confirming an install with an existing Wix account."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "Release a version and distribute an unlisted install link without marketplace review.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day with an install link",
+    "gate": "Release a major version and share the unlisted Wix install link.",
+    "note": "Wix documents an unlisted route with no App Market review. Same-day timing assumes the app and install callback are ready. The optional listed path has an automated review that Wix says typically returns results in minutes."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "note": "Unlisted distribution has no documented Wix submission fee. Customer site upgrades or paid Wix products depend on the API features you use."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "label": "Release and share the install link",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,101 +52,107 @@
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a self-managed Wix app and configure OAuth.",
+      "title": "Create a Wix app",
+      "detail": "Create a custom app in the Wix Developers Center and choose a site you control to test installation.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "distribution"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Select the permissions required for the APIs your app uses.",
+      "title": "Configure the requested Wix permissions",
+      "detail": "Pick just the Wix site permissions your integration needs and set up its installation flow.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Map site operations to Wix permissions and prepare the install flow.",
+      "humanMust": "Save the permission and installation settings in the app dashboard.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "distribution",
+          "install",
+          "permissions"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Install on your test site",
+      "detail": "Install from the app dashboard and verify that access is tied to the selected Wix site.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Check the API call against the selected site.",
+      "humanMust": "Install the app on a Wix site you control.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "distribution"
+        ]
       }
     },
     {
       "id": "release",
-      "title": "Complete the production path",
-      "detail": "Release a version and share its install link with site owners.",
-      "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "title": "Release a major version and generate a link",
+      "detail": "Open Distribution, select Share Install Link and publish a major version if Wix prompts for one.",
+      "actor": "human",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "install"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Released major version",
+      "when": "Generating an unlisted install link",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "install"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Release a version and distribute an unlisted install link without marketplace review.",
+      "title": "An unreleased app cannot get a share link",
+      "detail": "Wix prompts you to release a major version when you request a share link for an app that has none.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "install"
+        ]
+      }
+    },
+    {
+      "title": "Legacy permission IDs can appear without granting access",
+      "detail": "Wix can still show legacy permissions in the dashboard or installer, but they do not grant permissions to newly installed apps. Migrate them to the matching SCOPE-prefixed permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Marketplace listing goes through a separate automated review.",
+      "title": "External install needs shareUrlId",
+      "detail": "When an unlisted app starts installation from your site, pass the unique ID from the share link as shareUrlId in the installation URL.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "install"
         ]
       }
     },
     {
-      "title": "External installation",
-      "detail": "Unlisted apps using the external install flow pass the share link ID as shareUrlId.",
+      "title": "Unlisted installs use a generic Wix page",
+      "detail": "The share link sends the customer to a generic Wix app page with an install button. Use the external install flow to start from your own onboarding and set a post-install redirect.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -146,37 +163,60 @@
   ],
   "shortcuts": [
     {
-      "title": "Share an install link",
-      "detail": "Release a version and distribute the app directly without a marketplace review.",
+      "title": "Skip the listing when users already have your link",
+      "detail": "Use Wix's supported unlisted route when App Market discovery is unnecessary.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "distribution",
+          "install"
         ]
       }
     }
   ],
-  "scopes": [],
+  "scopes": [
+    {
+      "name": "Read Products",
+      "tier": "basic"
+    },
+    {
+      "name": "Read Orders",
+      "tier": "basic"
+    },
+    {
+      "name": "Read Stores - All Read Permissions",
+      "tier": "basic"
+    }
+  ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Map site operations to Wix permissions and prepare the install flow.",
+      "Check the API call against the selected site."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Create a custom app in the Wix Developers Center and choose a site you control to test installation.",
+      "Save the permission and installation settings in the app dashboard.",
+      "Install the app on a Wix site you control.",
+      "Open Distribution, select Share Install Link and publish a major version if Wix prompts for one."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Wix app distribution",
+      "id": "distribution",
+      "title": "Wix app distribution and automated review",
       "url": "https://dev.wix.com/docs/build-apps/launch-your-app/app-distribution/about-app-distribution",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "install",
+      "title": "Share a Wix app install link",
+      "url": "https://dev.wix.com/docs/build-apps/launch-your-app/app-distribution/install-your-app/share-an-app-install-link",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
@@ -188,19 +228,17 @@
       "kind": "composio-docs"
     },
     {
-      "id": "install",
-      "title": "Share a Wix app install link",
-      "url": "https://dev.wix.com/docs/build-apps/launch-your-app/app-distribution/install-your-app/share-an-app-install-link",
+      "id": "permissions",
+      "title": "Wix app permission scopes and legacy migration",
+      "url": "https://dev.wix.com/docs/build-apps/develop-your-app/auth/permissions/configure-permissions-for-your-app",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     }
   ],
-  "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?"
-  ],
+  "openQuestions": [],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

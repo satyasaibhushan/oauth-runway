@@ -8,29 +8,40 @@
     "slug": "BOX",
     "managedOAuth": true
   },
-  "summary": "Box setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Enterprise settings can require a Box administrator to approve unpublished OAuth apps.",
+  "summary": "A Box test client takes about 5 to 15 minutes and can connect outside users the same day where tenant policy allows. A Box enterprise can require its administrator to enable your unpublished app by client ID.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 5,
+      "max": 15
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "5 to 15 minutes",
+    "note": "Estimate for choosing Custom App and User Authentication, setting the redirect and granting access on an account that permits unpublished apps."
   },
   "production": {
-    "days": null,
-    "label": "Timing varies",
-    "gate": "Enterprise settings can require a Box administrator to approve unpublished OAuth apps.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day when allowed",
+    "gate": "A Box enterprise can require its administrator to enable your unpublished app by client ID.",
+    "note": "Box OAuth works as soon as the client is configured in tenants that allow unpublished apps. The same-day estimate covers that path. Each enterprise owns its enablement queue."
   },
   "cost": {
     "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "note": "Box has a free Individual account. Enterprise controls and product features depend on the customer's Box plan."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "label": "Customer enablement when required",
       "kind": "setup",
       "days": {
         "min": 0,
@@ -41,113 +52,110 @@
   "steps": [
     {
       "id": "register",
-      "title": "Register the application",
-      "detail": "Create a Box user-authentication OAuth application in the developer console.",
+      "title": "Create a User Authentication app",
+      "detail": "Choose Custom App and User Authentication in the Box Developer Console.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "setup"
         ]
       }
     },
     {
       "id": "configure",
-      "title": "Configure access",
-      "detail": "Choose only the Box permissions needed by your integration.",
+      "title": "Set redirect and application scopes",
+      "detail": "Set the OAuth callback and enable the Box file permissions your application uses.",
       "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "agentCan": "Choose read or write access and verify the callback URI.",
+      "humanMust": "Save the OAuth configuration and store the client secret.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "setup"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Prove user consent and refresh",
+      "detail": "Authorize a Box user, read a file they can access and verify the refresh path.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Implement token refresh and persist each returned refresh token.",
+      "humanMust": "Authorize a test Box account.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "setup",
+          "tokens"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Ask each enterprise administrator to enable the app when its settings require it.",
+      "id": "launch",
+      "title": "Send enterprise admins the client ID",
+      "detail": "For Box tenants that block unpublished apps, ask the customer's Box admin to enable your specific client ID in Platform Apps.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Prepare the client ID and a list of requested permissions.",
+      "humanMust": "Ask the customer's Box admin to enable the app when required.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "enable"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Box administrator enablement",
+      "when": "Enterprises that disable unpublished apps",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "enable"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Enterprise settings can require a Box administrator to approve unpublished OAuth apps.",
+      "title": "Enablement is per enterprise",
+      "detail": "Box lets enterprise admins block unpublished OAuth apps by default. Customers with that setting must enable the app by client ID.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "enable"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Box enterprise administrators control whether published or unpublished applications are enabled by default.",
+      "title": "Enablement tab depends on tenant settings",
+      "detail": "The developer console shows the Enablement tab only when the Box admin has enabled the setting to disable unpublished platform apps.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "enable"
         ]
       }
     },
     {
-      "title": "Enterprise settings",
-      "detail": "Box administrators can disable unpublished apps by default and require explicit enablement.",
+      "title": "Refresh tokens rotate after use",
+      "detail": "A Box OAuth refresh token can be used once and expires after 60 days. Save the returned replacement when refreshing.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "tokens"
         ]
       }
     }
   ],
   "shortcuts": [
     {
-      "title": "Consider Composio managed OAuth",
-      "detail": "Composio lists a managed OAuth app for this toolkit. Confirm that its permissions and provider terms cover your use case.",
+      "title": "Use Composio managed OAuth",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -156,27 +164,67 @@
       }
     }
   ],
-  "scopes": [],
+  "scopes": [
+    {
+      "name": "root_readonly",
+      "tier": "basic",
+      "note": "Read files and folders the connected user can access."
+    },
+    {
+      "name": "root_readwrite",
+      "tier": "basic",
+      "note": "Read and write files and folders the user can access."
+    },
+    {
+      "name": "manage_webhook",
+      "tier": "basic",
+      "note": "Enable webhook management if your workflow uses Box webhooks."
+    }
+  ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Choose read or write access and verify the callback URI.",
+      "Implement token refresh and persist each returned refresh token.",
+      "Prepare the client ID and a list of requested permissions."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Choose Custom App and User Authentication in the Box Developer Console.",
+      "Save the OAuth configuration and store the client secret.",
+      "Authorize a test Box account.",
+      "Ask the customer's Box admin to enable the app when required."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Box platform security",
-      "url": "https://developer.box.com/guides/security",
+      "id": "enable",
+      "title": "Authorizing Box platform applications",
+      "url": "https://support.box.com/hc/en-us/articles/360043697014-Authorizing-Platform-Applications-in-Sandbox-and-Production-Environments",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "setup",
+      "title": "Box OAuth app setup",
+      "url": "https://developer.box.com/guides/authentication/oauth2/oauth2-setup",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "tokens",
+      "title": "Box OAuth token refresh",
+      "url": "https://developer.box.com/guides/authentication/tokens/refresh",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "plans",
+      "title": "Box Individual plans",
+      "url": "https://www.box.com/pricing/individual",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
     },
@@ -189,12 +237,11 @@
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "Does every external-user scenario support unlisted distribution without Box review, subject to enterprise controls?"
+    "How long does a target enterprise take to approve custom OAuth apps?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }

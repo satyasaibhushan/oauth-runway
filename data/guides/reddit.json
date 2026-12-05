@@ -8,146 +8,171 @@
     "slug": "REDDIT",
     "managedOAuth": true
   },
-  "summary": "Reddit setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Reddit reviews Data API access and requires permission and a contract for commercial use.",
+  "summary": "Reddit client configuration takes about 10 to 20 minutes after access approval, and commercial production timing depends on Reddit's intake and contract. Reddit requires explicit Data API approval and separate permission and a contract for commercial use.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 15,
-      "max": 60
+      "min": 10,
+      "max": 20
     },
-    "label": "Estimated setup",
-    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+    "label": "Reddit must approve Data API access first",
+    "note": "Estimate for configuring the permitted OAuth registration and testing consent. Data API approval comes first and can be the longest part of reaching a working test client."
   },
   "production": {
     "days": null,
-    "label": "Timing varies",
-    "gate": "Reddit reviews Data API access and requires permission and a contract for commercial use.",
-    "note": "No reliable end-to-end upper bound was established from the sources."
+    "label": "Approval and commercial agreement",
+    "gate": "Reddit requires explicit Data API approval and separate permission and a contract for commercial use.",
+    "note": "Reddit gives no commercial vetting or contract turnaround. Community reports describe rejections and intake problems, so they do not establish a useful approval range for a commercial OAuth app."
   },
   "cost": {
-    "level": "free",
-    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+    "level": "unknown",
+    "note": "Reddit offers both free and paid access depending on use and access volume. It does not publish a universal commercial Data API price."
   },
   "phases": [
     {
-      "label": "Registration and testing",
+      "label": "Client configuration",
       "kind": "setup",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
       }
     }
   ],
   "steps": [
     {
-      "id": "register",
-      "title": "Register the application",
-      "detail": "Apply for Reddit Data API access with an accurate description of the intended use.",
-      "actor": "human",
+      "id": "request",
+      "title": "Request access for this use case",
+      "detail": "Describe the audience, data, operations and retention in Reddit's Data API request. Disclose commercial use and obtain the required agreement.",
+      "actor": "both",
+      "agentCan": "Write down the minimum data, read/write actions and deletion handling.",
+      "humanMust": "Submit the request and accept approved commercial terms when applicable.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "data",
+          "policy"
         ]
       }
     },
     {
-      "id": "configure",
-      "title": "Configure access",
-      "detail": "Choose only the OAuth permissions the integration needs.",
-      "actor": "both",
-      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
-      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "id": "register",
+      "title": "Register the approved OAuth client",
+      "detail": "Register a web app and its exact callback using the path allowed for the approved use case.",
+      "actor": "human",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "data",
+          "policy",
+          "oauth"
+        ]
       }
     },
     {
       "id": "test",
-      "title": "Test the connection",
-      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "title": "Test authorized consent and the first request",
+      "detail": "Ask for the OAuth scopes you have approval to use and verify the first API call with a logged-in test user.",
       "actor": "both",
-      "agentCan": "Implement and check the authorization flow and API request.",
-      "humanMust": "Sign in and grant consent for the test account.",
+      "agentCan": "Implement the code exchange and check scopes and the API response.",
+      "humanMust": "Authorize using an eligible Reddit test account.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "policy",
+          "oauth"
+        ]
       }
     },
     {
-      "id": "release",
-      "title": "Complete the production path",
-      "detail": "Obtain approval and, for commercial use, arrange a contract with Reddit.",
+      "id": "production",
+      "title": "Apply the obligations to production traffic",
+      "detail": "Verify deletion handling and Reddit's rate and use restrictions before making the connection available to customers.",
       "actor": "both",
-      "agentCan": "Prepare the integration details and any required submission materials.",
-      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "agentCan": "Implement data deletion and rate-limit handling.",
+      "humanMust": "Confirm the rollout and requested use match Reddit's approval and any contract.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "policy",
+          "data"
+        ]
       }
     }
   ],
   "requirements": [
     {
-      "label": "Eligible developer or tenant account",
-      "when": "Registration and testing",
+      "label": "Explicit Reddit approval",
+      "when": "Data API access, including testing",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "provider"
-        ],
-        "note": "Preparation and testing follow from the provider registration and authorization flow."
+          "data",
+          "policy"
+        ]
+      }
+    },
+    {
+      "label": "Commercial permission and contract",
+      "when": "Commercial Data API use",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data",
+          "policy"
+        ]
       }
     }
   ],
   "blockers": [
     {
-      "title": "Production access",
-      "detail": "Reddit reviews Data API access and requires permission and a contract for commercial use.",
+      "title": "The app registration screen is not an approval shortcut",
+      "detail": "Reddit's Responsible Builder Policy requires explicit approval for Data API access. Developer reports describe rejection even for proposed read-only integrations.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "policy",
+          "forum"
         ]
       }
     }
   ],
   "nuances": [
     {
-      "title": "Distribution and access",
-      "detail": "Reddit offers free and paid access depending on the use and access requirements.",
+      "title": "Ask for permanent duration only if background access is needed",
+      "detail": "Reddit's documented OAuth flow issues a refresh token when you request duration=permanent for an eligible grant.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "oauth"
         ]
       }
     },
     {
-      "title": "Commercial terms",
-      "detail": "Commercial use requires Reddit permission and a contract; free and paid access depend on the use case.",
+      "title": "Deleted Reddit content must be removed",
+      "detail": "Build deletion handling into any retained data. Reddit's builder policy applies to data accessed and stored by the app.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "provider"
+          "policy"
         ]
       }
     }
   ],
   "shortcuts": [
     {
-      "title": "Consider Composio managed OAuth",
-      "detail": "Composio lists a managed OAuth app for this toolkit. Confirm that its permissions and provider terms cover your use case.",
+      "title": "Use Devvit for eligible on-Reddit apps",
+      "detail": "If the use case runs on Reddit, evaluate Devvit. Reddit describes separate access and approval for external Data API apps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data",
+          "policy"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio managed OAuth",
+      "detail": "Use the toolkit's existing OAuth client if its scopes and the provider's terms cover your integration.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -156,29 +181,74 @@
       }
     }
   ],
-  "scopes": [],
+  "scopes": [
+    {
+      "name": "identity",
+      "tier": "basic"
+    },
+    {
+      "name": "read",
+      "tier": "basic"
+    },
+    {
+      "name": "history",
+      "tier": "basic"
+    },
+    {
+      "name": "submit",
+      "tier": "basic"
+    },
+    {
+      "name": "mysubreddits",
+      "tier": "basic"
+    }
+  ],
   "handoff": {
     "agentCan": [
-      "Map required permissions and prepare the OAuth flow.",
-      "Check the callback and prepare test cases."
+      "Write down the minimum data, read/write actions and deletion handling.",
+      "Implement the code exchange and check scopes and the API response.",
+      "Implement data deletion and rate-limit handling."
     ],
     "humanMust": [
-      "Sign in and authorize the test account.",
-      "Complete provider or customer approvals where applicable."
+      "Submit the request and accept approved commercial terms when applicable.",
+      "Register a web app and its exact callback using the path allowed for the approved use case.",
+      "Authorize using an eligible Reddit test account.",
+      "Confirm the rollout and requested use match Reddit's approval and any contract."
     ]
   },
   "attempt": {
     "performed": false,
-    "summary": "Documentation research only; no provider console was opened.",
+    "summary": "Documentation research. The developer console was not tested.",
     "steps": []
   },
   "sources": [
     {
-      "id": "provider",
-      "title": "Reddit developer platform and Data API access",
+      "id": "data",
+      "title": "Reddit Developer Platform and commercial Data API access",
       "url": "https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Reddit Responsible Builder Policy",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "oauth",
+      "title": "Reddit OAuth registration and scopes",
+      "url": "https://github.com/reddit-archive/reddit/wiki/OAuth2",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "forum",
+      "title": "Reddit developer reports on Data API approval",
+      "url": "https://www.reddit.com/r/redditdev/comments/1r2ukkb/anyone_else_struggling_to_get_reddit_data_api/",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
     },
     {
       "id": "composio",
@@ -189,12 +259,11 @@
     }
   ],
   "openQuestions": [
-    "How long do setup and any applicable approval take for this specific account and use case?",
-    "Does Composio managed OAuth cover this specific use case under Reddit\u2019s commercial access agreement?"
+    "Will Reddit approve this external use case, and what commercial terms and turnaround will it offer?"
   ],
   "meta": {
     "generatedBy": "agent-batch",
-    "model": "gpt-6.1-terra",
+    "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
   }
