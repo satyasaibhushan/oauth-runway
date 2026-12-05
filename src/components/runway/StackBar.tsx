@@ -31,7 +31,7 @@ export function StackBar({ segments, unit = "steps", title }: { segments: StackS
             <span className={`h-2.5 w-4 flex-none ${FILL[segment.fill]}`} />
             <span className="font-medium">{segment.label}</span>
             <span className="muted tnum">
-              {segment.value} {unit}, {Math.round((segment.value / total) * 100)}%
+              {segment.value} {segment.value === 1 ? unit.replace(/s$/, "") : unit}, {Math.round((segment.value / total) * 100)}%
             </span>
           </li>
         ))}
@@ -41,7 +41,7 @@ export function StackBar({ segments, unit = "steps", title }: { segments: StackS
           <span key={segment.label} className="t-small min-w-0" style={{ flex: `${segment.value} 0 0`, minWidth: 72 }}>
             <span className="block break-words font-medium">{segment.label}</span>
             <span className="muted tnum block">
-              {segment.value} {unit}, {Math.round((segment.value / total) * 100)}%
+              {segment.value} {segment.value === 1 ? unit.replace(/s$/, "") : unit}, {Math.round((segment.value / total) * 100)}%
             </span>
           </span>
         ))}

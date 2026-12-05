@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MoonIcon, SunIcon } from "@/components/icons";
-import { storedPlanHref, useStoredPlanCount } from "@/lib/use-plan";
+import { PLAN_EVENT, storedPlanHref, useStoredPlanCount } from "@/lib/use-plan";
 
 const LINKS = [
   { href: "/#guides", label: "Guides", match: (path: string) => path.startsWith("/g/") },
@@ -49,7 +49,17 @@ function ThemeButton() {
 function PlanLink() {
   const count = useStoredPlanCount();
   const [href, setHref] = useState("/plan");
-  useEffect(() => setHref(storedPlanHref()), [count]);
+  // Progress changes the link without changing the count, so follow every plan write.
+  useEffect(() => {
+    const sync = () => setHref(storedPlanHref());
+    sync();
+    window.addEventListener(PLAN_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PLAN_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   if (!count) return null;
   return (
     <Link href={href} className="btn btn-secondary btn-sm tnum">

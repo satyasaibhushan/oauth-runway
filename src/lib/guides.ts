@@ -116,11 +116,16 @@ export function knownAppKeys(): Set<string> {
 
 const deepSlugs = new Set(apps.filter((app) => app.tier === "deep").map((app) => app.slug));
 
-export function toSummary({ guide, origin }: LoadedGuide): GuideSummary {
+/** A summary plus the addresses the lookup resolver matches typed hosts against. */
+export type AppSummary = GuideSummary & { website: string; developerPortal?: string };
+
+export function toSummary({ guide, origin }: LoadedGuide): AppSummary {
   return {
     slug: guide.slug,
     name: guide.name,
     provider: guide.provider,
+    website: guide.website,
+    developerPortal: guide.developerPortal,
     category: guide.category,
     difficulty: guide.difficulty,
     devMinutes: guide.devReady.minutes,
@@ -135,7 +140,7 @@ export function toSummary({ guide, origin }: LoadedGuide): GuideSummary {
   };
 }
 
-export function listSummaries(): GuideSummary[] {
+export function listSummaries(): AppSummary[] {
   return listGuides().map(toSummary);
 }
 
