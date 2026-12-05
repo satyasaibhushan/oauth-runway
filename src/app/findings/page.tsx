@@ -1,249 +1,264 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { EvidenceGlyph } from "@/components/icons";
-import { DIFFICULTIES, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL } from "@/lib/format";
+import type { ReactNode } from "react";
+import { ChartPanel, Finding } from "@/components/findings/Finding";
+import { NoTimelineList } from "@/components/findings/NoTimelineList";
+import { CountBars, type CountBar } from "@/components/runway/CountBars";
+import { StackBar } from "@/components/runway/StackBar";
+import { formatDays, formatMinutes, DIFFICULTY_META, TIER_LABEL } from "@/lib/format";
+import { actorHeading, percent, type AppRef } from "@/lib/findings";
 import { composioCatalog, getFindings } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Findings",
-  description: "What the guides say in aggregate: how many providers need a review, how many publish no timeline, and how long the rest take.",
+  title: "What we learned",
+  description:
+    "What the researched OAuth approval paths have in common: how long providers make you wait, how many publish no timeline, what reviewers ask for, and who does the steps.",
 };
 
-const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
-const days = (value: number | null) => (value === null ? "n/a" : `${Math.round(value)} ${Math.round(value) === 1 ? "day" : "days"}`);
+const FILL = { "same-day": "ink", "two-weeks": "wait", "six-weeks": "wait", longer: "wait", none: "open" } as const;
 
-const EVIDENCE_COLOR = { tested: "var(--d-instant)", sourced: "var(--d-self)", inferred: "var(--line-strong)", uncertain: "var(--d-reviewed)" } as const;
+/** Hover text for a bar: the first few names, then a count of the rest. */
+function names(apps: AppRef[], limit = 10): string {
+  if (!apps.length) return "None";
+  const shown = apps.slice(0, limit).map((app) => app.name);
+  return apps.length > limit ? `${shown.join(", ")} and ${apps.length - limit} more` : shown.join(", ");
+}
+
+function list(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+function Decision({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li className="px-4 py-3.5 sm:px-5">
+      <h3 className="t-row m-0">{title}</h3>
+      <p className="t-body measure m-0 mt-1">{children}</p>
+    </li>
+  );
+}
 
 export default function FindingsPage() {
   const f = getFindings();
-  const catalogTotal = composioCatalog.managed + composioCatalog.byo;
-  const steps = f.actors.agent + f.actors.human + f.actors.both;
 
   if (f.total === 0) {
     return (
       <div className="wrap py-16">
-        <h1 className="h-page m-0">Findings</h1>
-        <p className="lead muted mt-4">There are no guides to count yet. The numbers on this page are computed from the library, so they appear once guides do.</p>
+        <h1 className="t-h1 m-0">What we learned</h1>
+        <p className="t-verdict muted measure mt-4">There are no guides to count yet. Every number on this page is computed from the guide files when the page loads, so they appear once guides do.</p>
       </div>
     );
   }
 
+  const bucket = (key: string) => f.waits.find((entry) => entry.bucket === key)!.apps;
+  const sameDay = bucket("same-day");
+  const none = bucket("none");
+  const bounded = f.total - sameDay.length - none.length;
+  const gatedGroups = f.noTimeline.map((group) => ({ ...group, meaning: DIFFICULTY_META[group.difficulty].meaning }));
+  const topKit = f.kit.filter((entry) => entry.apps.length > 0).slice(0, 3);
+  const claimsCited = f.evidence.sourced;
+  const reasoning = f.evidence.inferred + f.evidence.uncertain;
+  const tiers = (Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>).filter((tier) => f.tiers[tier] > 0);
+
+  const waitBars: CountBar[] = f.waits.map((entry) => ({
+    label: entry.label,
+    value: entry.apps.length,
+    fill: FILL[entry.bucket],
+    detail: names(entry.apps),
+  }));
+  const kitBars: CountBar[] = f.kit.map((entry) => ({ label: entry.label, value: entry.apps.length, fill: "ink", detail: names(entry.apps) }));
+
   return (
-    <div className="wrap pb-6 pt-9">
-      <h1 className="h-page m-0">What {f.total} providers taught us</h1>
-      <p className="lead m-0 mt-4">
-        Composio&apos;s docs list {composioCatalog.byo} toolkits where developers must bring their own OAuth app, against {composioCatalog.managed}{" "}
-        where Composio supplies one. The toolkit pages explain how to create an app. They do not say how long approval takes or what blocks it.
+    <div className="wrap pb-6 pt-10">
+      <h1 className="t-h1 m-0">What {f.total} approval paths have in common</h1>
+      <p className="t-verdict measure m-0 mt-4">
+        Composio&apos;s docs list {composioCatalog.byo} toolkits where a developer must bring their own OAuth app, and {composioCatalog.managed} where
+        Composio supplies one. The toolkit pages explain how to create an app. They do not say how long approval takes or what blocks it. These are
+        the patterns in the {f.total} apps we researched.
       </p>
-      <p className="small muted m-0 mt-3 max-w-[68ch]">
-        Every number below is computed from the guides in the library when this page loads:{" "}
-        {(Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>)
-          .filter((tier) => f.tiers[tier] > 0)
-          .map((tier) => `${f.tiers[tier]} ${TIER_LABEL[tier].toLowerCase()}`)
-          .join(", ")}
-        .
+      <p className="t-small muted measure m-0 mt-3">
+        Every number here is counted from the guide files when the page loads: {tiers.map((tier) => `${f.tiers[tier]} ${TIER_LABEL[tier].toLowerCase()}`).join(", ")}.
+        The batch guides were researched by agents and are not reviewed line by line.
       </p>
 
-      <div className="mt-9 grid gap-x-10 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="stat">
-          <div className="figure">{percent(f.difficulty.instant + f.difficulty["self-serve"], f.total)}%</div>
-          <p className="m-0 mt-2 font-semibold">reach any user with no review</p>
-          <p className="small muted m-0 mt-1">
-            Instant or self-serve: forms at most. The other {percent(f.wait.gated, f.total)}% are gated by a review, an audit or a partner program.
-          </p>
-        </div>
-        <div className="stat">
-          <div className="figure">
-            {f.wait.unbounded} of {f.wait.gated}
-          </div>
-          <p className="m-0 mt-2 font-semibold">gated guides have no bounded production estimate</p>
-          <p className="small muted m-0 mt-1">Reviewed, audited and partner-gated providers whose sources give no review time or partner SLA.</p>
-        </div>
-        <div className="stat">
-          <div className="figure">{days(f.wait.median)}</div>
-          <p className="m-0 mt-2 font-semibold">median wait, gated guides with an estimate</p>
-          <p className="small muted m-0 mt-1">
-            Midpoint of each stated range, over only the {f.wait.sample} gated {f.wait.sample === 1 ? "guide" : "guides"} with a bounded estimate.
-          </p>
-        </div>
-        <div className="stat">
-          <div className="figure">{days(f.wait.p75)}</div>
-          <p className="m-0 mt-2 font-semibold">75th percentile, same {f.wait.sample}</p>
-          <p className="small muted m-0 mt-1">
-            {f.wait.longest ? (
+      <div className="mt-10 divide-y divide-line">
+        <Finding n={1} title="Setup is never the slow part.">
+          <p className="m-0">
+            {f.setup.withinHour} of {f.total} apps put the top of the setup estimate at an hour or less: a client ID that you and your test users can
+            authorize.
+            {f.setup.longer.length > 0 && (
               <>
-                The longest is{" "}
-                <Link className="link" href={`/g/${f.wait.longest.slug}`}>
-                  {f.wait.longest.name}
-                </Link>{" "}
-                at about {days(f.wait.longest.days)}.
+                {" "}
+                The {f.setup.longer.length === 1 ? "one" : f.setup.longer.length} that {f.setup.longer.length === 1 ? "takes" : "take"} longer:{" "}
+                {list(f.setup.longer.map((app) => `${app.name} (up to ${formatMinutes({ min: app.maxMinutes, max: app.maxMinutes })})`))}.
               </>
-            ) : (
-              "No gated guide states a bounded wait yet."
             )}
           </p>
-        </div>
-      </div>
-      <p className="m-0 mt-5 max-w-[72ch]">
-        Where the sources give no bound, a guide shows &quot;No set timeline&quot; instead of a guessed number. For many providers that is the
-        honest answer: approval depends on a reviewer queue or a partner conversation with no published SLA. Showing it plainly is a product
-        decision, so the median above covers only the guides that do have an estimate.
-      </p>
+          <p className="muted m-0">Charting setup time was a mistake in the first version of this site, because it hardly varies.</p>
+        </Finding>
 
-      <section className="mt-10" aria-labelledby="distribution">
-        <h2 id="distribution" className="h-section m-0">
-          Difficulty across {f.total} providers
+        <Finding
+          n={2}
+          title="The wait splits apps into three kinds."
+          chart={
+            <ChartPanel
+              title="Apps by how long the provider keeps you waiting"
+              note={
+                <>
+                  Each app counts once, by the top of its published range. The count is apps, not days.
+                  {f.longestPublished && (
+                    <>
+                      {" "}
+                      The longest published top end is{" "}
+                      <Link href={`/g/${f.longestPublished.slug}`} className="link">
+                        {f.longestPublished.name}
+                      </Link>{" "}
+                      at {formatDays({ min: f.longestPublished.maxDays, max: f.longestPublished.maxDays }).toLowerCase()}.
+                    </>
+                  )}
+                </>
+              }
+            >
+              <CountBars bars={waitBars} labelWidth={150} />
+            </ChartPanel>
+          }
+        >
+          <p className="m-0">
+            {sameDay.length} apps put no review between you and your users. {bounded} publish a range. {none.length} publish nothing.
+          </p>
+          <p className="muted m-0">
+            You cannot shorten a provider&apos;s queue. You choose the day you join it, and whether your submission is complete the first time.
+          </p>
+        </Finding>
+
+        <Finding n={3} title={`${none.length} of ${f.total} apps publish no timeline.`} chart={<NoTimelineList groups={gatedGroups} />}>
+          <p className="m-0">
+            That means no source we could cite gives a number. It does not mean the review is slow. Plan for it as unknown, and ask the provider.
+          </p>
+          <p className="muted m-0">Each guide drafts the email that asks, with the provider&apos;s open questions already in it.</p>
+        </Finding>
+
+        <Finding
+          n={4}
+          title="Reviewers ask for the same things."
+          chart={
+            <ChartPanel
+              title="Apps whose requirements include each item"
+              note={
+                <>
+                  Counted by matching the wording of each app&apos;s requirements, so read the counts as a floor. The{" "}
+                  <Link href="/plan" className="link">
+                    launch plan
+                  </Link>{" "}
+                  turns this into a Prepare once list.
+                </>
+              }
+            >
+              <CountBars bars={kitBars} labelWidth={170} />
+            </ChartPanel>
+          }
+        >
+          <p className="m-0">
+            {topKit.length > 0 &&
+              `${topKit.map((entry, index) => `${index === 0 ? entry.label : entry.label.toLowerCase()} in ${entry.apps.length}`).slice(0, 3).join(", ")}.`}{" "}
+            Prepare them once, before the first submission, and every later one starts further along.
+          </p>
+        </Finding>
+
+        <Finding
+          n={5}
+          title={actorHeading(f.actors)}
+          chart={
+            <ChartPanel
+              title={`Who does the ${f.actors.total} steps`}
+              note={
+                f.attempts.performed > 0 ? (
+                  <>
+                    {f.attempts.performed} guides record a browser attempt, and {f.attempts.atSignIn} of them stopped at a sign-in or account screen.
+                    The agent does not sign in, pay or solve a CAPTCHA, so nothing past the front door has been tried.
+                  </>
+                ) : undefined
+              }
+            >
+              <StackBar
+                title="Who does the steps"
+                segments={[
+                  { label: "Agent can do this", value: f.actors.agent, fill: "agent" },
+                  { label: "Agent prepares, you finish", value: f.actors.both, fill: "agent-wash" },
+                  { label: "Only you", value: f.actors.human, fill: "ink" },
+                ]}
+              />
+            </ChartPanel>
+          }
+        >
+          <p className="m-0">
+            An agent can do {percent(f.actors.agent, f.actors.total)}% of steps alone and prepare {percent(f.actors.both, f.actors.total)}% for you to
+            finish. {percent(f.actors.human, f.actors.total)}% only you can do.
+          </p>
+          <p className="m-0">
+            Of {f.evidence.total.toLocaleString("en-US")} claims, {percent(claimsCited, f.evidence.total)}% cite a page we read, {f.evidence.tested} were
+            tried in a real browser, and {reasoning} are our reasoning or unconfirmed and are marked that way.
+          </p>
+        </Finding>
+      </div>
+
+      <section className="section" aria-labelledby="decisions">
+        <h2 id="decisions" className="t-h2 m-0">
+          Product decisions
         </h2>
-        <div className="stack-bar mt-4" role="img" aria-label={DIFFICULTIES.map((level) => `${DIFFICULTY_META[level].label} ${f.difficulty[level]}`).join(", ")}>
-          {DIFFICULTIES.filter((level) => f.difficulty[level] > 0).map((level) => (
-            <span key={level} style={{ "--seg": DIFFICULTY_META[level].color, flex: f.difficulty[level] } as CSSProperties} />
-          ))}
-        </div>
-        <ul className="m-0 mt-4 grid list-none gap-x-8 gap-y-4 p-0 sm:grid-cols-2 lg:grid-cols-5">
-          {DIFFICULTIES.map((level) => (
-            <li key={level}>
-              <div className="dtag">
-                <span className="dot" style={{ background: DIFFICULTY_META[level].color }} />
-                {DIFFICULTY_META[level].label}
-              </div>
-              <div className="figure mt-1.5 text-[1.75rem]">
-                {f.difficulty[level]} <span className="muted text-[1rem] font-medium [font-stretch:100%]">{percent(f.difficulty[level], f.total)}%</span>
-              </div>
-              <p className="small muted m-0 mt-1">{DIFFICULTY_META[level].meaning}</p>
-            </li>
-          ))}
+        <ul className="panel hairlines m-0 mt-4 list-none overflow-hidden p-0">
+          <Decision title="A plan, not a library.">
+            The first version of this site was a reference to {f.total} providers. A developer does not need to compare providers. They need to know what
+            to submit this week, so the launch plan puts the next step first and the wait on a day scale.
+          </Decision>
+          <Decision title="Managed app first.">
+            Composio runs its own OAuth app for {f.managed.all} of the {f.total}, including {f.managed.ofWaiting} of the {f.managed.waiting} where you
+            wait or cannot be told how long. A guide says so before it lists a step: your users can connect today on Composio&apos;s app, and you
+            register your own when you need your brand, your scopes or higher limits.
+          </Decision>
+          <Decision title="Unknown is an answer.">
+            When no cited source gives a review time, the guide says there is no published timeline and draws an open bar. A guessed range would look
+            like data, and people schedule launches from data.
+          </Decision>
+          <Decision title="Effort is written, the wait is drawn.">
+            Hands-on work is counted in steps and who does them. Only the provider&apos;s wait goes on a time axis, because it is the one number you
+            cannot shorten.
+          </Decision>
+          <Decision title="Agents stop at sign-in, payment and CAPTCHA, and the stop becomes your step.">
+            The sandbox browser never signs in, pays, accepts terms or solves a CAPTCHA. The page it reached is written down, and the next action is
+            marked as yours.
+          </Decision>
+          <Decision title="Evidence on every claim, markers only where it is not a cited page.">
+            {percent(claimsCited, f.evidence.total)}% of claims cite a page, so a label on each would bury the few that matter. Cited claims show a
+            source number. Our reasoning, an unconfirmed claim and a browser attempt carry a marker, and the browser marker says exactly what was
+            seen.
+          </Decision>
         </ul>
       </section>
 
-      <div className="mt-12 grid gap-5 lg:grid-cols-3">
-        <section className="panel box" aria-labelledby="split">
-          <h2 id="split" className="h-box m-0">
-            Who supplies the OAuth app
-          </h2>
-          <div className="stack-bar mt-4" role="img" aria-label={`In this library: ${f.composio.managed} Composio-managed, ${f.composio.byo} bring your own`}>
-            <span style={{ "--seg": "var(--ink)", flex: f.composio.managed } as CSSProperties} />
-            <span style={{ "--seg": "var(--signal)", flex: f.composio.byo } as CSSProperties} />
-            {f.composio.absent > 0 && <span style={{ "--seg": "var(--line-strong)", flex: f.composio.absent } as CSSProperties} />}
-          </div>
-          <p className="small m-0 mt-3">
-            <strong>In this library:</strong> {f.composio.managed} Composio-managed, {f.composio.byo} bring your own
-            {f.composio.absent > 0 ? `, ${f.composio.absent} not in the catalog` : ""}.
-          </p>
-          <div className="stack-bar mt-5" role="img" aria-label={`In Composio's catalog: ${composioCatalog.managed} managed, ${composioCatalog.byo} bring your own`}>
-            <span style={{ "--seg": "var(--ink)", flex: composioCatalog.managed } as CSSProperties} />
-            <span style={{ "--seg": "var(--signal)", flex: composioCatalog.byo } as CSSProperties} />
-          </div>
-          <p className="small m-0 mt-3">
-            <strong>In Composio&apos;s docs:</strong> {composioCatalog.managed} managed, {composioCatalog.byo} bring your own. That is{" "}
-            {percent(composioCatalog.byo, catalogTotal)}% of OAuth toolkits where the developer runs this process alone.
-          </p>
-        </section>
-
-        <section className="panel box" aria-labelledby="evidence">
-          <h2 id="evidence" className="h-box m-0">
-            Evidence behind {f.evidenceTotal} claims
-          </h2>
-          <div className="stack-bar mt-4" role="img" aria-label="Share of claims by evidence status">
-            {(Object.keys(EVIDENCE_META) as Array<keyof typeof EVIDENCE_META>)
-              .filter((status) => f.evidence[status] > 0)
-              .map((status) => (
-                <span key={status} style={{ "--seg": EVIDENCE_COLOR[status], flex: f.evidence[status] } as CSSProperties} />
-              ))}
-          </div>
-          <ul className="m-0 mt-3 list-none space-y-2 p-0">
-            {(Object.keys(EVIDENCE_META) as Array<keyof typeof EVIDENCE_META>).map((status) => (
-              <li key={status} className={`small ev-${status} grid grid-cols-[16px_minmax(0,1fr)_auto] items-baseline gap-x-2`}>
-                <EvidenceGlyph status={status} className="ev-glyph translate-y-[2px]" />
-                <span>
-                  <strong>{EVIDENCE_META[status].label}.</strong> <span className="muted">{EVIDENCE_META[status].meaning}</span>
-                </span>
-                <span className="tabular-nums">{percent(f.evidence[status], f.evidenceTotal)}%</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="panel box" aria-labelledby="actors">
-          <h2 id="actors" className="h-box m-0">
-            Who does the {steps} steps
-          </h2>
-          <div className="stack-bar mt-4" role="img" aria-label={`${f.actors.agent} agent steps, ${f.actors.both} shared, ${f.actors.human} human`}>
-            <span style={{ "--seg": "var(--ink)", flex: f.actors.agent } as CSSProperties} />
-            <span style={{ "--seg": "var(--line-strong)", flex: f.actors.both } as CSSProperties} />
-            <span style={{ "--seg": "var(--signal)", flex: f.actors.human } as CSSProperties} />
-          </div>
-          <ul className="small m-0 mt-3 list-none space-y-2 p-0">
-            <li className="flex justify-between gap-3">
-              <span>
-                <span className="actor actor-agent mr-2">Agent</span>does it alone
-              </span>
-              <span className="tabular-nums">{percent(f.actors.agent, steps)}%</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span>
-                <span className="actor actor-agent mr-1">Agent</span>
-                <span className="actor actor-you mr-2">You</span>agent prepares, you submit
-              </span>
-              <span className="tabular-nums">{percent(f.actors.both, steps)}%</span>
-            </li>
-            <li className="flex justify-between gap-3">
-              <span>
-                <span className="actor actor-you mr-2">You</span>only a person can
-              </span>
-              <span className="tabular-nums">{percent(f.actors.human, steps)}%</span>
-            </li>
-          </ul>
-          {f.attempts.performed > 0 && (
-            <p className="small muted m-0 mt-4 border-t border-line pt-3">
-              The agent tried the real sign-up flow for {f.attempts.performed} {f.attempts.performed === 1 ? "provider" : "providers"}. It does not sign
-              in, pay or pass identity checks, so each run ends where a person has to take over.
-            </p>
-          )}
-        </section>
-      </div>
-
-      <div className="mt-12 grid gap-x-12 gap-y-10 lg:grid-cols-2">
-        <section aria-labelledby="decisions">
-          <h2 id="decisions" className="h-section m-0 mb-2">
-            Product decisions
-          </h2>
-          <ul className="prose-list">
-            <li>
-              <strong>Two clocks, not one difficulty score.</strong> Dev-ready time misleads on its own: nearly every provider looks easy for the first
-              fifteen minutes.
-            </li>
-            <li>
-              <strong>Sort by what blocks launch, not A to Z.</strong> The library opens ordered by time to production.
-            </li>
-            <li>
-              <strong>Evidence on every claim.</strong> A guide that hides uncertainty loses trust after one wrong date, so uncertain claims say so.
-            </li>
-            <li>
-              <strong>The agent stops at sign-in and payment.</strong> The handoff to the developer is part of the guide, not a failure of it.
-            </li>
-          </ul>
-        </section>
-        <section aria-labelledby="shipped">
-          <h2 id="shipped" className="h-section m-0 mb-2">
-            If this shipped inside Composio
-          </h2>
-          <ul className="prose-list">
-            <li>
-              <strong>Show the guide where the decision happens.</strong> Inline, when a developer picks &quot;use your own OAuth app&quot; in an auth
-              config.
-            </li>
-            <li>
-              <strong>Pre-fill what Composio already knows.</strong> The redirect URI and the scopes come straight from the auth config.
-            </li>
-            <li>
-              <strong>Track the approval.</strong> Follow review status and remind the developer before test-mode tokens expire.
-            </li>
-          </ul>
-        </section>
-      </div>
+      <section className="section" aria-labelledby="shipped">
+        <h2 id="shipped" className="t-h2 m-0">
+          If this shipped inside Composio
+        </h2>
+        <ul className="panel hairlines m-0 mt-4 list-none overflow-hidden p-0">
+          <Decision title="Show the guide where the choice is made.">
+            When a developer picks their own OAuth app in an auth config, show the wait and what blocks it next to that choice, with the managed app
+            offered first.
+          </Decision>
+          <Decision title="Fill in what Composio already knows.">
+            The redirect URI and the scopes are in the auth config, so the checklist and the submission text can start with them filled in.
+          </Decision>
+          <Decision title="Count the wait with the developer.">
+            Once a submission is marked as sent, count days against the provider&apos;s range and say when to chase.
+          </Decision>
+          <Decision title="Turn unknown into observed.">
+            Ask developers who finish an approval how long it took. Over time that replaces &quot;no published timeline&quot; with ranges people
+            actually saw.
+          </Decision>
+        </ul>
+      </section>
     </div>
   );
 }

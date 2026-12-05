@@ -11,7 +11,7 @@ export function CountBars({ bars, max, labelWidth = 180 }: { bars: CountBar[]; m
           bar.fill === "wait" ? "bg-wait border border-wait-line" : bar.fill === "open" ? "border border-dashed border-wait-line" : "bg-ink";
         return (
           <li key={bar.label} className="has-tip grid items-center gap-3" style={{ gridTemplateColumns: `min(${labelWidth}px, 40%) minmax(0, 1fr)` }} tabIndex={bar.detail ? 0 : undefined}>
-            <span className="t-small truncate">{bar.label}</span>
+            <span className="t-small min-w-0 break-words">{bar.label}</span>
             <span className="relative flex h-5 items-center pr-10">
               <span aria-hidden="true" className={`h-5 ${fill}`} style={{ width, borderRadius: "0 3px 3px 0", minWidth: bar.value ? 3 : 0 }} />
               <span className="t-chart ml-2 text-ink">{bar.value}</span>

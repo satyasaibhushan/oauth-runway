@@ -39,7 +39,7 @@ export function StackBar({ segments, unit = "steps", title }: { segments: StackS
       <div className="mt-2 hidden gap-[2px] sm:flex" aria-hidden="true">
         {shown.map((segment) => (
           <span key={segment.label} className="t-small min-w-0" style={{ flex: `${segment.value} 0 0`, minWidth: 72 }}>
-            <span className="block truncate font-medium">{segment.label}</span>
+            <span className="block break-words font-medium">{segment.label}</span>
             <span className="muted tnum block">
               {segment.value} {unit}, {Math.round((segment.value / total) * 100)}%
             </span>

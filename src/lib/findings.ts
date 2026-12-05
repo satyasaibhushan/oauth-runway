@@ -1,105 +1,133 @@
-import { DIFFICULTIES, midpoint } from "@/lib/format";
-import type { Difficulty, EvidenceStatus, Guide } from "@/lib/guide-schema";
+import { GATE_LABEL, KIT, WAIT_BUCKET_LABEL, kitKinds, waitBucket, type KitKind, type WaitBucket } from "@/lib/derive";
+import type { Difficulty, Guide } from "@/lib/guide-schema";
 
-/** Aggregates behind /findings. Pure, so the numbers on the page are the guides' own data. */
+/**
+ * Aggregates behind /findings. Pure functions over the guides, so every number
+ * on the page is the library's own data and nothing here is typed in by hand.
+ */
 
-export type Tally = { label: string; count: number };
+export type AppRef = { name: string; slug: string };
+
+export const WAIT_BUCKET_ORDER: WaitBucket[] = ["same-day", "two-weeks", "six-weeks", "longer", "none"];
+
+/** Gates in the order the no-timeline list shows them: the ones with the least to go on first. */
+const GATE_ORDER: Difficulty[] = ["partner-gated", "reviewed", "audited", "self-serve", "instant"];
 
 export type Findings = {
   total: number;
   /** guides by how they were made (meta.generatedBy) */
   tiers: Record<Guide["meta"]["generatedBy"], number>;
-  difficulty: Record<Difficulty, number>;
-  /** share of guides where no review stands between the client ID and any user */
-  noReviewShare: number;
-  devMedianMinutes: number | null;
-  /**
-   * Production wait for gated guides (reviewed, audited, partner-gated). gated counts all of
-   * them, unbounded those with no bounded estimate; median and p75 cover only the bounded ones.
-   */
-  wait: { gated: number; sample: number; unbounded: number; median: number | null; p75: number | null; longest: { name: string; slug: string; days: number } | null };
-  composio: { managed: number; byo: number; absent: number };
-  evidence: Record<EvidenceStatus, number>;
-  evidenceTotal: number;
-  actors: { agent: number; human: number; both: number };
-  attempts: { performed: number; walls: Tally[] };
-  paid: number;
-  openQuestions: number;
+  /** apps whose upper setup estimate is an hour or less, and the apps that need longer */
+  setup: { withinHour: number; longer: Array<AppRef & { maxMinutes: number }> };
+  /** apps per wait bucket, in WAIT_BUCKET_ORDER */
+  waits: Array<{ bucket: WaitBucket; label: string; apps: AppRef[] }>;
+  /** The slowest published upper bound across all apps, or null when none publish one. */
+  longestPublished: (AppRef & { maxDays: number }) | null;
+  /** apps with no published timeline, grouped by the gate that applies */
+  noTimeline: Array<{ difficulty: Difficulty; gate: string; apps: AppRef[] }>;
+  /** apps whose requirements include each kind of prep, most to fewest */
+  kit: Array<{ kind: KitKind; label: string; apps: AppRef[] }>;
+  /** steps by who does them */
+  actors: { agent: number; both: number; human: number; total: number };
+  /** every claim in the guides by evidence status */
+  evidence: { tested: number; sourced: number; inferred: number; uncertain: number; total: number };
+  attempts: { performed: number; atSignIn: number };
+  /** Composio runs its own OAuth app: all apps, and only those with a wait or an unknown wait */
+  managed: { all: number; ofWaiting: number; waiting: number };
 };
 
-/** Linear-interpolated quantile of an unsorted list. */
-export function quantile(values: number[], q: number): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const position = (sorted.length - 1) * q;
-  const low = Math.floor(position);
-  const high = Math.ceil(position);
-  return sorted[low] + (sorted[high] - sorted[low]) * (position - low);
-}
+const ref = (guide: Guide): AppRef => ({ name: guide.name, slug: guide.slug });
+const byName = (a: AppRef, b: AppRef) => a.name.localeCompare(b.name);
+
+const SIGN_IN_WORDS = /sign-?in|log-?in|account|registration/i;
 
 export function computeFindings(guides: Guide[]): Findings {
-  const difficulty = Object.fromEntries(DIFFICULTIES.map((level) => [level, 0])) as Record<Difficulty, number>;
-  const evidence: Record<EvidenceStatus, number> = { tested: 0, sourced: 0, inferred: 0, uncertain: 0 };
-  const actors = { agent: 0, human: 0, both: 0 };
-  const composio = { managed: 0, byo: 0, absent: 0 };
-  const walls = new Map<string, number>();
-  const waits: Array<{ name: string; slug: string; days: number }> = [];
-  let unbounded = 0;
-  let performed = 0;
-  let paid = 0;
-  let openQuestions = 0;
   const tiers: Findings["tiers"] = { "hand-reviewed": 0, "agent-batch": 0, "agent-live": 0 };
+  const buckets = new Map<WaitBucket, AppRef[]>(WAIT_BUCKET_ORDER.map((bucket) => [bucket, []]));
+  const noTimeline = new Map<Difficulty, AppRef[]>();
+  const kit = new Map<KitKind, AppRef[]>(KIT.map((entry) => [entry.kind, []]));
+  const actors = { agent: 0, both: 0, human: 0, total: 0 };
+  const evidence = { tested: 0, sourced: 0, inferred: 0, uncertain: 0, total: 0 };
+  const longer: Findings["setup"]["longer"] = [];
+  const managed = { all: 0, ofWaiting: 0, waiting: 0 };
+  let withinHour = 0;
+  let performed = 0;
+  let atSignIn = 0;
+  let longest: Findings["longestPublished"] = null;
 
   for (const guide of guides) {
-    difficulty[guide.difficulty]++;
     tiers[guide.meta.generatedBy]++;
-    if (guide.cost.level !== "free" && guide.cost.level !== "unknown") paid++;
-    openQuestions += guide.openQuestions.length;
 
-    if (guide.composio.managedOAuth === true) composio.managed++;
-    else if (guide.composio.managedOAuth === false) composio.byo++;
-    else composio.absent++;
+    if (guide.devReady.minutes.max <= 60) withinHour++;
+    else longer.push({ ...ref(guide), maxMinutes: guide.devReady.minutes.max });
+
+    const bucket = waitBucket(guide.production.days);
+    buckets.get(bucket)!.push(ref(guide));
+    if (bucket === "none") noTimeline.set(guide.difficulty, [...(noTimeline.get(guide.difficulty) ?? []), ref(guide)]);
+    if (guide.production.days && (!longest || guide.production.days.max > longest.maxDays)) longest = { ...ref(guide), maxDays: guide.production.days.max };
+
+    if (guide.composio.managedOAuth === true) managed.all++;
+    if (bucket !== "same-day") {
+      managed.waiting++;
+      if (guide.composio.managedOAuth === true) managed.ofWaiting++;
+    }
+
+    const kinds = new Set<KitKind>(guide.requirements.flatMap((requirement) => kitKinds(requirement.label)));
+    for (const kind of kinds) kit.get(kind)!.push(ref(guide));
 
     for (const step of guide.steps) {
       actors[step.actor]++;
+      actors.total++;
       evidence[step.evidence.status]++;
+      evidence.total++;
     }
     for (const item of [...guide.requirements, ...guide.blockers, ...guide.nuances, ...guide.shortcuts]) {
       evidence[item.evidence.status]++;
+      evidence.total++;
     }
 
     if (guide.attempt.performed) {
       performed++;
-      const wall = guide.attempt.stoppedAt?.trim();
-      if (wall) walls.set(wall, (walls.get(wall) ?? 0) + 1);
-    }
-
-    if (guide.difficulty === "reviewed" || guide.difficulty === "audited" || guide.difficulty === "partner-gated") {
-      if (guide.production.days) waits.push({ name: guide.name, slug: guide.slug, days: midpoint(guide.production.days) });
-      else unbounded++;
+      if (guide.attempt.stoppedAt && SIGN_IN_WORDS.test(guide.attempt.stoppedAt)) atSignIn++;
     }
   }
 
-  const waitDays = waits.map((entry) => entry.days);
-  const longest = waits.reduce<(typeof waits)[number] | null>((top, entry) => (!top || entry.days > top.days ? entry : top), null);
-  const total = guides.length;
-
   return {
-    total,
+    total: guides.length,
     tiers,
-    difficulty,
-    noReviewShare: total ? (difficulty.instant + difficulty["self-serve"]) / total : 0,
-    devMedianMinutes: quantile(guides.map((guide) => midpoint(guide.devReady.minutes)), 0.5),
-    wait: { gated: waits.length + unbounded, sample: waits.length, unbounded, median: quantile(waitDays, 0.5), p75: quantile(waitDays, 0.75), longest },
-    composio,
-    evidence,
-    evidenceTotal: evidence.tested + evidence.sourced + evidence.inferred + evidence.uncertain,
+    setup: { withinHour, longer: longer.sort((a, b) => a.maxMinutes - b.maxMinutes) },
+    waits: WAIT_BUCKET_ORDER.map((bucket) => ({ bucket, label: WAIT_BUCKET_LABEL[bucket], apps: buckets.get(bucket)!.sort(byName) })),
+    longestPublished: longest,
+    noTimeline: GATE_ORDER.filter((difficulty) => noTimeline.has(difficulty)).map((difficulty) => ({
+      difficulty,
+      gate: GATE_LABEL[difficulty],
+      apps: noTimeline.get(difficulty)!.sort(byName),
+    })),
+    kit: KIT.map((entry) => ({ kind: entry.kind, label: entry.label, apps: kit.get(entry.kind)!.sort(byName) })).sort(
+      (a, b) => b.apps.length - a.apps.length || a.label.localeCompare(b.label),
+    ),
     actors,
-    attempts: {
-      performed,
-      walls: [...walls.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),
-    },
-    paid,
-    openQuestions,
+    evidence,
+    attempts: { performed, atSignIn },
+    managed,
   };
+}
+
+/** Whole-number percent, never 0 for a nonzero part and never 100 for a part short of the whole. */
+export function percent(part: number, whole: number): number {
+  if (!whole) return 0;
+  const value = Math.round((part / whole) * 100);
+  if (part > 0 && value === 0) return 1;
+  if (part < whole && value === 100) return 99;
+  return value;
+}
+
+/**
+ * Heading for the actor finding. It says "prepares most" only when shared
+ * steps are the largest group, so the sentence follows the data.
+ */
+export function actorHeading(actors: Pick<Findings["actors"], "agent" | "both" | "human">): string {
+  if (actors.both > actors.agent && actors.both > actors.human) return "An agent can prepare most steps and finish few.";
+  if (actors.human > actors.agent && actors.human >= actors.both) return "Most steps still need a person.";
+  return "An agent can do many of these steps alone.";
 }
