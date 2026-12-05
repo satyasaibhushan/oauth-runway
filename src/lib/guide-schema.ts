@@ -50,6 +50,13 @@ export const Phase = z.object({
 
 export const Item = z.object({ title: z.string(), detail: z.string(), evidence: Evidence });
 
+export const Blocker = Item.extend({
+  /** One or two imperative sentences on how to get past this, at most 240 characters. Null when the guide holds no way around it. */
+  whatToDo: z.string().max(240).nullish(),
+  /** JSON pointer to the item in this guide that supports the fix, such as "/shortcuts/1" or "/nuances/2". */
+  whatToDoFrom: z.string().nullish(),
+});
+
 export const Requirement = z.object({
   label: z.string(),
   /** when it applies, e.g. "always", "restricted scopes", "public distribution" */
@@ -115,7 +122,7 @@ export const Guide = z.object({
   phases: z.array(Phase),
   steps: z.array(Step).min(3),
   requirements: z.array(Requirement),
-  blockers: z.array(Item),
+  blockers: z.array(Blocker),
   nuances: z.array(Item),
   shortcuts: z.array(Item).default([]),
   scopes: z.array(Scope).default([]),
