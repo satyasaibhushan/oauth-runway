@@ -1,0 +1,285 @@
+{
+  "name": "MongoDB",
+  "provider": "MongoDB",
+  "website": "https://www.mongodb.com/atlas",
+  "developerPortal": "https://cloud.mongodb.com",
+  "category": "databases",
+  "composio": {
+    "slug": "MONGODB",
+    "managedOAuth": false
+  },
+  "summary": "MongoDB Atlas offers OAuth 2.0 service accounts, not user-consent apps: an Organization Owner can create one in about 10 minutes and there is no review. There is no authorize screen, so each customer's owner creates and shares its own client ID and secret, and the Admin API cannot read database data.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 15
+    },
+    "label": "5 to 15 minutes",
+    "note": "An Organization Owner creates a service account, assigns roles and copies the client ID and secret. Tokens come from a client-credentials call."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review; each organization creates its own",
+    "gate": "An Organization Owner in each Atlas organization must create and share the service account",
+    "note": "A service account belongs to exactly one organization, so there is no single app for outside users to authorize. No approval step is documented."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee found for service accounts. Atlas clusters have their own pricing, not researched here."
+  },
+  "phases": [
+    {
+      "label": "Create service account and roles",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-sa",
+      "title": "Create a service account",
+      "detail": "In Atlas, an Organization Owner opens organization access settings and creates a service account, then copies the client ID and secret.",
+      "actor": "human",
+      "humanMust": "Sign in as Organization Owner and create the service account.",
+      "duration": "5 minutes",
+      "url": "https://cloud.mongodb.com",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-grant",
+          "atlas-sa"
+        ]
+      }
+    },
+    {
+      "id": "assign-roles",
+      "title": "Assign roles and project access",
+      "detail": "Give the service account the Atlas roles its API calls need. To give an organization-level service account access to a project, you must be Organization Owner of the organization that owns the project.",
+      "actor": "both",
+      "agentCan": "Pick the least-privilege role per API call.",
+      "humanMust": "Grant roles in Atlas.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa",
+          "atlas-grant"
+        ]
+      }
+    },
+    {
+      "id": "ip-access-list",
+      "title": "Add the caller's IP to the access list if required",
+      "detail": "Organizations created in the Atlas UI require an IP access list for the Admin API; requests without an entry get 403. The list applies to using tokens, not creating them.",
+      "actor": "both",
+      "agentCan": "Find the egress IP or CIDR to allowlist.",
+      "humanMust": "Add it in Atlas.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-grant"
+        ]
+      }
+    },
+    {
+      "id": "get-token",
+      "title": "Request an access token",
+      "detail": "Call Atlas's token endpoint with the client ID and secret using the client credentials grant. Tokens last 1 hour, cannot be refreshed, and should be reused until close to expiry.",
+      "actor": "agent",
+      "agentCan": "Write token caching and re-request logic.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Organization Owner access",
+      "when": "creating a service account or granting it project access",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-grant"
+        ]
+      }
+    },
+    {
+      "label": "Atlas roles assigned to the service account",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa"
+        ]
+      }
+    },
+    {
+      "label": "IP access list entry",
+      "when": "organizations created in the Atlas UI",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-grant"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "No user-consent flow",
+      "detail": "Each service account belongs to one organization; access means the customer's owner shares credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa"
+        ]
+      }
+    },
+    {
+      "title": "Admin API cannot read data",
+      "detail": "The Atlas Administration API does not access data in clusters; a database user's credentials are needed for that.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa"
+        ]
+      }
+    },
+    {
+      "title": "403 without an allowed IP",
+      "detail": "Requests from addresses not on the access list are rejected when the list is enabled.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-grant"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Tokens last one hour and cannot refresh",
+      "detail": "Generate a new token near expiry rather than a new one per request; revoke tokens you no longer need.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa"
+        ]
+      }
+    },
+    {
+      "title": "Project access needs the right org membership",
+      "detail": "For project-scoped endpoints the service account must be a member of the organization that hosts the project, or Atlas returns 401.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa"
+        ]
+      }
+    },
+    {
+      "title": "Service accounts and API keys both exist",
+      "detail": "Atlas also supports API keys with HTTP Digest authentication; Composio's toolkit uses the OAuth service account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-sa",
+          "composio-mongo"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use a service account for your own organization",
+      "detail": "Creation needs only Organization Owner access and no review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlas-grant"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Organization Owner",
+      "tier": "admin",
+      "note": "Atlas role; creating service accounts requires it."
+    },
+    {
+      "name": "Project Owner",
+      "tier": "admin",
+      "note": "Atlas role for many project-level administration calls."
+    },
+    {
+      "name": "Project Access Manager",
+      "tier": "admin",
+      "note": "Atlas role used for managing project access entries."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose least-privilege roles",
+      "Write token caching",
+      "Find egress IPs for the access list"
+    ],
+    "humanMust": [
+      "Create the service account as Organization Owner",
+      "Assign roles and project access",
+      "Store the secret and add the IP access list entry"
+    ]
+  },
+  "sources": [
+    {
+      "id": "atlas-sa",
+      "title": "Atlas Administration API authentication: service accounts overview",
+      "url": "https://www.mongodb.com/docs/atlas/api/service-accounts-overview/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "atlas-grant",
+      "title": "Grant programmatic access to Atlas",
+      "url": "https://www.mongodb.com/docs/atlas/configure-api-access/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-mongo",
+      "title": "Composio MongoDB toolkit",
+      "url": "https://docs.composio.dev/toolkits/mongodb.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Atlas offer any user-consent OAuth app for third-party products? The pages read describe only service accounts and API keys.",
+    "Do service account secrets expire by default? The rotate-secrets page was not read.",
+    "What are the Admin API rate limits? The rate-limit page was not found."
+  ],
+  "slug": "mongodb",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

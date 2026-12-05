@@ -1,0 +1,316 @@
+{
+  "name": "Stripe",
+  "provider": "Stripe",
+  "website": "https://stripe.com",
+  "developerPortal": "https://dashboard.stripe.com/settings/connect/onboarding-options/oauth",
+  "category": "payments",
+  "composio": {
+    "slug": "STRIPE",
+    "managedOAuth": true
+  },
+  "summary": "Stripe Connect OAuth for Standard accounts takes about 15 minutes to set up and the docs describe no review before other Stripe users can connect, but Stripe says OAuth is not recommended for new Connect platforms. The main catch is scope: platforms must request read_write, and read_only is reserved for registered extensions.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Enable OAuth in the Connect settings, copy the client_id, register redirect URIs and use the platform secret key for the token exchange. Test and sandbox client IDs exist."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day if the account is ready; no review documented",
+    "gate": "Connect platform setup and a live (not test) client_id on an activated account",
+    "note": "The OAuth pages describe no review. Whether Stripe asks for a platform profile or account activation before live connections was not stated on the pages read, so the one-day upper bound is an estimate."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No charge for the OAuth connection found. Normal Stripe processing fees on payments were not researched."
+  },
+  "phases": [
+    {
+      "label": "Enable OAuth, client_id and redirect URIs",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "enable-oauth",
+      "title": "Enable OAuth in Connect settings",
+      "detail": "Open the Connect OAuth onboarding settings in the Dashboard, enable onboarding accounts with OAuth and copy the client_id (starts with ca_). Each client_id is live or test; use a sandbox client_id for sandbox accounts.",
+      "actor": "human",
+      "humanMust": "Sign in to the Stripe Dashboard and enable OAuth.",
+      "duration": "5 minutes",
+      "url": "https://dashboard.stripe.com/settings/connect/onboarding-options/oauth",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "composio-stripe"
+        ]
+      }
+    },
+    {
+      "id": "redirect-uris",
+      "title": "Register redirect URIs",
+      "detail": "Add every redirect URI in the platform settings. A redirect_uri sent in the request must exactly match one of them; with none, Stripe uses the first one saved. Composio says the URL must be https with no trailing slash.",
+      "actor": "both",
+      "agentCan": "Check the URIs against what the app sends.",
+      "humanMust": "Enter them in the Dashboard.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "stripe-ref",
+          "composio-stripe"
+        ]
+      }
+    },
+    {
+      "id": "authorize-link",
+      "title": "Build the authorize link with scope=read_write",
+      "detail": "Send users to https://connect.stripe.com/oauth/authorize with response_type=code, client_id, scope=read_write and a state value. A missing scope or read_only shows an error unless the app is registered as an extension.",
+      "actor": "agent",
+      "agentCan": "Build the link and CSRF state handling.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "stripe-ref"
+        ]
+      }
+    },
+    {
+      "id": "exchange-code",
+      "title": "Exchange the code with your secret key",
+      "detail": "POST the code to https://connect.stripe.com/oauth/token authenticated with your live or test secret key (or a restricted key with Write on Connect OAuth). Store stripe_user_id and send it as the Stripe-Account header.",
+      "actor": "agent",
+      "agentCan": "Write the token exchange and per-account request code.",
+      "duration": "20 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth"
+        ]
+      }
+    },
+    {
+      "id": "consider-onboarding",
+      "title": "Check whether Connect Onboarding fits better",
+      "detail": "Stripe recommends Connect Onboarding for Standard accounts instead of OAuth for new platforms. If the goal is only to read a user's own account, an extension or a Stripe App may fit.",
+      "actor": "both",
+      "agentCan": "Compare the three paths against the use case.",
+      "humanMust": "Choose the integration type; platform versus extension is set in Connect settings.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "stripe-publish"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Stripe account with Connect OAuth enabled",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth"
+        ]
+      }
+    },
+    {
+      "label": "Registered redirect URIs",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "stripe-ref"
+        ]
+      }
+    },
+    {
+      "label": "Activated account, English listing, one app per account, not a prohibited business",
+      "when": "publishing to the Stripe App Marketplace",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-publish"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "read_only is for extensions only",
+      "detail": "Platforms must request read_write; omitting scope or asking for read_only returns an error page unless the app is registered as an extension.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "stripe-ref"
+        ]
+      }
+    },
+    {
+      "title": "Platform-controlled Standard accounts",
+      "detail": "Since June 2021, platforms using read_write cannot connect to Standard accounts controlled by another platform; the user is steered to create a separate account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-changes",
+          "stripe-oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "The client secret is your secret API key",
+      "detail": "There is no separate OAuth client secret; the token call uses your platform's secret key, so keep it server side.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-stripe",
+          "stripe-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Live and test are separate",
+      "detail": "Each client_id and each token is live or test, and a refresh request revokes the previous token with the same scope and mode.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth",
+          "stripe-ref"
+        ]
+      }
+    },
+    {
+      "title": "Data you create shows on the user's account",
+      "detail": "Charges, customers and invoices created for a connected account are visible to the user and to any other platform they connect.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "stripe-oauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Stripe app",
+      "detail": "Composio supplies an OAuth app for Stripe.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-stripe"
+        ],
+        "note": "Composio lists Stripe as managed OAuth."
+      }
+    },
+    {
+      "title": "Use an API key for your own account",
+      "detail": "Composio says an API key is simpler if you only connect your own Stripe account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-stripe"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read_write",
+      "tier": "sensitive",
+      "note": "Required for platforms; lets the platform act on the connected account."
+    },
+    {
+      "name": "read_only",
+      "tier": "basic",
+      "note": "Only for applications registered as extensions."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the authorize link and token exchange",
+      "Check redirect URIs",
+      "Compare OAuth with Connect Onboarding and Stripe Apps"
+    ],
+    "humanMust": [
+      "Enable OAuth in the Dashboard",
+      "Register redirect URIs",
+      "Handle the secret key"
+    ]
+  },
+  "sources": [
+    {
+      "id": "stripe-oauth",
+      "title": "Using OAuth with Standard accounts (Stripe Connect)",
+      "url": "https://docs.stripe.com/connect/oauth-standard-accounts",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "stripe-ref",
+      "title": "Connect OAuth reference",
+      "url": "https://docs.stripe.com/connect/oauth-reference",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "stripe-changes",
+      "title": "OAuth changes for platform-controlled Standard accounts",
+      "url": "https://docs.stripe.com/connect/oauth-changes-for-standard-platforms",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "stripe-publish",
+      "title": "How to publish an app to the Stripe App Marketplace",
+      "url": "https://docs.stripe.com/stripe-apps/publish-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-stripe",
+      "title": "Composio Stripe toolkit",
+      "url": "https://docs.composio.dev/toolkits/stripe.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Stripe require a platform profile review or account activation before live OAuth connections work? The pages read do not say.",
+    "How long does a Stripe App Marketplace review take in practice? The guide says to wait 4 business days after submission, but decisions may request changes and resubmission.",
+    "Do OAuth access tokens expire? The pages read show a refresh_token but no expiry value."
+  ],
+  "slug": "stripe",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

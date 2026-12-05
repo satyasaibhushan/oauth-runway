@@ -1,0 +1,324 @@
+{
+  "name": "Front",
+  "provider": "Front",
+  "website": "https://front.com",
+  "developerPortal": "https://dev.frontapp.com",
+  "category": "customer support",
+  "composio": {
+    "slug": "FRONT",
+    "managedOAuth": false
+  },
+  "summary": "A Front app with OAuth takes about 15 minutes to create and works for your own company at once, but making it available to all Front customers means publishing it by notifying Front, which has no published timeline. Front says it approves the vast majority of submissions and that smaller teams may get a security or legal review.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 20
+    },
+    "label": "10 to 20 minutes",
+    "note": "A company admin creates an app under Settings, Company, Developers, adds the OAuth feature, notes the client ID and secret and adds redirect URLs."
+  },
+  "production": {
+    "days": null,
+    "label": "Timeline not published",
+    "gate": "Front App Store publication: notify Front, possible security or legal review for smaller teams",
+    "note": "Private apps serve one customer. Public availability requires publishing through Front. The pages read give no review time."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Front charges no fee for publishing apps. A free development account can be used for building."
+  },
+  "phases": [
+    {
+      "label": "Create app, OAuth feature and redirect URLs",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "dev-account",
+      "title": "Get a Front account to build in",
+      "detail": "Use a free development account or an existing Front account for testing. Only a company admin can create or manage apps.",
+      "actor": "human",
+      "humanMust": "Sign up or sign in as a company admin.",
+      "duration": "5 minutes",
+      "url": "https://dev.frontapp.com",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-partner",
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "id": "create-app",
+      "title": "Create the app",
+      "detail": "In Front go to Settings, Company, Developers, click Create app and enter a public-facing name, short description and icon.",
+      "actor": "human",
+      "humanMust": "Create the app in the Front UI.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "id": "enable-oauth",
+      "title": "Enable the OAuth feature and set redirect URLs",
+      "detail": "On the Features tab add OAuth and enable it. Note the client ID and secret, add redirect URLs (Front recommends removing development URLs once live) and choose features, namespaces and permissions.",
+      "actor": "both",
+      "agentCan": "Pick the minimal features, namespaces and permissions for the use case.",
+      "humanMust": "Enable the feature and save credentials.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "id": "authorize-flow",
+      "title": "Run the authorization code flow",
+      "detail": "Redirect users to https://app.frontapp.com/oauth/authorize with response_type=code, client_id and redirect_uri. Exchange the code at /oauth/token using Basic authentication. Access tokens last 1 hour; refresh tokens last 6 months.",
+      "actor": "agent",
+      "agentCan": "Write the flow and refresh handling, including the final-24-hour refresh token rotation.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-oauth"
+        ]
+      }
+    },
+    {
+      "id": "publish-app",
+      "title": "Notify Front to publish the app",
+      "detail": "To make the app available to all customers, notify Front as described in Partnering with Front. Front may refuse security concerns, poor quality, license-utilization tools and browser extensions.",
+      "actor": "human",
+      "humanMust": "Contact Front and answer review questions.",
+      "duration": "Not published",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-apps",
+          "front-partner"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Company admin to create the app",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "label": "Admin must also authorize the OAuth app on each customer account",
+      "when": "private and public apps",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-oauth",
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "label": "OAuth implementation",
+      "when": "public apps in the App Store",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-oauth",
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "label": "Commitment to maintain and support the integration",
+      "when": "publishing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-partner"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Only admins can authorize",
+      "detail": "End users authorizing OAuth apps must be admins, for private and public apps. The exception is Front's MCP server, which uses user-scoped tokens.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-oauth",
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "title": "Publication is at Front's discretion",
+      "detail": "Front may refuse integrations for security concerns, lack of transparency about who runs the company, poor quality, license utilization tools or browser extensions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-partner"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh token window",
+      "detail": "Refresh tokens last 6 months and the same refresh token comes back until the last 24 hours, when a new one starts another 6 months. Refresh in that window or the user must re-authorize.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Basic auth for the token call only",
+      "detail": "Token and refresh calls use Basic authentication with client ID and secret; other API calls use Bearer.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Private tokens need teammate opt-in",
+      "detail": "Tokens for private resources work only if the teammate has enabled API access in their settings.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-apps"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Keep the app private for one customer",
+      "detail": "A private app serves a single customer and needs no publishing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "front-apps"
+        ]
+      }
+    },
+    {
+      "title": "Use an API token for your own team",
+      "detail": "Composio lists API key as an auth method alongside OAuth2.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-front"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Access resources (read)",
+      "tier": "basic",
+      "note": "Read conversations, contacts and inboxes."
+    },
+    {
+      "name": "Access resources (write)",
+      "tier": "sensitive",
+      "note": "Create and update resources."
+    },
+    {
+      "name": "Access resources (delete)",
+      "tier": "sensitive",
+      "note": "Remove API resources."
+    },
+    {
+      "name": "Access resources (send)",
+      "tier": "sensitive",
+      "note": "Create and send messages."
+    },
+    {
+      "name": "MCP server",
+      "tier": "unknown",
+      "note": "Feature for connecting Front data to AI clients; not available for API tokens."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Pick minimal features and permissions",
+      "Write the OAuth flow and refresh rotation",
+      "Draft the publication request"
+    ],
+    "humanMust": [
+      "Create the app as company admin",
+      "Store client secret",
+      "Contact Front to publish"
+    ]
+  },
+  "sources": [
+    {
+      "id": "front-oauth",
+      "title": "Front: OAuth",
+      "url": "https://dev.frontapp.com/docs/oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "front-apps",
+      "title": "Front: Create, manage, and publish apps",
+      "url": "https://dev.frontapp.com/docs/create-and-manage-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "front-partner",
+      "title": "Front: Partnering with Front",
+      "url": "https://dev.frontapp.com/docs/partnering-with-front",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-front",
+      "title": "Composio Front toolkit",
+      "url": "https://docs.composio.dev/toolkits/front.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can another company install an unpublished private OAuth app? The pages read say private apps serve one customer but do not explain installing elsewhere.",
+    "How long does Front take to publish an app? Not stated.",
+    "What exact security or legal review do smaller teams face? Not described."
+  ],
+  "slug": "front",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

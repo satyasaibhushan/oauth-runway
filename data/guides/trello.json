@@ -1,0 +1,301 @@
+{
+  "name": "Trello",
+  "provider": "Atlassian",
+  "website": "https://trello.com",
+  "developerPortal": "https://trello.com/power-ups/admin",
+  "category": "project management",
+  "composio": {
+    "slug": "TRELLO",
+    "managedOAuth": true
+  },
+  "summary": "Trello uses an API key tied to a Power-Up record and a user-granted token, so you can be live in 10 to 20 minutes and any Trello user can authorize it with no review. The docs read describe no approval step for REST API access; Power-Up listings are a separate matter.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 20
+    },
+    "label": "10 to 20 minutes",
+    "note": "Create a Power-Up record in the admin portal, generate an API key, copy the key and secret, and add your redirect origin to Allowed origins."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review step documented for REST access",
+    "gate": "None found",
+    "note": "Authorization pages describe user consent only. Whether a public Power-Up listing needs Trello review was not confirmed from an official page and is not required for the REST flow as documented."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee found for creating a Power-Up record or an API key."
+  },
+  "phases": [
+    {
+      "label": "Create Power-Up record, API key and allowed origins",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-powerup",
+      "title": "Create a Power-Up record",
+      "detail": "In the Power-Ups admin portal click New and fill the form: app name, workspace, email, support contact, author and an Iframe connector URL. Composio says a placeholder URL works if you are not building a Power-Up UI.",
+      "actor": "human",
+      "humanMust": "Sign in to Trello and submit the form.",
+      "duration": "5 minutes",
+      "url": "https://trello.com/power-ups/admin",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-trello"
+        ]
+      }
+    },
+    {
+      "id": "generate-key",
+      "title": "Generate an API key and copy the secret",
+      "detail": "Open the Power-Up, go to the API Key tab (Atlassian's page calls it the Trello Auth tab), generate a key, then copy the key and reveal the secret.",
+      "actor": "human",
+      "humanMust": "Generate and store the key and secret.",
+      "duration": "3 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-trello",
+          "trello-auth"
+        ]
+      }
+    },
+    {
+      "id": "allowed-origins",
+      "title": "Add your redirect origin to Allowed origins",
+      "detail": "Trello blocks redirects to origins not on the list, and no redirect works if the list is empty. Wildcards like https://*.example.com are allowed.",
+      "actor": "both",
+      "agentCan": "Work out the exact origins the app redirects to.",
+      "humanMust": "Enter them in the portal.",
+      "duration": "2 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth",
+          "composio-trello"
+        ]
+      }
+    },
+    {
+      "id": "authorize-link",
+      "title": "Send users to the authorize URL",
+      "detail": "Send users to https://trello.com/1/authorize with key, scope, expiration and response_type=token or the OAuth 1.0 routes. Choose expiration of 1hour, 1day, 30days or never.",
+      "actor": "agent",
+      "agentCan": "Build the authorize URL and token storage.",
+      "duration": "20 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth"
+        ]
+      }
+    },
+    {
+      "id": "handle-revocation",
+      "title": "Handle revoked tokens and rate limits",
+      "detail": "A revoked token returns 401 with 'invalid token', so ask the user to re-authorize. Stay under 300 requests per 10 seconds per key and 100 per 10 seconds per token.",
+      "actor": "agent",
+      "agentCan": "Add 401 re-auth handling and request throttling.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth",
+          "trello-rate"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Trello account with a workspace to attach the Power-Up record to",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-trello"
+        ]
+      }
+    },
+    {
+      "label": "Allowed origin for the redirect",
+      "when": "web redirect flows",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Redirects blocked without an allowed origin",
+      "detail": "If the key has no allowed origins, no redirect URL works.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth"
+        ]
+      }
+    },
+    {
+      "title": "Rate limits per key and per token",
+      "detail": "300 requests per 10 seconds per key, 100 per 10 seconds per token, and 100 per 900 seconds on /1/members/. Over 200 429 errors per key blocks the key for the rest of the 10 second window.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-rate"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "The token grants whole-account access at the scope level",
+      "detail": "Trello says tokens grant access to the entire user's account within the granted scope, so keep them secret. The API key alone is fine to expose.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth"
+        ]
+      }
+    },
+    {
+      "title": "Trello cannot reset an API key",
+      "detail": "If exposed, rotate the secret and revoke affected tokens.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-trello"
+        ]
+      }
+    },
+    {
+      "title": "Users can revoke from account settings",
+      "detail": "Each user can see and revoke granted tokens under Applications in their account page.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "trello-auth",
+          "composio-trello"
+        ]
+      }
+    },
+    {
+      "title": "Admin portal naming differs between pages",
+      "detail": "Composio says the Power-Up admin portal and an API Key tab; Atlassian's page says apps/admin and a Trello Auth tab.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "trello-auth",
+          "composio-trello"
+        ],
+        "note": "Console labels may have changed; neither page was verified in the live console."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Trello app",
+      "detail": "Composio supplies Trello credentials for OAuth 1.0a.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-trello"
+        ],
+        "note": "Composio lists Trello as managed OAuth."
+      }
+    },
+    {
+      "title": "Request read scope only",
+      "detail": "Composio notes you can request just read; the default requests read, write and account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-trello"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read",
+      "tier": "basic",
+      "note": "Read boards, lists and cards."
+    },
+    {
+      "name": "write",
+      "tier": "sensitive",
+      "note": "Create, update and move cards."
+    },
+    {
+      "name": "account",
+      "tier": "sensitive",
+      "note": "Basic account info; also required to read the user's email."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the authorize URL and token handling",
+      "Add 401 and 429 handling",
+      "Work out allowed origins"
+    ],
+    "humanMust": [
+      "Create the Power-Up record and API key",
+      "Store the secret",
+      "Enter allowed origins"
+    ]
+  },
+  "sources": [
+    {
+      "id": "trello-auth",
+      "title": "Trello REST API: Authorization",
+      "url": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "trello-rate",
+      "title": "Trello REST API: Rate limits",
+      "url": "https://developer.atlassian.com/cloud/trello/guides/rest-api/rate-limits/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-trello",
+      "title": "Composio Trello toolkit",
+      "url": "https://docs.composio.dev/toolkits/trello.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Trello review or restrict API keys used by many users' accounts, or require a public Power-Up listing for large-scale use? No official statement was found.",
+    "What are the current admin portal and tab names in the live console?"
+  ],
+  "slug": "trello",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

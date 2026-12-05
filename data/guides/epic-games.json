@@ -1,0 +1,349 @@
+{
+  "name": "Epic Games",
+  "provider": "Epic Games",
+  "website": "https://www.epicgames.com",
+  "developerPortal": "https://dev.epicgames.com/portal",
+  "category": "gaming",
+  "composio": {
+    "slug": "EPIC_GAMES",
+    "managedOAuth": false
+  },
+  "summary": "Epic Account Services sign-in can be configured in the Developer Portal in an hour or two, but users outside your organization are blocked until Epic passes your brand review, and Epic states no review time. The gate is brand review with a verified website domain.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 60,
+      "max": 180
+    },
+    "label": "1 to 3 hours",
+    "note": "Create an organization and product, accept the Epic Account Services agreement, set permissions, create and link a client, and register the redirect URL. Until brand review passes, access is restricted to your organization."
+  },
+  "production": {
+    "days": null,
+    "label": "Brand review, timeline not published",
+    "gate": "Epic brand review of application name, website and verified domain",
+    "note": "Epic says it removes audience restrictions once brand settings pass review and that you wait for Epic to contact you after submitting. No duration is stated on the pages read."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee found for Epic Account Services or the Developer Portal on the pages read."
+  },
+  "phases": [
+    {
+      "label": "Portal setup, permissions and client",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "portal-account",
+      "title": "Create a Developer Portal organization and product",
+      "detail": "Sign in at the Developer Portal with an Epic Games account, create or pick an organization and add a product (the portal's word for a game or app).",
+      "actor": "human",
+      "humanMust": "Sign in and create the organization and product.",
+      "duration": "15 minutes",
+      "url": "https://dev.epicgames.com/portal",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "id": "accept-agreement",
+      "title": "Accept the Epic Account Services agreement",
+      "detail": "Under Epic Online Services, Accounts and Social, Epic Account Services, accept the legal agreement. Individual organizations need each member with dashboard access to accept it.",
+      "actor": "human",
+      "humanMust": "Accept the legal terms.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "id": "client-and-redirect",
+      "title": "Create a client, link it, and set the redirect URL",
+      "detail": "Create a client with a client policy in Product Settings, link it to the Epic Account Services application, and configure the redirect URL for the client.",
+      "actor": "both",
+      "agentCan": "Pick the client policy and check the redirect URL.",
+      "humanMust": "Create the client in the portal and store its secret.",
+      "duration": "20 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs",
+          "epic-webauth"
+        ]
+      }
+    },
+    {
+      "id": "set-permissions",
+      "title": "Set the permission levels",
+      "detail": "In the Permissions tab turn on only what you need: Basic Profile, Online Presence, Friends or Country. The consent dialog preview updates with the choice.",
+      "actor": "both",
+      "agentCan": "Choose the smallest permission set.",
+      "humanMust": "Toggle and save in the portal.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "id": "brand-review",
+      "title": "Verify the domain and submit brand review",
+      "detail": "Verify your brand's website domain, then fill application name, website and brand settings and submit for brand review. Wait for Epic to contact you.",
+      "actor": "both",
+      "agentCan": "Draft brand text and check the domain verification record.",
+      "humanMust": "Prove domain ownership and submit.",
+      "duration": "Not published",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-brand"
+        ]
+      }
+    },
+    {
+      "id": "auth-code-flow",
+      "title": "Run the web authorization code flow",
+      "detail": "Send users to https://www.epicgames.com/id/authorize with client_id, response_type=code, scope and redirect_uri, then exchange the code at the token endpoint with the client credentials.",
+      "actor": "agent",
+      "agentCan": "Write the flow and token refresh.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs",
+          "epic-webauth"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Developer Portal organization and product",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "label": "Accepted Epic Account Services legal agreement",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "label": "Verified website domain and application brand details",
+      "when": "brand review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-brand"
+        ]
+      }
+    },
+    {
+      "label": "Linked client with a client policy",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Audience restricted until brand review passes",
+      "detail": "Until brand settings pass review, the product is visible only inside your organization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "title": "No changes during review",
+      "detail": "Brand details cannot be edited while a review is open; changing them means canceling and starting a new review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-brand"
+        ]
+      }
+    },
+    {
+      "title": "Permission changes apply instantly on live products",
+      "detail": "A live product that does not handle new permissions may give users an Invalid Client error.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Brand details appear in the consent dialog",
+      "detail": "Players see the application name and brand details on the consent dialog.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-brand"
+        ]
+      }
+    },
+    {
+      "title": "Token lifetimes in the example",
+      "detail": "The docs example shows a 7200 second access token and an 8 hour refresh token, and says a refresh token may be returned depending on client configuration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ],
+        "note": "Values come from an example response, not a stated guarantee."
+      }
+    },
+    {
+      "title": "Scopes in the request must match portal permissions",
+      "detail": "The authorize URL's scope list needs the permissions enabled on the application.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "epic-gs"
+        ],
+        "note": "The docs show scope=basic_profile and say additional permissions go in the scope parameter; matching the portal permissions is inferred."
+      }
+    },
+    {
+      "title": "Epic Account Services is only needed for some services",
+      "detail": "It is required for Accounts and Social and Epic Games Store services; multiplayer and data services use EOS Game Services sign-in instead.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Stay inside your organization while building",
+      "detail": "Until review passes, you and your organization's members can use the product with no waiting.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    },
+    {
+      "title": "Skip Epic Account Services if you do not need Epic identity",
+      "detail": "If the game only uses multiplayer or data services, players sign in to EOS Game Services without it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "epic-gs"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "basic_profile",
+      "tier": "basic",
+      "note": "Basic profile permission."
+    },
+    {
+      "name": "friends_list",
+      "tier": "sensitive",
+      "note": "Friends permission."
+    },
+    {
+      "name": "presence",
+      "tier": "sensitive",
+      "note": "Online presence permission."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose minimal permissions",
+      "Write the authorization code flow",
+      "Draft brand-review text"
+    ],
+    "humanMust": [
+      "Create organization, product and client",
+      "Accept agreements",
+      "Verify the domain and submit brand review"
+    ]
+  },
+  "sources": [
+    {
+      "id": "epic-gs",
+      "title": "Epic Account Services: Get started",
+      "url": "https://dev.epicgames.com/docs/epic-account-services/getting-started",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "epic-brand",
+      "title": "Epic Account Services: Brand review process",
+      "url": "https://dev.epicgames.com/docs/epic-online-services/accounts-and-social/eos-epic-account-services/brand-review/brand-review-process",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "epic-webauth",
+      "title": "Epic Web API reference: Authentication",
+      "url": "https://dev.epicgames.com/docs/web-api-ref/authentication",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-epic",
+      "title": "Composio Epic Games toolkit",
+      "url": "https://docs.composio.dev/toolkits/epic_games.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long does brand review take? Not stated on any page read.",
+    "Does Epic also check a privacy policy URL and require an age rating questionnaire? Search snippets suggest so, but no official page read confirmed it.",
+    "Is the Developer Portal flow meant for non-game web apps? The docs frame the product as a game or software application; third-party web apps are not discussed on the pages read."
+  ],
+  "slug": "epic-games",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "name": "Deel",
+  "provider": "Deel",
+  "website": "https://www.deel.com",
+  "developerPortal": "https://developer.deel.com",
+  "category": "HR and payroll",
+  "composio": {
+    "slug": "DEEL",
+    "managedOAuth": false
+  },
+  "summary": "A Deel OAuth app can be created in about 15 minutes if the organization has passed Customer Due Diligence, but it works only for your own organization until Deel approves it for the App Store, which Deel says typically takes 1 to 2 weeks. The main gate is that App Store review, which needs a demo video, listing assets and legal pages.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Create an app under Organization settings, Developer, Apps, choose the integration type, add redirect URLs and developer details. Creating apps needs a completed Customer Due Diligence check for the organization."
+  },
+  "production": {
+    "days": {
+      "min": 7,
+      "max": 14
+    },
+    "label": "About 1 to 2 weeks after submission",
+    "gate": "Deel App Store review (technical, listing and user experience)",
+    "note": "Deel says a decision typically comes in 1 to 2 weeks total, with stages of 1-2, 3-5 and 2-3 business days, and that the timeline may vary. Plan for longer if changes are requested."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee for App Store submission found. Using Deel requires a Deel customer account, whose price was not researched."
+  },
+  "phases": [
+    {
+      "label": "Create app and redirect URLs",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Prepare listing, demo video and legal pages",
+      "kind": "setup",
+      "days": {
+        "min": 2,
+        "max": 7
+      }
+    },
+    {
+      "label": "Deel App Store review",
+      "kind": "review",
+      "days": {
+        "min": 7,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "cdd",
+      "title": "Confirm Customer Due Diligence is complete",
+      "detail": "Creating API tokens, authorizing OAuth apps and connecting MCP clients require a completed CDD check for the organization. Creation fails with 403 otherwise; contact your Deel representative.",
+      "actor": "human",
+      "humanMust": "Confirm CDD status with Deel; only an admin of the organization can.",
+      "duration": "Varies",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-oauth"
+        ]
+      }
+    },
+    {
+      "id": "create-app",
+      "title": "Create the app and choose its type",
+      "detail": "Go to Organization settings, Developer, Apps, click Create app, then choose Integration acting as the organization (admin connects once, service-account profile) or acting as each person. The choice cannot be changed later. Add name, description, redirect URLs and developer name and website.",
+      "actor": "human",
+      "humanMust": "Sign in as an admin and create the app.",
+      "duration": "10 minutes",
+      "url": "https://app.deel.com",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-oauth"
+        ]
+      }
+    },
+    {
+      "id": "authorize-flow",
+      "title": "Run the authorization code flow",
+      "detail": "Send users to https://app.deel.com/oauth2/authorize with client_id, redirect_uri, scope and state, exchange the code, and refresh proactively. Access tokens last 30 days and refresh tokens 90 days; refresh tokens are single use.",
+      "actor": "agent",
+      "agentCan": "Write the flow, scheduled refresh (the docs suggest every 25 days) and invalid_grant handling.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-oauth"
+        ]
+      }
+    },
+    {
+      "id": "test-sandbox",
+      "title": "Test in the sandbox",
+      "detail": "Use https://api-staging.letsdeel.com/rest with separate sandbox tokens. Payments are simulated and contracts are not legally binding.",
+      "actor": "agent",
+      "agentCan": "Run end-to-end tests against sandbox.",
+      "duration": "1 to 2 days",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-sandbox"
+        ]
+      }
+    },
+    {
+      "id": "prepare-submission",
+      "title": "Prepare the submission checklist",
+      "detail": "Deel requires a 512x512 PNG logo, descriptions, at least 3 screenshots, a help article, support email, escalation email, test account details, privacy policy, terms, data usage disclosure, compliance statements and a demo video covering product intro, use case, the full OAuth connection and a result.",
+      "actor": "both",
+      "agentCan": "Draft descriptions, help article, privacy and data-usage text and the demo shot list.",
+      "humanMust": "Record the demo video, provide screenshots and test account, confirm compliance statements.",
+      "duration": "2 to 7 days",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    },
+    {
+      "id": "submit-review",
+      "title": "Submit for review",
+      "detail": "Click Submit for Review in the Apps list. While under review the app is available only to your organization.",
+      "actor": "human",
+      "humanMust": "Submit and answer reviewer questions.",
+      "duration": "1 to 2 weeks",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Completed Customer Due Diligence for the organization",
+      "when": "creating apps and tokens",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-oauth"
+        ]
+      }
+    },
+    {
+      "label": "Demo video of the OAuth connection and a result",
+      "when": "App Store submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    },
+    {
+      "label": "Privacy policy, terms of service, data usage disclosure, compliance statements",
+      "when": "App Store submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    },
+    {
+      "label": "Logo, screenshots, help article, support email, test account",
+      "when": "App Store submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Own organization only until approved",
+      "detail": "After submission the app is accessible only to your organization for internal testing while under review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    },
+    {
+      "title": "No public marketing as a Deel integration until approved",
+      "detail": "Apps not listed or approved may not be marketed publicly as Deel integrations.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-publish"
+        ]
+      }
+    },
+    {
+      "title": "Single-use refresh tokens",
+      "detail": "Deel says to store the new refresh token each time; a reused or lost one gives invalid_grant and the user must re-authorize.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Org-level tokens carry service-account privileges",
+      "detail": "The 'acting as the organization' type gives wider privileges than any one person, limited by granted scopes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Sandbox and production tokens differ",
+      "detail": "They use separate base URLs and tokens and must not be mixed.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-sandbox"
+        ]
+      }
+    },
+    {
+      "title": "Composio supports only organization OAuth",
+      "detail": "Composio's Deel toolkit supports Deel Organization OAuth connections only.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-deel"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Talk to Deel's partnership team before building",
+      "detail": "Deel recommends contacting its partnership team up front for guidance.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-intro"
+        ]
+      }
+    },
+    {
+      "title": "Use an API token for your own organization",
+      "detail": "API integrations need no App Store submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deel-intro"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "contracts:read",
+      "tier": "basic",
+      "note": "Read contracts."
+    },
+    {
+      "name": "contracts:write",
+      "tier": "sensitive",
+      "note": "Create and change contracts."
+    },
+    {
+      "name": "people:read",
+      "tier": "sensitive",
+      "note": "Read people data."
+    },
+    {
+      "name": "timesheets:write",
+      "tier": "sensitive",
+      "note": "Submit and change timesheets."
+    },
+    {
+      "name": "invoice-adjustments:write",
+      "tier": "sensitive",
+      "note": "Create invoice adjustments."
+    },
+    {
+      "name": "accounting:read",
+      "tier": "sensitive",
+      "note": "Read accounting data."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Write the OAuth flow and scheduled refresh",
+      "Run sandbox tests",
+      "Draft listing, help and legal text and the demo shot list"
+    ],
+    "humanMust": [
+      "Confirm CDD and create the app as admin",
+      "Record the demo video and supply test account",
+      "Submit for review"
+    ]
+  },
+  "sources": [
+    {
+      "id": "deel-oauth",
+      "title": "Deel OAuth2",
+      "url": "https://developer.deel.com/api/stable/oauth.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "deel-publish",
+      "title": "Deel: Publishing to App Store",
+      "url": "https://developer.deel.com/api/partners/publishing-to-app-store.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "deel-intro",
+      "title": "Deel: App Store introduction",
+      "url": "https://developer.deel.com/api/partners/introduction.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "deel-sandbox",
+      "title": "Deel API sandbox",
+      "url": "https://developer.deel.com/api/stable/sandbox.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-deel",
+      "title": "Composio Deel toolkit",
+      "url": "https://docs.composio.dev/toolkits/deel.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can another organization authorize a private, unapproved app, or is App Store approval required? The pages read say only that the app is limited to your organization during review.",
+    "How long does Customer Due Diligence take? Not stated.",
+    "Is the full scope list larger than the ones found in the OAuth page examples? Only scopes shown on that page are listed."
+  ],
+  "slug": "deel",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

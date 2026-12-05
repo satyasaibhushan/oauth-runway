@@ -1,0 +1,332 @@
+{
+  "name": "Discord",
+  "provider": "Discord",
+  "website": "https://discord.com",
+  "developerPortal": "https://discord.com/developers/applications",
+  "category": "team chat",
+  "composio": {
+    "slug": "DISCORD",
+    "managedOAuth": true
+  },
+  "summary": "A Discord app takes about 10 minutes to create, and a client ID can authorize any user for standard scopes like identify and guilds with no review. The gates only appear at the edges: privileged bot intents need Discord review above 10,000 unique users, and a few scopes are limited to approved partners.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 15
+    },
+    "label": "5 to 15 minutes",
+    "note": "Create an application in the Developer Portal, register a redirect URI and copy the client ID and secret."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review for standard user scopes",
+    "gate": "None for identify, guilds, email and similar scopes; Discord review only for privileged intents above 10,000 users and for partner-only scopes",
+    "note": "The docs read describe no approval step for user OAuth2 scopes. Privileged intent review is separate and applies to bot features, not to user OAuth."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee found for creating an app or using OAuth2."
+  },
+  "phases": [
+    {
+      "label": "Create app, redirect URI and credentials",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create an application",
+      "detail": "In the Developer Portal create an app. New apps get a bot user by default; you can ignore it for user OAuth.",
+      "actor": "human",
+      "humanMust": "Sign in with a Discord account and create the app.",
+      "duration": "5 minutes",
+      "url": "https://discord.com/developers/applications",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-quickstart"
+        ]
+      }
+    },
+    {
+      "id": "redirect-and-secret",
+      "title": "Register the redirect URI and copy credentials",
+      "detail": "Add the exact redirect URI under OAuth2 and copy the client ID and client secret. Discord redirects only to a URI registered on the app.",
+      "actor": "both",
+      "agentCan": "Check the redirect URI matches what the app sends.",
+      "humanMust": "Click through the portal and store the secret.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-oauth2"
+        ],
+        "note": "The redirect_uri must be the URL registered when creating the application."
+      }
+    },
+    {
+      "id": "authorize-url",
+      "title": "Build the authorization URL",
+      "detail": "Send users to https://discord.com/oauth2/authorize with response_type=code, your client_id, a space-separated scope list, a redirect_uri and a state value.",
+      "actor": "agent",
+      "agentCan": "Generate the URL, state handling and PKCE verifier if the client is public.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-oauth2"
+        ]
+      }
+    },
+    {
+      "id": "exchange-and-refresh",
+      "title": "Exchange the code and refresh tokens",
+      "detail": "POST the code to the token endpoint. The response includes an access token, a refresh token and expires_in; the docs example shows 604800 seconds (7 days).",
+      "actor": "agent",
+      "agentCan": "Write the token exchange and refresh calls.",
+      "duration": "20 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-oauth2"
+        ],
+        "note": "The 7 day figure is the docs' example value, not a stated guarantee."
+      }
+    },
+    {
+      "id": "check-limits",
+      "title": "Check intents and partner-only scopes against the use case",
+      "detail": "Audit whether the app needs Guild Presences, Guild Members or Message Content intents. Under 10,000 users they can be toggled on; above that Discord requires an application and annual reapplication.",
+      "actor": "both",
+      "agentCan": "Map each feature to the intent or scope it needs and suggest slash-command alternatives.",
+      "humanMust": "Submit the intent review in the Developer Portal if the threshold is reached.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-intents",
+          "dc-oauth2"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Registered redirect URI",
+      "when": "user OAuth2 flows",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-oauth2"
+        ]
+      }
+    },
+    {
+      "label": "Privileged intent review with use-case write-up",
+      "when": "more than 10,000 unique users and a privileged intent enabled",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-intents"
+        ]
+      }
+    },
+    {
+      "label": "Approval from a Discord account representative",
+      "when": "partner-only scopes such as dm_channels.read",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-oauth2"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Partner-only scopes",
+      "detail": "Some scopes, including dm_channels.read and applications.builds.upload, are only available to approved partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-oauth2"
+        ]
+      }
+    },
+    {
+      "title": "Intents removed if review is skipped",
+      "detail": "Once an app reaches the user threshold and has a privileged intent, it has 90 days from the notice to apply or the access is removed.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-intents"
+        ]
+      }
+    },
+    {
+      "title": "Annual reapplication",
+      "detail": "Apps already granted privileged intents must reapply each year.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-intents"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Review threshold counts users, not servers",
+      "detail": "Since June 10, 2026 the threshold is 10,000 unique users across all servers the app is in. The old 100-server rule is gone for intents.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-intents"
+        ]
+      }
+    },
+    {
+      "title": "Some Composio actions need a bot token",
+      "detail": "Several Discord actions in Composio's toolkit say they require a bot token and cannot run with a user OAuth2 connection.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-discord"
+        ]
+      }
+    },
+    {
+      "title": "Bot guild cap wording is unclear",
+      "detail": "The OAuth2 page says verified bots have no maximum number of guilds, which implies unverified bots have one. The separate app verification process was not readable.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "dc-oauth2"
+        ],
+        "note": "Discord's developer note on verification returned a bot-check page, so current unverified-bot limits are unconfirmed."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Discord app",
+      "detail": "Composio supplies an OAuth app for Discord.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-discord"
+        ],
+        "note": "Composio lists Discord as managed OAuth."
+      }
+    },
+    {
+      "title": "Avoid privileged intents",
+      "detail": "Slash commands need no privileged intent, so using them skips intent review entirely.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dc-intents"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "identify",
+      "tier": "basic",
+      "note": "Basic user info."
+    },
+    {
+      "name": "email",
+      "tier": "sensitive",
+      "note": "Adds the user's email to /users/@me."
+    },
+    {
+      "name": "guilds",
+      "tier": "basic",
+      "note": "List the user's guilds."
+    },
+    {
+      "name": "guilds.join",
+      "tier": "sensitive",
+      "note": "Join users to a guild; the bot must already be in it."
+    },
+    {
+      "name": "connections",
+      "tier": "sensitive",
+      "note": "Linked third-party accounts."
+    },
+    {
+      "name": "dm_channels.read",
+      "tier": "restricted",
+      "note": "Approved partners only."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Build the authorize URL and token exchange",
+      "Map features to scopes and intents",
+      "Draft the intent review use-case text"
+    ],
+    "humanMust": [
+      "Create the app and store the secret",
+      "Submit intent review if over 10,000 users",
+      "Contact Discord for partner-only scopes"
+    ]
+  },
+  "sources": [
+    {
+      "id": "dc-oauth2",
+      "title": "Discord OAuth2 documentation",
+      "url": "https://docs.discord.com/developers/topics/oauth2",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "dc-intents",
+      "title": "Getting started with privileged intent review",
+      "url": "https://docs.discord.com/developers/gateway/getting-started-with-privileged-intent-review",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "dc-quickstart",
+      "title": "Discord quick start: getting started",
+      "url": "https://docs.discord.com/developers/quick-start/getting-started",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-discord",
+      "title": "Composio Discord toolkit",
+      "url": "https://docs.composio.dev/toolkits/discord.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What limits apply to an unverified bot today, given the OAuth2 page still mentions verified bots having no guild maximum?",
+    "Which scopes does the Composio managed app request, and does it use a bot install?"
+  ],
+  "slug": "discord",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

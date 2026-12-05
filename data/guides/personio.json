@@ -1,0 +1,317 @@
+{
+  "name": "Personio",
+  "provider": "Personio",
+  "website": "https://www.personio.com",
+  "developerPortal": "https://developer.personio.de",
+  "category": "human resources",
+  "composio": {
+    "slug": "PERSONIO",
+    "managedOAuth": false
+  },
+  "summary": "Personio uses client credentials, not a user-consent OAuth app: an admin in each customer's Personio account creates a client ID and secret in about 10 minutes, with no review. If you have no Personio account you must first apply through Personio's partnership form.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 20
+    },
+    "label": "10 to 20 minutes with an admin account",
+    "note": "A user with API access rights clicks Create custom integration under Marketplace, Connected integrations, selects scopes or readable employee attributes and copies the client ID and secret."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Per customer, same day once an admin shares credentials",
+    "gate": "Each customer's admin creates credentials; Marketplace listing is optional and vetted",
+    "note": "Personio says it publishes its APIs so partners can build autonomously and uses the Marketplace as a discovery platform for vetted integrations. The one-day figure is an estimate for credential handoff; no review time applies."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No API fee found. Needing a Personio customer account, whose price was not researched."
+  },
+  "phases": [
+    {
+      "label": "Customer admin creates credentials",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "get-account",
+      "title": "Get a Personio account with API access rights",
+      "detail": "If you have no account, Personio says to fill in its partnership form. The user also needs API access rights to create credentials.",
+      "actor": "human",
+      "humanMust": "Apply through the partnership form or ask the customer's admin.",
+      "duration": "Varies",
+      "url": "https://developer.personio.de",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    },
+    {
+      "id": "create-credentials",
+      "title": "Create custom integration credentials",
+      "detail": "Under Marketplace, Connected integrations click Create custom integration to generate a client_id and client_secret. For the employees endpoint, also whitelist the readable employee attributes.",
+      "actor": "human",
+      "humanMust": "Create the credentials in the Personio UI as an admin.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    },
+    {
+      "id": "choose-scopes",
+      "title": "Pick scopes",
+      "detail": "The v2 token endpoint accepts a space-delimited scope list such as personio:persons:read; with none given, all scopes available to the client are assigned.",
+      "actor": "agent",
+      "agentCan": "Request only the scopes the endpoints need.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-token"
+        ]
+      }
+    },
+    {
+      "id": "get-token",
+      "title": "Request an access token",
+      "detail": "POST client_id, client_secret and grant_type=client_credentials as form data to /v2/auth/token. Tokens default to a 1 day lifetime and the endpoint allows 150 requests per minute.",
+      "actor": "agent",
+      "agentCan": "Write token caching and renewal.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-token",
+          "pers-auth"
+        ]
+      }
+    },
+    {
+      "id": "call-api",
+      "title": "Call the API from a server",
+      "detail": "Personio uses CORS to block browser calls, so keep credentials server side.",
+      "actor": "agent",
+      "agentCan": "Build backend-only calls.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Personio account and API access rights",
+      "when": "creating credentials",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    },
+    {
+      "label": "Readable employee attributes whitelisted",
+      "when": "using the employees endpoint",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    },
+    {
+      "label": "Marketplace terms and API security and use policies accepted",
+      "when": "publishing to the Marketplace",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-tos"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Credentials are created per customer",
+      "detail": "There is no consent screen; every customer admin must create and hand over a client ID and secret.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "pers-start",
+          "pers-token"
+        ],
+        "note": "Inferred from the credentials living in each account's Marketplace settings and the client-credentials-only grant."
+      }
+    },
+    {
+      "title": "No account, no credentials",
+      "detail": "A product team without a Personio account must apply through the partnership form first.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Two API versions",
+      "detail": "The Get started page is the v1 guide with a 24 hour 'papi-' token; the v2 token page says the default lifetime is 1 day and only client_credentials is supported.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start",
+          "pers-token",
+          "pers-auth"
+        ]
+      }
+    },
+    {
+      "title": "Recruiting API uses a predefined token",
+      "detail": "The recruiting API token is fixed per account, found in the credentials section.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    },
+    {
+      "title": "Salary data is mostly unavailable",
+      "detail": "Apart from fixed salary and hourly wage, salary data is not returned by the employee endpoint.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-start"
+        ]
+      }
+    },
+    {
+      "title": "Composio supports server-to-server OAuth only",
+      "detail": "Composio's Personio toolkit is S2S OAuth2 and read-focused.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-pers"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Build autonomously without Marketplace listing",
+      "detail": "Personio publishes its APIs for partners to build against; the Marketplace is for showcase and vetting.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pers-tos"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "personio:persons:read",
+      "tier": "sensitive",
+      "note": "Read people records (v2)."
+    },
+    {
+      "name": "personio:persons:write",
+      "tier": "sensitive",
+      "note": "Create and update people."
+    },
+    {
+      "name": "personio:compensations:read",
+      "tier": "restricted",
+      "note": "Read compensation data; writes need both read and write scopes."
+    },
+    {
+      "name": "personio:webhooks:read",
+      "tier": "basic",
+      "note": "List webhooks."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose minimal scopes",
+      "Write token caching and server-side calls"
+    ],
+    "humanMust": [
+      "Get an account with API rights",
+      "Create credentials and whitelist attributes",
+      "Share the credentials securely"
+    ]
+  },
+  "sources": [
+    {
+      "id": "pers-start",
+      "title": "Get started with Personio API",
+      "url": "https://developer.personio.de/docs/getting-started-with-the-personio-api",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "pers-auth",
+      "title": "Personio API reference: Authentication",
+      "url": "https://developer.personio.de/reference/authentication.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "pers-token",
+      "title": "Personio API v2: Obtain Access Token",
+      "url": "https://developer.personio.de/reference/post_v2-auth-token.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "pers-tos",
+      "title": "Personio Marketplace TOS and API policy",
+      "url": "https://developer.personio.de/docs/tos-api-security-1.md",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-pers",
+      "title": "Composio Personio toolkit",
+      "url": "https://docs.composio.dev/toolkits/personio.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Which v2 scope list is complete? Scope names come from endpoint descriptions in the docs index, not a single scopes page.",
+    "How long does the partnership form take to produce an account? Not stated.",
+    "What are the Marketplace review criteria and timeline? The linked Product Partnership Guideline article was not readable."
+  ],
+  "slug": "personio",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

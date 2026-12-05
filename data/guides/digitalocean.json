@@ -1,0 +1,261 @@
+{
+  "name": "DigitalOcean",
+  "provider": "DigitalOcean",
+  "website": "https://www.digitalocean.com",
+  "developerPortal": "https://cloud.digitalocean.com/account/api/applications",
+  "category": "developer tools",
+  "composio": {
+    "slug": "DIGITAL_OCEAN",
+    "managedOAuth": false
+  },
+  "summary": "A DigitalOcean OAuth application can be registered in the control panel in about 10 minutes, and the docs describe no review before other teams can authorize it. Composio does not manage a DigitalOcean app, so you register your own.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 15
+    },
+    "label": "5 to 15 minutes",
+    "note": "Register a confidential application in the control panel to get a client ID and secret, or register a public client programmatically with PKCE."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review step documented",
+    "gate": "None found",
+    "note": "The OAuth API page describes registration and consent only. Not tested with a second team."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee for OAuth applications found. Using the API affects billable resources, but OAuth itself is not priced on the pages read."
+  },
+  "phases": [
+    {
+      "label": "Register application and callback URL",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register-app",
+      "title": "Register an OAuth application",
+      "detail": "In the control panel open the OAuth Applications page and create an application. A confidential client gets a client ID and secret; the callback URL must match what you pass as redirect_uri.",
+      "actor": "human",
+      "humanMust": "Sign in to DigitalOcean and register the app.",
+      "duration": "5 minutes",
+      "url": "https://cloud.digitalocean.com/account/api/applications/new",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    },
+    {
+      "id": "pick-client-type",
+      "title": "Choose confidential or public client",
+      "detail": "Use a confidential client for server-side apps. Native, desktop, CLI and MCP clients are public clients with no secret that use PKCE and can be registered with Dynamic Client Registration at /v1/oauth/register.",
+      "actor": "agent",
+      "agentCan": "Pick the client type and write PKCE or registration calls.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    },
+    {
+      "id": "authorize-link",
+      "title": "Send users to the authorize URL",
+      "detail": "Use https://cloud.digitalocean.com/v1/oauth/authorize with client_id, redirect_uri, response_type=code and an optional scope and state. Without a scope, the consent screen lets the user choose granular scopes.",
+      "actor": "agent",
+      "agentCan": "Build the URL, state handling and token exchange.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    },
+    {
+      "id": "store-tokens",
+      "title": "Exchange the code and handle expiry",
+      "detail": "Confidential-client tokens last 30 days and public-client tokens one hour. A refresh token works exactly once and returns a new pair. The token response includes the team_uuid and team_name.",
+      "actor": "agent",
+      "agentCan": "Write refresh and team-aware token storage.",
+      "duration": "20 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Registered callback URL matching redirect_uri",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    },
+    {
+      "label": "Client secret kept server side",
+      "when": "confidential clients",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Single-use refresh tokens",
+      "detail": "A refresh token can be used exactly once; reuse after a failed save loses the connection until the user re-authorizes.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "do-oauth"
+        ],
+        "note": "The docs state single use; the lost-connection consequence is inferred."
+      }
+    },
+    {
+      "title": "Short public-client tokens",
+      "detail": "Public clients get one-hour access tokens, so they must refresh often.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access is per team",
+      "detail": "Tokens are tied to a DigitalOcean team and the response returns team_uuid and team_name.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Granular scopes exist",
+      "detail": "Scopes are granular, such as account:read, plus alias scopes api:read and api:write. The alias scopes cover new endpoints as they are added.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "do-scopes"
+        ],
+        "note": "The scope table is from the API token scopes page; the OAuth page links to a token scopes list."
+      }
+    },
+    {
+      "title": "Composio also supports API keys",
+      "detail": "Composio lists both API key and OAuth2 for DigitalOcean.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-do"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use a personal access token for your own account",
+      "detail": "If only your own team connects, an API key avoids building an OAuth flow.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio-do"
+        ],
+        "note": "Composio lists API_KEY as an auth method; fit for single-team use is inferred."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "account:read",
+      "tier": "basic",
+      "note": "View account details."
+    },
+    {
+      "name": "api:read",
+      "tier": "basic",
+      "note": "Alias for all read scopes; grows with new endpoints."
+    },
+    {
+      "name": "api:write",
+      "tier": "admin",
+      "note": "Alias for all scopes, read and write."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose client type",
+      "Write authorize, exchange and refresh code",
+      "Select granular scopes"
+    ],
+    "humanMust": [
+      "Register the application in the control panel",
+      "Store the client secret"
+    ]
+  },
+  "sources": [
+    {
+      "id": "do-oauth",
+      "title": "DigitalOcean OAuth API",
+      "url": "https://docs.digitalocean.com/reference/api/oauth-api/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "do-scopes",
+      "title": "Scopes for API tokens",
+      "url": "https://docs.digitalocean.com/reference/api/scopes/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-do",
+      "title": "Composio DigitalOcean toolkit",
+      "url": "https://docs.composio.dev/toolkits/digital_ocean.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does DigitalOcean require a verified account, payment method or team setup before OAuth apps work for other teams? The pages read do not say.",
+    "What are the OAuth-specific scope names? The OAuth page links to a token scopes list that was not read separately; scope names come from the API token scopes page."
+  ],
+  "slug": "digitalocean",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

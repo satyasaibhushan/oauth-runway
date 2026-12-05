@@ -1,0 +1,355 @@
+{
+  "name": "Jira",
+  "provider": "Atlassian",
+  "website": "https://www.atlassian.com/software/jira",
+  "developerPortal": "https://developer.atlassian.com/console/myapps",
+  "category": "project management",
+  "composio": {
+    "slug": "JIRA",
+    "managedOAuth": true
+  },
+  "summary": "A Jira OAuth 2.0 (3LO) app takes 10 to 30 minutes to create and can be shared with outside users the same day, but they see an unreviewed-app warning until Atlassian approves it, and Atlassian publishes no approval time. The main gate is that approval, which goes through the Marketplace integration listing process.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Create an OAuth 2.0 integration in the developer console, set the callback URL, add Jira API scopes and copy the client ID and secret. A new app is private: only its owner can install it until sharing is enabled."
+  },
+  "production": {
+    "days": null,
+    "label": "Same day with a warning; approval time not published",
+    "gate": "Atlassian review of the OAuth 2.0 integration to remove the unreviewed-app warning",
+    "note": "Sharing can be switched on at once, so outside users can authorize on day 0 after clicking through a warning. Atlassian says unapproved integrations show that warning and points to the Marketplace listing process for approval, but no turnaround is stated on the pages read."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee found for creating, sharing or submitting a 3LO integration for approval. Marketplace partner verification may apply to a full listing; not researched."
+  },
+  "phases": [
+    {
+      "label": "Create integration, callback URL and scopes",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-integration",
+      "title": "Create an OAuth 2.0 integration",
+      "detail": "Sign in to the Atlassian developer console, choose Create, then OAuth 2.0 integration, and name the app.",
+      "actor": "human",
+      "humanMust": "Sign in with an Atlassian account and create the app.",
+      "duration": "5 minutes",
+      "url": "https://developer.atlassian.com/console/myapps",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira",
+          "atl-3lo"
+        ]
+      }
+    },
+    {
+      "id": "callback-and-scopes",
+      "title": "Set the callback URL and add Jira API scopes",
+      "detail": "Under Authorization, configure OAuth 2.0 (3LO) and save the exact callback URL. Under Permissions, add the Jira API and every classic or granular scope you plan to request. Add User Identity API if you need profile scopes.",
+      "actor": "both",
+      "agentCan": "Pick the smallest scope set for the use case and check the callback URL against the redirect your app uses.",
+      "humanMust": "Click through the console and save.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira",
+          "atl-3lo"
+        ]
+      }
+    },
+    {
+      "id": "enable-sharing",
+      "title": "Enable sharing and fill the distribution form",
+      "detail": "Open Distribution and turn sharing on so users outside your Atlassian account can install. Composio's guide says Atlassian asks for a vendor name, a privacy policy URL and a personal data declaration here.",
+      "actor": "both",
+      "agentCan": "Draft the privacy policy page and the personal data declaration answers.",
+      "humanMust": "Confirm legal details and switch sharing on.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo",
+          "composio-jira"
+        ]
+      }
+    },
+    {
+      "id": "authorize-flow",
+      "title": "Build the authorization URL and request offline_access",
+      "detail": "Send users to the authorization URL with your scopes, include offline_access to receive a refresh token, exchange the code, then call accessible-resources to get the cloudid for each site.",
+      "actor": "agent",
+      "agentCan": "Write the authorize and token calls, the cloudid lookup and refresh-token rotation handling.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo",
+          "composio-jira"
+        ]
+      }
+    },
+    {
+      "id": "request-approval",
+      "title": "Ask Atlassian to review the integration",
+      "detail": "Follow the Marketplace process for listing a third-party integration to get the integration approved. Atlassian says you do not need an informative Marketplace listing to submit it, and it asks for access to a test instance so reviewers can run the setup.",
+      "actor": "human",
+      "humanMust": "Submit through the Marketplace flow and supply test access.",
+      "duration": "Not published",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo",
+          "atl-listing"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Callback URL registered exactly",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo",
+          "composio-jira"
+        ]
+      }
+    },
+    {
+      "label": "Privacy policy URL, vendor name and personal data declaration",
+      "when": "sharing the app with outside users",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira"
+        ],
+        "note": "Described in Composio's guide; Atlassian's own page only mentions the sharing toggle."
+      }
+    },
+    {
+      "label": "Test instance of your software for Atlassian reviewers",
+      "when": "requesting approval",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-listing"
+        ]
+      }
+    },
+    {
+      "label": "Scopes added on the Permissions tab for every scope requested",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unreviewed-app warning",
+      "detail": "Users installing an unapproved OAuth 2.0 integration are warned that Atlassian has not reviewed it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo"
+        ]
+      }
+    },
+    {
+      "title": "Scope changes force re-consent",
+      "detail": "Users who consented to earlier scopes must consent again when scopes are added or removed.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo"
+        ]
+      }
+    },
+    {
+      "title": "One app per product, not per customer",
+      "detail": "Atlassian says apps that instruct customers to create their own 3LO apps or collect API tokens do not comply with its security requirements for cloud apps. Build one distributable 3LO app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh tokens rotate",
+      "detail": "Each use issues a new refresh token. A refresh token expires after 90 days of inactivity by default, and a 10 minute reuse window covers concurrent exchanges.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo"
+        ]
+      }
+    },
+    {
+      "title": "Without offline_access there is no refresh token",
+      "detail": "Composio warns the connection stops working when the access token expires if offline_access is missing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira"
+        ]
+      }
+    },
+    {
+      "title": "Each site has its own cloudid",
+      "detail": "API calls go to api.atlassian.com/ex/jira/{cloudid}/..., and the cloudid comes from the accessible-resources endpoint.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo"
+        ]
+      }
+    },
+    {
+      "title": "Sharing is not a Marketplace listing",
+      "detail": "Enabling sharing does not list the app on the Marketplace. A 3LO app can be listed only as an informational listing with limited features.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo",
+          "atl-blog"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Jira app",
+      "detail": "Composio supplies an OAuth app for Jira, so you can connect accounts without creating or getting your own app approved.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira"
+        ],
+        "note": "Composio lists Jira as managed OAuth."
+      }
+    },
+    {
+      "title": "Keep the app private for your own site",
+      "detail": "A private app needs no review if only you install it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-3lo"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read:jira-work",
+      "tier": "basic",
+      "note": "Read issues and projects (classic scope)."
+    },
+    {
+      "name": "write:jira-work",
+      "tier": "sensitive",
+      "note": "Create and edit issues."
+    },
+    {
+      "name": "read:jira-user",
+      "tier": "basic",
+      "note": "Read user details."
+    },
+    {
+      "name": "manage:jira-project",
+      "tier": "admin",
+      "note": "Manage projects."
+    },
+    {
+      "name": "manage:jira-configuration",
+      "tier": "admin",
+      "note": "Change Jira configuration."
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Needed to receive a refresh token."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose minimal scopes",
+      "Draft privacy policy and data declaration",
+      "Write the OAuth flow, cloudid lookup and refresh handling",
+      "Prepare the reviewer test-instance notes"
+    ],
+    "humanMust": [
+      "Create the app in the developer console",
+      "Enable sharing and confirm vendor and legal details",
+      "Submit for Atlassian approval and provide test access"
+    ]
+  },
+  "sources": [
+    {
+      "id": "atl-3lo",
+      "title": "OAuth 2.0 (3LO) apps (Jira Cloud platform)",
+      "url": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "atl-listing",
+      "title": "Listing a third party integration on the Atlassian Marketplace",
+      "url": "https://developer.atlassian.com/platform/marketplace/knowledge-base/listing-a-third-party-integration-on-the-atlassian-marketplace",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "atl-blog",
+      "title": "Building secure and scalable integrations: guidance for third-party apps",
+      "url": "https://www.atlassian.com/blog/developer/building-secure-and-scalable-integrations-our-guidance-for-third-party-apps",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    },
+    {
+      "id": "composio-jira",
+      "title": "Composio Jira toolkit",
+      "url": "https://docs.composio.dev/toolkits/jira.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long does Atlassian take to approve a 3LO integration? No official number appeared on the pages read; community reports describe delays but were not read in full.",
+    "Which exact fields does the Distribution form ask for today? Composio lists vendor name, privacy URL and personal data declaration; Atlassian's page does not.",
+    "Does Marketplace partner identity verification apply to approving a 3LO integration without a paid listing?"
+  ],
+  "slug": "jira",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

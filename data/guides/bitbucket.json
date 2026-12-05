@@ -1,0 +1,295 @@
+{
+  "name": "Bitbucket",
+  "provider": "Atlassian",
+  "website": "https://bitbucket.org",
+  "developerPortal": "https://developer.atlassian.com/cloud/bitbucket/",
+  "category": "developer tools",
+  "composio": {
+    "slug": "BITBUCKET",
+    "managedOAuth": true
+  },
+  "summary": "A Bitbucket Cloud OAuth consumer takes about 10 minutes to create and the docs describe no review before other users can authorize it. The practical limits are short one-hour access tokens and the rotating refresh token.",
+  "difficulty": "instant",
+  "devReady": {
+    "minutes": {
+      "min": 5,
+      "max": 15
+    },
+    "label": "5 to 15 minutes",
+    "note": "In Workspace settings create an OAuth client, enable the Authorisation code grant, set the callback URL, choose scopes and copy the client ID and secret."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "No review step documented",
+    "gate": "None found",
+    "note": "Neither the Atlassian OAuth page nor Composio's guide describes an approval step for an OAuth consumer. Not tested with a real second workspace."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No fee found for creating an OAuth client."
+  },
+  "phases": [
+    {
+      "label": "Create OAuth client and scopes",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-client",
+      "title": "Create an OAuth client in a workspace",
+      "detail": "Open Workspace settings, then Apps and features, then OAuth clients (older screens say OAuth consumers) and click Create OAuth client. Enter a name and description.",
+      "actor": "human",
+      "humanMust": "Sign in as a workspace admin and create the client.",
+      "duration": "5 minutes",
+      "url": "https://bitbucket.org/",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-bb"
+        ]
+      }
+    },
+    {
+      "id": "grant-and-callback",
+      "title": "Enable the authorisation code grant and set the callback",
+      "detail": "On the Authorisation tab enable Authorisation code and enter the exact callback URL. Bitbucket issues refresh tokens along with this grant.",
+      "actor": "both",
+      "agentCan": "Check the callback URL against the redirect your app uses.",
+      "humanMust": "Save the setting in the UI.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-bb",
+          "bb-oauth"
+        ]
+      }
+    },
+    {
+      "id": "pick-scopes",
+      "title": "Select scopes",
+      "detail": "On the Scopes tab tick the permissions the integration needs, such as repository, pullrequest or account. Request no more than needed.",
+      "actor": "both",
+      "agentCan": "Map features to the smallest scope set.",
+      "humanMust": "Tick the boxes and save.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-bb",
+          "bb-oauth"
+        ]
+      }
+    },
+    {
+      "id": "copy-credentials",
+      "title": "Copy the client ID and secret",
+      "detail": "Copy both values and keep the secret out of frontend code.",
+      "actor": "human",
+      "humanMust": "Copy and store the secret securely.",
+      "duration": "2 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-bb"
+        ]
+      }
+    },
+    {
+      "id": "run-flow",
+      "title": "Run the authorization and refresh flow",
+      "detail": "Send users to https://bitbucket.org/site/oauth2/authorize?client_id=...&response_type=code, exchange the code at /site/oauth2/access_token with HTTP basic auth, and refresh before the one-hour access token expires.",
+      "actor": "agent",
+      "agentCan": "Write the code exchange, refresh and rotation handling.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Workspace admin access to create the OAuth client",
+      "when": "always",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "composio-bb"
+        ],
+        "note": "Composio's steps start from Workspace settings; the page does not state the required role."
+      }
+    },
+    {
+      "label": "Exact callback URL",
+      "when": "authorization code grant",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-bb"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Access tokens last one hour",
+      "detail": "Calls return 401 after an hour unless the app refreshes the token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Unused refresh tokens expire after 3 months",
+      "detail": "After that the user must go through the full authorization flow again.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh tokens rotate",
+      "detail": "Using a refresh token returns a new one and the old one expires shortly after, so store the new value each time.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Implicit and password grants are gone",
+      "detail": "Only the authorization code and client credentials grants (plus a JWT grant for Connect add-ons) are supported.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    },
+    {
+      "title": "Old OAuth 1 consumers already work as OAuth 2 clients",
+      "detail": "Setting a callback URL on an existing consumer is enough.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Bitbucket app",
+      "detail": "Composio supplies an OAuth app for Bitbucket.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-bb"
+        ],
+        "note": "Composio lists Bitbucket as managed OAuth."
+      }
+    },
+    {
+      "title": "Use a workspace or repository access token for one workspace",
+      "detail": "Access tokens are for automation scoped to a single repository, project or workspace and need no OAuth flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "bb-oauth"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "account",
+      "tier": "basic",
+      "note": "Read account info."
+    },
+    {
+      "name": "repository",
+      "tier": "basic",
+      "note": "Read repositories."
+    },
+    {
+      "name": "repository:write",
+      "tier": "sensitive",
+      "note": "Write access to repositories."
+    },
+    {
+      "name": "repository:admin",
+      "tier": "admin",
+      "note": "Admin features of a repository; does not imply repository or write."
+    },
+    {
+      "name": "pullrequest",
+      "tier": "basic",
+      "note": "Read pull requests."
+    },
+    {
+      "name": "webhook",
+      "tier": "sensitive",
+      "note": "Manage webhooks."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose minimal scopes",
+      "Write the OAuth and refresh handling"
+    ],
+    "humanMust": [
+      "Create the OAuth client as workspace admin",
+      "Store the client secret"
+    ]
+  },
+  "sources": [
+    {
+      "id": "bb-oauth",
+      "title": "Bitbucket Cloud OAuth 2.0 and access tokens",
+      "url": "https://developer.atlassian.com/cloud/bitbucket/oauth-2/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-bb",
+      "title": "Composio Bitbucket toolkit",
+      "url": "https://docs.composio.dev/toolkits/bitbucket.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Does Bitbucket limit or flag OAuth clients that other workspaces authorize? The pages read describe none; not tested.",
+    "Which scope names are current? The scope list was read from the Atlassian page excerpt and not checked against the console."
+  ],
+  "slug": "bitbucket",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "name": "Sprout Social",
+  "provider": "Sprout Social",
+  "website": "https://sproutsocial.com",
+  "developerPortal": "https://api.sproutsocial.com/docs/",
+  "category": "social media marketing",
+  "composio": {
+    "slug": "SPROUT_SOCIAL",
+    "managedOAuth": false
+  },
+  "summary": "A Sprout Social OAuth client takes about 15 minutes to create, but only on a Sprout plan that includes API access, so the gate is the paid plan rather than a review. Each customer creates its own client configuration, and the API is limited to 60 requests per minute and 250,000 per month.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes with an API-enabled plan",
+    "note": "With a qualifying plan and the API Permissions permission, accept the API terms, generate an OAuth client configuration under Settings, Global Features, API, and copy the client ID and secret."
+  },
+  "production": {
+    "days": null,
+    "label": "Depends on the customer's plan; no review documented",
+    "gate": "A Sprout plan that enables API access, plus the API Permissions permission",
+    "note": "The docs name no review or partner program for the API itself, but say the account needs the appropriate plan and point to sales or support. Which plans qualify is not stated."
+  },
+  "cost": {
+    "level": "$$",
+    "note": "A paid Sprout plan with API access is required, but the docs read do not state plan names or prices. The $$ level is an estimate."
+  },
+  "phases": [
+    {
+      "label": "Accept terms and create client configuration",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "check-plan",
+      "title": "Confirm the account's plan enables the API",
+      "detail": "Sprout says the account needs the appropriate plan for API access and to ask sales or support if unsure. The user also needs the API Permissions permission.",
+      "actor": "human",
+      "humanMust": "Confirm plan and permission with the Sprout admin or sales.",
+      "duration": "Varies",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "id": "accept-terms",
+      "title": "Accept the Analytics API terms",
+      "detail": "Log in, open Settings, Global Features, API and accept Sprout's Analytics API Terms of Service. Users of X data may also need to accept an X content license agreement.",
+      "actor": "human",
+      "humanMust": "Accept the terms as an authorized user.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "id": "create-client",
+      "title": "Generate an OAuth client configuration",
+      "detail": "In OAuth Client Management click Generate configuration. Choose machine-to-machine (recommended) or user-based authentication, name the client, add allowed redirect URIs for user-based and save. Copy the client ID and secret.",
+      "actor": "both",
+      "agentCan": "Choose the auth method and prepare redirect URIs.",
+      "humanMust": "Create the configuration in the Sprout UI and store the secret.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "id": "get-token",
+      "title": "Request a JWT access token",
+      "detail": "For machine-to-machine, POST client_id, client_secret and grant_type=client_credentials with scope=organization_id to Sprout's token endpoint. For user-based flows, use the authorization and token endpoints from the authorization server metadata.",
+      "actor": "agent",
+      "agentCan": "Write token retrieval and refresh and discover endpoints from the metadata URL.",
+      "duration": "20 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "id": "throttle",
+      "title": "Build around the rate limits",
+      "detail": "Stay within 60 requests per minute and 250,000 per month. Use the X-RateLimit headers; the limit refills at one request per second.",
+      "actor": "agent",
+      "agentCan": "Add throttling and header-based backoff.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Sprout plan that enables API access",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "label": "API Permissions permission on the user",
+      "when": "creating client configurations or tokens",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "label": "Analytics API Terms of Service accepted",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "API access depends on the plan",
+      "detail": "Accounts without the appropriate plan cannot use the API; the docs send them to sales or support.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    },
+    {
+      "title": "Monthly request cap",
+      "detail": "250,000 requests per month and 60 per minute, shared across the integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Credentials are per customer",
+      "detail": "Each Sprout customer creates its own OAuth client configuration in its own account, so distribution means every customer sets up credentials.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "sprout-api"
+        ],
+        "note": "The docs describe the client configuration under each account's settings; no multi-tenant app registration was found."
+      }
+    },
+    {
+      "title": "Tokens are short-lived JWTs",
+      "detail": "OAuth gives short-lived JSON Web Token access tokens; the exact lifetime was not read.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "sprout-api"
+        ],
+        "note": "Token lifetime is not stated on the sections read."
+      }
+    },
+    {
+      "title": "Composio lists S2S OAuth and API key",
+      "detail": "Composio's toolkit supports a client-credentials connection and an API token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-sprout"
+        ]
+      }
+    },
+    {
+      "title": "Customer-scoped actions need a customer ID",
+      "detail": "Many Composio actions need a customer_id returned by the list clients action.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-sprout"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use an API token for a single account",
+      "detail": "Sprout also supports account-scoped API tokens created on the API page by a user with API Permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sprout-api"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "organization_id",
+      "tier": "unknown",
+      "note": "Scope value shown in the machine-to-machine token request example."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose auth method",
+      "Write token retrieval and refresh",
+      "Add rate-limit handling"
+    ],
+    "humanMust": [
+      "Confirm plan and permission",
+      "Accept API terms",
+      "Create the OAuth client configuration and store the secret"
+    ]
+  },
+  "sources": [
+    {
+      "id": "sprout-api",
+      "title": "Sprout Social API documentation",
+      "url": "https://api.sproutsocial.com/docs/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio-sprout",
+      "title": "Composio Sprout Social toolkit",
+      "url": "https://docs.composio.dev/toolkits/sprout_social.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Which Sprout plans include API access, and at what price? The docs say only 'the appropriate plan'.",
+    "What is the access token lifetime and are there scopes beyond organization_id?",
+    "Can a software vendor register one app that many Sprout customers authorize, or must each customer create its own client? Not stated on the pages read."
+  ],
+  "slug": "sprout-social",
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "claude-sonnet-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Not attempted. Batch guide built from official documentation only; no developer console was opened.",
+    "steps": []
+  }
+}
