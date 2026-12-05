@@ -1,0 +1,39 @@
+{
+  "slug": "gmail",
+  "date": "2026-12-05",
+  "stoppedAt": "sign-in",
+  "records": [
+    {
+      "n": 1,
+      "requested": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+      "finalUrl": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+      "title": "Configure the OAuth consent screen and choose scopes  |  Google Workspace  |  Google for Developers",
+      "status": 200,
+      "screenshot": "01-developers-google-com-workspace-guides-c.png",
+      "wall": null,
+      "wallReason": null,
+      "headings": [
+        "Configure the OAuth consent screen and choose scopes",
+        "Page Summary",
+        "Configure OAuth consent",
+        "Scope categories",
+        "Next step"
+      ],
+      "textSample": "Skip to main content Workspace Home All products Resources / Sign in Overview Explorer Guides Community Support Get started Overview Create a Google Cloud project Enable Google Workspace APIs Install developer tools Use the Google Workspace CLI Overview Release notes Set up authentication Overview Configure OAuth consent Create access credentials Set up MCP servers Configure Google Workspace MCP servers Configure security for MCP servers Handle user approvals with form elicitation All Google Workspace MCP server tools Let AI agents search across Google Workspace Universal Search MCP reference "
+    },
+    {
+      "n": 2,
+      "requested": "https://console.cloud.google.com/projectcreate",
+      "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://console.cloud.google.com/projectcreate&followup=https://console.cloud.google.com/projectcreate&osid=1&passive=1209600&service=cloudconsole&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-381950203:1796483604132096",
+      "title": "Google Cloud Platform",
+      "status": 200,
+      "screenshot": "02-accounts-google-com-v3-signin-identifier.png",
+      "wall": "sign-in",
+      "wallReason": "redirected to Google sign-in",
+      "headings": [
+        "Sign in"
+      ],
+      "textSample": "Sign in to continue to Google Cloud Platform Email or phone Forgot email? Not your computer? Use a private browsing window to sign in. Learn more about using Guest mode Next Create account Afrikaans azərbaycan bosanski català Čeština Cymraeg Dansk Deutsch eesti English (United Kingdom) English (United States) Español (España) Español (Latinoamérica) euskara Filipino Français (Canada) Français (France) Gaeilge galego Hrvatski Indonesia isiZulu íslenska Italiano Kiswahili latviešu lietuvių magyar Melayu Nederlands norsk o‘zbek polski Português (Brasil) Português (Portugal) română shqip Slovenčin"
+    }
+  ]
+}

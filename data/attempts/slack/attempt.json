@@ -1,0 +1,43 @@
+{
+  "slug": "slack",
+  "date": "2026-12-05",
+  "stoppedAt": "sign-in",
+  "records": [
+    {
+      "n": 1,
+      "requested": "https://docs.slack.dev/quickstart",
+      "finalUrl": "https://docs.slack.dev/quickstart/",
+      "title": "Quickstart: Creating a Slack app | Slack Developer Docs",
+      "status": 200,
+      "screenshot": "01-docs-slack-dev-quickstart.png",
+      "wall": null,
+      "wallReason": null,
+      "headings": [
+        "Quickstart: Creating a Slack app",
+        "Prerequisites​",
+        "Creating a project​",
+        "Running the app​",
+        "Updating the app​",
+        "Next steps​",
+        "Privacy Preference Center"
+      ],
+      "textSample": "Skip to main content Guides Reference Samples Tools Changelog Dev Program Ctrl+K MANAGE APPS Quickstart Resources Slack platform concepts AI in Slack APIs App management App manifests Admin resources Authentication Block Kit Enterprise Enterprise Search for apps GovSlack Interactivity Messaging Slack Marketplace Surfaces Workflows Legacy 日本語のドキュメント QUICKSTART Quickstart: Creating a Slack app This quickstart guide covers how to create a Slack app using the Slack CLI and the Bolt frameworks, in either Python or JavaScript. By the end, you'll have a local environment configured with a running cus"
+    },
+    {
+      "n": 2,
+      "requested": "https://api.slack.com/apps?new_app=1",
+      "finalUrl": "https://api.slack.com/apps?new_app=1",
+      "title": "Slack API: Applications | Slack",
+      "status": 200,
+      "screenshot": "02-api-slack-com-apps.png",
+      "wall": "sign-in",
+      "wallReason": "page says a sign-in is needed to continue",
+      "headings": [
+        "Your Apps",
+        "Privacy Preference Center",
+        "Create an app"
+      ],
+      "textSample": "Go to Slack Changelog Documentation Tutorials Your Apps You'll need to sign in to your Slack account to create an application. Don't see an app you're looking for? Sign in to another workspace. USING SLACK Product Enterprise Pricing Support Slack Guides Slack Marketplace API SLACK Jobs Customers Developers Events Blog LEGAL Privacy Security Terms of Service Policies HANDY LINKS Download desktop app Download mobile app Brand Guidelines Slack at Work Status Contact Us Create an app Choose how you’d like to configure your app’s scopes and settings. From a manifest Use a manifest file to add your "
+    }
+  ]
+}

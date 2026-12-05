@@ -1,0 +1,38 @@
+{
+  "slug": "github",
+  "date": "2026-12-05",
+  "stoppedAt": "sign-in",
+  "records": [
+    {
+      "n": 1,
+      "requested": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "finalUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "Creating an OAuth app - GitHub Docs",
+      "status": 200,
+      "screenshot": "01-docs-github-com-en-apps-oauth-apps-build.png",
+      "wall": null,
+      "wallReason": null,
+      "headings": [
+        "Apps",
+        "Creating an OAuth app",
+        "Further reading",
+        "Help and support"
+      ],
+      "textSample": "Skip to main content Skip to content GitHub Docs Select your plan: Free, Pro, & Team Search or ask Copilot / English Sign up HomeAppsOAuth appsBuilding OAuth appsCreating an OAuth app Apps Overview Using GitHub Apps Creating GitHub Apps Sharing GitHub Apps Maintaining GitHub Apps GitHub Marketplace OAuth apps Using OAuth apps Building OAuth apps GitHub Apps & OAuth apps Rate limits Creating an OAuth app Authenticate with an OAuth app Authorizing OAuth apps Scopes for OAuth apps Create custom badges Best practices Maintaining OAuth apps OAuth 2.0 and OIDC Discovery documents Creating an OAuth a"
+    },
+    {
+      "n": 2,
+      "requested": "https://github.com/settings/applications/new",
+      "finalUrl": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fsettings%2Fapplications%2Fnew",
+      "title": "Sign in to GitHub · GitHub",
+      "status": 200,
+      "screenshot": "02-github-com-login.png",
+      "wall": "sign-in",
+      "wallReason": "redirected to GitHub sign-in",
+      "headings": [
+        "Sign in to GitHub"
+      ],
+      "textSample": "Skip to content Sign in to GitHub Username or email address Password Forgot password? or Continue with Google Continue with Apple New to GitHub? Create an account Sign in with a passkey Terms Privacy Docs Contact GitHub Support Manage cookies Do not share my personal information"
+    }
+  ]
+}

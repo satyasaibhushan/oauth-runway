@@ -1,0 +1,534 @@
+{
+  "slug": "slack",
+  "name": "Slack",
+  "provider": "Salesforce (Slack)",
+  "website": "https://slack.com",
+  "developerPortal": "https://api.slack.com/apps",
+  "category": "team chat",
+  "composio": {
+    "slug": "SLACK",
+    "managedOAuth": true
+  },
+  "summary": "A Slack app installs in your own workspace in about 20 minutes, and any other workspace can install it the same day once you activate public distribution, with no review. The catch is that unlisted apps get conversations.history and conversations.replies throttled to 1 request per minute and 15 messages, and lifting that needs Marketplace approval, which requires 10 active workspaces and up to 10 weeks of review.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "About 20 minutes",
+    "note": "Create the app from a manifest or from scratch, add bot scopes and an HTTPS redirect URL, then install it into a workspace you belong to. Until distribution is activated, only the workspace that owns the app can install it."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day (unlisted)",
+    "gate": "Activate public distribution: a self-serve checklist with no human review",
+    "note": "Slack review only happens if you choose to list in the Slack Marketplace: up to 10 business days for the preliminary review plus up to 10 weeks for the functional review, and you can only submit after 10 active workspaces have installed the app."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Creating, distributing and listing a Slack app costs nothing. Some workspace admin controls (app approval across an Enterprise org) depend on the customer's plan, not yours."
+  },
+  "phases": [
+    {
+      "label": "Create app, scopes, OAuth flow, distribution checklist",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Sign in and create the app",
+      "actor": "human",
+      "detail": "At api.slack.com/apps choose Create New App, then From a manifest or From scratch. You must be signed in to a Slack workspace; that workspace becomes the app's owner and its development install target.",
+      "humanMust": "Sign in to Slack with the workspace that should own the app and click Create.",
+      "duration": "2 minutes",
+      "url": "https://api.slack.com/apps",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [
+          "slack-composio"
+        ],
+        "note": "The sandbox run saw the Create an app dialog (From a manifest / From scratch) and the notice that you must sign in to create an application; it stopped there."
+      }
+    },
+    {
+      "id": "scopes-manifest",
+      "title": "Write the manifest with granular bot scopes",
+      "actor": "agent",
+      "detail": "List only the bot scopes the features need (for example chat:write, channels:read, channels:history, users:read) and the HTTPS redirect URL. User scopes such as search:read are only needed when the app must act as the person; they make install consent heavier.",
+      "agentCan": "Generate the manifest YAML or JSON with scopes, redirect URLs and optional token rotation.",
+      "duration": "10 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-scopes",
+          "slack-install"
+        ]
+      }
+    },
+    {
+      "id": "oauth-flow",
+      "title": "Implement the OAuth v2 install flow",
+      "actor": "agent",
+      "detail": "Send users to the authorize URL with your scopes and exchange the code with oauth.v2.access, which can return a bot token, a user token or both. The redirect_uri must use HTTPS. With Composio, set the redirect to https://backend.composio.dev/api/v1/auth-apps/add exactly.",
+      "agentCan": "Write the install and callback handlers, store tokens per workspace, and test the redirect match.",
+      "duration": "30 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-install",
+          "slack-composio"
+        ]
+      }
+    },
+    {
+      "id": "dev-install",
+      "title": "Install to your workspace and test",
+      "actor": "human",
+      "detail": "Install the app into the owning workspace and approve the scopes. An undistributed app installed anywhere else fails with invalid_team_for_non_distributed_app.",
+      "humanMust": "Click Allow on the install screen as a member of the owning workspace.",
+      "duration": "5 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-install"
+        ]
+      }
+    },
+    {
+      "id": "distribute",
+      "title": "Activate public distribution",
+      "actor": "both",
+      "detail": "Under Manage Distribution, complete the checklist (an OAuth install flow, onboarding, SSL on redirect and request URLs, least-privilege scopes) and activate. Any workspace can then install through your install link. The app is unlisted: it does not appear in the Marketplace and installers see a not-in-Marketplace notice.",
+      "agentCan": "Walk the checklist, confirm every URL is HTTPS and remove scopes the code does not call.",
+      "humanMust": "Click Activate Public Distribution and confirm.",
+      "duration": "15 minutes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-distribution",
+          "slack-composio"
+        ]
+      }
+    },
+    {
+      "id": "rate-limit-plan",
+      "title": "Design around the unlisted-app rate limits",
+      "actor": "agent",
+      "detail": "For apps created on or after May 29, 2025 and distributed outside the Marketplace, conversations.history and conversations.replies are limited to 1 request per minute with a maximum of 15 objects per call. Prefer Events API subscriptions to polling history.",
+      "agentCan": "Replace history polling with event subscriptions and add backoff on HTTP 429 with Retry-After.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-ratelimit-changelog"
+        ]
+      }
+    },
+    {
+      "id": "marketplace",
+      "title": "Optional: submit to the Slack Marketplace",
+      "actor": "both",
+      "detail": "Once the app has 10 or more active workspaces (used in the past 28 days, not sandboxes), you can submit for listing. Slack needs a public privacy policy, a support page with responses within 2 business days, and justification for each scope it can test. Preliminary review takes up to 10 business days; functional review up to 10 weeks for new apps and 6 weeks for resubmissions.",
+      "agentCan": "Draft the listing copy, scope justifications, privacy policy and test instructions.",
+      "humanMust": "Reach 10 active workspaces, submit, and handle reviewer feedback.",
+      "duration": "Up to 12 weeks",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-review-guide",
+          "slack-guidelines"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "HTTPS redirect URL",
+      "when": "always",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-install"
+        ]
+      }
+    },
+    {
+      "label": "Distribution checklist (OAuth flow, onboarding, SSL, least-privilege scopes)",
+      "when": "public distribution",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-distribution"
+        ]
+      }
+    },
+    {
+      "label": "Public privacy policy",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-guidelines"
+        ]
+      }
+    },
+    {
+      "label": "Public support page with replies within 2 business days",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-guidelines"
+        ]
+      }
+    },
+    {
+      "label": "10 active workspaces before submitting",
+      "when": "Marketplace listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-review-guide",
+          "slack-guidelines"
+        ]
+      }
+    },
+    {
+      "label": "Demo video of install, OAuth, setup and uninstall",
+      "when": "Marketplace submission, and updates that add functionality or scopes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-review-guide"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Message history is throttled for unlisted apps",
+      "detail": "Unlisted commercial apps created on or after May 29, 2025, and new installs of older unlisted apps, get conversations.history and conversations.replies at 1 request per minute and 15 objects per call. That breaks backfills, search-by-history and AI agents that read channel context.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-ratelimit-changelog"
+        ]
+      }
+    },
+    {
+      "title": "Lifting the throttle needs Marketplace approval",
+      "detail": "The only documented way back to Tier 3 limits for a commercial app is Marketplace approval, which needs 10 active workspaces first and then up to 10 weeks of review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-ratelimit-changelog",
+          "slack-review-guide"
+        ]
+      }
+    },
+    {
+      "title": "Workspace admins can require approval",
+      "detail": "On Enterprise plans admins can require that apps be requested by a user and approved by an admin before install, and the setting can apply across the whole org. Some workspaces also only allow Marketplace apps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-approvals",
+          "slack-composio"
+        ]
+      }
+    },
+    {
+      "title": "Adding scopes means reinstall, and re-review if listed",
+      "detail": "New scopes take effect only after each workspace reinstalls. Marketplace apps must resubmit for substantial changes, and functional re-review can take up to 6 weeks.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "slack-install",
+          "slack-guidelines",
+          "slack-review-guide"
+        ],
+        "note": "Reinstall follows from scopes being granted at install time; resubmission rules are sourced from the guidelines and review guide."
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "One install, one token, per workspace",
+      "detail": "Each workspace that installs gets its own bot token. Store tokens keyed by team ID (and enterprise ID for org-wide installs) and expect a separate install per customer workspace.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "slack-install"
+        ],
+        "note": "oauth.v2.access returns tokens per installing team; storage advice follows from that."
+      }
+    },
+    {
+      "title": "Tokens never expire unless you opt in to rotation",
+      "detail": "Without token rotation, access tokens never expire. With rotation they expire every 12 hours and must be refreshed, and rotation cannot be turned off once on.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-rotation"
+        ]
+      }
+    },
+    {
+      "title": "search:read is user-token only",
+      "detail": "Workspace search needs a user token with search:read; a bot token cannot search. Composio's Slack toolkit acts as the connecting user and requests some user-only scopes by default.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-search-scope",
+          "slack-composio"
+        ]
+      }
+    },
+    {
+      "title": "Internal apps are exempt from the throttle",
+      "detail": "Internal customer-built apps keep the higher Tier 3 limits. If your customer builds and installs the app in their own workspace, the throttle does not apply.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-ratelimit-changelog"
+        ]
+      }
+    },
+    {
+      "title": "Existing installs: docs disagree on whether they are throttled now",
+      "detail": "Slack's changelog says existing installations of unlisted apps are not affected. Developer reports from early 2026 quote a Slack notice that existing installs would be throttled from March 3, 2026, while the current method reference page lists only Tier 3. Test against a real install before relying on either.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "slack-ratelimit-changelog",
+          "gh-issue-zeroclaw",
+          "devto-throttle"
+        ],
+        "note": "Official changelog and third-party reports conflict; no current official page confirming the March 3, 2026 date was found."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio's managed Slack app",
+      "detail": "Composio-managed auth needs no Slack app of your own. Its Standard managed app is approved by Slack (Marketplace); its Legacy managed app is not, so it gets the lower rate limits and a not-in-Marketplace notice, but it receives message triggers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-composio"
+        ]
+      }
+    },
+    {
+      "title": "Let each customer build an internal app",
+      "detail": "Internal customer-built apps keep higher rate limits and need no distribution. This suits a few large customers willing to create the app from your manifest.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "slack-ratelimit-changelog"
+        ],
+        "note": "Follows from the internal-app exemption; the operational burden on customers is an inference."
+      }
+    },
+    {
+      "title": "Ship unlisted first, list later",
+      "detail": "Distribute unlisted to reach the 10 active workspaces the Marketplace requires, then submit. Slack's docs describe unlisted distribution as suited to pilots with early customers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-distribution",
+          "slack-review-guide"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "chat:write",
+      "tier": "basic",
+      "note": "Bot posts messages. Slack does not grade scopes into tiers; every granular scope is granted at install."
+    },
+    {
+      "name": "channels:read",
+      "tier": "basic",
+      "note": "Public channel info."
+    },
+    {
+      "name": "channels:history",
+      "tier": "basic",
+      "note": "Public channel messages the app was added to; history calls throttled for unlisted apps."
+    },
+    {
+      "name": "groups:history",
+      "tier": "basic",
+      "note": "Private channel messages the app was added to."
+    },
+    {
+      "name": "im:history",
+      "tier": "basic",
+      "note": "Direct messages the app is in."
+    },
+    {
+      "name": "users:read",
+      "tier": "basic",
+      "note": "People in the workspace."
+    },
+    {
+      "name": "files:read",
+      "tier": "basic",
+      "note": "Files shared where the app is present."
+    },
+    {
+      "name": "search:read",
+      "tier": "basic",
+      "note": "User token only."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Write the app manifest with least-privilege bot scopes",
+      "Implement the OAuth v2 install and callback handlers",
+      "Walk the public distribution checklist",
+      "Replace history polling with Events API subscriptions and 429 backoff",
+      "Draft Marketplace listing copy, privacy policy and scope justifications"
+    ],
+    "humanMust": [
+      "Sign in to Slack and own the app's workspace",
+      "Approve the first install and activate public distribution",
+      "Get the app into 10 active workspaces before any Marketplace submission",
+      "Submit to the Marketplace and answer reviewers",
+      "Ask customer admins to approve the app where approval is required"
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "Headless Chromium opened the public Slack quickstart, then api.slack.com/apps?new_app=1, which showed the Create an app dialog (From a manifest or From scratch) over a notice that signing in is required to create an application.",
+    "stoppedAt": "Slack sign-in required to create an application (api.slack.com/apps)",
+    "steps": [
+      {
+        "action": "Open https://docs.slack.dev/quickstart",
+        "result": "Public quickstart loaded without an account.",
+        "screenshot": "01-docs-slack-dev-quickstart.png"
+      },
+      {
+        "action": "Open https://api.slack.com/apps?new_app=1",
+        "result": "Create an app dialog visible with From a manifest and From scratch; page says \"You'll need to sign in to your Slack account to create an application.\" Stopped: no sign-in attempted.",
+        "screenshot": "02-api-slack-com-apps.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "slack-install",
+      "title": "Installing with OAuth",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-distribution",
+      "title": "Distributing your app",
+      "url": "https://docs.slack.dev/distribution",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-ratelimit-changelog",
+      "title": "Rate limit changes for non-Marketplace apps (May 29, 2025)",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-ratelimits",
+      "title": "Rate limits",
+      "url": "https://docs.slack.dev/apis/web-api/rate-limits",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-review-guide",
+      "title": "Slack Marketplace review guide",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-guidelines",
+      "title": "Slack Marketplace app guidelines and requirements",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "slack-rotation",
+      "title": "Using token rotation",
+      "url": "https://docs.slack.dev/authentication/using-token-rotation",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-scopes",
+      "title": "Scopes reference",
+      "url": "https://docs.slack.dev/reference/scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-search-scope",
+      "title": "search:read scope",
+      "url": "https://docs.slack.dev/reference/scopes/search.read",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-approvals",
+      "title": "Managing app approvals",
+      "url": "https://docs.slack.dev/admins/managing-app-approvals",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "slack-composio",
+      "title": "Composio Slack toolkit",
+      "url": "https://docs.composio.dev/toolkits/slack.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "gh-issue-zeroclaw",
+      "title": "GitHub issue quoting Slack's March 3, 2026 notice for existing installs (Feb 2026)",
+      "url": "https://github.com/zeroclaw-labs/zeroclaw/issues/1839",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    },
+    {
+      "id": "devto-throttle",
+      "title": "DEV: Slack just throttled your agent (March 2026)",
+      "url": "https://dev.to/helen_mireille_47b02db70c/slack-just-throttled-your-openclaw-agent-you-probably-havent-noticed-yet-d4",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    }
+  ],
+  "openQuestions": [
+    "Are existing installations of unlisted apps throttled today? The official changelog says no; third-party reports quote a March 3, 2026 start date; the current conversations.history page shows only Tier 3.",
+    "Real-world Marketplace review times in 2025 to 2026: no developer reports found, only Slack's own maximums (10 business days plus up to 10 weeks).",
+    "Does Slack count a workspace that installed an unlisted app but has not used it in 28 days toward the 10 active workspaces? The definition says active means used in the past 28 days."
+  ],
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "claude-opus-5-5",
+    "lastChecked": "2026-12-05",
+    "reviewed": true
+  }
+}
