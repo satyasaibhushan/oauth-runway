@@ -35,6 +35,70 @@ export function hasWait(days: Range | null): boolean {
   return waitBucket(days) !== "same-day";
 }
 
+/* ---------- D1b. Known wait ---------- */
+
+type PhaseLike = Pick<Guide["phases"][number], "kind" | "days"> & { label?: string };
+export type WaitInput = { production: Pick<Guide["production"], "days">; phases: PhaseLike[] };
+
+/**
+ * What is known about the provider's wait. `bounded` has an end-to-end range
+ * in production.days. `partly` has no end-to-end range, but the provider
+ * publishes estimates for some stages: `days` sums those stages and is never
+ * a total. `open` counts stages with no published time.
+ */
+export type KnownWait =
+  | { kind: "same-day"; days: Range }
+  | { kind: "bounded"; days: Range }
+  | { kind: "partly"; days: Range; open: number }
+  | { kind: "unknown" };
+
+const isStage = (phase: PhaseLike) => phase.kind !== "setup";
+
+export function knownWait(guide: WaitInput): KnownWait {
+  const days = guide.production.days;
+  if (days) return days.max <= 1 ? { kind: "same-day", days } : { kind: "bounded", days };
+  const published = guide.phases.filter((phase) => isStage(phase) && phase.days.max > 0);
+  const max = published.reduce((total, phase) => total + phase.days.max, 0);
+  if (max <= 0) return { kind: "unknown" };
+  const min = published.reduce((total, phase) => total + phase.days.min, 0);
+  const open = guide.phases.filter((phase) => isStage(phase) && phase.days.max === 0).length;
+  return { kind: "partly", days: { min, max }, open };
+}
+
+/** The drawable range: the end-to-end range, or the sum of published stages. Null when nothing is published. */
+export function waitRange(wait: KnownWait): Range | null {
+  return wait.kind === "unknown" ? null : wait.days;
+}
+
+/** True when the provider keeps you waiting past the day you finish, or will not say how long. */
+export function waits(wait: KnownWait): boolean {
+  return wait.kind !== "same-day";
+}
+
+/** "2 to 7 weeks", "2 to 7 weeks, then unpublished", "Same day", "No published timeline". */
+export function waitWords(wait: KnownWait): string {
+  if (wait.kind === "unknown") return "No published timeline";
+  if (wait.kind === "partly") return `${formatDays(wait.days)}, then unpublished`;
+  return formatDays(wait.days);
+}
+
+/* ---------- Provider names ---------- */
+
+/**
+ * The provider as a sentence or button names it: no parent company and no
+ * legal suffix. "Salesforce (Slack)" for Slack is "Slack", "Neon
+ * (Databricks)" is "Neon", "PandaDoc, Inc." is "PandaDoc".
+ */
+export function providerShort(guide: Pick<Guide, "provider" | "name">): string {
+  let text = guide.provider.trim();
+  const paren = /\s*\(([^)]*)\)\s*$/.exec(text);
+  if (paren) {
+    if (paren[1].toLowerCase().includes(guide.name.toLowerCase())) return guide.name;
+    text = text.slice(0, paren.index).trim();
+  }
+  return text.replace(/,?\s+(Inc\.?|LLC|Ltd\.?|Limited|Corp\.?|Corporation|GmbH)$/i, "").trim() || guide.name;
+}
+
 /* ---------- D2. Gate label ---------- */
 
 export const GATE_LABEL: Record<Difficulty, string> = {
@@ -65,9 +129,21 @@ export function firstSentence(text: string): string {
   return match ? match[1] : trimmed;
 }
 
+const FEE_TOTAL: Record<Guide["cost"]["level"], string | null> = {
+  free: null,
+  $: "Expect under $100 in total.",
+  $$: "Expect hundreds to low thousands a year in total.",
+  $$$: "Expect thousands or more a year, or an enterprise contract.",
+  unknown: "No reliable price found.",
+};
+
+/** The provider's own words first, then the level, so a free review and a paid audit never read as one claim. */
 export function feeLine(cost: Guide["cost"]): string {
   const note = firstSentence(cost.note);
-  return note ? `${FEE_WORDS[cost.level]}. ${note}` : FEE_WORDS[cost.level];
+  const total = FEE_TOTAL[cost.level];
+  if (!note) return total ?? `${FEE_WORDS[cost.level]}.`;
+  const lead = /[.!?]$/.test(note) ? note : `${note}.`;
+  return total ? `${lead} ${total}` : lead;
 }
 
 /* ---------- D4. Submit step ---------- */
@@ -77,11 +153,20 @@ const GATE_WORDS = /review|approv|verif|publish|partner|certif|go.live/i;
 
 /**
  * Index of the step that starts the provider's clock, or null. Only apps with
- * a wait (bounded past one day, or unknown) have one.
+ * a wait (bounded past one day, partly known, or unknown) have one. An
+ * authored production.submitStepId wins: null there means no step starts the
+ * clock, and an id that names no step is treated the same way. Only when the
+ * field is absent does the title match decide.
  */
-export function submitStepIndex(guide: Pick<Guide, "steps" | "production">): number | null {
-  if (!hasWait(guide.production.days)) return null;
+export function submitStepIndex(guide: Pick<Guide, "steps" | "production"> & { phases?: PhaseLike[] }): number | null {
+  if (!waits(knownWait({ production: guide.production, phases: guide.phases ?? [] }))) return null;
   const { steps } = guide;
+  const authored = guide.production.submitStepId;
+  if (authored !== undefined) {
+    if (authored === null) return null;
+    const index = steps.findIndex((step) => step.id === authored);
+    return index === -1 ? null : index;
+  }
   for (let index = steps.length - 1; index >= 0; index--) {
     if (SUBMIT_WORDS.test(steps[index].title)) return index;
   }
@@ -89,6 +174,29 @@ export function submitStepIndex(guide: Pick<Guide, "steps" | "production">): num
     if (steps[index].actor !== "agent" && GATE_WORDS.test(steps[index].title)) return index;
   }
   return null;
+}
+
+/* ---------- D4b. Step durations ---------- */
+
+const ROW_DURATION = /^(about |up to )?\d+(\.\d+)?( to \d+)? ?(min|minutes?|hr|hrs|hours?|days?|weeks?)$/i;
+
+/**
+ * Where a step's free-text duration goes. Short durations fit the row; any
+ * other text opens with the row as "Time: ...". "Unknown" is never shown, and
+ * the submit step shows none, because its number is the provider's wait.
+ */
+export function stepDuration(duration: string | undefined, isSubmit = false): { row: string | null; detail: string | null } {
+  const text = duration?.trim().replace(/\.$/, "") ?? "";
+  if (!text || isSubmit || /^unknown\b/i.test(text)) return { row: null, detail: null };
+  return ROW_DURATION.test(text) ? { row: spellUnits(text), detail: null } : { row: null, detail: text };
+}
+
+/** Guides mix "10 min" and "15 minutes"; rows read the same way everywhere. */
+function spellUnits(text: string): string {
+  const one = /^(about |up to )?1 ?(min|hr)$/i.test(text);
+  return text
+    .replace(/(\d) ?min\b/i, one ? "$1 minute" : "$1 minutes")
+    .replace(/(\d) ?hrs?\b/i, one ? "$1 hour" : "$1 hours");
 }
 
 /* ---------- D5. Kit kinds ---------- */
@@ -126,6 +234,15 @@ export const KIT: ReadonlyArray<{ kind: KitKind; bit: number; label: string; tes
     test: (l) => /support (email|page|link|links|url)|help article|support documentation/i.test(l),
   },
 ];
+
+const GRANTED = /\b(approval|approved|review|partnership|agreement)\b/i;
+
+/** A requirement nobody can have ready: something the provider grants, and no kit kind. */
+export function isGranted(label: string): boolean {
+  // "during review" says when you do something, not what the provider grants.
+  const subject = label.replace(/\b(during|before|after|throughout|for) (the )?review\b/gi, "");
+  return GRANTED.test(subject) && kitKinds(label).length === 0;
+}
 
 export function kitKinds(label: string): KitKind[] {
   return KIT.filter((entry) => entry.test(label)).map((entry) => entry.kind);
@@ -193,36 +310,92 @@ export function actorCounts(guides: Array<Pick<Guide, "steps">>): ActorCounts {
   return counts;
 }
 
-type PlanGuide = Pick<Guide, "slug" | "name" | "provider" | "production" | "steps" | "composio">;
+export type PlanGuide = Pick<Guide, "slug" | "name" | "provider" | "production" | "steps" | "composio"> & { phases: PhaseLike[] };
+
+/** The dated form of a plan: the plan start, today, each app's submit day (days from the start), and which apps are approved. */
+export type PlanDates = { start: string | null; today: string; submittedDay: (slug: string) => number | null; approved?: (slug: string) => boolean };
+
+/**
+ * One app's dates: the wait starts on the submit date, or today when the app
+ * is not submitted. `earliest` and `latest` exist when a range is known
+ * (end-to-end, or the sum of published stages).
+ */
+export type AppDates = { from: string; submitted: boolean; approved: boolean; earliest: string | null; latest: string | null };
+
+export function appDates(wait: KnownWait, start: string | null, submittedDay: number | null, today: string, approved = false): AppDates {
+  const submitted = start !== null && submittedDay !== null;
+  const from = submitted ? addDays(start, submittedDay) : today;
+  const range = waitRange(wait);
+  return { from, submitted, approved: submitted && approved, earliest: range ? addDays(from, range.min) : null, latest: range ? addDays(from, range.max) : null };
+}
 
 export type PlanMath<G extends PlanGuide = PlanGuide> = {
-  /** Start order: unknown waits first, then bounded by longest wait, then same-day. */
+  /** Start order: no published time first, then partly known, then bounded by latest end, then same day, then approved. */
   order: G[];
-  bounded: G[];
+  /** Nothing published at all. */
   unknown: G[];
+  /** Some stages published, no end-to-end range. */
+  partly: G[];
+  /** End-to-end range longer than a day, latest end first. */
+  waiting: G[];
   sameDay: G[];
-  /** max(days.min) to max(days.max) over bounded apps that wait longer than a day. Null when none do. */
+  /** Dated form only: submitted and marked approved. Nothing left to wait for, so they sit out the other groups. */
+  approved: G[];
+  wait: Map<string, KnownWait>;
+  /** Dated form only: each app's dates. */
+  dates: Map<string, AppDates>;
+  /** max(days.min) to max(days.max) over the bounded waits. Null when none wait. */
   range: Range | null;
-  /** The app with the largest days.max, when it waits longer than a day. */
+  /** The bounded app that ends last. Null when no bounded app waits past a day. */
   setsDate: G | null;
+  /** "sets the date" when every app is bounded, "latest known date" when another app has no end. */
+  setsDateTag: "sets the date" | "latest known date" | null;
   counts: ActorCounts;
 };
 
-export function planMath<G extends PlanGuide>(guides: G[]): PlanMath<G> {
-  const bounded = guides.filter((guide) => guide.production.days !== null);
-  const unknown = guides.filter((guide) => guide.production.days === null);
-  const waiting = bounded.filter((guide) => guide.production.days!.max > 1).sort((a, b) => b.production.days!.max - a.production.days!.max);
-  const sameDay = bounded.filter((guide) => guide.production.days!.max <= 1);
-  const range = waiting.length
-    ? { min: Math.max(...waiting.map((guide) => guide.production.days!.min)), max: Math.max(...waiting.map((guide) => guide.production.days!.max)) }
-    : null;
+/**
+ * One calculation of where each app ends, shared by the wait chart, the plan
+ * sentences, the date tag and the Do next order. In the dated form an app
+ * ends at its submit date (or today) plus its range; otherwise at its range.
+ */
+export function planMath<G extends PlanGuide>(guides: G[], dated?: PlanDates): PlanMath<G> {
+  const wait = new Map(guides.map((guide) => [guide.slug, knownWait(guide)] as const));
+  const dates = new Map<string, AppDates>();
+  if (dated) {
+    for (const guide of guides) dates.set(guide.slug, appDates(wait.get(guide.slug)!, dated.start, dated.submittedDay(guide.slug), dated.today, dated.approved?.(guide.slug) ?? false));
+  }
+  const isApproved = (guide: G) => dates.get(guide.slug)?.approved ?? false;
+
+  // Days from today (dated) or from submitting (stateless) to the end of the range.
+  const end = (guide: G, pick: "min" | "max") => {
+    const range = waitRange(wait.get(guide.slug)!)!;
+    if (!dated) return range[pick];
+    const app = dates.get(guide.slug)!;
+    return daysBetween(dated.today, pick === "max" ? app.latest! : app.earliest!);
+  };
+  const byEnd = (a: G, b: G) => end(b, "max") - end(a, "max") || end(b, "min") - end(a, "min");
+  const of = (kind: KnownWait["kind"]) => guides.filter((guide) => !isApproved(guide) && wait.get(guide.slug)!.kind === kind);
+
+  const unknown = of("unknown");
+  const partly = of("partly").sort(byEnd);
+  const waiting = of("bounded").sort(byEnd);
+  const sameDay = of("same-day");
+  const approved = guides.filter(isApproved);
+  const ranges = waiting.map((guide) => waitRange(wait.get(guide.slug)!)!);
+  const range = ranges.length ? { min: Math.max(...ranges.map((r) => r.min)), max: Math.max(...ranges.map((r) => r.max)) } : null;
+  const setsDate = waiting[0] ?? null;
   return {
-    order: [...unknown, ...waiting, ...sameDay],
-    bounded,
+    order: [...unknown, ...partly, ...waiting, ...sameDay, ...approved],
     unknown,
+    partly,
+    waiting,
     sameDay,
+    approved,
+    wait,
+    dates,
     range,
-    setsDate: waiting[0] ?? null,
+    setsDate,
+    setsDateTag: setsDate ? (unknown.length || partly.length ? "latest known date" : "sets the date") : null,
     counts: actorCounts(guides),
   };
 }
@@ -258,32 +431,44 @@ export function waitDates(submittedIso: string, days: Range): { earliest: string
   return { earliest: addDays(submittedIso, days.min), latest: addDays(submittedIso, days.max) };
 }
 
-/* ---------- Wait status (the four wait-row states) ---------- */
+/* ---------- Wait status ---------- */
 
 export type WaitStatus =
   | { kind: "not-submitted" }
+  | { kind: "approved"; submitted: string }
   | { kind: "waiting"; day: number; submitted: string; earliest: string; latest: string }
   | { kind: "overdue"; day: number; submitted: string; overBy: number; latest: string }
+  /** Published stages only: `latest` ends the stages, not the wait. `past` once it has gone by. */
+  | { kind: "partly"; day: number; submitted: string; earliest: string; latest: string; past: boolean }
   | { kind: "unknown"; day: number; submitted: string };
 
 /**
  * Where a submitted app stands. `submittedDay` counts days from the plan start
- * to the day the submit step was checked.
+ * to the day the submit step was checked. Approval is the developer's word,
+ * and it ends the wait whatever the dates say.
  */
-export function waitStatus(days: Range | null, start: string | null, submittedDay: number | null, today: string): WaitStatus {
+export function waitStatus(wait: KnownWait, start: string | null, submittedDay: number | null, today: string, approved = false): WaitStatus {
   if (start === null || submittedDay === null) return { kind: "not-submitted" };
   const submitted = addDays(start, submittedDay);
+  if (approved) return { kind: "approved", submitted };
   const day = Math.max(0, daysBetween(submitted, today));
-  if (!days) return { kind: "unknown", day, submitted };
-  const { earliest, latest } = waitDates(submitted, days);
-  if (day > days.max) return { kind: "overdue", day, submitted, overBy: day - days.max, latest };
+  if (wait.kind === "unknown") return { kind: "unknown", day, submitted };
+  const { earliest, latest } = waitDates(submitted, wait.days);
+  if (wait.kind === "partly") return { kind: "partly", day, submitted, earliest, latest, past: day > wait.days.max };
+  if (day > wait.days.max) return { kind: "overdue", day, submitted, overBy: day - wait.days.max, latest };
   return { kind: "waiting", day, submitted, earliest, latest };
+}
+
+/** True while the provider has the app: submitted, not approved. */
+export function isWaiting(status: WaitStatus): boolean {
+  return status.kind === "waiting" || status.kind === "overdue" || status.kind === "partly" || status.kind === "unknown";
 }
 
 /* ---------- Sentences ---------- */
 
-const lowerFirst = (text: string) => (text ? text[0].toLowerCase() + text.slice(1) : text);
+const upperFirst = (text: string) => (text ? text[0].toUpperCase() + text.slice(1) : text);
 const stripPeriod = (text: string) => text.trim().replace(/[.\s]+$/, "");
+const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /** "Gmail", "Gmail and Slack", "Gmail, Slack and HubSpot" */
 export function joinNames(names: string[]): string {
@@ -291,30 +476,75 @@ export function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-const DURATION_LABEL = /^(about|around|roughly|up to|under|less than|same|an? |\d)/i;
 const PREREQUISITE_LABEL = /\b(first|required|requires|until|must)\b/i;
 
-/** "10 to 30 minutes", "1 to 2 hours", for prose. */
-function minutesInWords(range: Range): string {
-  return formatMinutes(range).replace(/\bmin\b/, "minutes").replace(/\bhr\b/, (match) => (range.max <= 60 ? "hour" : `${match}s`)).replace(/\bhrs\b/, "hours");
+/** "10 to 30 minutes", "1 to 2 hours", "45 minutes to 2 hours", for prose. */
+export function minutesInWords(range: Range): string {
+  return formatMinutes(range)
+    .replace(/\bmin\b/g, "minutes")
+    .replace(/\bhr\b/g, (match) => (range.max <= 60 ? "hour" : `${match}s`))
+    .replace(/\bhrs\b/g, "hours")
+    .replace(/^Up to/, "up to");
 }
 
-/** The first sentence of the verdict: what the developer's own setup takes. */
-export function yourPartSentence(devReady: Pick<Guide["devReady"], "label" | "minutes">): string {
+/**
+ * The first sentence of the verdict, built from devReady.minutes. The label
+ * only decides the form: "about" when it says so, a prerequisite when it names
+ * one, and "once {provider} gives you credentials" when the start is unknown.
+ */
+export function yourPartSentence(devReady: Pick<Guide["devReady"], "label" | "minutes">, provider = "the provider"): string {
   const label = stripPeriod(devReady.label);
-  if (DURATION_LABEL.test(label)) return `Your part takes ${lowerFirst(label)}.`;
-  // A label such as "Tenant provisioning comes first" names a prerequisite; one such as "Internal test install" names what the minutes cover.
-  if (PREREQUISITE_LABEL.test(label)) return `${label}. After that, your part takes ${minutesInWords(devReady.minutes)}.`;
-  return `Your part takes ${minutesInWords(devReady.minutes)} (${lowerFirst(label)}).`;
+  const about = /^about (\d+(?:\.\d+)?) (minutes?|hours?)\b/i.exec(label);
+  const minutes = about ? `about ${about[1]} ${about[2].toLowerCase()}` : minutesInWords(devReady.minutes);
+  if (/^unknown\b/i.test(label)) return `Your part takes ${minutes} once ${provider} gives you credentials.`;
+  if (!/^(about|around|up to|under|\d)/i.test(label) && PREREQUISITE_LABEL.test(label)) return `${upperFirst(label)}. After that, your part takes ${minutes}.`;
+  return `Your part takes ${minutes}.`;
 }
 
-/** The verdict sentence on a guide page (spec 3.2). */
-export function verdictSentence(guide: Pick<Guide, "devReady" | "provider" | "production">): string {
-  const yourPart = yourPartSentence(guide.devReady);
-  const days = guide.production.days;
-  if (!days) return `${yourPart} ${guide.provider} publishes no timeline for the approval that follows.`;
-  if (days.max <= 1) return `${yourPart} There is no review, so any user can connect the same day.`;
-  return `${yourPart} Then ${guide.provider} takes ${formatDays(days).toLowerCase()}.`;
+/** Org, admin or owner approval makes "any user can connect" untrue for some users. */
+const ORG_GATE = /\b(org|orgs|organi[sz]ations?|admins?|administrators?|owners?|tenants?)\b/i;
+const APPROVAL = /\bapprov|\bconsent|\brestrict/i;
+
+function partlyTail(wait: Extract<KnownWait, { kind: "partly" }>, provider: string): string {
+  if (wait.open === 1) return "One more step has no published time.";
+  if (wait.open > 1) return `${upperFirst(plural(wait.open, "more step"))} have no published time.`;
+  return `${provider} publishes no total.`;
+}
+
+/** The verdict on a guide page, in two parts so the page can put the setup note on the first. */
+export function verdictParts(guide: Pick<Guide, "devReady" | "provider" | "name" | "production"> & { phases: PhaseLike[] }): { yourPart: string; wait: string } {
+  const provider = providerShort(guide);
+  const yourPart = yourPartSentence(guide.devReady, provider);
+  const wait = knownWait(guide);
+  switch (wait.kind) {
+    case "unknown":
+      return { yourPart, wait: `${provider} publishes no timeline for the approval that follows.` };
+    case "same-day": {
+      const gate = guide.production.gate;
+      const label = stripPeriod(guide.production.label);
+      if (ORG_GATE.test(gate) && APPROVAL.test(gate) && label) return { yourPart, wait: `${upperFirst(label)}.` };
+      return { yourPart, wait: "There is no review, so any user can connect the same day." };
+    }
+    case "bounded":
+      return { yourPart, wait: `Then ${provider} takes ${formatDays(wait.days).toLowerCase()}.` };
+    case "partly":
+      return { yourPart, wait: `Then ${provider}'s published reviews take ${formatDays(wait.days).toLowerCase()}. ${partlyTail(wait, provider)}` };
+  }
+}
+
+export function verdictSentence(guide: Parameters<typeof verdictParts>[0]): string {
+  const { yourPart, wait } = verdictParts(guide);
+  return `${yourPart} ${wait}`;
+}
+
+/** The page title's wait words: "2 to 7 weeks, plus an unpublished step". */
+export function titleWait(guide: WaitInput): string {
+  const wait = knownWait(guide);
+  if (wait.kind === "unknown") return "no published approval timeline";
+  if (wait.kind === "same-day") return "no review wait";
+  if (wait.kind === "bounded") return `${formatDays(wait.days).toLowerCase()} to approval`;
+  const range = formatDays(wait.days).toLowerCase();
+  return wait.open ? `${range}, plus an unpublished step` : `${range} of published reviews, no published total`;
 }
 
 /** "8 steps: your agent can do 1 alone and prepare 4 more. 3 need you." */
@@ -335,29 +565,99 @@ export function planEffortSentence(counts: ActorCounts): string {
   return sentence.replace(/^(\d+ steps?): your/, "$1. Your");
 }
 
-/** The one-line summary under the home preview chart. */
+/** "has a step with no published time" or "has no published total", by whether a stage is open. */
+const partlyClause = (wait: Extract<KnownWait, { kind: "partly" }>) => (wait.open ? "has a step with no published time" : "has no published total");
+
+/** "takes at least 2 to 7 weeks", or "takes up to 12 weeks for its published reviews" when the stages can be instant. */
+function partlyTakes(wait: Extract<KnownWait, { kind: "partly" }>): string {
+  const range = formatDays(wait.days).toLowerCase();
+  return wait.days.min > 0 ? `takes at least ${range}` : `takes ${range} for its published reviews`;
+}
+
+/** The one-line summary under the home preview chart. Days after you submit, no dates. */
 export function previewSummary(guides: PlanGuide[]): string {
   if (!guides.length) return "";
   const math = planMath(guides);
-  if (math.unknown.length) return `${math.unknown[0].provider} publishes no timeline. Apply today and ask for a date.`;
+  if (math.unknown.length) return `${math.unknown[0].name} has no published timeline. Apply today and ask for a date.`;
+  if (math.partly.length) {
+    const first = math.partly[0];
+    const wait = math.wait.get(first.slug) as Extract<KnownWait, { kind: "partly" }>;
+    return `${first.name} ${partlyTakes(wait)} and ${partlyClause(wait)}. Start it first.`;
+  }
   if (math.setsDate) return `${math.setsDate.name} sets the date. Start it first.`;
   return "No reviews. Your users can connect the day you finish setup.";
 }
 
-/** Plan page summary sentence one. */
-export function planSentenceOne(guides: PlanGuide[]): string {
-  const math = planMath(guides);
-  if (!math.range && !math.unknown.length) return "None of these apps has a review. Your users can connect the day you finish setup.";
-  if (!math.unknown.length) {
-    const lead = guides.length === 1 ? "Your own OAuth app can be live in" : "Your own OAuth apps can all be live in";
-    return `${lead} ${formatDays(math.range).toLowerCase()}. ${math.setsDate!.name} sets the date, so start it first.`;
+/** The sentence about apps with no end: unknown first, then partly known. */
+function openSentence<G extends PlanGuide>(math: PlanMath<G>): string {
+  const open = [...math.unknown, ...math.partly];
+  const submitted = (guide: G) => math.dates.get(guide.slug)?.submitted ?? false;
+  if (open.length > 1) {
+    const pending = open.filter((guide) => !submitted(guide));
+    const ask = pending.length ? "so apply today and ask each for a date" : "so ask each provider for a date";
+    return `${joinNames(open.map((guide) => guide.name))} have no published total, ${ask}.`;
   }
-  const unknownNames = joinNames(math.unknown.map((guide) => guide.provider));
-  const verb = math.unknown.length === 1 ? "publishes" : "publish";
-  const tail = `${unknownNames} ${verb} no timeline, so apply today and ask for a date.`;
-  if (!math.range) return tail[0].toUpperCase() + tail.slice(1);
-  const waiting = math.order.filter((guide) => guide.production.days && guide.production.days.max > 1);
-  return `${joinNames(waiting.map((guide) => guide.name))} can be live in ${formatDays(math.range).toLowerCase()}. ${tail}`;
+  const only = open[0];
+  const wait = math.wait.get(only.slug)!;
+  if (wait.kind === "partly") {
+    const dates = math.dates.get(only.slug);
+    if (dates?.submitted) return `${only.name}'s published reviews end between ${shortDate(dates.earliest!)} and ${shortDate(dates.latest!, dates.earliest!)}, and it ${partlyClause(wait)}.`;
+    return `${only.name} ${partlyTakes(wait)} and ${partlyClause(wait)}, so start it first.`;
+  }
+  return submitted(only)
+    ? `${only.name} has no published timeline, so ask ${providerShort(only)} for a date.`
+    : `${only.name} has no published timeline, so apply today and ask for a date.`;
+}
+
+/**
+ * Plan page summary sentence one. With dates, a plan that has any app
+ * submitted speaks in calendar dates; otherwise in durations from today.
+ */
+export function planSentenceOne(guides: PlanGuide[], dated?: PlanDates): string {
+  const math = planMath(guides, dated);
+  const open = math.unknown.length + math.partly.length;
+  if (!math.waiting.length && !open) {
+    if (!math.approved.length) return "None of these apps has a review. Your users can connect the day you finish setup.";
+    const names = joinNames(math.approved.map((guide) => guide.name));
+    return `${names} ${math.approved.length === 1 ? "is" : "are"} approved, and nothing else waits on a review.`;
+  }
+
+  let live: string | null = null;
+  if (math.waiting.length) {
+    const appDates = math.waiting.map((guide) => math.dates.get(guide.slug)).filter((entry): entry is AppDates => Boolean(entry));
+    const useDates = dated !== undefined && appDates.length === math.waiting.length && appDates.some((entry) => entry.submitted);
+    const earliest = useDates ? appDates.map((entry) => entry.earliest!).sort().at(-1)! : null;
+    const latest = useDates ? appDates.map((entry) => entry.latest!).sort().at(-1)! : null;
+    // Dates already behind us read as a promise that broke; say so instead of quoting them.
+    if (dated && latest && latest < dated.today) {
+      const names = math.waiting.map((guide) => guide.name);
+      live =
+        names.length === 1
+          ? `${names[0]} is past ${providerShort(math.waiting[0])}'s longest estimate, so ask for an update.`
+          : `${joinNames(names)} are past their longest estimates, so ask each for an update.`;
+      if (!open) return live;
+      return `${live} ${openSentence(math)}`;
+    }
+    const when =
+      earliest && latest && dated
+        ? earliest <= dated.today
+          ? `any day now, and by ${shortDate(latest)}`
+          : earliest === latest
+            ? `by ${shortDate(latest)}`
+            : `between ${shortDate(earliest)} and ${shortDate(latest, earliest)}`
+        : `in ${formatDays(math.range).toLowerCase()}`;
+    if (open) {
+      live = `${joinNames(math.waiting.map((guide) => guide.name))} can be live ${when}.`;
+    } else {
+      const lead = guides.length === 1 ? "Your own OAuth app can be live" : "Your own OAuth apps can all be live";
+      const setter = math.setsDate!;
+      const started = math.dates.get(setter.slug)?.submitted ?? false;
+      live = `${lead} ${when}. ${setter.name} sets the date${started ? "" : ", so start it first"}.`;
+    }
+  }
+  if (!open) return live!;
+  const tail = openSentence(math);
+  return live ? `${live} ${tail}` : tail;
 }
 
 const COUNT_WORDS = ["", "one", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine", "all ten"];
@@ -456,11 +756,12 @@ export function providerEmail(
   const questions = [
     "How long this approval takes at the moment.",
     "Whether anything is missing from our submission.",
-    ...guide.openQuestions,
+    // Open questions that are statements ("no official price list exists") would paste as numbered non-questions.
+    ...guide.openQuestions.filter((question) => question.trim().endsWith("?")),
     ...extraQuestions,
   ];
   const lines = [
-    `Hello ${guide.provider} team,`,
+    `Hello ${providerShort(guide)} team,`,
     "",
     `We are building an integration with ${guide.name} and need approval for: ${stripPeriod(guide.production.gate)}.`,
   ];

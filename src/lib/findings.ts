@@ -131,3 +131,18 @@ export function actorHeading(actors: Pick<Findings["actors"], "agent" | "both" |
   if (actors.human > actors.agent && actors.human >= actors.both) return "Most steps still need a person.";
   return "An agent can do many of these steps alone.";
 }
+
+const METHOD_WORDS: Record<Guide["meta"]["generatedBy"], string> = {
+  "hand-reviewed": "checked by a person and tried in a browser",
+  "agent-batch": "researched by an agent",
+  "agent-live": "researched live",
+};
+
+/** "8 guides were checked by a person and tried in a browser, 94 were researched by an agent, and 5 were researched live." */
+export function methodSentence(tiers: Findings["tiers"]): string {
+  const order: Array<Guide["meta"]["generatedBy"]> = ["hand-reviewed", "agent-batch", "agent-live"];
+  const parts = order.filter((tier) => tiers[tier] > 0).map((tier, index) => `${tiers[tier]}${index === 0 ? ` ${tiers[tier] === 1 ? "guide was" : "guides were"}` : tiers[tier] === 1 ? " was" : " were"} ${METHOD_WORDS[tier]}`);
+  if (!parts.length) return "";
+  const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")}${parts.length > 2 ? "," : ""} and ${parts[parts.length - 1]}`;
+  return `${joined}.`;
+}

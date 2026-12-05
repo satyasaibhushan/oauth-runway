@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { guidePrompt } from "@/lib/derive";
+import { formatDays } from "@/lib/format";
+import { guidePrompt, providerShort, shortDate, verdictParts } from "@/lib/derive";
 import { storedPlanHref } from "@/lib/use-plan";
 import { CopyButton } from "./Button";
 import { CaseChart } from "./CaseChart";
@@ -31,7 +32,7 @@ export function GuideActions({ markdown }: { markdown: string }) {
           Add to plan
         </button>
       )}
-      <CopyButton label="Copy link with progress" copiedLabel="Link copied" getText={() => window.location.href} variant="secondary" />
+      <CopyLinkButton />
       <Menu
         label="More actions"
         items={[
@@ -44,9 +45,76 @@ export function GuideActions({ markdown }: { markdown: string }) {
   );
 }
 
+/** "Copy link with progress", or "Copy link" where the full label would wrap the header. */
+function CopyLinkButton() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 479px)");
+    const sync = () => setNarrow(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  return <CopyButton label={narrow ? "Copy link" : "Copy link with progress"} copiedLabel="Link copied" getText={() => window.location.href} variant="secondary" />;
+}
+
+/**
+ * The verdict, or once the submit step is checked, where the app stands. A
+ * shared link in a waiting state opens on its status; the original verdict
+ * drops to a muted line under it.
+ */
+export function GuideVerdict() {
+  const { guide, wait, known } = useGuide();
+  const { yourPart, wait: waitPart } = verdictParts(guide);
+  const provider = providerShort(guide);
+  const verdict = (
+    <>
+      <span className="has-tip" tabIndex={guide.devReady.note ? 0 : undefined}>
+        {yourPart}
+        {guide.devReady.note && (
+          <span className="tip t-small" role="tooltip">
+            {guide.devReady.note}
+          </span>
+        )}
+      </span>{" "}
+      {waitPart}
+    </>
+  );
+
+  let status: string | null = null;
+  switch (wait.kind) {
+    case "waiting":
+      status = `Submitted ${shortDate(wait.submitted)}. Day ${wait.day}. ${provider}'s range is ${formatDays(known.kind === "bounded" ? known.days : null).toLowerCase()}, so expect an answer by ${shortDate(wait.latest, wait.submitted)}.`;
+      break;
+    case "overdue":
+      status = `Submitted ${shortDate(wait.submitted)}. Day ${wait.day}, past ${provider}'s longest estimate by ${wait.overBy} ${wait.overBy === 1 ? "day" : "days"}.`;
+      break;
+    case "partly":
+      status = wait.past
+        ? `Submitted ${shortDate(wait.submitted)}. Day ${wait.day}. The published reviews were due by ${shortDate(wait.latest, wait.submitted)}, and ${provider} publishes no total.`
+        : `Submitted ${shortDate(wait.submitted)}. Day ${wait.day}. ${provider}'s published reviews end between ${shortDate(wait.earliest, wait.submitted)} and ${shortDate(wait.latest, wait.submitted)}.`;
+      break;
+    case "unknown":
+      status = `Submitted ${shortDate(wait.submitted)}. Day ${wait.day}. ${provider} publishes no timeline, so ask for a date.`;
+      break;
+    case "approved":
+      status = `${provider} approved the app. Submitted ${shortDate(wait.submitted)}.`;
+      break;
+  }
+
+  if (!status) return <p className="t-verdict m-0 mt-4">{verdict}</p>;
+  return (
+    <>
+      <p className={`t-verdict m-0 mt-4 ${wait.kind === "overdue" ? "text-stop" : ""}`}>{status}</p>
+      <p className="muted measure m-0 mt-2">{verdict}</p>
+    </>
+  );
+}
+
 /** Shared-link and reset notices (state rules 3 and 4). */
 export function GuideNotices() {
-  const { guide, plan } = useGuide();
+  const { guide, plan, app } = useGuide();
+  const carriesProgress = Boolean(plan.state.start || plan.state.kit || app.done || app.submitted !== null);
   if (!plan.ready || (!plan.shared && !plan.reset.length)) return null;
   return (
     <div className="mb-6 grid gap-2">
@@ -59,7 +127,7 @@ export function GuideNotices() {
             </button>
           }
         >
-          This link carries someone&apos;s progress. Your own plan is unchanged.
+          {carriesProgress ? "This link carries someone's progress. Your own plan is unchanged." : "This is a shared plan. Your own plan is unchanged."}
         </Notice>
       )}
       {plan.reset.length > 0 && (
@@ -79,6 +147,15 @@ export function GuideNotices() {
 
 /** The fast and slow case chart, with dates and a today marker once the plan has them. */
 export function GuideCaseChart() {
-  const { guide, plan, todayDay } = useGuide();
-  return <CaseChart phases={guide.phases} days={guide.production.days} startDate={plan.state.start} todayDay={todayDay} />;
+  const { guide, plan, todayDay, submitIndex } = useGuide();
+  return (
+    <CaseChart
+      phases={guide.phases}
+      days={guide.production.days}
+      provider={providerShort(guide)}
+      hasSubmitStep={submitIndex !== null}
+      startDate={plan.state.start}
+      todayDay={todayDay}
+    />
+  );
 }

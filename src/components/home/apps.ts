@@ -1,6 +1,5 @@
-import { GATE_LABEL } from "@/lib/derive";
-import { formatDays, formatMinutes } from "@/lib/format";
-import type { Guide } from "@/lib/guide-schema";
+import { GATE_LABEL, knownWait, waitWords, type KnownWait, type PlanGuide } from "@/lib/derive";
+import { formatMinutes } from "@/lib/format";
 import type { AppSummary } from "@/lib/guides";
 
 /**
@@ -14,11 +13,15 @@ export type PickerApp = AppSummary & {
   steps: number;
 };
 
-type Range = { min: number; max: number };
 
-/** "2 to 13 weeks", "Same day", "No wait", or "No published timeline". */
-export function waitText(days: Range | null): string {
-  return days ? formatDays(days) : "No published timeline";
+/** What is known about an app's wait, from its summary. */
+export function appWait(app: Pick<PickerApp, "prodDays" | "phases">): KnownWait {
+  return knownWait({ production: { days: app.prodDays }, phases: app.phases });
+}
+
+/** "2 to 13 weeks", "2 to 7 weeks, then unpublished", "Same day", or "No published timeline". */
+export function waitText(app: Pick<PickerApp, "prodDays" | "phases">): string {
+  return waitWords(appWait(app));
 }
 
 export function setupText(app: Pick<PickerApp, "devMinutes">): string {
@@ -31,18 +34,20 @@ export function gateLabel(app: Pick<PickerApp, "difficulty">): string {
 
 export type WaitGroup = "wait" | "unknown" | "none";
 
-/** Review wait longer than a day, no published timeline, or no wait at all. */
-export function waitGroup(days: Range | null): WaitGroup {
-  if (!days) return "unknown";
-  return days.max > 1 ? "wait" : "none";
+/** A drawable wait (end-to-end, or published stages), nothing published, or no wait at all. */
+export function waitGroup(app: Pick<PickerApp, "prodDays" | "phases">): WaitGroup {
+  const wait = appWait(app);
+  if (wait.kind === "unknown") return "unknown";
+  return wait.kind === "same-day" ? "none" : "wait";
 }
 
 /**
  * The fields the plan math reads, from a summary. Steps are left empty, so
  * use it only for the date and order math, never for step counts.
  */
-export function asPlanGuide(app: PickerApp): Pick<Guide, "slug" | "name" | "provider" | "production" | "steps" | "composio"> {
+export function asPlanGuide(app: PickerApp): PlanGuide {
   return {
+    phases: app.phases,
     slug: app.slug,
     name: app.name,
     provider: app.provider,

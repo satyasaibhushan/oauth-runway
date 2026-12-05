@@ -15,7 +15,11 @@ export const metadata: Metadata = {
 };
 
 function Code({ children }: { children: string }) {
-  return <pre className="codeblock max-w-full">{children}</pre>;
+  return (
+    <div className="code-scroll max-w-full">
+      <pre className="codeblock max-w-full">{children}</pre>
+    </div>
+  );
 }
 
 export default async function ForAgentsPage() {
@@ -140,7 +144,9 @@ export default async function ForAgentsPage() {
                   A trimmed response. The full guide also carries requirements, blockers with what to do about each, scopes, the browser attempt and open
                   questions.
                 </p>
-                <pre className="codeblock max-h-[420px] max-w-full overflow-y-auto">{sample}</pre>
+                <div className="code-scroll max-w-full">
+                  <pre className="codeblock max-h-[420px] max-w-full overflow-y-auto">{sample}</pre>
+                </div>
               </>
             )}
           </section>
@@ -229,7 +235,7 @@ export default async function ForAgentsPage() {
                         </span>
                       ))}
                       <span className="block">
-                        <code>meta.reviewed</code> is <code>true</code> for the first tier. It marks the method, not a sign-off by a person.
+                        <code>meta.reviewed</code> is <code>true</code> for the first tier.
                       </span>
                     </td>
                   </tr>
@@ -344,9 +350,11 @@ export default async function ForAgentsPage() {
               <h2 id="oneline" className="t-row m-0 mb-3">
                 What llms.txt says about {example.name}
               </h2>
-              <pre className="codeblock !whitespace-pre-wrap">
-                {`- [${example.name}](${origin}/api/guides/${example.slug}.md): ${example.difficulty}, dev-ready in ${formatMinutes(example.devReady.minutes).toLowerCase()}, production: ${formatDays(example.production.days).toLowerCase()}`}
-              </pre>
+              <div className="code-scroll">
+                <pre className="codeblock">
+                  {`- [${example.name}](${origin}/api/guides/${example.slug}.md): ${example.difficulty}, dev-ready in ${formatMinutes(example.devReady.minutes).toLowerCase()}, production: ${formatDays(example.production.days).toLowerCase()}`}
+                </pre>
+              </div>
             </section>
           )}
 

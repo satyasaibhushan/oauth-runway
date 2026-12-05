@@ -70,6 +70,8 @@ function span(range: Range, divisor: number, unit: string, pluralise: boolean): 
 export function formatMinutes(range: Range): string {
   if (range.max === 0) return "Not stated";
   if (range.max <= 90) return span(range, 1, "min", false);
+  // "45 min to 2 hr", never "0.8 to 2 hr".
+  if (range.max < 2880 && range.min > 0 && range.min < 60) return `${trim(range.min)} min to ${trim(range.max / 60)} hr`;
   if (range.max < 2880) return span(range, 60, "hr", false);
   return span(range, 1440, "day", true);
 }
@@ -109,13 +111,13 @@ export function composioDocsUrl(composioSlug: string): string {
 }
 
 /**
- * How a guide was made, by meta.generatedBy. Labels describe the method, not
- * an approval: no guide claims a person signed off on it.
+ * How a guide was made, by meta.generatedBy, in words a developer reads
+ * without knowing the pipeline.
  */
 export const TIER_LABEL: Record<Guide["meta"]["generatedBy"], string> = {
-  "hand-reviewed": "Deep research + sandbox attempt",
-  "agent-batch": "Agent research",
-  "agent-live": "Generated live",
+  "hand-reviewed": "Checked by a person and tried in a browser",
+  "agent-batch": "Researched by an agent, not reviewed line by line",
+  "agent-live": "Researched live on this site",
 };
 
 export const COST_LABEL: Record<Guide["cost"]["level"], string> = {

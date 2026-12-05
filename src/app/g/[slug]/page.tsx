@@ -8,13 +8,14 @@ import { ExternalGlyph } from "@/components/runway/Button";
 import { Checklist } from "@/components/runway/Checklist";
 import { Citation, sourceNumbers } from "@/components/runway/Citation";
 import { EvidenceMark } from "@/components/runway/EvidenceMark";
-import { GuideActions, GuideCaseChart, GuideNotices } from "@/components/runway/GuideClient";
+import { CopyButton } from "@/components/runway/Button";
+import { GuideActions, GuideCaseChart, GuideNotices, GuideVerdict } from "@/components/runway/GuideClient";
 import { GuideProvider } from "@/components/runway/GuideProvider";
 import { appIconPath } from "@/components/runway/icon-path";
 import { NextUpCard } from "@/components/runway/NextUpCard";
 import { SomethingElseRow, StuckRow } from "@/components/runway/StuckRow";
-import { actorCounts, composioShortcutIndex, effortSentence, evidenceItems, feeLine, hasWait, orderedShortcuts, verdictSentence } from "@/lib/derive";
-import { TIER_LABEL, composioDocsUrl, formatDate, formatDays } from "@/lib/format";
+import { actorCounts, composioShortcutIndex, effortSentence, evidenceItems, feeLine, knownWait, orderedShortcuts, titleWait, verdictSentence, waits } from "@/lib/derive";
+import { TIER_LABEL, composioDocsUrl, formatDate } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
 import { getGuide, requestOrigin } from "@/lib/guides";
 import { guideToMarkdown } from "@/lib/markdown";
@@ -28,8 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const entry = getGuide(slug);
   if (!entry) return { title: "Guide not found" };
   const { guide } = entry;
-  const wait = guide.production.days;
-  const title = `${guide.name} OAuth app: ${wait ? (wait.max <= 1 ? "no review wait" : `${formatDays(wait).toLowerCase()} to approval`) : "no published approval timeline"}`;
+  const title = `${guide.name} OAuth app: ${titleWait(guide)}`;
   const description = `${verdictSentence(guide)} The gate: ${gateText(guide)}`;
   return {
     title,
@@ -68,6 +68,40 @@ function hostOf(url: string): string {
   }
 }
 
+/** "gmail.send" from "https://www.googleapis.com/auth/gmail.send"; plain scopes stay as they are. */
+function shortScope(name: string): string {
+  if (!/^https?:\/\//.test(name)) return name;
+  const tail = name.replace(/\/+$/, "").split("/").pop() ?? name;
+  return tail || name;
+}
+
+/** "developers.google.com/…/scopes" for captions: host, then the end of the path. */
+function middleUrl(url: string, max = 44): string {
+  const bare = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  if (bare.length <= max) return bare;
+  const host = bare.split("/")[0];
+  const tail = bare.slice(-Math.max(8, max - host.length - 2));
+  return `${host}/…${tail.slice(tail.indexOf("/") >= 0 ? tail.indexOf("/") : 0)}`;
+}
+
+/** An attempt step's action text with each URL shortened in the middle, mono, full URL on hover. */
+function ActionText({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/\S+)/);
+  return (
+    <>
+      {parts.map((part, index) =>
+        /^https?:\/\//.test(part) ? (
+          <span key={index} className="mono text-[12px]" title={part}>
+            {middleUrl(part.replace(/[.,)]+$/, ""))}
+          </span>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 function Section({ id, title, intro, children }: { id: string; title: ReactNode; intro?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="section scroll-mt-20">
@@ -96,9 +130,9 @@ function ItemText({ item, numbers }: { item: Guide["nuances"][number]; numbers: 
   );
 }
 
-function ShortcutCard({ item, numbers }: { item: Guide["shortcuts"][number]; numbers: Map<string, number> }) {
+function ShortcutCard({ item, numbers, wide = false }: { item: Guide["shortcuts"][number]; numbers: Map<string, number>; wide?: boolean }) {
   return (
-    <li className="panel p-4">
+    <li className={`panel p-4 ${wide ? "sm:col-span-2" : ""}`}>
       <p className="t-row m-0">{item.title}</p>
       <p className="t-small m-0 mt-1">
         {item.detail}
@@ -143,7 +177,7 @@ export default async function GuidePage({ params }: Params) {
   const items = evidenceItems(guide);
   const reasoning = items.filter((item) => item.evidence.status === "inferred");
   const uncertain = items.filter((item) => item.evidence.status === "uncertain");
-  const waits = hasWait(guide.production.days);
+  const waiting = waits(knownWait(guide));
 
   const attemptShots = guide.attempt.steps.filter((step) => step.screenshot);
 
@@ -162,7 +196,7 @@ export default async function GuidePage({ params }: Params) {
                 <span className="sr-only">: OAuth app setup and approval</span>
               </h1>
             </div>
-            <p className="t-verdict m-0 mt-4">{verdictSentence(guide)}</p>
+            <GuideVerdict />
             <p className="muted measure m-0 mt-2">
               <span className="font-medium text-ink">The gate:</span> {gateText(guide)}
             </p>
@@ -205,69 +239,66 @@ export default async function GuidePage({ params }: Params) {
           </div>
         </header>
 
-        {/* Override 1: the managed app comes first. */}
-        {managed === true && (
-          <aside className="panel mt-6 flex gap-3 p-4 sm:p-5" aria-labelledby="managed-title">
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 flex-none text-done">
-              <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M6.5 10.2 8.9 12.5 13.5 7.8" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div className="min-w-0">
-              <h2 id="managed-title" className="t-row m-0">
-                You may not need your own app
-              </h2>
-              <p className="measure m-0 mt-1">
-                Composio runs its own {guide.name} OAuth app. Your users can connect today, with Composio&apos;s name on the consent screen and
-                Composio&apos;s shared limits. Register your own when you need your brand, your own scopes, or higher limits.
-                {composioShortcut && <Citation ids={composioShortcut.evidence.sourceIds} numbers={numbers} />}
-              </p>
-              {guide.composio.slug && (
-                <a className="link t-small mt-2 inline-flex items-center gap-1 font-semibold" href={composioDocsUrl(guide.composio.slug)} target="_blank" rel="noreferrer">
-                  {guide.name} in the Composio docs
-                  <ExternalGlyph />
-                </a>
-              )}
-            </div>
-          </aside>
-        )}
-
-        {/* Timeline */}
-        <section className="panel mt-4 p-4 sm:p-6" aria-labelledby="timeline-title">
-          <h2 id="timeline-title" className="sr-only">
-            How long it takes
-          </h2>
-          {waits ? (
-            <GuideCaseChart />
-          ) : (
-            <p className="t-row m-0">No review. Any user can connect as soon as you finish setup.</p>
-          )}
-        </section>
-
-        {/* Facts row */}
-        <ul className="t-small m-0 mt-4 grid list-none gap-x-6 gap-y-2 p-0 md:grid-cols-3 md:divide-x md:divide-line">
-          <li className="md:pr-6">
-            <span className="block font-semibold">Effort</span>
-            {effortSentence(counts)}
-          </li>
-          <li className="md:px-6">
-            <span className="block font-semibold">Fees</span>
-            {feeLine(guide.cost)}
-          </li>
-          {managed !== null && (
-            <li className="md:pl-6">
-              <span className="block font-semibold">Composio app</span>
-              {managed ? `Composio runs its own ${guide.name} app. Your users can connect through it today.` : "No Composio app. You need your own."}
-            </li>
-          )}
-        </ul>
-
-        <div className="mt-2 grid gap-x-6 lg:grid-cols-12">
+        {/* Two columns from here down, so "Next up" sits on the first screen. */}
+        <div className="mt-6 grid gap-x-6 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
+            {/* Override 1: the managed app comes first. */}
+            {managed === true && (
+              <aside className="panel mb-4 flex gap-3 p-4 sm:p-5" aria-labelledby="managed-title">
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 flex-none text-done">
+                  <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M6.5 10.2 8.9 12.5 13.5 7.8" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <div className="min-w-0">
+                  <h2 id="managed-title" className="t-row m-0">
+                    You may not need your own app
+                  </h2>
+                  <p className="m-0 mt-1">
+                    Composio runs its own {guide.name} OAuth app. Your users can connect today, with Composio&apos;s name on the consent screen and
+                    Composio&apos;s shared limits. Register your own when you need your brand, your own scopes, or higher limits.
+                    {composioShortcut && <Citation ids={composioShortcut.evidence.sourceIds} numbers={numbers} />}
+                  </p>
+                  {guide.composio.slug && (
+                    <a className="link t-small mt-2 inline-flex items-center gap-1 font-semibold" href={composioDocsUrl(guide.composio.slug)} target="_blank" rel="noreferrer">
+                      {guide.name} in the Composio docs
+                      <ExternalGlyph />
+                    </a>
+                  )}
+                </div>
+              </aside>
+            )}
+
+            {/* Timeline */}
+            <section className="panel p-4 sm:p-6" aria-labelledby="timeline-title">
+              <h2 id="timeline-title" className="sr-only">
+                How long it takes
+              </h2>
+              {waiting ? <GuideCaseChart /> : <p className="t-row m-0">No review. Any user can connect as soon as you finish setup.</p>}
+            </section>
+
+            {/* Facts row: two columns when the managed-app callout already covers Composio. */}
+            <ul className={`t-small m-0 mt-4 grid list-none gap-y-3 p-0 md:gap-x-12 ${managed === null || managed === true ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+              <li className="min-w-0">
+                <span className="block font-semibold">Effort</span>
+                {effortSentence(counts)}
+              </li>
+              <li className="min-w-0 md:border-l md:border-line md:pl-6">
+                <span className="block font-semibold">Fees</span>
+                {feeLine(guide.cost)}
+              </li>
+              {managed === false && (
+                <li className="min-w-0 md:border-l md:border-line md:pl-6">
+                  <span className="block font-semibold">Composio app</span>
+                  No Composio app. You need your own.
+                </li>
+              )}
+            </ul>
+
             {shortcuts.length > 0 && (
               <Section id="shortcuts" title="Ways to shorten this">
                 <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
                   {shortcuts.slice(0, 2).map(({ shortcut, index }) => (
-                    <ShortcutCard key={index} item={shortcut} numbers={numbers} />
+                    <ShortcutCard key={index} item={shortcut} numbers={numbers} wide={shortcuts.length === 1} />
                   ))}
                 </ul>
                 {shortcuts.length > 2 && (
@@ -328,7 +359,12 @@ export default async function GuidePage({ params }: Params) {
                     <h2 className="t-h2 m-0">Scopes ({guide.scopes.length})</h2>
                   </summary>
                   <div className="panel mt-4 overflow-x-auto">
-                    <table className="w-full border-collapse text-left">
+                    <table className="w-full table-fixed border-collapse text-left">
+                      <colgroup>
+                        <col className="w-[240px]" />
+                        <col className="w-[180px]" />
+                        <col />
+                      </colgroup>
                       <thead>
                         <tr className="t-small muted border-b border-line">
                           <th className="px-4 py-2 font-medium">Scope</th>
@@ -340,9 +376,14 @@ export default async function GuidePage({ params }: Params) {
                         {guide.scopes.map((scope) => (
                           <tr key={scope.name} className="border-b border-line align-top last:border-0">
                             <td className="px-4 py-2.5">
-                              <code className="[overflow-wrap:anywhere]">{scope.name}</code>
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <code className="mono truncate text-[13px]" title={scope.name}>
+                                  {shortScope(scope.name)}
+                                </code>
+                                {shortScope(scope.name) !== scope.name && <CopyButton label="Copy" copiedLabel="Copied" text={scope.name} variant="text" className="t-small flex-none" />}
+                              </span>
                             </td>
-                            <td className="t-small whitespace-nowrap px-4 py-2.5">
+                            <td className="t-small px-4 py-2.5">
                               {REVIEW_TIERS.has(scope.tier) ? <span className="mark mark-review">{scope.tier}, triggers review</span> : scope.tier}
                             </td>
                             <td className="t-small muted px-4 py-2.5">{scope.note}</td>
@@ -377,7 +418,9 @@ export default async function GuidePage({ params }: Params) {
                                 url={step.url ?? /https?:\/\/\S+/.exec(step.action)?.[0] ?? null}
                                 alt={step.result}
                               />
-                              <p className="t-small m-0 mt-2 font-medium [overflow-wrap:anywhere]">{step.action}</p>
+                              <p className="t-small m-0 mt-2 font-medium">
+                                <ActionText text={step.action} />
+                              </p>
                               <p className="t-small muted m-0 [overflow-wrap:anywhere]">{step.result}</p>
                             </li>
                           ))}
@@ -435,8 +478,8 @@ export default async function GuidePage({ params }: Params) {
                     <p className="t-small muted m-0 mt-1">What the research could not settle. Check these before you commit to a date.</p>
                     <ul className="panel hairlines m-0 mt-3 list-none overflow-hidden p-0">
                       {guide.openQuestions.map((question) => (
-                        <li key={question} className="t-small measure px-4 py-3">
-                          {question}
+                        <li key={question} className="t-small px-4 py-3">
+                          <span className="measure block">{question}</span>
                         </li>
                       ))}
                       {uncertain.map((item) => (
@@ -451,7 +494,7 @@ export default async function GuidePage({ params }: Params) {
             </Section>
           </div>
 
-          <aside className="min-w-0 lg:col-span-4 lg:pt-12" aria-label="Next up">
+          <aside className="min-w-0 lg:col-span-4" aria-label="Next up">
             <NextUpCard />
           </aside>
         </div>

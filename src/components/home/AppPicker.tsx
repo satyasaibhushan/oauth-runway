@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AppIcon } from "@/components/runway/AppIcon";
 import { resolveLookup } from "@/lib/lookup";
-import { SUGGESTED, gateLabel, waitText, type PickerApp } from "./apps";
+import { SUGGESTED, waitText, type PickerApp } from "./apps";
 
 type Row = { kind: "app"; app: PickerApp; added: boolean } | { kind: "research"; query: string };
 
@@ -197,14 +197,9 @@ export function AppPicker({
               {row.kind === "app" ? (
                 <>
                   <AppIcon name={row.app.name} path={row.app.icon} size={24} />
-                  <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
-                    <span className="truncate text-[14px] font-semibold">
-                      {row.app.name}
-                      {row.app.provider !== row.app.name && !row.app.provider.includes(row.app.name) && <span className="muted ml-1.5 font-normal">{row.app.provider}</span>}
-                    </span>
-                    <span className="t-small muted truncate sm:ml-auto">
-                      {row.added ? "In your plan" : `${gateLabel(row.app)}, ${waitText(row.app.prodDays).toLowerCase()}`}
-                    </span>
+                  <span className="flex min-w-0 flex-1 items-baseline gap-3">
+                    <span className="min-w-0 truncate text-[14px] font-semibold">{row.app.name}</span>
+                    <span className="t-small muted ml-auto flex-none whitespace-nowrap">{row.added ? "In your plan" : waitText(row.app)}</span>
                   </span>
                   {row.added && (
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className="flex-none text-done">

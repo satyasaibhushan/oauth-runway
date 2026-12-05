@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { daysBetween, submitStepIndex, waitStatus, type WaitStatus } from "@/lib/derive";
+import { daysBetween, knownWait, submitStepIndex, waitStatus, type KnownWait, type WaitStatus } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
-import { setSubmitDate, updateApp, type PlanApp } from "@/lib/plan-state";
+import { setApproved, setSubmitDate, updateApp, type PlanApp } from "@/lib/plan-state";
 import { usePlan, type UsePlan } from "@/lib/use-plan";
 
 type GuideContext = {
@@ -13,6 +13,8 @@ type GuideContext = {
   app: PlanApp;
   inPlan: boolean;
   submitIndex: number | null;
+  /** What is known about the provider's wait. */
+  known: KnownWait;
   /** First unchecked step, or null when every step is done. */
   nextIndex: number | null;
   wait: WaitStatus;
@@ -22,6 +24,7 @@ type GuideContext = {
   toggleOpen: (index: number) => void;
   setStep: (index: number, checked: boolean) => void;
   setSubmitted: (iso: string) => void;
+  setApproval: (approved: boolean) => void;
   setKit: (bits: number, on: boolean) => void;
   addToPlan: () => void;
 };
@@ -90,8 +93,10 @@ export function AppProgressProvider({ guide, origin, plan, children }: { guide: 
         const start = current.start ?? (checked ? today : null);
         const next = updateApp({ ...current, start }, guide.slug, (entry) => {
           done = checked ? entry.done | bit : entry.done & ~bit;
-          const submitted = index === submitIndex ? (checked && start ? daysBetween(start, today) : null) : entry.submitted;
-          return { ...entry, done, submitted };
+          if (index !== submitIndex) return { ...entry, done };
+          // Unchecking the submit step clears the date and any approval recorded after it.
+          if (!checked || !start) return { slug: entry.slug, done, submitted: null };
+          return { ...entry, done, submitted: daysBetween(start, today) };
         });
         return next;
       });
@@ -110,13 +115,16 @@ export function AppProgressProvider({ guide, origin, plan, children }: { guide: 
 
   const setSubmitted = useCallback((iso: string) => update((current) => setSubmitDate(current, guide.slug, iso)), [update, guide.slug]);
 
+  const setApproval = useCallback((approved: boolean) => update((current) => setApproved(current, guide.slug, approved)), [update, guide.slug]);
+
   const setKit = useCallback((bits: number, on: boolean) => update((current) => ({ ...current, kit: on ? current.kit | bits : current.kit & ~bits })), [update]);
 
   const addToPlan = useCallback(() => update((current) => updateApp(current, guide.slug, (entry) => entry)), [update, guide.slug]);
 
+  const known = useMemo(() => knownWait(guide), [guide]);
   const wait = useMemo(
-    () => (today ? waitStatus(guide.production.days, state.start, app.submitted, today) : ({ kind: "not-submitted" } as WaitStatus)),
-    [today, guide.production.days, state.start, app.submitted],
+    () => (today ? waitStatus(known, state.start, app.submitted, today, app.approved === true) : ({ kind: "not-submitted" } as WaitStatus)),
+    [today, known, state.start, app.submitted, app.approved],
   );
   const todayDay = state.start && today && app.submitted !== null ? daysBetween(state.start, today) : null;
 
@@ -127,6 +135,7 @@ export function AppProgressProvider({ guide, origin, plan, children }: { guide: 
     app,
     inPlan,
     submitIndex,
+    known,
     nextIndex,
     wait,
     todayDay,
@@ -134,6 +143,7 @@ export function AppProgressProvider({ guide, origin, plan, children }: { guide: 
     toggleOpen,
     setStep,
     setSubmitted,
+    setApproval,
     setKit,
     addToPlan,
   };

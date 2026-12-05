@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic";
 function facts(apps: PickerApp[]) {
   const total = apps.length;
   const withinHour = apps.filter((app) => app.devMinutes.max <= 60).length;
-  const waiting = apps.filter((app) => waitGroup(app.prodDays) === "wait").length;
-  const unknown = apps.filter((app) => waitGroup(app.prodDays) === "unknown").length;
+  const waiting = apps.filter((app) => waitGroup(app) === "wait").length;
+  const unknown = apps.filter((app) => waitGroup(app) === "unknown").length;
   const managed = apps.filter((app) => app.managed === true).length;
   return [
     { lead: "Setup is never the slow part.", text: `${withinHour} of ${total} apps give you a working test app within an hour.` },
-    { lead: "The wait is.", text: `${waiting} apps make you wait days or weeks. ${unknown} publish no timeline.` },
+    { lead: "The wait is.", text: `${waiting} apps make you wait days or weeks. ${unknown} publish no timeline at all.` },
     { lead: "You can often launch anyway.", text: `Composio runs its own OAuth app for ${managed} of these.` },
   ];
 }
@@ -26,9 +26,9 @@ export default function HomePage() {
     <div className="wrap pb-8 pt-10 sm:pt-14">
       <HomeHero apps={apps} example={examplePlan(apps)} />
 
-      <ul className="m-0 mt-12 grid list-none gap-x-8 gap-y-4 border-y border-line p-0 py-6 md:grid-cols-3 md:divide-x md:divide-line">
+      <ul className="m-0 mt-12 grid list-none gap-y-4 border-y border-line p-0 py-6 md:grid-cols-3 md:gap-x-12">
         {facts(apps).map((fact, index) => (
-          <li key={fact.lead} className={`measure ${index > 0 ? "md:pl-8" : ""}`}>
+          <li key={fact.lead} className={`min-w-0 ${index > 0 ? "md:border-l md:border-line md:pl-6" : ""}`}>
             <span className="font-semibold">{fact.lead}</span> <span className="muted">{fact.text}</span>
           </li>
         ))}

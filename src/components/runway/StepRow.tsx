@@ -1,6 +1,6 @@
 "use client";
 
-import { stepPrompt } from "@/lib/derive";
+import { stepDuration, stepPrompt } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
 import { ActorChip } from "./ActorChip";
 import { BrowserFrame, displayUrl } from "./BrowserFrame";
@@ -32,10 +32,11 @@ export function testedCaption(guide: Guide, url: string | null): string {
 }
 
 export function StepRow({ step, index, numbers }: { step: Step; index: number; numbers: Map<string, number> }) {
-  const { guide, origin, app, open, toggleOpen, setStep, nextIndex, plan } = useGuide();
+  const { guide, origin, app, open, toggleOpen, setStep, nextIndex, plan, submitIndex } = useGuide();
   const checked = Boolean(app.done & (1 << index));
   const isOpen = open.has(index);
-  const bodyId = `step-${index + 1}-body`;
+  const bodyId = `step-${guide.slug}-${index + 1}-body`;
+  const duration = stepDuration(step.duration, index === submitIndex);
   const stop = step.evidence.status === "tested" ? attemptStop(guide) : null;
 
   return (
@@ -59,9 +60,9 @@ export function StepRow({ step, index, numbers }: { step: Step; index: number; n
             <span className="muted tnum w-4 flex-none text-right font-medium">{index + 1}</span>
             <span className="min-w-0">{step.title}</span>
           </span>
-          <span className="flex flex-none items-center gap-3 pl-6 sm:pl-0">
+          <span className="flex min-w-0 flex-none items-center gap-3 pl-6 [overflow-wrap:anywhere] sm:pl-0">
             <ActorChip actor={step.actor} />
-            {step.duration && <span className="t-small muted whitespace-nowrap">{step.duration}</span>}
+            {duration.row && <span className="t-small muted whitespace-nowrap">{duration.row}</span>}
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={`muted flex-none transition-transform ${isOpen ? "rotate-90" : ""}`}>
               <path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -71,6 +72,7 @@ export function StepRow({ step, index, numbers }: { step: Step; index: number; n
       <div id={bodyId} className="disclose" data-open={isOpen} inert={!isOpen}>
         <div>
           <div className="space-y-3 pb-4 pl-12 pr-4 sm:pl-[76px] sm:pr-5">
+            {duration.detail && <p className="t-small muted m-0">Time: {duration.detail}</p>}
             <p className="measure m-0">
               {step.detail}
               <Citation ids={step.evidence.sourceIds} numbers={numbers} />

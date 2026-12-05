@@ -120,13 +120,20 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const guides = slugs.map((slug) => cache.get(slug)).filter((guide): guide is Guide => Boolean(guide));
   const loading = slugs.some((slug) => known.has(slug) && !cache.has(slug));
   const unknown = slugs.filter((slug) => !known.has(slug));
-  const math = planMath(guides);
+  const appState = (slug: string) => state.apps.find((app) => app.slug === slug)!;
+  // One calculation of each app's dates drives the chart, the sentences, the date tag and the Do next order.
+  const dated = {
+    start: state.start,
+    today,
+    submittedDay: (slug: string) => appState(slug)?.submitted ?? null,
+    approved: (slug: string) => appState(slug)?.approved === true,
+  };
+  const math = planMath(guides, dated);
   const kit = planKit(guides);
   const counts = actorCounts(guides);
 
   const add = (slug: string) => plan.update((current) => updateApp(current, slug, (entry) => entry));
   const remove = (slug: string) => plan.update((current) => removeApp(current, slug));
-  const appState = (slug: string) => state.apps.find((app) => app.slug === slug)!;
 
   const guideHref = (slug: string) => {
     const params = plan.shared ? encodeGuide(state, slug) : new URLSearchParams();
@@ -147,7 +154,10 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const title = names.length > 4 ? `Launch plan for ${names.length} apps` : `Launch plan for ${joinNames(names)}`;
   const sentenceTwo = guides.length ? planSentenceTwo(guides) : null;
   // The app that sets the date opens first; with no bounded wait, the first app in start order.
-  const firstOpen = math.setsDate?.slug ?? math.order[0]?.slug;
+  const firstOpen = math.order[0]?.slug;
+  // A bare list of apps carries nobody's progress, so the notice says so instead of claiming progress.
+  const carriesProgress = Boolean(state.start || state.kit || state.apps.some((app) => app.done || app.submitted !== null));
+  const started = Boolean(state.start || state.apps.some((app) => app.done));
 
   return (
     <div>
@@ -162,7 +172,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
                 </button>
               }
             >
-              This link carries someone&apos;s progress. Your own plan is unchanged.
+              {carriesProgress ? "This link carries someone's progress. Your own plan is unchanged." : "This is a shared plan. Your own plan is unchanged."}
             </Notice>
           )}
           {plan.reset.length > 0 && (
@@ -187,7 +197,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
           <h1 className="t-h1 m-0">{title}</h1>
           {guides.length > 0 && (
             <>
-              <p className="t-verdict m-0 mt-4">{planSentenceOne(guides)}</p>
+              <p className="t-verdict m-0 mt-4">{planSentenceOne(guides, dated)}</p>
               {sentenceTwo && <p className="muted measure m-0 mt-2">{sentenceTwo}</p>}
             </>
           )}
@@ -196,7 +206,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
           <button type="button" className="btn btn-secondary" aria-expanded={picking} aria-controls="add-app" onClick={() => setPicking((value) => !value)}>
             Add an app
           </button>
-          <CopyButton label="Copy link with progress" copiedLabel="Link copied" getText={() => window.location.href} />
+          <CopyButton label="Copy link with progress" copiedLabel="Link copied" getText={() => window.location.href} variant={started ? "primary" : "secondary"} />
         </div>
       </header>
 
@@ -223,10 +233,12 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
               slug: guide.slug,
               name: guide.name,
               icon: bySlug.get(guide.slug)?.icon ?? null,
-              days: guide.production.days,
+              wait: math.wait.get(guide.slug)!,
+              dates: math.dates.get(guide.slug),
+              tag: math.setsDate?.slug === guide.slug ? math.setsDateTag : null,
               gate: guide.production.gate,
               note: guide.production.note,
-              submittedDay: appState(guide.slug).submitted,
+              href: guideHref(guide.slug),
             }))}
           />
         ) : (
@@ -239,9 +251,9 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
         <>
           <Section id="do-next" title="Do next" intro="The next step for each app, in the order to start them." className="mt-12">
             <ol className="panel hairlines m-0 list-none overflow-hidden p-0">
-              {math.order.map((guide) => (
+              {math.order.map((guide, index) => (
                 <AppProgressProvider key={guide.slug} guide={guide} origin={origin} plan={plan}>
-                  <DoNextRow icon={bySlug.get(guide.slug)?.icon ?? null} guideHref={guideHref(guide.slug)} />
+                  <DoNextRow icon={bySlug.get(guide.slug)?.icon ?? null} guideHref={guideHref(guide.slug)} primary={index === 0} />
                 </AppProgressProvider>
               ))}
             </ol>
@@ -272,6 +284,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
                 </div>
                 <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
                   <CopyButton
+                    variant="secondary"
                     label="Hand the plan to your agent"
                     copiedLabel="Prompt copied"
                     getText={() => planPrompt(math.order.map((guide) => ({ guide, done: appState(guide.slug).done })), origin)}

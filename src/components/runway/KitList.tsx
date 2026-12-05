@@ -16,6 +16,7 @@ export function KitList({ lines, kit, onToggle }: { lines: KitLine[]; kit: numbe
         return (
           <li key={line.kind} className="flex items-start gap-3 px-4 py-3">
             <input
+              id={`kit-${line.kind}`}
               type="checkbox"
               className="check mt-0.5"
               checked={checked}
@@ -29,8 +30,9 @@ export function KitList({ lines, kit, onToggle }: { lines: KitLine[]; kit: numbe
               </summary>
               <ul className="m-0 mt-2 grid list-none gap-2 p-0">
                 {line.needs.map((need, index) => (
-                  <li key={index} className="t-small">
-                    <span className="font-semibold">{need.name}:</span> {need.label} <span className="muted">Needed for: {need.when}</span>
+                  <li key={`${need.slug}-${index}`} className="t-small">
+                    <span className="font-semibold">{need.name}:</span> {need.label}
+                    <span className="muted block">Needed for: {need.when.replace(/\.$/, "")}</span>
                   </li>
                 ))}
               </ul>

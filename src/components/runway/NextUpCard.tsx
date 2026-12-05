@@ -1,43 +1,52 @@
 "use client";
 
 import { useRef } from "react";
-import { providerEmail, shortDate, stepPrompt } from "@/lib/derive";
+import { useWaitStatus } from "@/components/plan/AppRows";
+import { isWaiting, providerEmail, providerShort, stepDuration, stepPrompt } from "@/lib/derive";
 import { ActorChip } from "./ActorChip";
 import { ButtonLink, CopyButton } from "./Button";
 import { useGuide } from "./GuideProvider";
 import { WaitBar } from "./WaitBar";
 
 function WaitBlock() {
-  const { guide, wait } = useGuide();
-  const days = guide.production.days;
-  if (wait.kind === "not-submitted") return null;
-  const provider = guide.provider;
+  const { guide, wait, known, setApproval } = useGuide();
+  const status = useWaitStatus();
+  if (!isWaiting(wait)) return null;
+  const provider = providerShort(guide);
+  const range = known.kind === "bounded" || known.kind === "partly" ? known.days : null;
+  const day = "day" in wait ? wait.day : 0;
+  const ask = wait.kind === "overdue" || wait.kind === "unknown" || (wait.kind === "partly" && wait.past);
   return (
     <div className="wait-row -mx-4 mb-4 px-4 py-3">
-      <p className="t-row m-0">{wait.kind === "overdue" ? `Past ${provider}'s longest estimate` : `Waiting on ${provider}`}</p>
-      <p className={`t-small m-0 ${wait.kind === "overdue" ? "text-stop" : ""}`}>
-        Day {wait.day}
-        {wait.kind === "waiting" && days ? ` of ${days.min} to ${days.max}. Latest ${shortDate(wait.latest, wait.submitted)}.` : ""}
-        {wait.kind === "overdue" ? `, ${wait.overBy} ${wait.overBy === 1 ? "day" : "days"} past. Ask for an update.` : ""}
-        {wait.kind === "unknown" ? " since you applied. No published timeline." : ""}
-      </p>
-      {days && (
+      <p className={`t-small m-0 font-medium ${wait.kind === "overdue" ? "text-stop" : ""}`}>{status.text}</p>
+      {range && (
         <div className="relative mt-2 h-5 [--gutter:0px]">
-          <WaitBar days={days} domain={Math.max(days.max, wait.day)} today={wait.day} animate={false} />
+          <WaitBar days={range} domain={Math.max(range.max, day) * (known.kind === "partly" ? 1.2 : 1)} today={day} open={known.kind === "partly"} animate={false} />
         </div>
       )}
-      {(wait.kind === "overdue" || wait.kind === "unknown") && (
-        <div className="mt-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {ask && (
           <CopyButton
-            label={wait.kind === "overdue" ? `Copy email to ${provider}` : "Copy email asking for a date"}
+            label={wait.kind === "unknown" ? "Copy email asking for a date" : `Copy email to ${provider}`}
             getText={() => providerEmail(guide, wait.submitted).text}
             variant="secondary"
             size="sm"
           />
-        </div>
-      )}
+        )}
+        <button type="button" className="btn btn-text t-small" onClick={() => setApproval(true)}>
+          Mark approved
+        </button>
+      </div>
     </div>
   );
+}
+
+/** "Waiting on Google", "Past Google's longest estimate", "Approved", "Done": the rail header once no step is left. */
+function headerLabel(kind: ReturnType<typeof useGuide>["wait"]["kind"], provider: string): string {
+  if (kind === "overdue") return `Past ${provider}'s longest estimate`;
+  if (kind === "waiting" || kind === "partly" || kind === "unknown") return `Waiting on ${provider}`;
+  if (kind === "approved") return "Approved";
+  return "Done";
 }
 
 function CardBody({ onAction }: { onAction?: () => void }) {
@@ -46,14 +55,16 @@ function CardBody({ onAction }: { onAction?: () => void }) {
   const doneCount = guide.steps.filter((_, index) => app.done & (1 << index)).length;
   const step = nextIndex === null ? null : guide.steps[nextIndex];
   const consoleUrl = step?.url ?? guide.developerPortal ?? null;
-  const waiting = wait.kind !== "not-submitted";
+  const waiting = isWaiting(wait);
   const duringWait = waiting && submitIndex !== null && nextIndex !== null && nextIndex > submitIndex;
+  const provider = providerShort(guide);
+  const duration = step ? stepDuration(step.duration, nextIndex === submitIndex).row : null;
 
   return (
     <>
-      <div className="flex items-baseline justify-between">
-        <span className="t-small font-semibold">{step ? "Next up" : "Done"}</span>
-        <span className="t-small muted tnum">{step ? `${nextIndex! + 1} of ${total}` : `${total} of ${total}`}</span>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className={`t-small font-semibold ${!step && wait.kind === "overdue" ? "text-stop" : ""}`}>{step ? "Next up" : headerLabel(wait.kind, provider)}</span>
+        <span className="t-small muted tnum flex-none">{step ? `${nextIndex! + 1} of ${total}` : `${doneCount} of ${total} steps done`}</span>
       </div>
       <div className="mt-2 h-1 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
         <div className="h-full rounded-full bg-done transition-[width] duration-200" style={{ width: `${(doneCount / total) * 100}%` }} />
@@ -66,13 +77,13 @@ function CardBody({ onAction }: { onAction?: () => void }) {
             <p className="t-row m-0">{step.title}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <ActorChip actor={step.actor} />
-              {step.duration && <span className="t-small muted">{step.duration}</span>}
+              {duration && <span className="t-small muted">{duration}</span>}
             </div>
             <div className="mt-4 grid gap-2">
               {step.actor !== "human" && <CopyButton label="Copy prompt for your agent" getText={() => stepPrompt(guide, step, origin)} block />}
               {step.actor !== "agent" && consoleUrl && (
                 <ButtonLink href={consoleUrl} variant={step.actor === "human" ? "primary" : "secondary"} block>
-                  Open the {guide.provider} console
+                  Open the {provider} console
                 </ButtonLink>
               )}
               <button
@@ -92,7 +103,7 @@ function CardBody({ onAction }: { onAction?: () => void }) {
           </>
         ) : (
           <>
-            <p className="t-row m-0">All {total} steps done.</p>
+            {!waiting && <p className="t-row m-0">{wait.kind === "approved" ? `${provider} approved the app. All ${total} steps done.` : `All ${total} steps done.`}</p>}
             <div className="mt-3">
               <CopyButton label="Copy link with progress" getText={() => window.location.href} variant="secondary" block />
             </div>
@@ -105,7 +116,8 @@ function CardBody({ onAction }: { onAction?: () => void }) {
 
 /** The sticky "Next up" card on desktop, and a bottom bar that opens it as a sheet on phones. */
 export function NextUpCard() {
-  const { guide, nextIndex, setStep } = useGuide();
+  const { guide, origin, nextIndex, setStep, wait } = useGuide();
+  const status = useWaitStatus();
   const sheet = useRef<HTMLDialogElement>(null);
   const step = nextIndex === null ? null : guide.steps[nextIndex];
   const close = () => sheet.current?.close();
@@ -120,9 +132,13 @@ export function NextUpCard() {
         <div className="flex items-center gap-3">
           <button type="button" className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left text-ink" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog">
             <span className="t-small muted block">{step ? `Next up, ${nextIndex! + 1} of ${guide.steps.length}` : "All steps done"}</span>
-            <span className="block truncate text-[14px] font-semibold">{step ? step.title : "Copy the link to share it"}</span>
+            <span className={`block truncate text-[14px] font-semibold ${!step && wait.kind === "overdue" ? "text-stop" : ""}`}>
+              {step ? step.title : isWaiting(wait) || wait.kind === "approved" ? status.text : "Copy the link to share it"}
+            </span>
           </button>
-          {step ? (
+          {step && step.actor !== "human" ? (
+            <CopyButton label="Copy prompt" getText={() => stepPrompt(guide, step, origin)} size="sm" className="flex-none" />
+          ) : step ? (
             <button type="button" className="btn btn-sm flex-none" onClick={() => setStep(nextIndex!, true)}>
               Mark done
             </button>

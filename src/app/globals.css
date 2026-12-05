@@ -276,7 +276,7 @@ code,
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
-  font-stretch: 80%;
+  font-stretch: 90%;
   font-variant-numeric: tabular-nums;
 }
 
@@ -566,6 +566,7 @@ code,
   font-size: 12px;
   font-weight: 600;
   line-height: 22px;
+  letter-spacing: 0;
   white-space: nowrap;
   flex: none;
 }
@@ -747,6 +748,19 @@ code,
   overflow: hidden;
 }
 
+/* After a partly known wait: the published stages end here, the wait may not. */
+.wtail {
+  position: absolute;
+  top: 50%;
+  height: 12px;
+  transform: translateY(-50%);
+  border: 1px dashed var(--wait-line);
+  border-left: 0;
+  border-right: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
+  mask-image: linear-gradient(to right, #000 40%, transparent);
+}
+
 .wdot {
   position: absolute;
   top: 50%;
@@ -820,6 +834,27 @@ code,
   border-color: var(--ink);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .check:not(:checked) {
+    border-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+  :root:not([data-theme="light"]) .actor-chip-human > span,
+  :root:not([data-theme="light"]) .actor-chip-both > span:last-child {
+    background: var(--line);
+    color: var(--ink);
+  }
+}
+
+:root[data-theme="dark"] .check:not(:checked) {
+  border-color: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+:root[data-theme="dark"] .actor-chip-human > span,
+:root[data-theme="dark"] .actor-chip-both > span:last-child {
+  background: var(--line);
+  color: var(--ink);
+}
+
 .check::after {
   content: "";
   width: 10px;
@@ -864,6 +899,11 @@ code,
 .wait-row {
   background: var(--wait-wash);
   border-left: 3px solid var(--wait);
+}
+
+.wait-row.wait-row-done {
+  background: color-mix(in oklab, var(--done) 8%, var(--panel));
+  border-left-color: var(--done);
 }
 
 /* Native disclosure rows */
@@ -1821,6 +1861,22 @@ table.kv tr:first-child td {
   border-top: 0;
 }
 
+/* Phones: each row stacks, the key above its description, so neither column is squeezed. */
+@media (max-width: 639px) {
+  table.kv th,
+  table.kv td {
+    display: block;
+    padding-right: 0;
+  }
+  table.kv th {
+    padding-bottom: 2px;
+  }
+  table.kv td {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
 /* ---------- Print: a guide should read as a clean document ---------- */
 
 @media print {
@@ -1964,4 +2020,27 @@ details.more[open] > summary {
   .verdict.verdict-2 .figure {
     font-size: 1.3125rem;
   }
+}
+
+/* Long code samples scroll sideways; the fade says there is more. */
+.code-scroll {
+  position: relative;
+}
+
+.code-scroll > pre {
+  white-space: pre;
+  overflow-x: auto;
+  padding-right: 32px;
+}
+
+.code-scroll::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(to right, transparent, var(--tarmac));
+  pointer-events: none;
 }

@@ -3,7 +3,7 @@
 import { BrowserFrame } from "@/components/runway/BrowserFrame";
 import type { StepStatus } from "@/lib/generate/events";
 import styles from "./generate.module.css";
-import { captionUrl, handoffLabel, uniqueDomains, type RunState, type RunStep } from "./run-state";
+import { captionUrl, handoff, uniqueDomains, type RunState, type RunStep } from "./run-state";
 
 /** The pipeline's step ids, in run order, with the names this page uses for them. */
 const CANONICAL: Array<[id: string, label: string]> = [
@@ -90,15 +90,28 @@ function plural(count: number, one: string, many = `${one}s`) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-function Shots({ shots }: { shots: RunStep["shots"] }) {
+function Shots({ shots, ended }: { shots: RunStep["shots"]; ended: boolean }) {
   if (!shots.length) return null;
   const newest = shots[shots.length - 1];
   const older = shots.slice(0, -1).reverse();
+  const landed = captionUrl(newest.caption);
+  const host = landed ? landed.replace(/^https:\/\//, "") : null;
   return (
     <div className="mt-3 grid gap-2">
       <div key={newest.url} className={styles.fade}>
         <BrowserFrame src={newest.url} url={captionUrl(newest.caption)} alt={newest.caption} />
-        <p className="t-small muted m-0 mt-1.5 [overflow-wrap:anywhere]">{newest.caption.replace(/ \([^)]*\)\./, ".")}</p>
+        <p className="t-small muted m-0 mt-1.5 [overflow-wrap:anywhere]">
+          {ended && host ? (
+            <>
+              <span className="mono text-[12px]" title={landed ?? undefined}>
+                {host}
+              </span>
+              , the last page the browser opened.
+            </>
+          ) : (
+            newest.caption.replace(/ \([^)]*\)\./, ".")
+          )}
+        </p>
       </div>
       {older.length > 0 && (
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -142,12 +155,14 @@ function detailFor(row: Row, run: RunState): string | undefined {
 function LogRow({ row, run }: { row: Row; run: RunState }) {
   const { step } = row;
   const ended = run.phase !== "running";
-  const handoff = step?.tag === "handoff";
+  const isHandoff = step?.tag === "handoff";
   // The browser attempt reports "ok" after each page and always ends with a handoff, so "ok" means it is still going.
   const live = step?.status === "running" || (row.id === "attempt" && step?.status === "ok");
-  const status = !step ? "pending" : handoff ? "handoff" : live && ended ? (run.phase === "error" ? "error" : "cancelled") : live ? "running" : step.status;
-  const label = handoff ? handoffLabel(step?.detail) : row.label;
-  const detail = detailFor(row, run) ?? (!step ? (ended ? "Not reached" : undefined) : undefined);
+  const status = !step ? "pending" : isHandoff ? "handoff" : live && ended ? (run.phase === "error" ? "error" : "cancelled") : live ? "running" : step.status;
+  const landed = step?.shots.length ? captionUrl(step.shots[step.shots.length - 1].caption) : null;
+  const wall = isHandoff ? handoff(step?.detail, landed) : null;
+  const label = wall ? wall.label : row.label;
+  const detail = (wall ? (wall.detail ?? step?.detail) : detailFor(row, run)) ?? (!step ? (ended ? "Not reached" : undefined) : undefined);
   const domains = row.id === "research" ? uniqueDomains(run.sources.length ? run.sources : (run.guide.sources ?? [])) : [];
   const latest = row.id === "research" && step?.status === "running" && !ended ? run.sources[run.sources.length - 1] : undefined;
 
@@ -174,7 +189,7 @@ function LogRow({ row, run }: { row: Row; run: RunState }) {
             Latest: {latest.title}
           </p>
         )}
-        {step && <Shots shots={step.shots} />}
+        {step && <Shots shots={step.shots} ended={isHandoff} />}
       </div>
     </li>
   );

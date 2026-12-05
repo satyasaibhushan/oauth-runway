@@ -4,10 +4,10 @@ import type { CSSProperties } from "react";
 import { ActorChip } from "@/components/runway/ActorChip";
 import { AppIcon } from "@/components/runway/AppIcon";
 import { CaseChart } from "@/components/runway/CaseChart";
-import { hasWait, verdictSentence } from "@/lib/derive";
+import { knownWait, providerShort, stepDuration, submitStepIndex, verdictSentence, waits } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
 import styles from "./generate.module.css";
-import { isWholeGuide, type RunState } from "./run-state";
+import { captionUrl, handoffLabel, isWholeGuide, uniqueDomains, type RunState } from "./run-state";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
@@ -24,7 +24,30 @@ function Bone({ className = "", style }: { className?: string; style?: CSSProper
   return <span aria-hidden="true" className={`${styles.bone} ${className}`} style={style} />;
 }
 
-function Skeleton({ phase }: { phase: RunState["phase"] }) {
+/** What the run has found so far, so the guide column is never only skeleton. */
+function SoFar({ run }: { run: RunState }) {
+  const domains = uniqueDomains(run.sources);
+  const attempt = run.steps.find((step) => step.id === "attempt");
+  const stopped = attempt?.tag === "handoff" ? handoffLabel(attempt.detail, captionUrl(attempt.shots.at(-1)?.caption ?? "")) : null;
+  if (!domains.length && !stopped) return null;
+  return (
+    <div className={`mt-4 rounded-lg border border-line p-3 ${styles.fade}`}>
+      <p className="t-small m-0 font-semibold">So far</p>
+      <ul className="t-small m-0 mt-1 grid list-none gap-1 p-0">
+        {domains.length > 0 && (
+          <li>
+            {run.sources.length} {run.sources.length === 1 ? "page" : "pages"} read on{" "}
+            <span className="muted">{domains.map((entry) => entry.domain).join(", ")}</span>
+          </li>
+        )}
+        {stopped && <li>{stopped}</li>}
+      </ul>
+    </div>
+  );
+}
+
+function Skeleton({ run }: { run: RunState }) {
+  const { phase } = run;
   if (phase === "error" || phase === "stopped") {
     return (
       <p className="muted measure m-0 mt-4">
@@ -34,6 +57,7 @@ function Skeleton({ phase }: { phase: RunState["phase"] }) {
   }
   return (
     <div>
+      <SoFar run={run} />
       <p className="t-small muted m-0 mt-4">Writing the guide once research finishes</p>
       <div className="mt-3 grid gap-2.5">
         <Bone className="h-4 w-full" />
@@ -71,8 +95,8 @@ function Filled({ guide }: { guide: Guide }) {
         </p>
       </div>
       <div className={`mt-6 border-t border-line pt-5 ${styles.fade}`} style={delay(150)}>
-        {hasWait(guide.production.days) ? (
-          <CaseChart phases={guide.phases} days={guide.production.days} />
+        {waits(knownWait(guide)) ? (
+          <CaseChart phases={guide.phases} days={guide.production.days} provider={providerShort(guide)} hasSubmitStep={submitStepIndex(guide) !== null} />
         ) : (
           <p className="t-row m-0">No review. Any user can connect as soon as you finish setup.</p>
         )}
@@ -89,7 +113,7 @@ function Filled({ guide }: { guide: Guide }) {
             </span>
             <span className="flex items-center gap-2 pl-6 sm:pl-0">
               <ActorChip actor={step.actor} />
-              {step.duration && <span className="t-small muted">{step.duration}</span>}
+              {stepDuration(step.duration, index === submitStepIndex(guide)).row && <span className="t-small muted">{stepDuration(step.duration).row}</span>}
             </span>
           </li>
         ))}
@@ -117,7 +141,7 @@ export function GuideDraft({ run, iconPath }: { run: RunState; iconPath: string 
           <span className="sr-only"> guide</span>
         </h2>
       </div>
-      {whole ? <Filled guide={whole} /> : <Skeleton phase={run.phase} />}
+      {whole ? <Filled guide={whole} /> : <Skeleton run={run} />}
     </section>
   );
 }

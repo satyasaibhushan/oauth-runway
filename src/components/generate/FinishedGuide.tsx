@@ -11,7 +11,7 @@ import { GuideProvider, useGuide } from "@/components/runway/GuideProvider";
 import { NextUpCard } from "@/components/runway/NextUpCard";
 import { Notice } from "@/components/runway/Notice";
 import { SomethingElseRow, StuckRow } from "@/components/runway/StuckRow";
-import { hasWait, verdictSentence } from "@/lib/derive";
+import { knownWait, verdictSentence, waits } from "@/lib/derive";
 import { formatElapsed } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
 import { storedPlanHref } from "@/lib/use-plan";
@@ -70,7 +70,9 @@ export function FinishedGuide({ guide, run, iconPath }: { guide: Guide; run: Run
             </span>
           }
         >
-          Researched in {formatElapsed(seconds)} from {guide.sources.length} {guide.sources.length === 1 ? "source" : "sources"}.
+          {run.replay
+            ? `Replay of a saved run. The guide it saved draws on ${guide.sources.length} ${guide.sources.length === 1 ? "source" : "sources"}.`
+            : `Researched in ${formatElapsed(seconds)} from ${guide.sources.length} ${guide.sources.length === 1 ? "source" : "sources"}.`}
         </Notice>
         <div id="finished-run" hidden={!showRun} className="mt-4 max-w-[640px]">
           {showRun && <RunLog run={run} />}
@@ -104,7 +106,7 @@ export function FinishedGuide({ guide, run, iconPath }: { guide: Guide; run: Run
           <h2 id="finished-timeline" className="sr-only">
             How long it takes
           </h2>
-          {hasWait(guide.production.days) ? <GuideCaseChart /> : <p className="t-row m-0">No review. Any user can connect as soon as you finish setup.</p>}
+          {waits(knownWait(guide)) ? <GuideCaseChart /> : <p className="t-row m-0">No review. Any user can connect as soon as you finish setup.</p>}
         </section>
 
         <div className="mt-2 grid gap-x-6 lg:grid-cols-12">

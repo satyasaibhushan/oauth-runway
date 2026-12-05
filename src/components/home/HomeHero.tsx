@@ -3,17 +3,18 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { WaitChart } from "@/components/runway/WaitChart";
-import { joinNames, planMath, previewSummary } from "@/lib/derive";
+import { planMath, previewSummary } from "@/lib/derive";
 import { removeApp, updateApp } from "@/lib/plan-state";
 import { asPlanGuide, type PickerApp } from "./apps";
 import { AppPicker } from "./AppPicker";
 import { useStoredPlan } from "./stored-plan";
 
-function PreviewPanel({ picked, example }: { picked: PickerApp[]; example: PickerApp[] }) {
+function PreviewPanel({ picked, example, onStart }: { picked: PickerApp[]; example: PickerApp[]; onStart: () => void }) {
   const showing = picked.length ? picked : example;
-  const ordered = useMemo(() => {
+  const { ordered, math } = useMemo(() => {
     const bySlug = new Map(showing.map((app) => [app.slug, app]));
-    return planMath(showing.map(asPlanGuide)).order.map((guide) => bySlug.get(guide.slug)!);
+    const result = planMath(showing.map(asPlanGuide));
+    return { ordered: result.order.map((guide) => bySlug.get(guide.slug)!), math: result };
   }, [showing]);
   const summary = previewSummary(ordered.map(asPlanGuide));
   const isExample = picked.length === 0;
@@ -23,13 +24,25 @@ function PreviewPanel({ picked, example }: { picked: PickerApp[]; example: Picke
     <section aria-labelledby="preview-title" className="panel p-4 sm:p-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="preview-title" className="t-row m-0">
-          {isExample ? `Example plan: ${joinNames(example.map((app) => app.name))}` : "Your plan so far"}
+          {isExample ? "Example plan" : "Your plan so far"}
         </h2>
         {!isExample && <span className="t-small muted tnum flex-none">{picked.length === 1 ? "1 app" : `${picked.length} apps`}</span>}
       </div>
       <p className="t-small muted m-0 mt-0.5">Days after you submit each app for review.</p>
-      <div className={`mt-4 transition-opacity duration-200 ${isExample ? "opacity-60" : ""}`}>
-        <WaitChart rows={ordered.map((app) => ({ slug: app.slug, name: app.name, icon: app.icon, days: app.prodDays, gate: app.gate, note: app.note }))} rowHeight={32} legend />
+      <div className="mt-4">
+        <WaitChart
+          rows={ordered.map((app) => ({
+            slug: app.slug,
+            name: app.name,
+            icon: app.icon,
+            wait: math.wait.get(app.slug)!,
+            gate: app.gate,
+            note: app.note,
+            tag: math.setsDate?.slug === app.slug ? math.setsDateTag : null,
+          }))}
+          rowHeight={32}
+          legend
+        />
       </div>
       <div className="mt-5 flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="m-0 font-medium" aria-live="polite">
@@ -44,8 +57,8 @@ function PreviewPanel({ picked, example }: { picked: PickerApp[]; example: Picke
             Open the {first.name} guide
           </Link>
         ) : (
-          <button type="button" className="btn flex-none" disabled>
-            Pick an app to start
+          <button type="button" className="btn btn-secondary flex-none" onClick={onStart}>
+            Start with this example
           </button>
         )}
       </div>
@@ -76,7 +89,11 @@ export function HomeHero({ apps, example }: { apps: PickerApp[]; example: Picker
         </div>
       </div>
       <div className="min-w-0 lg:col-span-7">
-        <PreviewPanel picked={picked} example={example} />
+        <PreviewPanel
+          picked={picked}
+          example={example}
+          onStart={() => update((current) => example.reduce((state, app) => updateApp(state, app.slug, (entry) => entry), current))}
+        />
       </div>
     </div>
   );

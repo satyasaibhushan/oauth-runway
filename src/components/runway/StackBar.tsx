@@ -9,7 +9,7 @@ const FILL: Record<StackSegment["fill"], string> = {
   line: "bg-line",
 };
 
-/** One stacked horizontal bar with the name and count under each segment, and a legend. */
+/** One stacked horizontal bar with a legend row under it. */
 export function StackBar({ segments, unit = "steps", title }: { segments: StackSegment[]; unit?: string; title?: string }) {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
   const shown = segments.filter((segment) => segment.value > 0);
@@ -25,7 +25,8 @@ export function StackBar({ segments, unit = "steps", title }: { segments: StackS
           />
         ))}
       </div>
-      <ul className="m-0 mt-3 grid list-none gap-1.5 p-0 sm:hidden" aria-hidden="true">
+      {/* A legend row, not labels bound to segment width, so narrow segments never wrap their names. */}
+      <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0" aria-hidden="true">
         {shown.map((segment) => (
           <li key={segment.label} className="t-small flex items-center gap-2">
             <span className={`h-2.5 w-4 flex-none ${FILL[segment.fill]}`} />
@@ -36,16 +37,6 @@ export function StackBar({ segments, unit = "steps", title }: { segments: StackS
           </li>
         ))}
       </ul>
-      <div className="mt-2 hidden gap-[2px] sm:flex" aria-hidden="true">
-        {shown.map((segment) => (
-          <span key={segment.label} className="t-small min-w-0" style={{ flex: `${segment.value} 0 0`, minWidth: 72 }}>
-            <span className="block break-words font-medium">{segment.label}</span>
-            <span className="muted tnum block">
-              {segment.value} {segment.value === 1 ? unit.replace(/s$/, "") : unit}, {Math.round((segment.value / total) * 100)}%
-            </span>
-          </span>
-        ))}
-      </div>
     </figure>
   );
 }

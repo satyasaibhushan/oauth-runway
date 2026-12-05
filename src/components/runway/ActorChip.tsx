@@ -18,7 +18,7 @@ export function ActorChip({ actor }: { actor: Actor }) {
     );
   return (
     <span className="actor-chip actor-chip-both" aria-label="Agent prepares, you finish">
-      <span aria-hidden="true">Agent prepares,</span>
+      <span aria-hidden="true">Agent prepares</span>
       <span aria-hidden="true">you finish</span>
     </span>
   );

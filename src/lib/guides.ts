@@ -117,7 +117,12 @@ export function knownAppKeys(): Set<string> {
 const deepSlugs = new Set(apps.filter((app) => app.tier === "deep").map((app) => app.slug));
 
 /** A summary plus the addresses the lookup resolver matches typed hosts against. */
-export type AppSummary = GuideSummary & { website: string; developerPortal?: string };
+export type AppSummary = GuideSummary & {
+  website: string;
+  developerPortal?: string;
+  /** Stage kinds and days only, for the known-wait math (derive.knownWait). */
+  phases: Array<Pick<Guide["phases"][number], "kind" | "days">>;
+};
 
 export function toSummary({ guide, origin }: LoadedGuide): AppSummary {
   return {
@@ -130,6 +135,7 @@ export function toSummary({ guide, origin }: LoadedGuide): AppSummary {
     difficulty: guide.difficulty,
     devMinutes: guide.devReady.minutes,
     prodDays: guide.production.days,
+    phases: guide.phases.map((phase) => ({ kind: phase.kind, days: phase.days })),
     prodLabel: guide.production.label,
     gate: guide.production.gate,
     managed: guide.composio.managedOAuth,

@@ -116,7 +116,7 @@ function SampleResult({ sample }: { sample: SampleRun }) {
         Sample result: {sample.name}
       </h2>
       <p className="t-small muted measure m-0 mt-1">
-        A run that finished on {formatDate(sample.checked)}. Watch the recording of it, or open the guide it saved.
+        A run that finished on {formatDate(sample.checked)}. Watch a replay built from what it saved, or open the guide.
       </p>
       <div className="panel mt-4 grid overflow-hidden md:grid-cols-12">
         <div className="p-4 sm:p-6 md:col-span-7">
@@ -132,7 +132,7 @@ function SampleResult({ sample }: { sample: SampleRun }) {
             </li>
             {sample.stoppedAt !== null && (
               <li>
-                <span className="font-semibold">{handoffLabel(sample.stoppedAt)}</span>
+                <span className="font-semibold">{handoffLabel(sample.stoppedAt, sample.shot?.url ?? null)}</span>
                 <span className="muted"> Observed: {sample.stoppedAt}.</span>
               </li>
             )}
@@ -143,7 +143,7 @@ function SampleResult({ sample }: { sample: SampleRun }) {
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             <ButtonLink href={`/generate?replay=${sample.slug}`} variant="secondary">
-              Watch the recorded run
+              Replay the saved run
             </ButtonLink>
             <ButtonLink href={`/g/${sample.slug}`} variant="secondary">
               Open the {sample.name} guide
@@ -338,14 +338,20 @@ function RunBar({
     <div className={styles.bar}>
       <div className="wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
         <h1 className="t-row m-0 min-w-0 truncate">{run.phase === "done" ? `Researched ${name}` : `Researching ${name}`}</h1>
-        <span className="t-row tnum" aria-label={`Elapsed ${formatElapsed(elapsed)}`}>
-          {formatElapsed(elapsed)}
-        </span>
+        {run.replay ? (
+          <span className="t-small muted rounded-md border border-line px-2 py-0.5">Replay of a saved run</span>
+        ) : (
+          <span className="t-row tnum" aria-label={`Elapsed ${formatElapsed(elapsed)}`}>
+            {formatElapsed(elapsed)}
+          </span>
+        )}
         {run.phase === "done" ? (
-          <span className="t-small muted">Saved. Opening the guide.</span>
+          <span className="t-small muted">{run.replay ? "Opening the guide it saved." : "Saved. Opening the guide."}</span>
         ) : (
           <>
-            <span className="t-small muted">{slow ? "Taking longer than usual. A run stops after 4 minutes." : "Usually 1 to 2 minutes"}</span>
+            <span className="t-small muted">
+              {run.replay ? "Rebuilt from the saved guide and screenshots, not a recording." : slow ? "Taking longer than usual. A run stops after 4 minutes." : "Usually 1 to 2 minutes"}
+            </span>
             <span className="flex-1" />
             <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
               Cancel
@@ -402,7 +408,7 @@ export function ResearchPage({ initialQuery, suggestions, lookup, sample, replay
     runRef.current?.stop();
     runRef.current = next;
     liveRef.current = live;
-    dispatch({ kind: "start", query: text, force, scale, at: Date.now() });
+    dispatch({ kind: "start", query: text, force, scale, replay: !live, at: Date.now() });
     window.scrollTo({ top: 0 });
     void (async () => {
       try {

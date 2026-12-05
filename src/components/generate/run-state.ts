@@ -15,6 +15,8 @@ export type RunState = {
   endedAt: number | null;
   /** Run seconds per wall second: 1 for a live run, the replay speed otherwise. */
   scale: number;
+  /** A replay of a saved run: no live clock, and no duration unless the run recorded one. */
+  replay: boolean;
   resolved: Resolved | null;
   steps: RunStep[];
   sources: DiscoveredSource[];
@@ -28,7 +30,7 @@ export type RunState = {
 };
 
 export type RunAction =
-  | { kind: "start"; query: string; force: boolean; scale: number; at: number }
+  | { kind: "start"; query: string; force: boolean; scale: number; replay?: boolean; at: number }
   | { kind: "event"; event: GenerateEvent; at: number }
   | { kind: "stop"; slug: string | null; at: number }
   | { kind: "reset" };
@@ -40,6 +42,7 @@ export const IDLE: RunState = {
   startedAt: 0,
   endedAt: null,
   scale: 1,
+  replay: false,
   resolved: null,
   steps: [],
   sources: [],
@@ -52,7 +55,7 @@ export const IDLE: RunState = {
 
 export function reduceRun(run: RunState, action: RunAction): RunState {
   if (action.kind === "reset") return IDLE;
-  if (action.kind === "start") return { ...IDLE, phase: "running", query: action.query, force: action.force, scale: action.scale, startedAt: action.at };
+  if (action.kind === "start") return { ...IDLE, phase: "running", query: action.query, force: action.force, scale: action.scale, replay: action.replay ?? false, startedAt: action.at };
   if (action.kind === "stop") return run.phase === "running" ? { ...run, phase: "stopped", endedAt: action.at, stoppedSlug: action.slug } : run;
   if (run.phase !== "running") return run;
 
@@ -89,10 +92,28 @@ export function isWholeGuide(guide: Partial<Guide>): guide is Guide {
   return Boolean(guide.slug && guide.name && guide.devReady && guide.production && guide.steps?.length && guide.sources && guide.attempt && guide.meta && guide.phases);
 }
 
-/** Only sign-in style walls are called sign-in. Anything else is named as it was observed. */
-export function handoffLabel(stoppedAt: string | undefined): string {
-  if (!stoppedAt || /sign|log ?in|regist|account|captcha|verif/i.test(stoppedAt)) return "Stopped at sign-in. That step is yours.";
-  return `Stopped: ${stoppedAt.replace(/\.$/, "")}. The rest is yours.`;
+const SIGN_IN_WORDS = /sign|log ?in|regist|account|captcha|verif/i;
+const SIGN_IN_URL = /login|signin|sign-in|auth|accounts\./i;
+
+/**
+ * The handoff row. A run is called stopped at sign-in only when the last page
+ * it saved is a sign-in page; a docs page stays a docs page. Anything else is
+ * named as it was observed.
+ */
+export function handoff(stoppedAt: string | undefined, landedUrl: string | null = null): { label: string; detail: string | null } {
+  if (landedUrl && !SIGN_IN_URL.test(landedUrl)) {
+    const account = !stoppedAt || SIGN_IN_WORDS.test(stoppedAt);
+    return {
+      label: "Opened the developer portal and stopped there.",
+      detail: account ? "Creating an app needs an account, so that step is yours." : `${stoppedAt!.replace(/\.$/, "")}. That step is yours.`,
+    };
+  }
+  if (!stoppedAt || SIGN_IN_WORDS.test(stoppedAt)) return { label: "Stopped at sign-in. That step is yours.", detail: null };
+  return { label: `Stopped: ${stoppedAt.replace(/\.$/, "")}. The rest is yours.`, detail: null };
+}
+
+export function handoffLabel(stoppedAt: string | undefined, landedUrl: string | null = null): string {
+  return handoff(stoppedAt, landedUrl).label;
 }
 
 /** "developers.pandadoc.com/dashboard" from a screenshot caption such as "Open the portal (developers.pandadoc.com/dashboard). Opened ...". */

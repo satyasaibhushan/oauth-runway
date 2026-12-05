@@ -1,6 +1,7 @@
 import { appIconPath } from "@/components/runway/icon-path";
 import { listGuides, toSummary } from "@/lib/guides";
-import { waitGroup, type PickerApp, type WaitGroup } from "./apps";
+import type { KnownWait } from "@/lib/derive";
+import { appWait, type PickerApp } from "./apps";
 
 /** Server only. Every guide as a picker entry, with its icon resolved here so the client never loads the icon set. */
 export function listPickerApps(): PickerApp[] {
@@ -13,24 +14,27 @@ export function listPickerApps(): PickerApp[] {
 }
 
 /**
- * The home preview's example plan: one app with no published timeline, two
- * bounded waits of different lengths and one same-day app, so the chart shows
- * every kind of mark. Each slot takes the first preferred app that still falls
- * in that group after data corrections, else the first app in the group.
+ * The home preview's example plan. Gmail, Slack and HubSpot when all three
+ * have published review stages (partly known bars). Otherwise a mix computed
+ * from the data: one bounded wait, one partly known wait and one same-day
+ * app, each the first preferred app still in that kind, else the first in it.
  */
-const EXAMPLE_SLOTS: Array<{ group: WaitGroup; prefer: string[] }> = [
-  { group: "unknown", prefer: ["gmail", "slack", "hubspot"] },
-  { group: "wait", prefer: ["zendesk", "intercom", "figma"] },
-  { group: "wait", prefer: ["quickbooks", "google-sheets", "youtube"] },
-  { group: "none", prefer: ["notion", "github", "stripe"] },
+const PREFERRED = ["gmail", "slack", "hubspot"];
+const EXAMPLE_SLOTS: Array<{ kind: KnownWait["kind"]; prefer: string[] }> = [
+  { kind: "partly", prefer: ["gmail", "slack", "hubspot"] },
+  { kind: "bounded", prefer: ["zendesk", "quickbooks", "figma", "intercom"] },
+  { kind: "same-day", prefer: ["notion", "github", "stripe"] },
 ];
 
 export function examplePlan(apps: PickerApp[]): PickerApp[] {
+  const bySlug = new Map(apps.map((app) => [app.slug, app]));
+  const preferred = PREFERRED.map((slug) => bySlug.get(slug));
+  if (preferred.every((app) => app && appWait(app).kind === "partly")) return preferred as PickerApp[];
+
   const picked: PickerApp[] = [];
   for (const slot of EXAMPLE_SLOTS) {
-    const inGroup = apps.filter((app) => waitGroup(app.prodDays) === slot.group && !picked.includes(app));
-    const preferred = slot.prefer.map((slug) => inGroup.find((app) => app.slug === slug)).find(Boolean);
-    const choice = preferred ?? inGroup.find((app) => app.notable) ?? inGroup[0];
+    const inKind = apps.filter((app) => appWait(app).kind === slot.kind && !picked.includes(app));
+    const choice = slot.prefer.map((slug) => inKind.find((app) => app.slug === slug)).find(Boolean) ?? inKind.find((app) => app.notable) ?? inKind[0];
     if (choice) picked.push(choice);
   }
   return picked;

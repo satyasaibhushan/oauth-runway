@@ -5,8 +5,8 @@ import { ChartPanel, Finding } from "@/components/findings/Finding";
 import { NoTimelineList } from "@/components/findings/NoTimelineList";
 import { CountBars, type CountBar } from "@/components/runway/CountBars";
 import { StackBar } from "@/components/runway/StackBar";
-import { formatDays, formatMinutes, DIFFICULTY_META, TIER_LABEL } from "@/lib/format";
-import { actorHeading, percent, type AppRef } from "@/lib/findings";
+import { formatDays, formatMinutes, DIFFICULTY_META } from "@/lib/format";
+import { actorHeading, methodSentence, percent, type AppRef } from "@/lib/findings";
 import { composioCatalog, getFindings } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +60,6 @@ export default function FindingsPage() {
   const topKit = f.kit.filter((entry) => entry.apps.length > 0).slice(0, 3);
   const claimsCited = f.evidence.sourced;
   const reasoning = f.evidence.inferred + f.evidence.uncertain;
-  const tiers = (Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>).filter((tier) => f.tiers[tier] > 0);
 
   const waitBars: CountBar[] = f.waits.map((entry) => ({
     label: entry.label,
@@ -79,8 +78,7 @@ export default function FindingsPage() {
         the patterns in the {f.total} apps we researched.
       </p>
       <p className="t-small muted measure m-0 mt-3">
-        Every number here is counted from the guide files when the page loads: {tiers.map((tier) => `${f.tiers[tier]} ${TIER_LABEL[tier].toLowerCase()}`).join(", ")}.
-        The batch guides were researched by agents and are not reviewed line by line.
+        Every number here is counted from the guide files when the page loads. {methodSentence(f.tiers)}
       </p>
 
       <div className="mt-10 divide-y divide-line">

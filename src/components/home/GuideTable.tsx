@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { AppIcon } from "@/components/runway/AppIcon";
 import { WaitBar } from "@/components/runway/WaitBar";
-import { FEE_WORDS } from "@/lib/derive";
+import { FEE_WORDS, waitRange } from "@/lib/derive";
 import { removeApp, updateApp } from "@/lib/plan-state";
-import { gateLabel, setupText, waitGroup, waitText, type PickerApp, type WaitGroup } from "./apps";
+import { appWait, gateLabel, setupText, waitGroup, waitText, type PickerApp, type WaitGroup } from "./apps";
 import { useStoredPlan } from "./stored-plan";
 
 type Sort = "longest" | "shortest" | "az";
@@ -19,18 +19,22 @@ const GROUP_ORDER: Record<Sort, WaitGroup[]> = {
   az: ["wait", "unknown", "none"],
 };
 
-/** Bars leave 92px on their right for the value label of the longest one. */
+/** Days between grid lines. Bars keep room on their right (--label-gutter) for the dashed tail and, on wide screens, the longest value label. */
 const TICK = 14;
-const WAIT_COLS = "lg:grid-cols-[184px_140px_minmax(0,1fr)_92px_132px_64px_32px]";
-const UNKNOWN_COLS = "lg:grid-cols-[184px_minmax(0,1fr)_208px_92px_132px_64px_32px]";
+const WAIT_COLS = "lg:grid-cols-[208px_minmax(480px,1fr)_92px_120px_72px_32px]";
+const UNKNOWN_COLS = "lg:grid-cols-[208px_168px_minmax(0,1fr)_92px_120px_72px_32px]";
 
 const byName = (a: PickerApp, b: PickerApp) => a.name.localeCompare(b.name);
+const rangeOf = (app: PickerApp) => waitRange(appWait(app))!;
 
 function sortWaits(apps: PickerApp[], sort: Sort): PickerApp[] {
   if (sort === "az") return [...apps].sort(byName);
   const sign = sort === "longest" ? -1 : 1;
-  return [...apps].sort((a, b) => sign * (a.prodDays!.max - b.prodDays!.max) || sign * (a.prodDays!.min - b.prodDays!.min) || byName(a, b));
+  return [...apps].sort((a, b) => sign * (rangeOf(a).max - rangeOf(b).max) || sign * (rangeOf(a).min - rangeOf(b).min) || byName(a, b));
 }
+
+/** Fees worth a column entry: anything but free. */
+const feeText = (app: PickerApp) => (app.cost === "free" ? "" : FEE_WORDS[app.cost]);
 
 function AddButton({ app, inPlan, onToggle, small = false }: { app: PickerApp; inPlan: boolean; onToggle: () => void; small?: boolean }) {
   const label = inPlan ? `${app.name} is in your plan. Remove it` : `Add ${app.name} to plan`;
@@ -61,8 +65,9 @@ function AddButton({ app, inPlan, onToggle, small = false }: { app: PickerApp; i
   );
 }
 
-function AppCell({ app }: { app: PickerApp }) {
-  const showProvider = app.provider !== app.name && !app.provider.includes(app.name);
+function AppCell({ app, showGate = false }: { app: PickerApp; showGate?: boolean }) {
+  const gate = gateLabel(app);
+  const sub = showGate && gate !== "Provider review" ? gate : null;
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <AppIcon name={app.name} path={app.icon} size={24} />
@@ -70,7 +75,7 @@ function AppCell({ app }: { app: PickerApp }) {
         <Link href={`/g/${app.slug}`} className="block truncate text-[15px] font-semibold no-underline hover:underline" onClick={(event) => event.stopPropagation()}>
           {app.name}
         </Link>
-        {showProvider && <span className="t-small muted block truncate leading-4">{app.provider}</span>}
+        {sub && <span className="t-small muted block truncate leading-4">{sub}</span>}
       </span>
     </span>
   );
@@ -84,41 +89,57 @@ function Row({ app, cols, children }: { app: PickerApp; cols: string; children: 
     router.push(`/g/${app.slug}`);
   };
   return (
-    <li className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition-colors hover:bg-sunken/60 lg:min-h-[52px] lg:gap-y-0 lg:py-1.5 ${cols}`} onClick={open}>
+    <li className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition-colors hover:bg-sunken/60 lg:min-h-11 lg:gap-y-0 lg:py-0 ${cols}`} onClick={open}>
       {children}
     </li>
   );
 }
 
-function Ticks({ domain }: { domain: number }) {
+function tickDays(domain: number): number[] {
   const ticks: number[] = [];
-  for (let day = TICK; day < domain; day += TICK) ticks.push(day);
+  for (let day = TICK; day <= domain; day += TICK) ticks.push(day);
+  return ticks;
+}
+
+/** Grid lines for one row. Rows have no vertical padding on wide screens, so the lines run through the table. */
+function Ticks({ domain }: { domain: number }) {
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0">
       <span className="absolute inset-y-0 left-0 w-px bg-line" />
-      {ticks.map((day) => (
-        <span key={day} className="absolute inset-y-0 w-px bg-line/70" style={{ left: `${(day / domain) * 100}%` }} />
+      {tickDays(domain).map((day) => (
+        <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${(day / domain) * 100}%` }} />
+      ))}
+    </span>
+  );
+}
+
+/** Lines every two weeks, labels every four counted back from the end, so "Week N" labels never touch. */
+function AxisLabels({ domain }: { domain: number }) {
+  const every = domain > 3 * TICK ? 2 * TICK : TICK;
+  return (
+    <span className="relative block h-4">
+      {tickDays(domain).filter((day) => (domain - day) % every === 0).map((day, index, all) => (
+        <span
+          key={day}
+          className={`t-chart muted absolute top-0 whitespace-nowrap ${index === all.length - 1 && day === domain ? "-translate-x-full" : "-translate-x-1/2"}`}
+          style={{ left: `${(day / domain) * 100}%` }}
+        >
+          {day % 7 === 0 ? `Week ${day / 7}` : `Day ${day}`}
+        </span>
       ))}
     </span>
   );
 }
 
 function WaitRows({ apps, domain, inPlan, toggle }: { apps: PickerApp[]; domain: number; inPlan: Set<string>; toggle: (slug: string) => void }) {
-  const ticks: number[] = [];
-  for (let day = TICK; day <= domain; day += TICK) ticks.push(day);
   return (
     <div className="panel overflow-hidden">
       <div aria-hidden="true" className={`t-small muted hidden items-end gap-x-3 border-b border-line bg-sunken/50 px-4 py-2 font-medium lg:grid ${WAIT_COLS}`}>
         <span>App</span>
-        <span>Gate</span>
         <span className="block">
           <span className="block">Wait after you submit</span>
-          <span className="relative mt-1 block h-4 mr-[92px]">
-            {ticks.map((day) => (
-              <span key={day} className="t-chart absolute top-0 -translate-x-1/2 whitespace-nowrap" style={{ left: `${(day / domain) * 100}%` }}>
-                Week {day / 7}
-              </span>
-            ))}
+          <span className="mt-1 block" style={{ marginRight: "var(--label-gutter, 0px)" }}>
+            <AxisLabels domain={domain} />
           </span>
         </span>
         <span>Your setup</span>
@@ -126,32 +147,43 @@ function WaitRows({ apps, domain, inPlan, toggle }: { apps: PickerApp[]; domain:
         <span>Composio</span>
         <span />
       </div>
+      <div aria-hidden="true" className="border-b border-line bg-sunken/50 px-4 pb-1.5 pt-2 lg:hidden">
+        <span className="t-small muted block font-medium">Weeks after you submit</span>
+        <span className="mt-1 block" style={{ marginRight: "var(--label-gutter, 0px)" }}>
+          <AxisLabels domain={domain} />
+        </span>
+      </div>
       <ul className="hairlines m-0 list-none p-0">
-        {apps.map((app) => (
-          <Row key={app.slug} app={app} cols={WAIT_COLS}>
-            <AppCell app={app} />
-            <span className="col-start-2 row-start-1 lg:hidden">
-              <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} />
-            </span>
-            <span className="t-small col-span-2 lg:col-span-1">
-              <span className="lg:hidden">{gateLabel(app)}, </span>
-              <span className="hidden lg:inline">{gateLabel(app)}</span>
-              <span className="font-semibold lg:hidden">{waitText(app.prodDays).toLowerCase()}</span>
-            </span>
-            <span className="col-span-2 block lg:col-span-1">
-              <span className="relative block h-7 [--gutter:0px] lg:mr-[92px]">
-                <Ticks domain={domain} />
-                <WaitBar days={app.prodDays} domain={domain} animate={false} label={<span className="hidden font-semibold lg:inline">{waitText(app.prodDays)}</span>} />
+        {apps.map((app) => {
+          const wait = appWait(app);
+          return (
+            <Row key={app.slug} app={app} cols={WAIT_COLS}>
+              <AppCell app={app} showGate />
+              <span className="col-start-2 row-start-1 lg:hidden">
+                <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} />
               </span>
-            </span>
-            <span className="t-small tnum hidden lg:block">{setupText(app)}</span>
-            <span className="t-small hidden lg:block">{FEE_WORDS[app.cost]}</span>
-            <span className="t-small hidden lg:block">{app.managed ? "Yes" : ""}</span>
-            <span className="hidden lg:block">
-              <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} />
-            </span>
-          </Row>
-        ))}
+              <span className="t-small col-span-2 font-semibold lg:hidden">{waitText(app)}</span>
+              <span className="col-span-2 block self-stretch lg:col-span-1">
+                <span className="relative block h-7 [--gutter:0px] lg:h-full" style={{ marginRight: `var(--label-gutter, 0px)` }}>
+                  <Ticks domain={domain} />
+                  <WaitBar
+                    days={waitRange(wait)}
+                    domain={domain}
+                    open={wait.kind === "partly"}
+                    animate={false}
+                    label={<span className="hidden font-semibold lg:inline">{waitText(app)}</span>}
+                  />
+                </span>
+              </span>
+              <span className="t-small tnum hidden lg:block">{setupText(app)}</span>
+              <span className="t-small hidden lg:block">{feeText(app)}</span>
+              <span className="t-small hidden lg:block">{app.managed ? "Yes" : ""}</span>
+              <span className="hidden lg:block">
+                <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} />
+              </span>
+            </Row>
+          );
+        })}
       </ul>
     </div>
   );
@@ -176,15 +208,15 @@ function UnknownRows({ apps, inPlan, toggle }: { apps: PickerApp[]; inPlan: Set<
             <span className="col-start-2 row-start-1 lg:hidden">
               <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} />
             </span>
-            <span className="t-small col-span-2 min-w-0 lg:col-span-1 lg:line-clamp-2" title={app.gate}>
-              <span className="font-semibold">{gateLabel(app)}.</span> <span className="muted">{app.gate}</span>
+            <span className="t-small col-span-2 min-w-0 truncate font-semibold lg:col-span-1" title={app.gate}>
+              {gateLabel(app)}
             </span>
-            <span className="t-small col-span-2 flex min-w-0 items-start gap-2 lg:col-span-1">
-              <span aria-hidden="true" className="key key-open mt-[5px]" />
-              <span className="min-w-0 text-wait-ink lg:line-clamp-2">{app.prodLabel}</span>
+            <span className="t-small col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1" title={app.prodLabel}>
+              <span aria-hidden="true" className="key key-open" />
+              <span className="muted min-w-0 truncate">{app.prodLabel}</span>
             </span>
             <span className="t-small tnum hidden lg:block">{setupText(app)}</span>
-            <span className="t-small hidden lg:block">{FEE_WORDS[app.cost]}</span>
+            <span className="t-small hidden lg:block">{feeText(app)}</span>
             <span className="t-small hidden lg:block">{app.managed ? "Yes" : ""}</span>
             <span className="hidden lg:block">
               <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} />
@@ -205,11 +237,27 @@ function NoWaitList({ apps, inPlan, toggle }: { apps: PickerApp[]; inPlan: Set<s
           <Link href={`/g/${app.slug}`} className="min-w-0 flex-1 truncate text-[14px] font-semibold no-underline hover:underline">
             {app.name}
           </Link>
-          <span className="t-small muted flex-none">{waitText(app.prodDays)}</span>
+          <span className="t-small muted flex-none">{waitText(app)}</span>
           <AddButton app={app} inPlan={inPlan.has(app.slug)} onToggle={() => toggle(app.slug)} small />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** On phones a long group folds behind one button; wider screens and a filter always show it. */
+function Collapsible({ show, label, children }: { show: boolean; label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const visible = show || open;
+  return (
+    <>
+      {!visible && (
+        <button type="button" className="btn btn-secondary btn-block lg:hidden" onClick={() => setOpen(true)}>
+          {label}
+        </button>
+      )}
+      <div className={visible ? "" : "max-lg:hidden"}>{children}</div>
+    </>
   );
 }
 
@@ -234,7 +282,7 @@ export function GuideTable({ apps }: { apps: PickerApp[] }) {
 
   // One axis for every review wait, fixed by the whole library so filtering never rescales the bars.
   const domain = useMemo(() => {
-    const longest = Math.max(0, ...apps.filter((app) => waitGroup(app.prodDays) === "wait").map((app) => app.prodDays!.max));
+    const longest = Math.max(0, ...apps.filter((app) => waitGroup(app) === "wait").map((app) => rangeOf(app).max));
     return Math.max(TICK, Math.ceil(longest / TICK) * TICK);
   }, [apps]);
 
@@ -242,9 +290,9 @@ export function GuideTable({ apps }: { apps: PickerApp[] }) {
     const key = filter.trim().toLowerCase();
     const shown = key ? apps.filter((app) => app.name.toLowerCase().includes(key) || app.provider.toLowerCase().includes(key) || app.slug.includes(key)) : apps;
     return {
-      wait: sortWaits(shown.filter((app) => waitGroup(app.prodDays) === "wait"), sort),
-      unknown: shown.filter((app) => waitGroup(app.prodDays) === "unknown").sort(byName),
-      none: shown.filter((app) => waitGroup(app.prodDays) === "none").sort(byName),
+      wait: sortWaits(shown.filter((app) => waitGroup(app) === "wait"), sort),
+      unknown: shown.filter((app) => waitGroup(app) === "unknown").sort(byName),
+      none: shown.filter((app) => waitGroup(app) === "none").sort(byName),
     };
   }, [apps, filter, sort]);
   const total = groups.wait.length + groups.unknown.length + groups.none.length;
@@ -252,20 +300,30 @@ export function GuideTable({ apps }: { apps: PickerApp[] }) {
   const render: Record<WaitGroup, ReactNode> = {
     wait: groups.wait.length > 0 && (
       <div key="wait" className="mt-10 first:mt-0">
-        <GroupHeading title="Apps with a review wait" count={groups.wait.length} intro="Bars share one axis: days from the day you submit. Solid is the shortest reported wait, hatched runs to the longest." />
-        <WaitRows apps={groups.wait} domain={domain} inPlan={inPlan} toggle={toggle} />
+        <GroupHeading
+          title="Apps with a review wait"
+          count={groups.wait.length}
+          intro="Bars share one axis: days from the day you submit. Solid is the shortest reported wait, hatched runs to the longest. A dashed end means a later step has no published time."
+        />
+        <div className="[--label-gutter:50px] lg:[--label-gutter:240px]">
+          <WaitRows apps={groups.wait} domain={domain} inPlan={inPlan} toggle={toggle} />
+        </div>
       </div>
     ),
     unknown: groups.unknown.length > 0 && (
       <div key="unknown" className="mt-10 first:mt-0">
         <GroupHeading title="No published timeline" count={groups.unknown.length} intro="These providers do not say how long approval takes. What gates the approval is the fact to plan around, so apply early and ask for a date." />
-        <UnknownRows apps={groups.unknown} inPlan={inPlan} toggle={toggle} />
+        <Collapsible show={filter.trim().length > 0} label={`Show ${groups.unknown.length} apps with no timeline`}>
+          <UnknownRows apps={groups.unknown} inPlan={inPlan} toggle={toggle} />
+        </Collapsible>
       </div>
     ),
     none: groups.none.length > 0 && (
       <div key="none" className="mt-10 first:mt-0">
         <GroupHeading title="No wait" count={groups.none.length} intro="No review. Any user can connect as soon as you finish setup." />
-        <NoWaitList apps={groups.none} inPlan={inPlan} toggle={toggle} />
+        <Collapsible show={filter.trim().length > 0} label={`Show ${groups.none.length} apps with no wait`}>
+          <NoWaitList apps={groups.none} inPlan={inPlan} toggle={toggle} />
+        </Collapsible>
       </div>
     ),
   };

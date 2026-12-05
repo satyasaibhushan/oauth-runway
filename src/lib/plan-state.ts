@@ -7,7 +7,9 @@ import { daysBetween, isIsoDate } from "@/lib/derive";
  *   Plan:  /plan?a=gmail.1f.2,slack.3,hubspot&k=5&s=2026-12-06
  *   Guide: /g/gmail?p=1f.2&k=5&s=2026-12-06
  *
- * Each app entry is slug[.doneHex[.submittedDay]], hex lowercase.
+ * Each app entry is slug[.doneHex[.submittedDay[.a]]], hex lowercase. The
+ * fourth segment `a` records that the developer confirmed the provider's
+ * approval. Links made before it existed decode unchanged.
  */
 
 export type PlanApp = {
@@ -16,6 +18,8 @@ export type PlanApp = {
   done: number;
   /** days from `start` to the day the submit step was checked */
   submitted: number | null;
+  /** The developer confirmed the provider approved the app. Only set once submitted. */
+  approved?: boolean;
 };
 
 export type PlanState = {
@@ -37,26 +41,30 @@ const DAY = /^\d{1,4}$/;
 /* ---------- One app entry ---------- */
 
 export function encodeApp(app: PlanApp): string {
+  if (app.submitted !== null && app.approved) return `${app.slug}.${app.done.toString(16)}.${app.submitted}.a`;
   if (app.submitted !== null) return `${app.slug}.${app.done.toString(16)}.${app.submitted}`;
   if (app.done) return `${app.slug}.${app.done.toString(16)}`;
   return app.slug;
 }
 
-/** Progress part only, as the guide's `p` param carries it: doneHex[.submittedDay]. */
-export function encodeProgress(app: Pick<PlanApp, "done" | "submitted">): string {
-  return encodeApp({ slug: "x", done: app.done, submitted: app.submitted }).replace(/^x\.?/, "");
+/** Progress part only, as the guide's `p` param carries it: doneHex[.submittedDay[.a]]. */
+export function encodeProgress(app: Pick<PlanApp, "done" | "submitted" | "approved">): string {
+  return encodeApp({ slug: "x", done: app.done, submitted: app.submitted, approved: app.approved }).replace(/^x\.?/, "");
 }
 
-function decodeProgress(done: string | undefined, submitted: string | undefined): Omit<PlanApp, "slug"> | null {
+function decodeProgress(done: string | undefined, submitted: string | undefined, flag: string | undefined): Omit<PlanApp, "slug"> | null {
   if (done !== undefined && !HEX.test(done)) return null;
   if (submitted !== undefined && !DAY.test(submitted)) return null;
-  return { done: done ? parseInt(done, 16) : 0, submitted: submitted !== undefined ? Number(submitted) : null };
+  if (flag !== undefined && (flag !== "a" || submitted === undefined)) return null;
+  const progress: Omit<PlanApp, "slug"> = { done: done ? parseInt(done, 16) : 0, submitted: submitted !== undefined ? Number(submitted) : null };
+  if (flag === "a") progress.approved = true;
+  return progress;
 }
 
 export function decodeApp(entry: string): PlanApp | null {
-  const [slug, done, submitted, ...rest] = entry.trim().toLowerCase().split(".");
+  const [slug, done, submitted, flag, ...rest] = entry.trim().toLowerCase().split(".");
   if (!slug || !SLUG.test(slug) || rest.length) return null;
-  const progress = decodeProgress(done, submitted);
+  const progress = decodeProgress(done, submitted, flag);
   return progress ? { slug, ...progress } : null;
 }
 
@@ -115,7 +123,7 @@ export function encodeGuide(state: PlanState, slug: string): URLSearchParams {
 export function decodeGuide(params: URLSearchParams, slug: string): PlanState {
   const raw = params.get("p");
   const parts = raw ? raw.toLowerCase().split(".") : [];
-  const progress = raw && parts.length <= 2 ? decodeProgress(parts[0] || undefined, parts[1]) : null;
+  const progress = raw && parts.length <= 3 ? decodeProgress(parts[0] || undefined, parts[1], parts[2]) : null;
   return {
     start: decodeStart(params.get("s")),
     kit: decodeKit(params.get("k")),
@@ -183,6 +191,16 @@ export function setSubmitDate(state: PlanState, slug: string, iso: string): Plan
   return updateApp({ ...state, start: iso, apps }, slug, (app) => ({ ...app, submitted: 0 }));
 }
 
+/** Record or clear the developer's word that the provider approved the app. Needs a submit date. */
+export function setApproved(state: PlanState, slug: string, approved: boolean): PlanState {
+  return updateApp(state, slug, (app) => {
+    if (app.submitted === null) return app;
+    const next: PlanApp = { slug: app.slug, done: app.done, submitted: app.submitted };
+    if (approved) next.approved = true;
+    return next;
+  });
+}
+
 export function removeApp(state: PlanState, slug: string): PlanState {
   return { ...state, apps: state.apps.filter((entry) => entry.slug !== slug) };
 }
@@ -196,7 +214,10 @@ export function parseStored(raw: string | null): PlanState | null {
     if (!value || !Array.isArray(value.apps)) return null;
     const apps = value.apps
       .filter((app): app is PlanApp => !!app && typeof app.slug === "string" && SLUG.test(app.slug) && Number.isInteger(app.done) && app.done >= 0)
-      .map((app) => ({ slug: app.slug, done: app.done, submitted: Number.isInteger(app.submitted) && app.submitted! >= 0 ? app.submitted : null }));
+      .map((app) => {
+        const submitted = Number.isInteger(app.submitted) && app.submitted! >= 0 ? app.submitted : null;
+        return submitted !== null && app.approved === true ? { slug: app.slug, done: app.done, submitted, approved: true } : { slug: app.slug, done: app.done, submitted };
+      });
     return {
       start: decodeStart(typeof value.start === "string" ? value.start : null),
       kit: Number.isInteger(value.kit) ? (value.kit as number) & 0xff : 0,

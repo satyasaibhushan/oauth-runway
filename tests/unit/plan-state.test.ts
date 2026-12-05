@@ -14,6 +14,7 @@ import {
   parseStored,
   reconcile,
   samePlan,
+  setApproved,
   setSubmitDate,
   todayFrom,
   updateApp,
@@ -128,4 +129,25 @@ test("a submit date before the plan start moves the start and shifts other apps"
   assert.equal(later.apps[2].submitted, 4);
   assert.deepEqual(setSubmitDate({ start: null, kit: 0, apps: [] }, "zoom", "2026-12-18"), { start: "2026-12-18", kit: 0, apps: [{ slug: "zoom", done: 0, submitted: 0 }] });
   assert.equal(setSubmitDate(plan, "gmail", "bad"), plan);
+});
+
+test("approval is a fourth segment, needs a submit day, and old links decode unchanged", () => {
+  assert.equal(encodeApp({ slug: "gmail", done: 0x1f, submitted: 2, approved: true }), "gmail.1f.2.a");
+  assert.equal(encodeProgress({ done: 0x1f, submitted: 2, approved: true }), "1f.2.a");
+  assert.deepEqual(decodeApp("gmail.1f.2.a"), { slug: "gmail", done: 0x1f, submitted: 2, approved: true });
+  // Links made before approval existed.
+  assert.deepEqual(decodeApp("gmail.1f.2"), { slug: "gmail", done: 0x1f, submitted: 2 });
+  assert.equal(decodeApp("gmail.1f.2.x"), null);
+  assert.equal(decodeApp("gmail.1f.2.a.b"), null);
+  // Approved without a submit day is not a state the page can reach.
+  assert.equal(decodeApp("gmail.1f..a"), null);
+  assert.deepEqual(decodeGuide(new URLSearchParams("p=1f.2.a&s=2026-12-06"), "gmail").apps, [{ slug: "gmail", done: 0x1f, submitted: 2, approved: true }]);
+  assert.equal(encodeGuide({ start: "2026-12-06", kit: 0, apps: [{ slug: "gmail", done: 1, submitted: 0, approved: true }] }, "gmail").toString(), "p=1.0.a&s=2026-12-06");
+
+  const submitted = setApproved(plan, "gmail", true);
+  assert.equal(submitted.apps[0].approved, true);
+  assert.equal(setApproved(submitted, "gmail", false).apps[0].approved, undefined);
+  // Slack has no submit day, so it cannot be marked approved.
+  assert.deepEqual(setApproved(plan, "slack", true).apps[1], plan.apps[1]);
+  assert.deepEqual(parseStored(JSON.stringify(submitted))!.apps[0], { slug: "gmail", done: 0x1f, submitted: 2, approved: true });
 });

@@ -17,7 +17,7 @@ export function NoTimelineList({ groups }: { groups: NoTimelineGroup[] }) {
           <ul className="m-0 mt-2.5 flex list-none flex-wrap gap-x-1 gap-y-1 p-0">
             {group.apps.map((app) => (
               <li key={app.slug}>
-                <Link href={`/g/${app.slug}`} className="t-small inline-flex min-h-6 items-center rounded-md border border-wait-line border-dashed px-2 py-0.5 hover:bg-wait-wash">
+                <Link href={`/g/${app.slug}`} className="t-small inline-flex min-h-6 items-center rounded-md border border-line px-2 py-0.5 hover:border-line-strong hover:bg-sunken">
                   {app.name}
                 </Link>
               </li>

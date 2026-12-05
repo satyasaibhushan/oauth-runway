@@ -7,11 +7,15 @@ import type { Guide } from "@/lib/guide-schema";
  * network or a model. The events follow the order src/lib/generate/pipeline.ts
  * emits them: identify, research with sources streaming in, the browser attempt
  * with its saved screenshots, then the validated guide, save and done.
- * Timing is fixed so a replay is the same every time.
+ *
+ * It is a reconstruction, not a recording: the saved guide holds no event
+ * trace, search counts or timings. Spacing is fixed so a replay is the same
+ * every time, and nothing here claims a count or a duration the run did not
+ * record. `recordedSeconds` stays null until runs save their elapsed time.
  */
 
 export type ReplayEvent = { at: number; event: GenerateEvent };
-export type ReplayScript = { query: string; seconds: number; events: ReplayEvent[] };
+export type ReplayScript = { query: string; seconds: number; recordedSeconds: number | null; events: ReplayEvent[] };
 
 const RESEARCH_START = 1.4;
 const FIRST_SOURCE = 6;
@@ -55,12 +59,10 @@ export function buildReplay(guide: Guide): ReplayScript {
 
   const research = "Research OAuth setup and approval";
   step(RESEARCH_START, "research", research, "running");
-  step(4.5, "research", research, "running", "Completed 1 web search.");
   const discovered: DiscoveredSource[] = [];
   const gap = sources.length > 1 ? (LAST_SOURCE - FIRST_SOURCE) / (sources.length - 1) : 0;
   sources.forEach((source, index) => {
     const time = FIRST_SOURCE + index * gap;
-    if (index === Math.floor(sources.length / 2)) step(time - 0.4, "research", research, "running", "Completed 2 web searches.");
     discovered.push({ url: source.url, domain: hostOf(source.url) ?? source.url, title: source.title });
     push(time, { type: "partial", guide: {}, discoveredSources: [...discovered] });
   });
@@ -99,7 +101,7 @@ export function buildReplay(guide: Guide): ReplayScript {
   const seconds = Math.round(written + 1);
   push(seconds, { type: "done", slug, url: `/g/${slug}`, seconds, model: guide.meta.model });
 
-  return { query: name, seconds, events };
+  return { query: name, seconds, recordedSeconds: null, events };
 }
 
 const wait = (ms: number, signal: AbortSignal) =>
