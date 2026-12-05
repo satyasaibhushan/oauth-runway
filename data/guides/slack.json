@@ -9,7 +9,7 @@
     "slug": "SLACK",
     "managedOAuth": true
   },
-  "summary": "A Slack app installs in your own workspace in about 20 minutes, and any other workspace can install it the same day once you activate public distribution, with no review. The catch is that unlisted apps get conversations.history and conversations.replies throttled to 1 request per minute and 15 messages, and lifting that needs Marketplace approval, which requires 10 active workspaces and up to 10 weeks of review.",
+  "summary": "A Slack app installs in your own workspace in about 20 minutes, and other workspaces can install it the same day once you activate public distribution, with no review. Slack positions that unlisted path for pilots and points commercial apps to the Marketplace: unlisted apps get conversations.history and conversations.replies cut to 1 request per minute, and lifting that needs Marketplace approval (10 active workspaces, then up to 10 weeks of review). Apps each customer builds internally are exempt.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {
@@ -24,7 +24,7 @@
       "min": 0,
       "max": 1
     },
-    "label": "Same day (unlisted)",
+    "label": "Same day for pilots (unlisted)",
     "gate": "Activate public distribution: a self-serve checklist with no human review",
     "note": "Slack review only happens if you choose to list in the Slack Marketplace: up to 10 business days for the preliminary review plus up to 10 weeks for the functional review, and you can only submit after 10 active workspaces have installed the app."
   },

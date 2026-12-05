@@ -9,7 +9,7 @@
     "slug": "GMAIL",
     "managedOAuth": true
   },
-  "summary": "A working Gmail client ID for you and up to 100 test users takes about 30 minutes, but letting any Google user connect with mailbox-reading scopes takes roughly 2 to 13 weeks. The gate is Google's restricted-scope verification, which adds a paid third-party CASA security assessment that must be renewed every 12 months.",
+  "summary": "A working Gmail client ID for you and up to 100 test users takes about 30 minutes, but letting any Google user connect with mailbox-reading scopes takes roughly 2 to 13 weeks. The gate is Google's restricted-scope verification, and if your servers store or transmit restricted Gmail data you also need a paid CASA security assessment renewed every 12 months; send-only apps skip both.",
   "difficulty": "audited",
   "devReady": {
     "minutes": {
