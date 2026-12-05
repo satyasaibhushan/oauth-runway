@@ -1,0 +1,380 @@
+{
+  "slug": "pandadoc",
+  "name": "PandaDoc",
+  "provider": "PandaDoc, Inc.",
+  "website": "https://www.pandadoc.com/",
+  "developerPortal": "https://developers.pandadoc.com/",
+  "category": "OAuth 2.0 authorization code",
+  "composio": {
+    "managedOAuth": null
+  },
+  "summary": "Budget an estimated 15 to 30 minutes for a working PandaDoc client ID and an internal test, but there is no reliable day estimate for warning-free external authorization. The main gate is obtaining a separate developer agreement and a PandaDoc-issued application ID for access to accounts or assets you do not control.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 30
+    },
+    "label": "15 to 30 minutes with prerequisites ready",
+    "note": "This is a planning estimate, not a measured setup time. It assumes an eligible workspace, owner or admin access, an internal test user, and a working HTTPS callback handler. It excludes plan activation, sign-in delays, and building the handler from scratch."
+  },
+  "production": {
+    "days": null,
+    "label": "No reliable public timeline",
+    "gate": "Separate developer agreement and a specific application ID provided by PandaDoc",
+    "note": "For an unlisted integration serving accounts or assets you do not control, confirm the agreement, application ID, and warning-free authorization path directly with PandaDoc. The supplied sources do not establish a turnaround or a separate consent review process. Optional marketplace listing is outside this clock."
+  },
+  "cost": {
+    "level": "$$",
+    "note": "The published API Developer Plan is $40 per month after a 14-day internal-evaluation trial, or $480 for 12 months at the published rate. This is a known plan cost, not a quote for external distribution. Business and Enterprise require a paid OAuth add-on with unpublished pricing, and any separate agreement fees are unconfirmed. Production API usage consumes credits."
+  },
+  "phases": [
+    {
+      "label": "Enable Dev Center, register the OAuth app, and verify internal authorization",
+      "kind": "setup",
+      "days": {
+        "min": 0.0104,
+        "max": 0.0208
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "enable-dev-center",
+      "title": "Confirm OAuth eligibility and enable Dev Center",
+      "detail": "Sign in as a workspace owner or admin and open Settings > API and Integrations > API. Enable Dev Center. If it is unavailable, check the workspace's API entitlement with PandaDoc support or your account manager.",
+      "actor": "human",
+      "url": "https://support.pandadoc.com/en/articles/9714958-pandadoc-api",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-2",
+          "source-6"
+        ]
+      }
+    },
+    {
+      "id": "register-app",
+      "title": "Create the OAuth application",
+      "detail": "In Dev Center, open Configuration > Applications and choose Create application. Enter the app name, publisher, and HTTPS redirect URL, then accept the API terms and record the client ID.",
+      "actor": "both",
+      "agentCan": "Prepare the app metadata and HTTPS callback URL.",
+      "humanMust": "Register the app in the workspace, accept the API terms, and store any client secret securely.",
+      "url": "https://support.pandadoc.com/en/articles/9714958-pandadoc-api",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-6",
+          "source-8"
+        ]
+      }
+    },
+    {
+      "id": "implement-oauth",
+      "title": "Implement authorization and token exchange",
+      "detail": "Send the user to https://app.pandadoc.com/oauth2/authorize with client_id, redirect_uri, scope, response_type=code, and a state value. Verify the returned state, then promptly exchange the single-use code with a form-encoded POST to https://api.pandadoc.com/oauth2/access_token. Keep tokens server-side and implement refresh.",
+      "actor": "agent",
+      "url": "https://developers.pandadoc.com/reference/create-access-token",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-6",
+          "source-7",
+          "source-9"
+        ]
+      }
+    },
+    {
+      "id": "test-internally",
+      "title": "Verify the flow with an internal user",
+      "detail": "Use an internal PandaDoc account to verify the consent screen, callback, token exchange, and one API operation allowed by the requested scope. Do not use a free trial to pilot with outside customers.",
+      "actor": "both",
+      "agentCan": "Prepare the test and check the callback, token exchange, and API result.",
+      "humanMust": "Sign in and authorize with an internal account.",
+      "url": "https://developers.pandadoc.com/reference/authentication-process",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "source-4",
+          "source-6",
+          "source-9"
+        ],
+        "note": "An internal end-to-end test checks that the client ID works while staying within the trial's internal-evaluation restriction."
+      }
+    },
+    {
+      "id": "confirm-external-access",
+      "title": "Obtain permission for unlisted external use",
+      "detail": "Tell PandaDoc whose accounts or assets the app will access and that you intend to distribute it without a marketplace listing. Obtain the separate developer agreement and the specific application ID PandaDoc provides. Confirm whether it applies to the existing OAuth registration and what, if anything, is required for warning-free consent.",
+      "actor": "both",
+      "agentCan": "Draft the use case, scope justification, and questions about consent and distribution.",
+      "humanMust": "Contact PandaDoc, agree to the applicable terms, and confirm which application ID is authorized for external use.",
+      "url": "https://www.pandadoc.com/legal/master-services-agreement/",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4",
+          "source-5",
+          "source-6"
+        ]
+      }
+    },
+    {
+      "id": "verify-launch",
+      "title": "Verify external authorization before launch",
+      "detail": "Once PandaDoc confirms external use is permitted, use the confirmed application ID and production callback to run a pilot with an authorized external user. Check consent for warnings and verify a representative API operation before rolling out.",
+      "actor": "both",
+      "agentCan": "Check production configuration and prepare the pilot verification.",
+      "humanMust": "Confirm permission is in place and coordinate the pilot with an external user.",
+      "url": "https://developers.pandadoc.com/reference/authentication-process",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "source-4",
+          "source-6",
+          "source-7"
+        ],
+        "note": "A permitted external pilot verifies actual consent behavior; the sources do not document a general warning-removal process."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "OAuth-enabled plan and workspace owner or admin access",
+      "when": "Before enabling Dev Center and registering an application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-2"
+        ]
+      }
+    },
+    {
+      "label": "Application name, publisher, HTTPS redirect URL, and acceptance of API terms",
+      "when": "At app registration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-8"
+        ]
+      }
+    },
+    {
+      "label": "Separate developer agreement and specific PandaDoc-provided application ID",
+      "when": "Before accessing accounts or assets you do not control.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Free sandbox access does not include OAuth app registration",
+      "detail": "Applications and OAuth are unavailable on Free and Starter. Use the API Developer Plan or obtain the paid Business or Enterprise add-on.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2",
+          "source-3"
+        ]
+      }
+    },
+    {
+      "title": "A working client ID does not establish permission for external use",
+      "detail": "Do not treat internal authorization or a self-registered app as permission to access customer-controlled accounts or assets.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4"
+        ]
+      }
+    },
+    {
+      "title": "Exhausted credits can stop document creation",
+      "detail": "Check production credit availability before launch and monitor it during operation.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Marketplace listing is separate from external-use permission",
+      "detail": "The agreement clause does not state that a listing is required. PandaDoc says most partner applicants hear back within a few business days, but that is not a listing review or OAuth approval timeline.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4",
+          "source-5"
+        ]
+      }
+    },
+    {
+      "title": "Codes expire quickly",
+      "detail": "Authorization codes are valid for 60 seconds and can be used once. Access tokens are documented to last about one year and can be renewed with a refresh token.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-6",
+          "source-9"
+        ]
+      }
+    },
+    {
+      "title": "Local callback exceptions are not documented",
+      "detail": "Use a registered HTTPS callback. Do not assume that localhost is exempt or that redirect URL variants will match.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "source-7",
+          "source-8"
+        ],
+        "note": "The reviewed docs require HTTPS but do not specify exact redirect matching rules or localhost exceptions."
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the API Developer Plan trial for internal evaluation",
+      "detail": "The advertised 14-day trial lets you evaluate OAuth internally without waiting for external-use permission. It is not a route to external production.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "source-2",
+          "source-3",
+          "source-4"
+        ],
+        "note": "The plan includes OAuth, the pricing page advertises a trial, and the agreement limits trials to internal evaluation."
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read",
+      "tier": "unknown",
+      "note": "View templates and document details. No official tier is documented in the supplied sources."
+    },
+    {
+      "name": "write",
+      "tier": "unknown",
+      "note": "Create, send, delete, and download documents. Request both scopes as the space-separated value read write; read+write is deprecated."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare app metadata, implement the OAuth flow, and write internal and production verification checks.",
+      "Draft the external-use request and record PandaDoc's confirmed launch conditions."
+    ],
+    "humanMust": [
+      "Enable Dev Center, register the app, accept the terms, and authorize the internal test.",
+      "Arrange the paid entitlement, secure PandaDoc's external-use agreement and application ID, and authorize the production rollout."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "The browser stopped at: Sign-in or account registration.",
+    "stoppedAt": "Sign-in or account registration",
+    "steps": [
+      {
+        "action": "Open the developer portal",
+        "result": "Opened developers.pandadoc.com.",
+        "screenshot": "01-portal-eba62081.png"
+      },
+      {
+        "action": "Developer Dashboard",
+        "result": "Sign-in or account registration",
+        "screenshot": "02-setup-eba62081.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "title": "PandaDoc API",
+      "url": "https://support.pandadoc.com/en/articles/9714958-pandadoc-api",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-2",
+      "title": "Compare API feature access by plan",
+      "url": "https://support.pandadoc.com/en/articles/17236207-compare-api-feature-access-by-plan",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-3",
+      "title": "PandaDoc API: Pricing & Plans",
+      "url": "https://www.pandadoc.com/developer-api/pricing/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-4",
+      "title": "Master Services Agreement",
+      "url": "https://www.pandadoc.com/legal/master-services-agreement/",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "source-5",
+      "title": "PandaDoc Partner Program",
+      "url": "https://www.pandadoc.com/partners/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-6",
+      "title": "OAuth 2.0 Authentication Process",
+      "url": "https://developers.pandadoc.com/reference/authentication-process",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-7",
+      "title": "State Parameter",
+      "url": "https://developers.pandadoc.com/reference/state-parameter",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-8",
+      "title": "Security",
+      "url": "https://developers.pandadoc.com/reference/security",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-9",
+      "title": "Create Access Token",
+      "url": "https://developers.pandadoc.com/reference/create-access-token",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is PandaDoc's process and expected turnaround for issuing the agreement and application ID for this unlisted integration?",
+    "Can the existing OAuth registration be used for external access, and is any additional consent review, security assessment, or configuration required for warning-free authorization?",
+    "What does the applicable OAuth add-on or external-use agreement cost?",
+    "What exact redirect URL matching rules apply, and are there any localhost exceptions?",
+    "Do OAuth test or production user limits apply? The reviewed sources do not state any.",
+    "Are any other OAuth scopes or official scope tiers available? Only read and write are verified in the supplied sources."
+  ],
+  "meta": {
+    "generatedBy": "agent-live",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "slug": "monday-com",
+  "name": "monday.com",
+  "provider": "monday.com Ltd.",
+  "website": "https://monday.com/",
+  "developerPortal": "https://developer.monday.com/",
+  "category": "OAuth 2.1 for a monday.com app",
+  "composio": {
+    "slug": "MONDAY",
+    "managedOAuth": true
+  },
+  "summary": "Allow an estimated 20 to 60 minutes to get a client ID working with test users; there is no reliable day estimate for warning-free external authorization. You can share an unlisted app, but monday.com shows a not-vetted banner without its approval and does not document how to obtain that approval without a Marketplace listing.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 20,
+      "max": 60
+    },
+    "label": "20 to 60 minutes for a working test client",
+    "note": "Planning estimate, not a provider commitment. Assumes access to a monday.com account, an available test-account admin, and an OAuth callback you can configure. Building the integration from scratch is extra."
+  },
+  "production": {
+    "days": null,
+    "label": "No reliable estimate for warning-free external authorization",
+    "gate": "monday.com approval to remove the not-vetted banner; no separate unlisted approval route is documented in the supplied sources.",
+    "note": "Publishing a live version gives you an external install link, not warning-free distribution. The reviewed rating reflects the approval needed to remove the banner, not a documented unlisted review process. Marketplace listing review is not included in this clock."
+  },
+  "cost": {
+    "level": "unknown",
+    "note": "Development and testing can use a free sandbox. The sources establish no specific paid plan for OAuth registration or unlisted sharing, but do not resolve the cost of reaching warning-free production. Apps that need the integrations feature cannot run on Basic."
+  },
+  "phases": [
+    {
+      "label": "Create, configure, and test the OAuth client",
+      "kind": "setup",
+      "days": {
+        "min": 0.014,
+        "max": 0.042
+      }
+    },
+    {
+      "label": "Promote a live version and prepare the unlisted install link (planning estimate for an app already ready to share)",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "title": "Create the app and retrieve its credentials",
+      "detail": "Sign in as a monday.com admin or member, or use a free developer sandbox. Open Developers from your profile menu, create an app, and copy its client ID. Store the client secret securely on the server.",
+      "actor": "human",
+      "url": "https://developer.monday.com/apps/docs/the-developer-center",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1",
+          "source-2",
+          "source-12"
+        ]
+      }
+    },
+    {
+      "id": "configure-oauth",
+      "title": "Register callbacks and select scopes",
+      "detail": "In OAuth and Permissions, register the exact redirect URI for each environment and select only the scopes you need. Use HTTPS except for HTTP localhost during development.",
+      "actor": "both",
+      "agentCan": "Identify the callback URLs and map each app feature to the scopes it needs.",
+      "humanMust": "Save the redirect URLs and scopes in Developer Center.",
+      "url": "https://developer.monday.com/apps/docs/oauth",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-8"
+        ]
+      }
+    },
+    {
+      "id": "implement-flow",
+      "title": "Implement OAuth 2.1 and token refresh",
+      "detail": "Start the authorization code flow with PKCE S256 at https://auth.monday.com/oauth2/authorize. Exchange the single-use code within 10 minutes at https://auth.monday.com/oauth_ms/oauth/token. Use expires_in to schedule refreshes and save the replacement refresh token after each rotation.",
+      "actor": "agent",
+      "url": "https://developer.monday.com/apps/docs/oauth-2-1",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-9"
+        ]
+      }
+    },
+    {
+      "id": "test-install",
+      "title": "Install in a test account and verify consent",
+      "detail": "Have a test-account admin install the app. Have a test user authorize it, then verify that the callback and a scoped API call work with that user's permissions.",
+      "actor": "both",
+      "agentCan": "Prepare the smoke test and diagnose callback, token, or permission failures.",
+      "humanMust": "Install the app as an admin and complete consent as a test user.",
+      "url": "https://support.monday.com/hc/en-us/articles/15265913506450-How-to-manage-apps-on-your-account",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4",
+          "source-8",
+          "source-10",
+          "source-12"
+        ]
+      }
+    },
+    {
+      "id": "prepare-share-link",
+      "title": "Publish a live version for unlisted sharing",
+      "detail": "Promote the app version to live and publish it from the Share tab to generate an installation URL. You can restrict sharing to specific accounts or make the URL public. Do not treat the link as proof of approval.",
+      "actor": "human",
+      "url": "https://developer.monday.com/apps/docs/install-and-share-your-apps",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-3"
+        ]
+      }
+    },
+    {
+      "id": "confirm-warning-free",
+      "title": "Confirm the warning-free route before rollout",
+      "detail": "Ask monday.com whether an unlisted app can be approved and what that process requires. If warning-free authorization is mandatory, hold the rollout until approval is confirmed and an external test account no longer sees the banner.",
+      "actor": "both",
+      "agentCan": "Draft the approval inquiry and a checklist for verifying the external install and consent flow.",
+      "humanMust": "Contact monday.com, complete any confirmed requirements, and verify the external user experience.",
+      "url": "https://developer.monday.com/apps/docs/install-and-share-your-apps",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "source-3",
+          "source-6"
+        ],
+        "note": "The sharing docs identify the banner and the Marketplace docs describe listing review, so the unlisted approval path needs confirmation before promising warning-free rollout."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Admin or member access to create an app",
+      "when": "Before creating the OAuth client",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-1"
+        ]
+      }
+    },
+    {
+      "label": "An exact redirect URI match, HTTPS outside local development, and OAuth 2.1 with PKCE S256",
+      "when": "For authorization with a new app",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-8",
+          "source-9"
+        ]
+      }
+    },
+    {
+      "label": "Account admin installation or approval",
+      "when": "On each destination account, unless installation privileges have been delegated through an Enterprise custom role",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4"
+        ]
+      }
+    },
+    {
+      "label": "A plan with the integrations feature",
+      "when": "If the app depends on that feature; Basic does not include it",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-5"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Unlisted publication does not remove the banner",
+      "detail": "Apps without monday.com approval display a not-vetted banner. The supplied sources do not establish a separate approval route or review time for an unlisted app.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "source-3",
+          "source-6"
+        ],
+        "note": "The banner is documented, but whether and how monday.com approves unlisted apps remains unresolved."
+      }
+    },
+    {
+      "title": "The free sandbox is not for production",
+      "detail": "Use it for development and testing, not live business workflows or serving customers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Marketplace listing is a separate review",
+      "detail": "For a listing, complete the checklist and submit the published share link. monday.com expects an initial response within 72 business hours, not a final decision. New apps built primarily with no-code platforms or AI-generated vibe code are ineligible for Marketplace approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-6",
+          "source-7"
+        ]
+      }
+    },
+    {
+      "title": "Scope changes need a new version",
+      "detail": "Adding scopes requires a new app version and user approval. Permission or scope updates can require admin installation. Granted scopes do not override the user's monday.com permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-4",
+          "source-8",
+          "source-10"
+        ]
+      }
+    },
+    {
+      "title": "Refresh tokens rotate",
+      "detail": "Do not reuse an old refresh token beyond the documented short retry window, because later reuse revokes the authorization. Uninstalling the app also revokes its tokens shortly afterward.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-9"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use the free developer sandbox for testing",
+      "detail": "Test the install and consent flow without using a live customer account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-2"
+        ]
+      }
+    },
+    {
+      "title": "Share directly with pilot accounts",
+      "detail": "Use an account-restricted install link if pilot admins accept the not-vetted banner. This skips Marketplace listing, not the warning.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-3",
+          "source-4"
+        ]
+      }
+    },
+    {
+      "title": "Use Composio managed OAuth if you do not need your own client",
+      "detail": "Use the managed monday.com app with its default scope setup if you do not need your own app name on the consent screen or control of the credentials. This does not get your own app approved.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "source-12"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "me:read",
+      "tier": "unknown",
+      "note": "Read the authorizing user's profile."
+    },
+    {
+      "name": "boards:read",
+      "tier": "unknown",
+      "note": "Query boards the user can access."
+    },
+    {
+      "name": "boards:write",
+      "tier": "unknown",
+      "note": "Modify board data within the user's permissions."
+    },
+    {
+      "name": "workspaces:read",
+      "tier": "unknown",
+      "note": "Read workspace information the user can access."
+    },
+    {
+      "name": "users:read",
+      "tier": "unknown",
+      "note": "Read user information where permitted."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare OAuth code, token storage, a scope map, smoke tests, and an external rollout checklist."
+    ],
+    "humanMust": [
+      "Create and configure the app, secure the credentials, coordinate admin installation and consent, publish the live version, and confirm the approval path with monday.com."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "The browser opened the public pages recorded here. Further setup needs a developer.",
+    "stoppedAt": "Public app setup ended",
+    "steps": [
+      {
+        "action": "Open the developer portal",
+        "result": "Opened developer.monday.com.",
+        "screenshot": "01-portal-2a709090.png"
+      },
+      {
+        "action": "Open the documented app setup page",
+        "result": "Opened auth.monday.com.",
+        "screenshot": "02-setup-2a709090.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "title": "The Developer Center",
+      "url": "https://developer.monday.com/apps/docs/the-developer-center",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-2",
+      "title": "Developer Sandbox Account",
+      "url": "https://developer.monday.com/api-reference/docs/developer-sandbox",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-3",
+      "title": "Install and share your apps",
+      "url": "https://developer.monday.com/apps/docs/install-and-share-your-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-4",
+      "title": "How to manage apps on your account",
+      "url": "https://support.monday.com/hc/en-us/articles/15265913506450-How-to-manage-apps-on-your-account",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-5",
+      "title": "The monday marketplace",
+      "url": "https://support.monday.com/hc/en-us/articles/360014664060-The-monday-marketplace",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-6",
+      "title": "Submit your app to the marketplace",
+      "url": "https://developer.monday.com/apps/docs/submit-your-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-7",
+      "title": "App review checklist",
+      "url": "https://developer.monday.com/apps/docs/app-review-checklist",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-8",
+      "title": "OAuth and Permissions",
+      "url": "https://developer.monday.com/apps/docs/oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-9",
+      "title": "OAuth 2.1",
+      "url": "https://developer.monday.com/apps/docs/oauth-2-1",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-10",
+      "title": "Connect to the Platform Agent over A2A",
+      "url": "https://developer.monday.com/api-reference/docs/connect-to-the-platform-agent-over-a2a",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-11",
+      "title": "OAuth 2.0 (legacy)",
+      "url": "https://developer.monday.com/apps/docs/oauth-2-0",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "source-12",
+      "title": "Composio MONDAY toolkit",
+      "url": "https://docs.composio.dev/toolkits/monday.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Can monday.com approve an unlisted app to remove the not-vetted banner? If so, what are the steps, eligibility rules, fees, and turnaround?",
+    "Does unlisted sharing have a numerical external-user or account cap? The sharing documentation does not specify one."
+  ],
+  "meta": {
+    "generatedBy": "agent-live",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}
