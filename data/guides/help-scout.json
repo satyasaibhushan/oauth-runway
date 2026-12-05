@@ -16,7 +16,7 @@
   "production": {
     "days": { "min": 0, "max": 0 },
     "label": "Same day",
-    "gate": "None documented",
+    "gate": "Register your callback URL, then an active invited user must authorize the app for their Help Scout account.",
     "note": "The authentication docs describe no approval step. Help Scout asks public integrations to follow its brand guidelines and to let it know at launch, which reads as voluntary."
   },
   "cost": { "level": "free", "note": "No developer fee found. Rate limits depend on the customer's Help Scout plan; whether every plan includes API access was not confirmed." },

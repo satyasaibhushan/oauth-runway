@@ -9,7 +9,7 @@
     "slug": "LINEAR",
     "managedOAuth": true
   },
-  "summary": "You can create a Linear OAuth app and connect a workspace in about 10 minutes, and Linear documents no review step before users authorize it. The open question is whether workspaces other than yours can authorize an unlisted app, since Linear says directory submission is how an agent is made available to other workspaces.",
+  "summary": "You can create a Linear OAuth app and connect a workspace in about 10 minutes. Choose public distribution to let other workspaces install it, and submit to the directory if you want it listed there.",
   "difficulty": "instant",
   "devReady": {
     "minutes": {
@@ -24,9 +24,9 @@
       "min": 0,
       "max": 0
     },
-    "label": "No documented review",
-    "gate": "None documented for OAuth apps; optional integration directory listing",
-    "note": "Linear's OAuth docs list no approval step. Whether other workspaces can authorize an unlisted app is not confirmed on the pages read, so treat this rating as provisional."
+    "label": "Same-day public OAuth setup",
+    "gate": "Register an OAuth app in workspace settings and choose public distribution to share the authorization link with other workspaces.",
+    "note": "Linear documents a public distribution setting for installable OAuth apps. Directory listing is a separate submission."
   },
   "cost": {
     "level": "free",
@@ -220,14 +220,14 @@
       }
     },
     {
-      "title": "Other workspaces and unlisted apps",
-      "detail": "Linear's agents page says submitting to the directory is how an agent is made available to other workspaces. It does not say whether an unlisted OAuth app can be authorized outside the workspace that owns it.",
+      "title": "Public OAuth distribution",
+      "detail": "Linear OAuth apps can be private to one workspace or publicly installable. The integration directory lists apps for discovery.",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
-          "lin-agents"
-        ],
-        "note": "Not stated on the pages read."
+          "lin-manifests",
+          "lin-dir"
+        ]
       }
     }
   ],
@@ -325,10 +325,16 @@
       "url": "https://linear.app/developers/integration-directory.md",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "lin-manifests",
+      "title": "Linear OAuth app manifests and distribution settings",
+      "url": "https://linear.app/developers/oauth-app-manifests",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [
-    "Can a user in a workspace that does not own the OAuth app authorize it before it is listed in the directory? The docs read do not say.",
     "Does Linear review directory submissions on a fixed schedule? No timeline was found."
   ],
   "attempt": {

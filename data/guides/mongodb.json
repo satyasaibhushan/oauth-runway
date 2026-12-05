@@ -8,7 +8,7 @@
     "slug": "MONGODB",
     "managedOAuth": false
   },
-  "summary": "MongoDB Atlas offers OAuth 2.0 service accounts, not user-consent apps: an Organization Owner can create one in about 10 minutes and there is no review. There is no authorize screen, so each customer's owner creates and shares its own client ID and secret, and the Admin API cannot read database data.",
+  "summary": "The MongoDB Atlas Admin API does not offer user-consent OAuth. An Organization Owner in each customer organization can create a service account with client credentials in about 10 minutes, with no provider review.",
   "difficulty": "instant",
   "devReady": {
     "minutes": {

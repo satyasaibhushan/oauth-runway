@@ -21,7 +21,7 @@
   },
   "production": {
     "days": null,
-    "label": "Vercel approval, no published timeline",
+    "label": "No published integration review time",
     "gate": "Create Integration form approved by Vercel before the integration can be shared",
     "note": "Vercel's docs say that once an integration is approved it can be shared for installs. No review time was found. Which path Composio's Vercel OAuth uses was not confirmed."
   },

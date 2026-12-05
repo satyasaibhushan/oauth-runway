@@ -21,9 +21,9 @@
   },
   "production": {
     "days": null,
-    "label": "App Review usually under a week, plus verification",
+    "label": "No published end-to-end time for App Review and verification",
     "gate": "Advanced Access for customer Page permissions",
-    "note": "Meta says App Review often takes two to three days and typically less than a week. Business Verification and any separate Tech Provider checks have their own turnaround."
+    "note": "A recent developer report cites a Meta dashboard estimate of up to 20 business days for one App Review round. Required business or Tech Provider checks and resubmissions can add time."
   },
   "cost": {
     "level": "free",
@@ -39,11 +39,11 @@
       }
     },
     {
-      "label": "Typical App Review",
+      "label": "One App Review round (reported estimate)",
       "kind": "review",
       "days": {
-        "min": 2,
-        "max": 7
+        "min": 0,
+        "max": 28
       }
     }
   ],
@@ -198,6 +198,17 @@
           "composio"
         ]
       }
+    },
+    {
+      "title": "One App Review round",
+      "detail": "A developer report cites a dashboard estimate of up to 20 business days per submission.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "review-dashboard-report"
+        ],
+        "note": "The review phase uses 28 calendar days for the reported estimate. Verification and resubmissions have separate timelines."
+      }
     }
   ],
   "shortcuts": [
@@ -311,6 +322,13 @@
       "url": "https://docs.composio.dev/toolkits/facebook.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "review-dashboard-report",
+      "title": "Developer report on Meta’s App Review dashboard estimate",
+      "url": "https://www.tryadeli.com/blog/meta-app-review-time",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
     }
   ],
   "openQuestions": [

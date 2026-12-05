@@ -9,7 +9,7 @@
     "slug": "FRESHSALES",
     "managedOAuth": false
   },
-  "summary": "Allow about 15 to 35 minutes for a test client and plan for an unbounded Marketplace review on the documented production path. Freshworks tells external apps to submit to its Marketplace after testing their OAuth flow.",
+  "summary": "Allow about 15 to 35 minutes for a test client and an estimated few days to a month for Marketplace publication. Freshworks directs external apps to submit to its Marketplace after testing OAuth.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -20,10 +20,10 @@
     "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
   },
   "production": {
-    "days": null,
-    "label": "Marketplace submission, timing unverified",
+    "days": { "min": 3, "max": 30 },
+    "label": "A few days to a month (Marketplace estimate)",
     "gate": "External app publication",
-    "note": "Freshworks documents Marketplace submission as part of the external app flow. It does not establish whether outside tenants can use unlisted credentials."
+    "note": "Freshworks gives this typical range for Marketplace listings. It is an estimate for the external app submission, and Freshworks does not give a separate deadline for that app type."
   },
   "cost": {
     "level": "free",
@@ -36,6 +36,14 @@
       "days": {
         "min": 0,
         "max": 1
+      }
+    },
+    {
+      "label": "Marketplace review and publication (estimate)",
+      "kind": "review",
+      "days": {
+        "min": 3,
+        "max": 30
       }
     }
   ],
@@ -165,6 +173,18 @@
           "review"
         ]
       }
+    },
+    {
+      "title": "Marketplace review estimate",
+      "detail": "Freshworks gives a few days to a month for Marketplace listing, depending on integration complexity.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "external",
+          "listing-timing"
+        ],
+        "note": "The range translates the general listing estimate to calendar days for the documented external app submission path."
+      }
     }
   ],
   "shortcuts": [
@@ -264,6 +284,13 @@
       "url": "https://docs.composio.dev/toolkits/freshsales.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "listing-timing",
+      "title": "Freshworks Marketplace listing timeline FAQ",
+      "url": "https://www.freshworks.com/partners/technology-partner-program/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [

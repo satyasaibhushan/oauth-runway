@@ -20,10 +20,10 @@
     "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
   },
   "production": {
-    "days": null,
+    "days": { "min": 0, "max": 1 },
     "label": "Same day per account once an admin is available",
     "gate": "Customer account security integration",
-    "note": "A single custom client does not unlock other accounts. The wait depends on each customer’s administrator."
+    "note": "Same-day setup estimate per Snowflake account once an available admin creates the security integration and grants the required roles. Each account needs its own configuration."
   },
   "cost": {
     "level": "free",

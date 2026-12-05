@@ -24,7 +24,7 @@
       "max": 0
     },
     "label": "No review for standard user scopes",
-    "gate": "None for identify, guilds, email and similar scopes; Discord review only for privileged intents above 10,000 users and for partner-only scopes",
+    "gate": "Users can authorize standard scopes immediately, while privileged bot intents and partner-only scopes have separate approval requirements.",
     "note": "The docs read describe no approval step for user OAuth2 scopes. Privileged intent review is separate and applies to bot features, not to user OAuth."
   },
   "cost": {

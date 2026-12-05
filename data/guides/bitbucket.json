@@ -24,7 +24,7 @@
       "max": 0
     },
     "label": "No review step documented",
-    "gate": "None found",
+    "gate": "Users can authorize the OAuth consumer as soon as you configure its callback URL and scopes.",
     "note": "Neither the Atlassian OAuth page nor Composio's guide describes an approval step for an OAuth consumer. Not tested with a real second workspace."
   },
   "cost": {

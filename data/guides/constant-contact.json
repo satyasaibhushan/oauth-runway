@@ -21,7 +21,7 @@
   },
   "production": {
     "days": null,
-    "label": "Support approval",
+    "label": "No published review time",
     "gate": "Public access approval",
     "note": "Constant Contact publishes the support phone number but gives no turnaround estimate in its quick start."
   },

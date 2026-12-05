@@ -16,7 +16,7 @@
   "production": {
     "days": { "min": 0, "max": 0 },
     "label": "Same day",
-    "gate": "None documented for OAuth authorization; a Mailchimp Marketplace listing is optional and requires OAuth",
+    "gate": "Register your OAuth app and redirect URI, then ask each Mailchimp user to authorize it.",
     "note": "The OAuth guide and concept pages describe no approval step before other accounts can authorize. That is an inference from absence, not an explicit statement."
   },
   "cost": { "level": "free", "note": "Registering an app is free. Some API features return 403 on plans that do not include them; Composio notes some tools need at least the Essentials plan." },

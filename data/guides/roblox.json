@@ -17,12 +17,12 @@
     "days": null,
     "label": "No published review time",
     "gate": "Roblox app review to lift the 10-user private-mode limit",
-    "note": "The registration docs describe the review submission and the email on approval or rejection but give no turnaround. OAuth 2.0 is still labelled beta."
+    "note": "The registration docs give no turnaround. Roblox originally said to expect a decision within a few days, but more recent developer reports describe requests still pending after six to nine business days."
   },
   "cost": { "level": "free", "note": "No fee for registration or review was found." },
   "phases": [
     { "label": "ID verification and app registration", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Roblox app review (no stated time)", "kind": "review", "days": { "min": 0, "max": 0 } }
+    { "label": "Roblox app review (no current upper estimate)", "kind": "review", "days": { "min": 0, "max": 0 } }
   ],
   "steps": [
     {
@@ -84,7 +84,8 @@
   "nuances": [
     { "title": "Scopes must fit one category", "detail": "Categories are Account Linking, Creation and Productivity, Analytics and Insights, and User Tools. Composio notes some scopes only work for Creation and Productivity apps.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register", "composio"] } },
     { "title": "Not every scope is available to third parties", "detail": "The discovery document lists scopes such as email, verification and age, but Roblox says not all are available to third-party apps.", "evidence": { "status": "sourced", "sourceIds": ["rbx-reference"] } },
-    { "title": "Beta feature", "detail": "Roblox labels OAuth 2.0 a beta feature that might change.", "evidence": { "status": "sourced", "sourceIds": ["rbx-reference"] } }
+    { "title": "Beta feature", "detail": "Roblox labels OAuth 2.0 a beta feature that might change.", "evidence": { "status": "sourced", "sourceIds": ["rbx-reference"] } },
+    { "title": "Current review duration is unknown", "detail": "Roblox’s beta announcement described a wait of a few days. Developers later reported pending reviews after six and nine business days.", "evidence": {"status": "uncertain", "sourceIds": ["rbx-register", "rbx-beta-timing", "rbx-recent-waits"], "note": "The recent reports give elapsed waits, with no final approval dates."} }
   ],
   "shortcuts": [
     { "title": "Stay under 10 users", "detail": "For a personal tool or small group, private mode avoids review entirely.", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
@@ -115,12 +116,14 @@
     { "id": "rbx-register", "title": "OAuth 2.0 app registration and review", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-registration", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "rbx-develop", "title": "Implement OAuth 2.0 authorization", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-develop", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "rbx-reference", "title": "OAuth 2.0 reference", "url": "https://create.roblox.com/docs/cloud/auth/oauth2-reference", "retrieved": "2026-12-05", "kind": "official-docs" },
-    { "id": "composio", "title": "Composio Roblox toolkit", "url": "https://docs.composio.dev/toolkits/roblox.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+    { "id": "composio", "title": "Composio Roblox toolkit", "url": "https://docs.composio.dev/toolkits/roblox.md", "retrieved": "2026-12-05", "kind": "composio-docs" },
+    { "id": "rbx-beta-timing", "title": "Roblox OAuth 2.0 public beta announcement", "url": "https://devforum.roblox.com/t/public-beta-building-your-applications-with-oauth-20/2401354", "retrieved": "2026-12-05", "kind": "forum" },
+    { "id": "rbx-recent-waits", "title": "Roblox developer forum reports of pending OAuth reviews", "url": "https://devforum.roblox.com/t/roblox-oauth-app-has-been-in-review-for-9-business-days/4943109", "retrieved": "2026-12-05", "kind": "forum" }
   ],
   "openQuestions": [
-    "How long does Roblox OAuth app review take?",
     "What is the full list of OAuth scopes available to third-party apps, including datastore scopes?",
-    "Is there a limit on the number of OAuth apps per account?"
+    "Is there a limit on the number of OAuth apps per account?",
+    "How long does a Roblox OAuth review take under the current submission requirements?"
   ],
   "meta": { "generatedBy": "agent-batch", "model": "claude-opus-5-5", "lastChecked": "2026-12-05", "reviewed": false }
 }

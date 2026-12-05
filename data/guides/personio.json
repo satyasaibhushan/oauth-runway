@@ -8,7 +8,7 @@
     "slug": "PERSONIO",
     "managedOAuth": false
   },
-  "summary": "Personio uses client credentials, not a user-consent OAuth app: an admin in each customer's Personio account creates a client ID and secret in about 10 minutes, with no review. If you have no Personio account you must first apply through Personio's partnership form.",
+  "summary": "The Personio API does not offer user-consent OAuth. Each customer admin can create a client ID and secret in about 10 minutes without review, and developers without a Personio account must first apply through the partnership form.",
   "difficulty": "self-serve",
   "devReady": {
     "minutes": {

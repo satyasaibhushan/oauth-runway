@@ -9,7 +9,7 @@
     "slug": "INSTAGRAM",
     "managedOAuth": true
   },
-  "summary": "Allow 20 to 60 minutes for test OAuth with an existing professional account, and usually two to seven days for App Review alone. External professional accounts require Advanced Access, and business or Tech Provider verification can add days with no combined published timeline.",
+  "summary": "Allow 20 to 60 minutes to test OAuth with an existing professional account. External accounts require Advanced Access, and App Review and any business or Tech Provider checks have no published combined timeline.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -21,9 +21,9 @@
   },
   "production": {
     "days": null,
-    "label": "App Review plus applicable business checks",
+    "label": "No published end-to-end time for App Review and verification",
     "gate": "Advanced Access for external professional accounts",
-    "note": "Meta says App Review often takes two to three days and typically takes less than a week. There is no documented combined bound for business verification, Access Verification and App Review."
+    "note": "A recent developer report cites a Meta dashboard estimate of up to 20 business days for one App Review round. Required business or Tech Provider checks and resubmissions can add time."
   },
   "cost": {
     "level": "free",
@@ -39,11 +39,11 @@
       }
     },
     {
-      "label": "App Review only",
+      "label": "One App Review round (reported estimate)",
       "kind": "review",
       "days": {
-        "min": 2,
-        "max": 7
+        "min": 0,
+        "max": 28
       }
     }
   ],
@@ -230,6 +230,13 @@
       "url": "https://docs.composio.dev/toolkits/instagram.md",
       "kind": "composio-docs",
       "retrieved": "2026-12-05"
+    },
+    {
+      "id": "review-dashboard-report",
+      "title": "Developer report on Meta’s App Review dashboard estimate",
+      "url": "https://www.tryadeli.com/blog/meta-app-review-time",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
     }
   ],
   "openQuestions": [
@@ -274,6 +281,17 @@
           "login",
           "changes"
         ]
+      }
+    },
+    {
+      "title": "One App Review round",
+      "detail": "A developer report cites a dashboard estimate of up to 20 business days per submission.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "review-dashboard-report"
+        ],
+        "note": "The review phase uses 28 calendar days for the reported estimate. Verification and resubmissions have separate timelines."
       }
     }
   ],

@@ -25,7 +25,7 @@
       "max": 0
     },
     "label": "No review documented",
-    "gate": "None documented for API Console clients",
+    "gate": "Register a server-based client in the API Console and enable multi-DC if users connect from other regions.",
     "note": "Zoho's OAuth pages describe registering a client and getting tokens with no approval step. Zoho Marketplace has its own review but is optional, see nuances. This rating rests on finding no gate, so treat it as provisional."
   },
   "cost": {

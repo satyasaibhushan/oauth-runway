@@ -24,7 +24,7 @@
       "max": 0
     },
     "label": "No review step documented for REST access",
-    "gate": "None found",
+    "gate": "Create a Power-Up record, generate its API key and allow your redirect origin before asking users to grant a REST API token.",
     "note": "Authorization pages describe user consent only. Whether a public Power-Up listing needs Trello review was not confirmed from an official page and is not required for the REST flow as documented."
   },
   "cost": {

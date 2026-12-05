@@ -25,7 +25,7 @@
       "max": 0
     },
     "label": "No review documented",
-    "gate": "None documented",
+    "gate": "Users can authorize after you register the app and redirect URI under Developer Apps.",
     "note": "Typeform's application guide describes registration and the authorization code flow with no approval or listing step."
   },
   "cost": {

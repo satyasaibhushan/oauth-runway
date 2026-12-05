@@ -24,7 +24,7 @@
       "max": 0
     },
     "label": "No review step documented",
-    "gate": "None found",
+    "gate": "Register your OAuth app and callback URL before asking other teams to authorize it.",
     "note": "The OAuth API page describes registration and consent only. Not tested with a second team."
   },
   "cost": {

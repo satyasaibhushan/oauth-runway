@@ -20,10 +20,10 @@
     "note": "Planning estimate with a Databricks account admin available. Databricks says enablement can take 30 minutes to process."
   },
   "production": {
-    "days": null,
+    "days": { "min": 0, "max": 1 },
     "label": "Same day per customer after admin setup",
     "gate": "Account-level OAuth client registration",
-    "note": "Databricks documents up to 30 minutes for enablement to propagate. Rollout depends on each account admin. Databricks tells partners to contact it about a default client and does not publish a turnaround for that path."
+    "note": "Same-day setup estimate per customer account once an account admin registers and enables the custom OAuth app. Databricks documents up to 30 minutes for enablement to propagate. A shared default client has a separate, unpublished turnaround."
   },
   "cost": {
     "level": "free",

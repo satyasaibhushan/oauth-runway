@@ -25,7 +25,7 @@
       "max": 0
     },
     "label": "No review documented",
-    "gate": "None documented",
+    "gate": "Users can authorize once you register the app and redirect URI on their GitLab instance.",
     "note": "GitLab's OAuth provider docs describe user, group and instance applications and no approval step for any of them."
   },
   "cost": {

@@ -25,7 +25,7 @@
       "max": 0
     },
     "label": "No review documented",
-    "gate": "None documented",
+    "gate": "Register an app client with an HTTPS redirect URI and use PKCE for each authorization.",
     "note": "Buffer's Building Apps guide moves from registration to production with deployment advice only: register the production redirect URI, set environment variables and smoke test. It lists no approval step."
   },
   "cost": {

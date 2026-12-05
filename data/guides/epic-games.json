@@ -20,9 +20,9 @@
   },
   "production": {
     "days": null,
-    "label": "Brand review, timeline not published",
+    "label": "No published brand review time",
     "gate": "Epic brand review of application name, website and verified domain",
-    "note": "Epic says it removes audience restrictions once brand settings pass review and that you wait for Epic to contact you after submitting. No duration is stated on the pages read."
+    "note": "External users can authorize once Epic approves the app’s brand settings. Epic’s brand review knowledge base says the timing depends on multiple factors and gives no exact timeframe."
   },
   "cost": {
     "level": "free",
@@ -327,6 +327,13 @@
       "url": "https://docs.composio.dev/toolkits/epic_games.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "epic-brand-timing",
+      "title": "Epic knowledge base on brand review timing",
+      "url": "https://dev.epicgames.com/community/learning/knowledge-base/YDlB7/epic-online-services-how-long-does-brand-review-take",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [

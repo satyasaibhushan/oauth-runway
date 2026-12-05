@@ -16,7 +16,7 @@
   "production": {
     "days": { "min": 0, "max": 1 },
     "label": "Likely same day for unlisted apps",
-    "gate": "None documented for unlisted OAuth apps; Marketplace listing is gated by customer count, agreement and security audit",
+    "gate": "Register your OAuth app in the Developer Portal and submit it for review if you want a Marketplace listing.",
     "note": "BambooHR says anyone can build an integration and the OAuth docs describe no review. That any customer can authorize an unlisted app is an inference, not a stated policy."
   },
   "cost": { "level": "free", "note": "The developer portal is free. Marketplace partnership costs vary by program and are not published; a SOC 2 style audit costs money if you list." },

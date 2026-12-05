@@ -21,9 +21,9 @@
   },
   "production": {
     "days": null,
-    "label": "After 50 users and review",
+    "label": "No published timeline to qualify for production review",
     "gate": "Dropbox production approval",
-    "note": "Time to recruit 50 linked users has no meaningful bound. Dropbox can consider a supported request for early review."
+    "note": "The time to reach 50 linked users is open-ended. Dropbox staff say a submitted production request generally takes a few business days to process. Dropbox can consider requests for early review."
   },
   "cost": {
     "level": "free",
@@ -36,6 +36,14 @@
       "days": {
         "min": 0,
         "max": 1
+      }
+    },
+    {
+      "label": "Production review after qualifying (estimate)",
+      "kind": "review",
+      "days": {
+        "min": 2,
+        "max": 7
       }
     }
   ],
@@ -139,6 +147,18 @@
           "guide"
         ]
       }
+    },
+    {
+      "title": "Production review after qualifying",
+      "detail": "Dropbox staff give a typical response time of a few business days once you submit.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "dropbox-review-response",
+          "guide"
+        ],
+        "note": "The phase estimates two to seven calendar days for a few business days. It excludes the time to qualify and any follow-up."
+      }
     }
   ],
   "shortcuts": [
@@ -240,6 +260,13 @@
       "url": "https://docs.composio.dev/toolkits/dropbox.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "dropbox-review-response",
+      "title": "Dropbox staff estimate for production requests",
+      "url": "https://community.dropbox.com/en/discussion/comment/585681",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
     }
   ],
   "openQuestions": [],

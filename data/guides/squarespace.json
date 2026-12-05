@@ -21,7 +21,7 @@
   },
   "production": {
     "days": null,
-    "label": "Provider-issued credentials",
+    "label": "No published time for credential review",
     "gate": "Squarespace reviews OAuth registrations and sends the client ID and secret.",
     "note": "The OAuth guide says Squarespace will respond as soon as possible. There is no published time bound for issuing credentials or a second gate documented for direct OAuth use once issued."
   },

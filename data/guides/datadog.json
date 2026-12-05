@@ -6,7 +6,7 @@
   "developerPortal": "https://app.datadoghq.com/publishing-platform",
   "category": "Monitoring and observability",
   "composio": { "slug": "DATADOG", "managedOAuth": false },
-  "summary": "Datadog OAuth is only for approved Technology Partners building official integrations, so dev-ready means joining the Datadog Partner Network first and production has no published timeline. Until Datadog reviews and publishes your integration tile, the OAuth client works only inside your partner developer organization.",
+  "summary": "Datadog OAuth takes an estimated 30 to 60 minutes to configure once an approved Technology Partner has a developer organization and listing. Publication typically takes four to six weeks, and the partner application has no published timeline.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": { "min": 30, "max": 60 },
@@ -15,15 +15,15 @@
   },
   "production": {
     "days": null,
-    "label": "No published timeline",
+    "label": "Partner approval timing unpublished, then typically 4 to 6 weeks to publish",
     "gate": "Technology Partner approval, then Datadog review and publication of the integration",
-    "note": "Standalone OAuth clients are not supported. Production client credentials are issued when the integration is submitted; review time is not stated."
+    "note": "Datadog gives a typical four to six weeks for integration publication in its Technology Partner guide. The initial partner application has no published duration."
   },
   "cost": { "level": "free", "note": "No partner or review fee was found in the pages read; a Datadog partner sandbox account is provided through the program." },
   "phases": [
     { "label": "Technology Partner application (no stated time)", "kind": "partner", "days": { "min": 0, "max": 0 } },
     { "label": "Build in partner sandbox", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Integration review and publication (no stated time)", "kind": "review", "days": { "min": 0, "max": 0 } }
+    { "label": "Integration publication (typically 4 to 6 weeks)", "kind": "review", "days": { "min": 0, "max": 42 } }
   ],
   "steps": [
     {
@@ -85,7 +85,8 @@
     { "title": "Regions and sites", "detail": "Send users to app.datadoghq.com to pick their region. The domain parameter sets API endpoints; the site parameter only affects the handshake. Per-customer subdomains are not supported for multi-tenant apps.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth2", "dd-oauth-int"] } },
     { "title": "Refresh tokens never expire", "detail": "Access tokens last 1 hour; refresh tokens have no expiration unless revoked.", "evidence": { "status": "sourced", "sourceIds": ["dd-endpoints"] } },
     { "title": "Token endpoint path differs between pages", "detail": "One page shows /oauth2/v1/token and the endpoints reference shows /api/v2/oauth2/token.", "evidence": { "status": "uncertain", "sourceIds": ["dd-oauth2", "dd-endpoints"], "note": "Conflicting paths in official docs; confirm with a live request." } },
-    { "title": "One active secret", "detail": "Only one client secret can be active; rotation goes through ecosystems@datadog.com.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } }
+    { "title": "One active secret", "detail": "Only one client secret can be active; rotation goes through ecosystems@datadog.com.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
+    { "title": "Publication timing", "detail": "Datadog says integrations typically take four to six weeks to reach publication.", "evidence": {"status": "sourced", "sourceIds": ["dd-partner-timing"], "note": "The timeline uses 42 calendar days for the high end of the typical estimate. It excludes the initial partner application."} }
   ],
   "shortcuts": [
     { "title": "API and application keys for a single org", "detail": "For your own Datadog org, Composio also supports API key auth, which skips the partner program entirely.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }
@@ -116,10 +117,11 @@
     { "id": "dd-endpoints", "title": "OAuth2 authorization endpoints reference", "url": "https://docs.datadoghq.com/developers/authorization/oauth2_endpoints/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "dd-integrations", "title": "Build an integration", "url": "https://docs.datadoghq.com/developers/integrations/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "dd-scopes", "title": "Authorization scopes", "url": "https://docs.datadoghq.com/api/latest/scopes.md", "retrieved": "2026-12-05", "kind": "official-docs" },
-    { "id": "composio", "title": "Composio Datadog toolkit", "url": "https://docs.composio.dev/toolkits/datadog.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+    { "id": "composio", "title": "Composio Datadog toolkit", "url": "https://docs.composio.dev/toolkits/datadog.md", "retrieved": "2026-12-05", "kind": "composio-docs" },
+    { "id": "dd-partner-timing", "title": "Datadog Technology Partner Program guide", "url": "https://partners.datadoghq.com/resource/1765384088000/PRM_TechnologyPartners#page=2", "retrieved": "2026-12-05", "kind": "official-docs" }
   ],
   "openQuestions": [
-    "How long do Technology Partner approval and integration review take?",
+    "How long does Technology Partner approval take?",
     "Which scopes are on the OAuth-assignable list? Only part of the scopes page was read.",
     "Which token endpoint path is current: /oauth2/v1/token or /api/v2/oauth2/token?",
     "Are there fees or revenue requirements for the Technology Partner track?"

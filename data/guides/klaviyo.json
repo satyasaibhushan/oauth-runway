@@ -21,7 +21,7 @@
   },
   "production": {
     "days": null,
-    "label": "Five active customer installs plus Marketplace review",
+    "label": "No published review time after five active installs",
     "gate": "Review to remove the unreviewed-app warning",
     "note": "The qualification clock starts with live customer adoption. Klaviyo publishes no overall turnaround for reaching five active installs and completing app review."
   },

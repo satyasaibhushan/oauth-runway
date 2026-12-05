@@ -9,15 +9,15 @@
     "slug": "LEVER",
     "managedOAuth": false
   },
-  "summary": "Sandbox OAuth has no published lead time, and production waits for Lever’s partner QA. Lever provisions both sets of credentials after their respective onboarding steps.",
+  "summary": "Allow an estimated 15 to 30 minutes to test OAuth after Lever issues sandbox credentials. Sandbox provisioning has no published turnaround, and production credentials require Lever partner QA.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
-      "min": 0,
-      "max": 0
+      "min": 15,
+      "max": 30
     },
-    "label": "Wait for sandbox provisioning",
-    "note": "Lever approves partners and creates the sandbox OAuth client manually. The schema requires a numeric range, so the displayed label carries the actual verdict."
+    "label": "15 to 30 minutes after sandbox credentials arrive",
+    "note": "Estimate for configuring the callback and testing authorization with the issued sandbox credentials. Lever must approve the partner and create the sandbox OAuth client first, with no published turnaround."
   },
   "production": {
     "days": null,

@@ -21,7 +21,7 @@
   },
   "production": {
     "days": null,
-    "label": "Usually 3 to 5 business days for new publisher account verification, plus tenant consent",
+    "label": "No published end-to-end time for verification and tenant consent",
     "gate": "Verified publisher and each customer's consent policy",
     "note": "Microsoft quotes three to five business days for most Partner Center account verification cases. A verified partner can proceed to mark the app. There is no meaningful overall bound when external tenant admins must consent."
   },

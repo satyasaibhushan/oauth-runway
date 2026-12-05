@@ -25,7 +25,7 @@
       "max": 0
     },
     "label": "Immediately",
-    "gate": "None for individual users; org owner approval for orgs with OAuth app access restrictions",
+    "gate": "Any GitHub user can authorize the app, and an owner must approve access to organizations that restrict OAuth apps.",
     "note": "There is no app review for OAuth Apps or public GitHub Apps. Marketplace listing is optional and only matters if you want to sell through GitHub."
   },
   "cost": {

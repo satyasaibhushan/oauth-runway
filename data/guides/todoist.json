@@ -16,7 +16,7 @@
   "production": {
     "days": { "min": 0, "max": 0 },
     "label": "Same day",
-    "gate": "None documented",
+    "gate": "Users can authorize after you create the app and register its redirect URL in the App Management Console.",
     "note": "The authorization docs describe no review step. The only app status errors mentioned are exceeding the maximum token limit or suspension for abuse. The token limit value is not stated."
   },
   "cost": { "level": "free", "note": "No fee found for creating an app or using the API." },
