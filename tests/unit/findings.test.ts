@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { actorHeading, computeFindings, percent } from "../../src/lib/findings";
+import { knownWait } from "../../src/lib/derive";
 import { listGuides } from "../../src/lib/guides";
 
 const guides = listGuides().map((entry) => entry.guide);
@@ -11,9 +12,9 @@ test("every guide lands in exactly one wait bucket", () => {
   assert.equal(findings.total, guides.length);
 });
 
-test("the no-timeline groups hold exactly the apps with no published days", () => {
+test("the no-timeline groups hold exactly the apps with nothing published, end to end or by stage", () => {
   const listed = findings.noTimeline.flatMap((group) => group.apps.map((app) => app.slug)).sort();
-  const expected = guides.filter((guide) => guide.production.days === null).map((guide) => guide.slug).sort();
+  const expected = guides.filter((guide) => knownWait(guide).kind === "unknown").map((guide) => guide.slug).sort();
   assert.deepEqual(listed, expected);
 });
 

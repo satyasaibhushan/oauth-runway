@@ -1,4 +1,4 @@
-import { GATE_LABEL, KIT, WAIT_BUCKET_LABEL, kitKinds, waitBucket, type KitKind, type WaitBucket } from "@/lib/derive";
+import { GATE_LABEL, KIT, WAIT_BUCKET_LABEL, kitKinds, knownWait, waitBucket, waitRange, type KitKind, type WaitBucket } from "@/lib/derive";
 import type { Difficulty, Guide } from "@/lib/guide-schema";
 
 /**
@@ -61,10 +61,13 @@ export function computeFindings(guides: Guide[]): Findings {
     if (guide.devReady.minutes.max <= 60) withinHour++;
     else longer.push({ ...ref(guide), maxMinutes: guide.devReady.minutes.max });
 
-    const bucket = waitBucket(guide.production.days);
+    // Bucket by what the provider publishes: the end-to-end range, or the sum of
+    // its published review stages. Same rule as the home table and the plan.
+    const published = waitRange(knownWait(guide));
+    const bucket = waitBucket(published);
     buckets.get(bucket)!.push(ref(guide));
     if (bucket === "none") noTimeline.set(guide.difficulty, [...(noTimeline.get(guide.difficulty) ?? []), ref(guide)]);
-    if (guide.production.days && (!longest || guide.production.days.max > longest.maxDays)) longest = { ...ref(guide), maxDays: guide.production.days.max };
+    if (published && (!longest || published.max > longest.maxDays)) longest = { ...ref(guide), maxDays: published.max };
 
     if (guide.composio.managedOAuth === true) managed.all++;
     if (bucket !== "same-day") {
