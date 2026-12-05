@@ -1,0 +1,2754 @@
+{
+"managed": [
+[
+"Aircall",
+"AIRCALL"
+],
+[
+"Airtable",
+"AIRTABLE"
+],
+[
+"Apaleo",
+"APALEO"
+],
+[
+"Asana",
+"ASANA"
+],
+[
+"Attio",
+"ATTIO"
+],
+[
+"Basecamp",
+"BASECAMP"
+],
+[
+"Bitbucket",
+"BITBUCKET"
+],
+[
+"Blackbaud",
+"BLACKBAUD"
+],
+[
+"Boldsign",
+"BOLDSIGN"
+],
+[
+"Box",
+"BOX"
+],
+[
+"Cal",
+"CAL"
+],
+[
+"Calendly",
+"CALENDLY"
+],
+[
+"Canva",
+"CANVA"
+],
+[
+"Capsule CRM",
+"CAPSULE_CRM"
+],
+[
+"ClickUp",
+"CLICKUP"
+],
+[
+"Confluence",
+"CONFLUENCE"
+],
+[
+"Contentful",
+"CONTENTFUL"
+],
+[
+"Crowdin",
+"CROWDIN"
+],
+[
+"Dart",
+"DART"
+],
+[
+"Daytona",
+"DAYTONA"
+],
+[
+"Dialpad",
+"DIALPAD"
+],
+[
+"Discord",
+"DISCORD"
+],
+[
+"Discord Bot",
+"DISCORDBOT"
+],
+[
+"Dropbox",
+"DROPBOX"
+],
+[
+"Dub",
+"DUB"
+],
+[
+"Dynamics 365",
+"DYNAMICS365"
+],
+[
+"Eventbrite",
+"EVENTBRITE"
+],
+[
+"Excel",
+"EXCEL"
+],
+[
+"Exist",
+"EXIST"
+],
+[
+"Facebook",
+"FACEBOOK"
+],
+[
+"Fathom",
+"FATHOM"
+],
+[
+"Figma",
+"FIGMA"
+],
+[
+"Freeagent",
+"FREEAGENT"
+],
+[
+"FreshBooks",
+"FRESHBOOKS"
+],
+[
+"GitHub",
+"GITHUB"
+],
+[
+"GitLab",
+"GITLAB"
+],
+[
+"Gmail",
+"GMAIL"
+],
+[
+"Gong",
+"GONG"
+],
+[
+"Google AdSense",
+"GOOGLE_ADSENSE"
+],
+[
+"Google Ads",
+"GOOGLEADS"
+],
+[
+"Google Analytics",
+"GOOGLE_ANALYTICS"
+],
+[
+"Google BigQuery",
+"GOOGLEBIGQUERY"
+],
+[
+"Google Business Profile",
+"GOOGLE_BUSINESS_PROFILE"
+],
+[
+"Google Calendar",
+"GOOGLECALENDAR"
+],
+[
+"Google Classroom",
+"GOOGLE_CLASSROOM"
+],
+[
+"Google Docs",
+"GOOGLEDOCS"
+],
+[
+"Google Drive",
+"GOOGLEDRIVE"
+],
+[
+"Google Maps",
+"GOOGLE_MAPS"
+],
+[
+"Google Meet",
+"GOOGLEMEET"
+],
+[
+"Google Photos",
+"GOOGLEPHOTOS"
+],
+[
+"Google Search Console",
+"GOOGLE_SEARCH_CONSOLE"
+],
+[
+"Google Sheets",
+"GOOGLESHEETS"
+],
+[
+"Google Slides",
+"GOOGLESLIDES"
+],
+[
+"Google Super",
+"GOOGLESUPER"
+],
+[
+"Google Tasks",
+"GOOGLETASKS"
+],
+[
+"Gorgias",
+"GORGIAS"
+],
+[
+"Greenhouse",
+"GREENHOUSE"
+],
+[
+"Gumroad",
+"GUMROAD"
+],
+[
+"Harvest",
+"HARVEST"
+],
+[
+"HubSpot",
+"HUBSPOT"
+],
+[
+"Hugging Face",
+"HUGGING_FACE"
+],
+[
+"Instagram",
+"INSTAGRAM"
+],
+[
+"Intercom",
+"INTERCOM"
+],
+[
+"Jira",
+"JIRA"
+],
+[
+"Kit",
+"KIT"
+],
+[
+"Linear",
+"LINEAR"
+],
+[
+"LinkedIn",
+"LINKEDIN"
+],
+[
+"Linkhut",
+"LINKHUT"
+],
+[
+"Mailchimp",
+"MAILCHIMP"
+],
+[
+"Meta Ads",
+"METAADS"
+],
+[
+"Microsoft 365",
+"MICROSOFT_365"
+],
+[
+"Microsoft Bookings",
+"MICROSOFT_BOOKINGS"
+],
+[
+"Microsoft Fabric",
+"MICROSOFT_FABRIC"
+],
+[
+"Microsoft OneNote",
+"ONENOTE"
+],
+[
+"Microsoft Planner",
+"MICROSOFT_PLANNER"
+],
+[
+"Microsoft Power Bi",
+"MICROSOFT_POWER_BI"
+],
+[
+"Microsoft PowerPoint",
+"MICROSOFT_POWERPOINT"
+],
+[
+"Microsoft Teams",
+"MICROSOFT_TEAMS"
+],
+[
+"Microsoft To Do",
+"MICROSOFT_TODO"
+],
+[
+"Microsoft Word",
+"MICROSOFT_WORD"
+],
+[
+"Miro",
+"MIRO"
+],
+[
+"Monday",
+"MONDAY"
+],
+[
+"Moneybird",
+"MONEYBIRD"
+],
+[
+"Mural",
+"MURAL"
+],
+[
+"NotebookLM",
+"NOTEBOOK_LM"
+],
+[
+"Notion",
+"NOTION"
+],
+[
+"Omnisend",
+"OMNISEND"
+],
+[
+"OneDrive",
+"ONE_DRIVE"
+],
+[
+"Outlook",
+"OUTLOOK"
+],
+[
+"PagerDuty",
+"PAGERDUTY"
+],
+[
+"Pinterest",
+"PINTEREST"
+],
+[
+"Pinterest Ads",
+"PINTEREST_ADS"
+],
+[
+"Prisma",
+"PRISMA"
+],
+[
+"Productboard",
+"PRODUCTBOARD"
+],
+[
+"Pushbullet",
+"PUSHBULLET"
+],
+[
+"QuickBooks",
+"QUICKBOOKS"
+],
+[
+"Reddit",
+"REDDIT"
+],
+[
+"Reddit Ads",
+"REDDIT_ADS"
+],
+[
+"Resend",
+"RESEND"
+],
+[
+"Roam",
+"ROAM"
+],
+[
+"Salesforce",
+"SALESFORCE"
+],
+[
+"Sentry",
+"SENTRY"
+],
+[
+"Servicem8",
+"SERVICEM8"
+],
+[
+"SharePoint",
+"SHARE_POINT"
+],
+[
+"Shippo",
+"SHIPPO"
+],
+[
+"Slack",
+"SLACK"
+],
+[
+"Slackbot",
+"SLACKBOT"
+],
+[
+"Splitwise",
+"SPLITWISE"
+],
+[
+"Square",
+"SQUARE"
+],
+[
+"Stack Exchange",
+"STACK_EXCHANGE"
+],
+[
+"Stripe",
+"STRIPE"
+],
+[
+"Supabase",
+"SUPABASE"
+],
+[
+"Ticketmaster",
+"TICKETMASTER"
+],
+[
+"Ticktick",
+"TICKTICK"
+],
+[
+"TikTok Ads",
+"TIKTOK_ADS"
+],
+[
+"Timely",
+"TIMELY"
+],
+[
+"Todoist",
+"TODOIST"
+],
+[
+"Trello",
+"TRELLO"
+],
+[
+"Twitch",
+"TWITCH"
+],
+[
+"Typeform",
+"TYPEFORM"
+],
+[
+"WakaTime",
+"WAKATIME"
+],
+[
+"Webex",
+"WEBEX"
+],
+[
+"WhatsApp",
+"WHATSAPP"
+],
+[
+"Wrike",
+"WRIKE"
+],
+[
+"YNAB",
+"YNAB"
+],
+[
+"Yandex",
+"YANDEX"
+],
+[
+"YouTube",
+"YOUTUBE"
+],
+[
+"Zendesk",
+"ZENDESK"
+],
+[
+"Zeplin",
+"ZEPLIN"
+],
+[
+"Zoho",
+"ZOHO"
+],
+[
+"Zoho Bigin",
+"ZOHO_BIGIN"
+],
+[
+"Zoho Books",
+"ZOHO_BOOKS"
+],
+[
+"Zoho Desk",
+"ZOHO_DESK"
+],
+[
+"Zoho Inventory",
+"ZOHO_INVENTORY"
+],
+[
+"Zoho Invoice",
+"ZOHO_INVOICE"
+],
+[
+"Zoho Mail",
+"ZOHO_MAIL"
+],
+[
+"Zoho Sign",
+"ZOHO_SIGN"
+],
+[
+"Zoho WorkDrive",
+"ZOHO_WORK_DRIVE"
+],
+[
+"Zoom",
+"ZOOM"
+]
+],
+"byo": [
+[
+"0xArchive MCP",
+"0XARCHIVE_MCP"
+],
+[
+"21RISK MCP",
+"_21RISK_MCP"
+],
+[
+"21st MCP",
+"21ST_MCP"
+],
+[
+"2Chat MCP",
+"_2CHAT_MCP"
+],
+[
+"AI/ML API MCP",
+"AI_ML_API_MCP"
+],
+[
+"APIVerve MCP",
+"APIVERVE_MCP"
+],
+[
+"AWeber",
+"AWEBER"
+],
+[
+"ActivitySmith MCP",
+"ACTIVITYSMITH_MCP"
+],
+[
+"Acuity Scheduling",
+"ACUITY_SCHEDULING"
+],
+[
+"AdMakeAI MCP",
+"ADMAKEAI_MCP"
+],
+[
+"AdRoll",
+"ADROLL"
+],
+[
+"Adobe Marketing Agent MCP",
+"ADOBE_MARKETING_AGENT_MCP"
+],
+[
+"AeroLeads MCP",
+"AEROLEADS_MCP"
+],
+[
+"Affinda MCP",
+"AFFINDA_MCP"
+],
+[
+"Affinity",
+"AFFINITY"
+],
+[
+"Agency Handy MCP",
+"AGENCYHANDY_MCP"
+],
+[
+"AgentMail MCP",
+"AGENT_MAIL_MCP"
+],
+[
+"Agenty MCP",
+"AGENTY_MCP"
+],
+[
+"Aha!",
+"AHA"
+],
+[
+"Ahrefs",
+"AHREFS"
+],
+[
+"Ahrefs MCP",
+"AHREFS_MCP"
+],
+[
+"Aikido Security",
+"AIKIDO"
+],
+[
+"AirOps MCP",
+"AIROPS_MCP"
+],
+[
+"Airbridge MCP",
+"AIRBRIDGE_MCP"
+],
+[
+"Airtable MCP",
+"AIRTABLE_MCP"
+],
+[
+"Algomo MCP",
+"ALGOMO_MCP"
+],
+[
+"Alpaca",
+"ALPACA"
+],
+[
+"Alpic MCP",
+"ALPIC_MCP"
+],
+[
+"AltText.ai MCP",
+"ALTTEXT_AI_MCP"
+],
+[
+"Amplitude MCP",
+"AMPLITUDE_MCP"
+],
+[
+"Anam MCP",
+"ANAM_MCP"
+],
+[
+"Anaplan",
+"ANAPLAN"
+],
+[
+"Anchor Browser MCP",
+"ANCHOR_BROWSER_MCP"
+],
+[
+"AnnounceKit MCP",
+"ANNOUNCEKIT_MCP"
+],
+[
+"Apify MCP",
+"APIFY_MCP"
+],
+[
+"Apollo MCP",
+"APOLLO_MCP"
+],
+[
+"Appwrite MCP",
+"APPWRITE_MCP"
+],
+[
+"Arcjet MCP",
+"ARCJET_MCP"
+],
+[
+"AssemblyAI MCP",
+"ASSEMBLYAI_MCP"
+],
+[
+"Atlassian MCP",
+"ATLASSIAN_MCP"
+],
+[
+"Attio MCP",
+"ATTIO_MCP"
+],
+[
+"AudD MCP",
+"AUDD_MCP"
+],
+[
+"Audioscrape MCP",
+"AUDIOSCRAPE_MCP"
+],
+[
+"Axiom MCP",
+"AXIOM_MCP"
+],
+[
+"Azure Blob Storage",
+"AZURE_BLOB_STORAGE"
+],
+[
+"Azure DevOps",
+"AZURE_DEVOPS"
+],
+[
+"Azure Monitor Activity Log",
+"AZURE_MONITOR_ACTIVITY_LOG"
+],
+[
+"BambooHR",
+"BAMBOOHR"
+],
+[
+"BankConv MCP",
+"BANKCONV_MCP"
+],
+[
+"Baserow MCP",
+"BASEROW_MCP"
+],
+[
+"Beatview MCP",
+"BEATVIEW_MCP"
+],
+[
+"Beeminder",
+"BEEMINDER"
+],
+[
+"Better Stack MCP",
+"BETTER_STACK_MCP"
+],
+[
+"BigCommerce",
+"BIGCOMMERCE"
+],
+[
+"BillingMart MCP",
+"BILLINGMART_MCP"
+],
+[
+"Bird MCP",
+"BIRD_MCP"
+],
+[
+"Bitly",
+"BITLY"
+],
+[
+"Bitquery MCP",
+"BITQUERY_MCP"
+],
+[
+"Bitwarden",
+"BITWARDEN"
+],
+[
+"Blackboard",
+"BLACKBOARD"
+],
+[
+"Blitz API MCP",
+"BLITZ_API_MCP"
+],
+[
+"Bluebox MCP",
+"BLUEBOX_MCP"
+],
+[
+"Borneo",
+"BORNEO"
+],
+[
+"Box MCP",
+"BOX_MCP"
+],
+[
+"Braintrust MCP",
+"BRAINTRUST_MCP"
+],
+[
+"Brevo",
+"BREVO"
+],
+[
+"Brex",
+"BREX"
+],
+[
+"Bright Data MCP",
+"BRIGHTDATA_MCP"
+],
+[
+"Buddy.Works",
+"BUDDY_WORKS"
+],
+[
+"Buffer",
+"BUFFER"
+],
+[
+"Calendly MCP",
+"CALENDLY_MCP"
+],
+[
+"Candid MCP",
+"CANDID_MCP"
+],
+[
+"Canva MCP",
+"CANVA_MCP"
+],
+[
+"Canvas",
+"CANVAS"
+],
+[
+"Carbon Voice MCP",
+"CARBON_VOICE_MCP"
+],
+[
+"Carbone MCP",
+"CARBONE_MCP"
+],
+[
+"Cardboard MCP",
+"CARDBOARD_MCP"
+],
+[
+"Carta",
+"CARTA"
+],
+[
+"Cashfree MCP",
+"CASHFREE_PAYMENTS_MCP"
+],
+[
+"Ceramic MCP",
+"CERAMIC_MCP"
+],
+[
+"ChartMogul MCP",
+"CHARTMOGUL_MCP"
+],
+[
+"Chatfuel MCP",
+"CHATFUEL_MCP"
+],
+[
+"Circleback MCP",
+"CIRCLEBACK_MCP"
+],
+[
+"Clarify MCP",
+"CLARIFY_MCP"
+],
+[
+"Clay MCP",
+"CLAY_MCP"
+],
+[
+"Clerkfield MCP",
+"CLERKFIELD_MCP"
+],
+[
+"CleverReach",
+"CLEVERREACH"
+],
+[
+"ClickFunnels 2.0",
+"CLICKFUNNELS"
+],
+[
+"ClickHouse MCP",
+"CLICKHOUSE_MCP"
+],
+[
+"ClickUp MCP",
+"CLICKUP_MCP"
+],
+[
+"Clientify MCP",
+"CLIENTIFY_MCP"
+],
+[
+"Clio Manage",
+"CLIO_MANAGE"
+],
+[
+"Clockify",
+"CLOCKIFY"
+],
+[
+"Close MCP",
+"CLOSE_MCP"
+],
+[
+"Cloud 66",
+"CLOUD_66"
+],
+[
+"Cloudflare MCP",
+"CLOUDFLARE_MCP"
+],
+[
+"Cloudinary Analysis MCP",
+"CLOUDINARY_ANALYSIS_MCP"
+],
+[
+"Clover",
+"CLOVER"
+],
+[
+"Clueso MCP",
+"CLUESO_MCP"
+],
+[
+"Coinbase Agents MCP",
+"COINBASE_AGENTS_MCP"
+],
+[
+"Coinbase Wallet MCP",
+"COINBASE_WALLET_MCP"
+],
+[
+"Commerce Layer",
+"COMMERCE_LAYER"
+],
+[
+"Common Room MCP",
+"COMMON_ROOM_MCP"
+],
+[
+"Conqueror MCP",
+"CONQUEROR_MCP"
+],
+[
+"Consensus MCP",
+"CONSENSUS_MCP"
+],
+[
+"Constant Contact",
+"CONSTANT_CONTACT"
+],
+[
+"Contacts+",
+"CONTACTS_PLUS"
+],
+[
+"Contentful MCP",
+"CONTENTFUL_MCP"
+],
+[
+"Contentsquare MCP",
+"CONTENTSQUARE_MCP"
+],
+[
+"Coupa",
+"COUPA"
+],
+[
+"Cradl AI",
+"CRADL_AI"
+],
+[
+"Craft MCP",
+"CRAFT_MCP"
+],
+[
+"Creatify MCP",
+"CREATIFY_MCP"
+],
+[
+"Creatomate MCP",
+"CREATOMATE_MCP"
+],
+[
+"CrowdStrike Falcon",
+"CROWDSTRIKE_FALCON"
+],
+[
+"Customer.io MCP",
+"CUSTOMERIO_MCP"
+],
+[
+"Cypress MCP",
+"CYPRESS_MCP"
+],
+[
+"D2L Brightspace",
+"D2LBRIGHTSPACE"
+],
+[
+"Data Galactica MCP",
+"DATAGALACTICA_MCP"
+],
+[
+"DataForB2B MCP",
+"DATAFORB2B_MCP"
+],
+[
+"Databox MCP",
+"DATABOX_MCP"
+],
+[
+"Databricks",
+"DATABRICKS"
+],
+[
+"Datadog",
+"DATADOG"
+],
+[
+"Datadog MCP",
+"DATADOG_MCP"
+],
+[
+"Deel",
+"DEEL"
+],
+[
+"DeepL MCP",
+"DEEPL_MCP"
+],
+[
+"Deputy",
+"DEPUTY"
+],
+[
+"Descope MCP",
+"DESCOPE_MCP"
+],
+[
+"Descript MCP",
+"DESCRIPT_MCP"
+],
+[
+"Details MCP",
+"DETAILS_MCP"
+],
+[
+"Deutero MCP",
+"DEUTERO_MCP"
+],
+[
+"DevCycle",
+"DEV_CYCLE"
+],
+[
+"DevCycle MCP",
+"DEVCYCLE_MCP"
+],
+[
+"DigitalOcean",
+"DIGITAL_OCEAN"
+],
+[
+"DigitalOcean MCP",
+"DIGITALOCEAN_MCP"
+],
+[
+"Disqus",
+"DISQUS"
+],
+[
+"DocsAutomator MCP",
+"DOCSAUTOMATOR_MCP"
+],
+[
+"DocuPost MCP",
+"DOCUPOST_MCP"
+],
+[
+"DocuSign",
+"DOCUSIGN"
+],
+[
+"DoneThat MCP",
+"DONETHAT_MCP"
+],
+[
+"Dribbble",
+"DRIBBBLE"
+],
+[
+"Dropbox Sign",
+"DROPBOX_SIGN"
+],
+[
+"Dynatrace",
+"DYNATRACE"
+],
+[
+"Earnings Feed MCP",
+"EARNINGSFEED_MCP"
+],
+[
+"Easy Email Verification MCP",
+"EASY_EMAIL_VERIFICATION_MCP"
+],
+[
+"Educaplay MCP",
+"EDUCAPLAY_MCP"
+],
+[
+"Egnyte",
+"EGNYTE"
+],
+[
+"Elastic Email MCP",
+"ELASTICEMAIL_MCP"
+],
+[
+"Elead",
+"ELEAD"
+],
+[
+"Elfsight MCP",
+"ELFSIGHT_MCP"
+],
+[
+"Emelia MCP",
+"EMELIA_MCP"
+],
+[
+"Enhancv MCP",
+"ENHANCV_MCP"
+],
+[
+"Epic Games",
+"EPIC_GAMES"
+],
+[
+"Era Context MCP",
+"ERA_CONTEXT_MCP"
+],
+[
+"Eraser MCP",
+"ERASER_MCP"
+],
+[
+"Everhour MCP",
+"EVERHOUR_MCP"
+],
+[
+"Expo MCP",
+"EXPO_MCP"
+],
+[
+"Extend MCP",
+"EXTEND_MCP"
+],
+[
+"FLORA MCP",
+"FLORA_MCP"
+],
+[
+"FairValid MCP",
+"FAIRVALID_MCP"
+],
+[
+"Fathom MCP",
+"FATHOM_MCP"
+],
+[
+"Fellow.ai MCP",
+"FELLOW_AI_MCP"
+],
+[
+"Felt MCP",
+"FELT_MCP"
+],
+[
+"Fever MCP",
+"FEVER_MCP"
+],
+[
+"Financial Datasets AI MCP",
+"FINANCIAL_DATASETS_AI_MCP"
+],
+[
+"FineGuide MCP",
+"FINEGUIDE_MCP"
+],
+[
+"Flowstep MCP",
+"FLOWSTEP_MCP"
+],
+[
+"Follow Up Boss",
+"FOLLOW_UP_BOSS"
+],
+[
+"Formcarry MCP",
+"FORMCARRY_MCP"
+],
+[
+"Fotor MCP",
+"FOTOR_MCP"
+],
+[
+"Frame.io V4",
+"FRAME_IO_V4"
+],
+[
+"Frameo MCP",
+"FRAMEO_MCP"
+],
+[
+"Framer MCP",
+"FRAMER_MCP"
+],
+[
+"Freshsales",
+"FRESHSALES"
+],
+[
+"Front",
+"FRONT"
+],
+[
+"FuseAI MCP",
+"FUSEAI_MCP"
+],
+[
+"GTmetrix MCP",
+"GTMETRIX_MCP"
+],
+[
+"Gagelist",
+"GAGELIST"
+],
+[
+"Gender API MCP",
+"GENDER_API_MCP"
+],
+[
+"GetResponse",
+"GETRESPONSE"
+],
+[
+"GetResponse MCP",
+"GETRESPONSE_MCP"
+],
+[
+"GitBook MCP",
+"GITBOOK_MCP"
+],
+[
+"Glen MCP",
+"GLEN_MCP"
+],
+[
+"Glide MCP",
+"GLIDE_MCP"
+],
+[
+"GoCardless MCP",
+"GOCARDLESS_MCP"
+],
+[
+"GoTo Training",
+"GO_TO_TRAINING"
+],
+[
+"Google Admin",
+"GOOGLE_ADMIN"
+],
+[
+"Google Apps Script",
+"GOOGLE_APPS_SCRIPT"
+],
+[
+"Google Chat",
+"GOOGLE_CHAT"
+],
+[
+"Google Cloud Console",
+"GOOGLE_CLOUD_CONSOLE"
+],
+[
+"Google Cloud Logging",
+"GOOGLE_CLOUD_LOGGING"
+],
+[
+"Google Data Studio",
+"GOOGLE_DATA_STUDIO"
+],
+[
+"Google Drive Activity",
+"GOOGLE_DRIVE_ACTIVITY"
+],
+[
+"Google Keep",
+"GOOGLEKEEP"
+],
+[
+"Google Merchant Center",
+"GOOGLE_MERCHANT"
+],
+[
+"Google Site Verification",
+"GOOGLE_SITE_VERIFICATION"
+],
+[
+"Google Tag Manager",
+"GOOGLE_TAG_MANAGER"
+],
+[
+"Googlecontacts",
+"GOOGLECONTACTS"
+],
+[
+"Googleforms",
+"GOOGLEFORMS"
+],
+[
+"Grafana Cloud MCP",
+"GRAFANA_CLOUD_MCP"
+],
+[
+"Granola MCP",
+"GRANOLA_MCP"
+],
+[
+"Greptile MCP",
+"GREPTILE_MCP"
+],
+[
+"GrowthBook MCP",
+"GROWTHBOOK_MCP"
+],
+[
+"Gusto",
+"GUSTO"
+],
+[
+"HaloPSA",
+"HALOPSA"
+],
+[
+"Hashnode MCP",
+"HASHNODE_MCP"
+],
+[
+"HelixDB MCP",
+"HELIXDB_MCP"
+],
+[
+"Help Scout",
+"HELP_SCOUT"
+],
+[
+"Hex MCP",
+"HEX_MCP"
+],
+[
+"Higgsfield MCP",
+"HIGGSFIELD_MCP"
+],
+[
+"HighLevel Agency",
+"HIGHLEVEL_AGENCY"
+],
+[
+"HighLevel Location",
+"HIGHLEVEL_LOCATION"
+],
+[
+"Hjarni MCP",
+"HJARNI_MCP"
+],
+[
+"Honeycomb MCP",
+"HONEYCOMB_MCP"
+],
+[
+"Hostinger MCP",
+"HOSTINGER_MCP"
+],
+[
+"Hunter MCP",
+"HUNTER_MCP"
+],
+[
+"Hypotize MCP",
+"HYPOTIZE_MCP"
+],
+[
+"Icons8 MCP",
+"ICONS8_MCP"
+],
+[
+"Ideogram MCP",
+"IDEOGRAM_MCP"
+],
+[
+"Ignav Flights MCP",
+"IGNAV_FLIGHTS_MCP"
+],
+[
+"Imejis.io MCP",
+"IMEJIS_IO_MCP"
+],
+[
+"Imply Polaris",
+"IMPLY_POLARIS"
+],
+[
+"Infisical",
+"INFISICAL"
+],
+[
+"Instatus MCP",
+"INSTATUS_MCP"
+],
+[
+"Ironclad",
+"IRONCLAD"
+],
+[
+"Jam MCP",
+"JAM_MCP"
+],
+[
+"Jentic MCP",
+"JENTIC_MCP"
+],
+[
+"Jibble",
+"JIBBLE"
+],
+[
+"Jira Service Management",
+"JIRA_SERVICE_MANAGEMENT"
+],
+[
+"Jobber",
+"JOBBER"
+],
+[
+"Judge.me",
+"JUDGE_ME"
+],
+[
+"Kahoot MCP",
+"KAHOOT_MCP"
+],
+[
+"Kajabi",
+"KAJABI"
+],
+[
+"Kapso MCP",
+"KAPSO_MCP"
+],
+[
+"Kapwing MCP",
+"KAPWING_MCP"
+],
+[
+"Keiki MCP",
+"KEIKI_MCP"
+],
+[
+"Kernel MCP",
+"KERNEL_MCP"
+],
+[
+"Kick",
+"KICK"
+],
+[
+"Kintone REST",
+"KINTONE_REST"
+],
+[
+"Klaviyo",
+"KLAVIYO"
+],
+[
+"Klaviyo MCP",
+"KLAVIYO_MCP"
+],
+[
+"Kommo",
+"KOMMO"
+],
+[
+"Kong Konnect MCP",
+"KONGHQ_MCP"
+],
+[
+"Krea MCP",
+"KREA_MCP"
+],
+[
+"Kroger",
+"KROGER"
+],
+[
+"Kuliko AI MCP",
+"KULIKO_MCP"
+],
+[
+"LILT MCP",
+"LILT_MCP"
+],
+[
+"Lark",
+"LARK"
+],
+[
+"LaunchDarkly",
+"LAUNCH_DARKLY"
+],
+[
+"LaunchDarkly MCP",
+"LAUNCH_DARKLY_MCP"
+],
+[
+"Lawmatics",
+"LAWMATICS"
+],
+[
+"Legal Data Hunter MCP",
+"LEGAL_DATA_HUNTER_MCP"
+],
+[
+"Lever",
+"LEVER"
+],
+[
+"Lightspeed Retail X-Series",
+"LIGHTSPEED"
+],
+[
+"Linear MCP",
+"LINEAR_MCP"
+],
+[
+"Linkedin Ads",
+"LINKEDIN_ADS"
+],
+[
+"Linkly MCP",
+"LINKLY_MCP"
+],
+[
+"Linode",
+"LINODE"
+],
+[
+"LiveChat",
+"LIVECHAT"
+],
+[
+"Livestorm MCP",
+"LIVESTORM_MCP"
+],
+[
+"LlamaIndex MCP",
+"LLAMAINDEX_MCP"
+],
+[
+"Lodgify",
+"LODGIFY"
+],
+[
+"LogRocket MCP",
+"LOGROCKET_MCP"
+],
+[
+"Logfire MCP",
+"LOGFIRE_MCP"
+],
+[
+"Logo.dev MCP",
+"LOGO_DEV_MCP"
+],
+[
+"Longbridge MCP",
+"LONGBRIDGE_MCP"
+],
+[
+"LottieFiles MCP",
+"LOTTIEFILES_MCP"
+],
+[
+"Lucid MCP",
+"LUCID_MCP"
+],
+[
+"LunarCrush MCP",
+"LUNARCRUSH_MCP"
+],
+[
+"Magic Patterns MCP",
+"MAGIC_PATTERNS_MCP"
+],
+[
+"MailUp",
+"MAIL_UP"
+],
+[
+"Mailercloud MCP",
+"MAILERCLOUD_MCP"
+],
+[
+"MarcoPolo MCP",
+"MARCOPOLO_MCP"
+],
+[
+"Marky MCP",
+"MYMARKY_MCP"
+],
+[
+"Matterport",
+"MATTERPORT"
+],
+[
+"MeisterTask",
+"MEISTER_TASK"
+],
+[
+"Mem0 MCP",
+"MEM0_MCP"
+],
+[
+"Memelord MCP",
+"MEMELORD_MCP"
+],
+[
+"Mercury MCP",
+"MERCURY_MCP"
+],
+[
+"Metricool MCP",
+"METRICOOL_MCP"
+],
+[
+"Microsoft 365 Copilot",
+"MICROSOFT_COPILOT"
+],
+[
+"Microsoft Advertising",
+"MICROSOFT_ADVERTISING"
+],
+[
+"Microsoft Defender",
+"MICROSOFT_DEFENDER"
+],
+[
+"Microsoft Entra ID",
+"MICROSOFT_ENTRA_ID"
+],
+[
+"Microsoft Intune",
+"MICROSOFT_INTUNE"
+],
+[
+"Microsoft Purview",
+"MICROSOFT_PURVIEW"
+],
+[
+"Microsoft Sentinel",
+"MICROSOFT_SENTINEL"
+],
+[
+"Microsoft Viva Engage",
+"MICROSOFT_VIVA_ENGAGE"
+],
+[
+"Midpage MCP",
+"MIDPAGE_MCP"
+],
+[
+"Mintlify MCP",
+"MINTLIFY_MCP"
+],
+[
+"Mixpanel MCP",
+"MIXPANEL_MCP"
+],
+[
+"Mobbin MCP",
+"MOBBIN_MCP"
+],
+[
+"Mobile Text Alerts MCP",
+"MOBILE_TEXT_ALERTS_MCP"
+],
+[
+"Modem MCP",
+"MODEM_MCP"
+],
+[
+"Monday MCP",
+"MONDAY_MCP"
+],
+[
+"Money Forward",
+"MONEY_FORWARD"
+],
+[
+"MongoDB",
+"MONGODB"
+],
+[
+"MongoDB MCP",
+"MONGODB_MCP"
+],
+[
+"Morgen MCP",
+"MORGEN_MCP"
+],
+[
+"MotherDuck MCP",
+"MOTHERDUCK_MCP"
+],
+[
+"Motion by Mosaic MCP",
+"MOSAIC_MOTION_MCP"
+],
+[
+"Mux MCP",
+"MUX_MCP"
+],
+[
+"Navan",
+"NAVAN"
+],
+[
+"Needle MCP",
+"NEEDLE_MCP"
+],
+[
+"Neo4J",
+"NEO4J"
+],
+[
+"Neon",
+"NEON"
+],
+[
+"Neon MCP",
+"NEON_MCP"
+],
+[
+"Netlify MCP",
+"NETLIFY_MCP"
+],
+[
+"Netsuite",
+"NETSUITE"
+],
+[
+"NewsCatcher MCP",
+"NEWSCATCHER_MCP"
+],
+[
+"Nmbrs",
+"NMBRS"
+],
+[
+"NocoDB MCP",
+"NOCODB_MCP"
+],
+[
+"Notion MCP",
+"NOTION_MCP"
+],
+[
+"Notra MCP",
+"USENOTRA_MCP"
+],
+[
+"ONLYOFFICE DocSpace MCP",
+"ONLYOFFICE_DOCSPACE_MCP"
+],
+[
+"ORCID",
+"ORCID"
+],
+[
+"Octagon MCP",
+"OCTAGON_MCP"
+],
+[
+"Oh Dear MCP",
+"OHDEAR_MCP"
+],
+[
+"Onepage MCP",
+"ONEPAGE_MCP"
+],
+[
+"OpenAlex MCP",
+"OPENALEX_MCP"
+],
+[
+"OpenRouter MCP",
+"OPENROUTER_MCP"
+],
+[
+"OpenSEO MCP",
+"OPENSEO_MCP"
+],
+[
+"OpenTable",
+"OPEN_TABLE"
+],
+[
+"Openlayer MCP",
+"OPENLAYER_MCP"
+],
+[
+"Opik MCP",
+"OPIK_MCP"
+],
+[
+"Opper MCP",
+"OPPER_MCP"
+],
+[
+"OrgX MCP",
+"ORGX_MCP"
+],
+[
+"Orshot MCP",
+"ORSHOT_MCP"
+],
+[
+"Otter.ai MCP",
+"OTTER_AI_MCP"
+],
+[
+"Outbound MCP",
+"OUTBOUND_DEV_MCP"
+],
+[
+"Padlet MCP",
+"PADLET_MCP"
+],
+[
+"PandaDoc MCP",
+"PANDADOC_MCP"
+],
+[
+"Parallel Task MCP",
+"PARALLEL_TASK_MCP"
+],
+[
+"Park Graph MCP",
+"PARK_GRAPH_MCP"
+],
+[
+"Parma",
+"PARMA"
+],
+[
+"Particl MCP",
+"PARTICL_MCP"
+],
+[
+"PayPal Zettle",
+"ZETTLE"
+],
+[
+"Paypal",
+"PAYPAL"
+],
+[
+"Peec AI MCP",
+"PEEC_AI_MCP"
+],
+[
+"Perigon MCP",
+"PERIGON_MCP"
+],
+[
+"Personio",
+"PERSONIO"
+],
+[
+"Perspective AI MCP",
+"GETPERSPECTIVE_MCP"
+],
+[
+"Photon MCP",
+"PHOTON_MCP"
+],
+[
+"Picsart MCP",
+"PICSART_MCP"
+],
+[
+"Pinata MCP",
+"PINATA_MCP"
+],
+[
+"Pinecone",
+"PINECONE"
+],
+[
+"PingOne",
+"PINGONE"
+],
+[
+"Pipedrive",
+"PIPEDRIVE"
+],
+[
+"Pixelbin MCP",
+"PIXELBIN_MCP"
+],
+[
+"Plaid MCP",
+"PLAID_MCP"
+],
+[
+"Plain MCP",
+"PLAIN_MCP"
+],
+[
+"PlanetScale",
+"PLANETSCALE"
+],
+[
+"Podio",
+"PODIO"
+],
+[
+"Polar",
+"POLAR"
+],
+[
+"Portant MCP",
+"PORTANT_MCP"
+],
+[
+"Porter MCP",
+"PORTER_MCP"
+],
+[
+"PostHog MCP",
+"POSTHOG_MCP"
+],
+[
+"Postman MCP",
+"POSTMAN_MCP"
+],
+[
+"PredictLeads MCP",
+"PREDICTLEADS_MCP"
+],
+[
+"Printful",
+"PRINTFUL"
+],
+[
+"Process Street MCP",
+"PROCESS_STREET_MCP"
+],
+[
+"Procore Company Admin",
+"PROCORE_COMPANY_ADMIN"
+],
+[
+"Procore Core",
+"PROCORE_CORE"
+],
+[
+"Procore Field Operations",
+"PROCORE_FIELD_OPERATIONS"
+],
+[
+"Procore Financials",
+"PROCORE_FINANCIALS"
+],
+[
+"Procore Preconstruction",
+"PROCORE_PRECONSTRUCTION"
+],
+[
+"Procore Project Documents",
+"PROCORE_PROJECT_DOCUMENTS"
+],
+[
+"Procore Quality & Safety",
+"PROCORE_QUALITY_SAFETY"
+],
+[
+"Procore Resource Management",
+"PROCORE_RESOURCE_MANAGEMENT"
+],
+[
+"Product Hunt",
+"PRODUCT_HUNT"
+],
+[
+"Product Hunt MCP",
+"PRODUCT_HUNT_MCP"
+],
+[
+"ProductNow MCP",
+"PRODUCTNOW_MCP"
+],
+[
+"Productboard MCP",
+"PRODUCTBOARD_MCP"
+],
+[
+"Pylon MCP",
+"PYLON_MCP"
+],
+[
+"QuickNode MCP",
+"QUICKNODE_MCP"
+],
+[
+"Quire",
+"QUIRE"
+],
+[
+"Quire MCP",
+"QUIRE_MCP"
+],
+[
+"Quo MCP",
+"QUO_MCP"
+],
+[
+"RD Station Marketing",
+"RD_STATION_MARKETING"
+],
+[
+"Railway",
+"RAILWAY"
+],
+[
+"Railway MCP",
+"RAILWAY_MCP"
+],
+[
+"Ramp",
+"RAMP"
+],
+[
+"Ramp MCP",
+"RAMP_MCP"
+],
+[
+"Razorpay",
+"RAZORPAY"
+],
+[
+"Read AI MCP",
+"READ_AI_MCP"
+],
+[
+"Rebrandly",
+"REBRANDLY"
+],
+[
+"Recraft MCP",
+"RECRAFT_MCP"
+],
+[
+"Recruitee",
+"RECRUITEE"
+],
+[
+"Reloadly",
+"RELOADLY"
+],
+[
+"Resend MCP",
+"RESEND_MCP"
+],
+[
+"Rillet",
+"RILLET"
+],
+[
+"Roblox",
+"ROBLOX"
+],
+[
+"Roboflow MCP",
+"ROBOFLOW_MCP"
+],
+[
+"Rootly MCP",
+"ROOTLY_MCP"
+],
+[
+"Sage Intacct",
+"SAGE_INTACCT"
+],
+[
+"Salesforce Data 360",
+"SALESFORCE_DATA_360"
+],
+[
+"Salesforce Service Cloud",
+"SALESFORCE_SERVICE_CLOUD"
+],
+[
+"Sanity MCP",
+"SANITY_MCP"
+],
+[
+"SavvyCal",
+"SAVVYCAL"
+],
+[
+"Scheduleonce",
+"SCHEDULEONCE"
+],
+[
+"Schedulin MCP",
+"SCHEDULIN_MCP"
+],
+[
+"Scorecard MCP",
+"SCORECARD_MCP"
+],
+[
+"Search Atlas MCP",
+"SEARCHATLAS_MCP"
+],
+[
+"Search1API MCP",
+"SEARCH1API_MCP"
+],
+[
+"SearchAPI MCP",
+"SEARCHAPI_MCP"
+],
+[
+"Sellfy MCP",
+"SELLFY_MCP"
+],
+[
+"Semrush MCP",
+"SEMRUSH_MCP"
+],
+[
+"SendPulse",
+"SEND_PULSE"
+],
+[
+"Sendloop",
+"SENDLOOP"
+],
+[
+"Sentry MCP",
+"SENTRY_MCP"
+],
+[
+"Serpstat MCP",
+"SERPSTAT_MCP"
+],
+[
+"ServiceM8 MCP",
+"SERVICEM8_MCP"
+],
+[
+"ServiceNow",
+"SERVICENOW"
+],
+[
+"ServiceTitan",
+"SERVICETITAN"
+],
+[
+"SharePoint Graph",
+"SHAREPOINT_GRAPH"
+],
+[
+"Shipeasy MCP",
+"SHIPEASY_MCP"
+],
+[
+"Shopify",
+"SHOPIFY"
+],
+[
+"Shotlane MCP",
+"SHOTLANE_MCP"
+],
+[
+"Sideshow MCP",
+"SIDESHOW_MCP"
+],
+[
+"SignNow",
+"SIGN_NOW"
+],
+[
+"SignWith MCP",
+"SIGNWITH_MCP"
+],
+[
+"Signeasy",
+"SIGNEASY"
+],
+[
+"SimpleLocalize MCP",
+"SIMPLELOCALIZE_MCP"
+],
+[
+"Simplescraper MCP",
+"SIMPLESCRAPER_MCP"
+],
+[
+"SingularityApp MCP",
+"SINGULARITYAPP_MCP"
+],
+[
+"Site24x7",
+"SITE24X7"
+],
+[
+"Slite MCP",
+"SLITE_MCP"
+],
+[
+"Smartsheet",
+"SMARTSHEET"
+],
+[
+"Smokeball",
+"SMOKEBALL"
+],
+[
+"SnapRender MCP",
+"SNAPRENDER_MCP"
+],
+[
+"Snapchat",
+"SNAPCHAT"
+],
+[
+"Snitcher MCP",
+"SNITCHER_MCP"
+],
+[
+"Snowflake",
+"SNOWFLAKE"
+],
+[
+"Snyk",
+"SNYK"
+],
+[
+"Sophos Central",
+"SOPHOS_CENTRAL"
+],
+[
+"SoundCloud",
+"SOUNDCLOUD"
+],
+[
+"Spider MCP",
+"SPIDER_MCP"
+],
+[
+"Splice MCP",
+"SPLICE_MCP"
+],
+[
+"Spotify",
+"SPOTIFY"
+],
+[
+"Spreaker",
+"SPREAKER"
+],
+[
+"Sprout Social",
+"SPROUT_SOCIAL"
+],
+[
+"Squarespace",
+"SQUARESPACE"
+],
+[
+"Starcovery MCP",
+"STARCOVERY_MCP"
+],
+[
+"Statsig MCP",
+"STATSIG_MCP"
+],
+[
+"Storyblok",
+"STORYBLOK"
+],
+[
+"Stripe MCP",
+"STRIPE_MCP"
+],
+[
+"Stytch MCP",
+"STYTCH_MCP"
+],
+[
+"Suno MCP",
+"SUNO_MCP"
+],
+[
+"Supabase MCP",
+"SUPABASE_MCP"
+],
+[
+"Supabase Read MCP",
+"SUPABASE_READ_MCP"
+],
+[
+"Supadata MCP",
+"SUPADATA_MCP"
+],
+[
+"Superhuman Docs MCP",
+"SUPERHUMAN_DOCS_MCP"
+],
+[
+"SurveyMonkey",
+"SURVEY_MONKEY"
+],
+[
+"Survicate MCP",
+"SURVICATE_MCP"
+],
+[
+"Synthesize Bio MCP",
+"SYNTHESIZE_BIO_MCP"
+],
+[
+"TIDAL",
+"TIDAL"
+],
+[
+"Tally",
+"TALLY"
+],
+[
+"Tally MCP",
+"TALLY_MCP"
+],
+[
+"Tavily MCP",
+"TAVILY_MCP"
+],
+[
+"Teamleader Focus",
+"TEAMLEADER"
+],
+[
+"Templated MCP",
+"TEMPLATED_MCP"
+],
+[
+"TheirStack MCP",
+"THEIRSTACK_MCP"
+],
+[
+"ThoughtSpot Spotter MCP",
+"THOUGHTSPOT_SPOTTER_MCP"
+],
+[
+"Threads",
+"THREADS"
+],
+[
+"ThunderPhone MCP",
+"THUNDERPHONE_MCP"
+],
+[
+"Ticket Tailor MCP",
+"TICKET_TAILOR_MCP"
+],
+[
+"Ticketdesk AI MCP",
+"TICKETDESK_MCP"
+],
+[
+"Tiktok",
+"TIKTOK"
+],
+[
+"TinyFish MCP",
+"TINYFISH_MCP"
+],
+[
+"Tipalti",
+"TIPALTI"
+],
+[
+"Todoist MCP",
+"TODOIST_MCP"
+],
+[
+"Toneden",
+"TONEDEN"
+],
+[
+"Transifex MCP",
+"TRANSIFEX_MCP"
+],
+[
+"Trello MCP",
+"TRELLO_MCP"
+],
+[
+"Trellus MCP",
+"TRELLUS_MCP"
+],
+[
+"TrueList MCP",
+"TRUELIST_MCP"
+],
+[
+"TruthScan MCP",
+"TRUTHSCAN_MCP"
+],
+[
+"Twelve Data MCP",
+"TWELVE_DATA_MCP"
+],
+[
+"Twilio",
+"TWILIO"
+],
+[
+"Twitter",
+"TWITTER"
+],
+[
+"Typeform MCP",
+"TYPEFORM_MCP"
+],
+[
+"Typefully MCP",
+"TYPEFULLY_MCP"
+],
+[
+"Uku MCP",
+"UKU_MCP"
+],
+[
+"Unbounce MCP",
+"UNBOUNCE_MCP"
+],
+[
+"Universe",
+"UNIVERSE"
+],
+[
+"Unkey MCP",
+"UNKEY_MCP"
+],
+[
+"Unsplash",
+"UNSPLASH"
+],
+[
+"Unstoppable Domains MCP",
+"UNSTOPPABLEDOMAINS_MCP"
+],
+[
+"Upstash MCP",
+"UPSTASH_MCP"
+],
+[
+"UserJot MCP",
+"USERJOT_MCP"
+],
+[
+"VEED MCP",
+"VEED_MCP"
+],
+[
+"Vantage MCP",
+"VANTAGE_MCP"
+],
+[
+"Vapi MCP",
+"VAPI_MCP"
+],
+[
+"Vercel",
+"VERCEL"
+],
+[
+"Vercel MCP",
+"VERCEL_MCP"
+],
+[
+"Vibe",
+"VIBE"
+],
+[
+"Vibe Prospecting MCP",
+"VIBE_PROSPECTING_MCP"
+],
+[
+"VideoDB MCP",
+"VIDEODB_MCP"
+],
+[
+"ViewMax MCP",
+"VIEWMAX_MCP"
+],
+[
+"Vimeo",
+"VIMEO"
+],
+[
+"VirusTotal MCP",
+"VIRUSTOTAL_MCP"
+],
+[
+"Webflow",
+"WEBFLOW"
+],
+[
+"Webflow MCP",
+"WEBFLOW_MCP"
+],
+[
+"Webshare MCP",
+"WEBSHARE_MCP"
+],
+[
+"Whimsical MCP",
+"WHIMSICAL_MCP"
+],
+[
+"Whop",
+"WHOP"
+],
+[
+"WildApricot",
+"WILD_APRICOT"
+],
+[
+"Wispr Flow MCP",
+"WISPR_FLOW_MCP"
+],
+[
+"Wix",
+"WIX"
+],
+[
+"Wix MCP",
+"WIX_MCP"
+],
+[
+"Wonder MCP",
+"WONDER_MCP"
+],
+[
+"Wonderchat MCP",
+"WONDERCHAT_MCP"
+],
+[
+"WoopSocial MCP",
+"WOOPSOCIAL_MCP"
+],
+[
+"WordPress.com",
+"WORDPRESS_COM"
+],
+[
+"WorkOS MCP",
+"WORKOS_MCP"
+],
+[
+"Workable",
+"WORKABLE"
+],
+[
+"Workday",
+"WORKDAY"
+],
+[
+"Workday Adaptive Planning",
+"WORKDAY_ADAPTIVE_PLANNING"
+],
+[
+"X MCP",
+"X_MCP"
+],
+[
+"Xero",
+"XERO"
+],
+[
+"Zelt",
+"ZELT"
+],
+[
+"Zernio MCP",
+"ZERNIO_MCP"
+],
+[
+"Zoho Analytics",
+"ZOHO_ANALYTICS"
+],
+[
+"Zoho Billing",
+"ZOHO_BILLING"
+],
+[
+"Zoho Bookings",
+"ZOHO_BOOKINGS"
+],
+[
+"Zoho BugTracker",
+"ZOHO_BUGTRACKER"
+],
+[
+"Zoho Calendar",
+"ZOHO_CALENDAR"
+],
+[
+"Zoho Campaigns",
+"ZOHO_CAMPAIGNS"
+],
+[
+"Zoho Cliq",
+"ZOHO_CLIQ"
+],
+[
+"Zoho Creator",
+"ZOHO_CREATOR"
+],
+[
+"Zoho Expense",
+"ZOHO_EXPENSE"
+],
+[
+"Zoho FSM",
+"ZOHO_FSM"
+],
+[
+"Zoho Forms",
+"ZOHO_FORMS"
+],
+[
+"Zoho Meeting",
+"ZOHO_MEETING"
+],
+[
+"Zoho People",
+"ZOHO_PEOPLE"
+],
+[
+"Zoho Projects",
+"ZOHO_PROJECTS"
+],
+[
+"Zoho Recruit",
+"ZOHO_RECRUIT"
+],
+[
+"Zoho SalesIQ",
+"ZOHO_SALESIQ"
+],
+[
+"Zoho Sheet",
+"ZOHO_SHEET"
+],
+[
+"Zoom Team Chat",
+"ZOOM_CHAT"
+],
+[
+"Zoominfo",
+"ZOOMINFO"
+],
+[
+"beehiiv MCP",
+"BEEHIIV_MCP"
+],
+[
+"bexio",
+"BEXIO"
+],
+[
+"dbt Cloud",
+"DBT_CLOUD"
+],
+[
+"eBay",
+"EBAY"
+],
+[
+"folk MCP",
+"FOLK_MCP"
+],
+[
+"freee",
+"FREEE"
+],
+[
+"vidIQ MCP",
+"VIDIQ_MCP"
+]
+]
+}

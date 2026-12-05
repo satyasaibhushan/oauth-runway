@@ -1,0 +1,818 @@
+[
+ {
+  "name": "Gmail",
+  "composioSlug": "GMAIL",
+  "composioManaged": true,
+  "slug": "gmail",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "Slack",
+  "composioSlug": "SLACK",
+  "composioManaged": true,
+  "slug": "slack",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "GitHub",
+  "composioSlug": "GITHUB",
+  "composioManaged": true,
+  "slug": "github",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "Salesforce",
+  "composioSlug": "SALESFORCE",
+  "composioManaged": true,
+  "slug": "salesforce",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "LinkedIn",
+  "composioSlug": "LINKEDIN",
+  "composioManaged": true,
+  "slug": "linkedin",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "Shopify",
+  "composioSlug": "SHOPIFY",
+  "composioManaged": false,
+  "slug": "shopify",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "Zoom",
+  "composioSlug": "ZOOM",
+  "composioManaged": true,
+  "slug": "zoom",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "Xero",
+  "composioSlug": "XERO",
+  "composioManaged": false,
+  "slug": "xero",
+  "tier": "deep",
+  "batch": 0
+ },
+ {
+  "name": "Google Calendar",
+  "composioSlug": "GOOGLECALENDAR",
+  "composioManaged": true,
+  "slug": "google-calendar",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Google Drive",
+  "composioSlug": "GOOGLEDRIVE",
+  "composioManaged": true,
+  "slug": "google-drive",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Google Sheets",
+  "composioSlug": "GOOGLESHEETS",
+  "composioManaged": true,
+  "slug": "google-sheets",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Notion",
+  "composioSlug": "NOTION",
+  "composioManaged": true,
+  "slug": "notion",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "HubSpot",
+  "composioSlug": "HUBSPOT",
+  "composioManaged": true,
+  "slug": "hubspot",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Jira",
+  "composioSlug": "JIRA",
+  "composioManaged": true,
+  "slug": "jira",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Confluence",
+  "composioSlug": "CONFLUENCE",
+  "composioManaged": true,
+  "slug": "confluence",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Asana",
+  "composioSlug": "ASANA",
+  "composioManaged": true,
+  "slug": "asana",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Airtable",
+  "composioSlug": "AIRTABLE",
+  "composioManaged": true,
+  "slug": "airtable",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Dropbox",
+  "composioSlug": "DROPBOX",
+  "composioManaged": true,
+  "slug": "dropbox",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Box",
+  "composioSlug": "BOX",
+  "composioManaged": true,
+  "slug": "box",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Figma",
+  "composioSlug": "FIGMA",
+  "composioManaged": true,
+  "slug": "figma",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Linear",
+  "composioSlug": "LINEAR",
+  "composioManaged": true,
+  "slug": "linear",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Discord",
+  "composioSlug": "DISCORD",
+  "composioManaged": true,
+  "slug": "discord",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Microsoft Teams",
+  "composioSlug": "MICROSOFT_TEAMS",
+  "composioManaged": true,
+  "slug": "microsoft-teams",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Outlook",
+  "composioSlug": "OUTLOOK",
+  "composioManaged": true,
+  "slug": "outlook",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Intercom",
+  "composioSlug": "INTERCOM",
+  "composioManaged": true,
+  "slug": "intercom",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Calendly",
+  "composioSlug": "CALENDLY",
+  "composioManaged": true,
+  "slug": "calendly",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Canva",
+  "composioSlug": "CANVA",
+  "composioManaged": true,
+  "slug": "canva",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "ClickUp",
+  "composioSlug": "CLICKUP",
+  "composioManaged": true,
+  "slug": "clickup",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "GitLab",
+  "composioSlug": "GITLAB",
+  "composioManaged": true,
+  "slug": "gitlab",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Bitbucket",
+  "composioSlug": "BITBUCKET",
+  "composioManaged": true,
+  "slug": "bitbucket",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Mailchimp",
+  "composioSlug": "MAILCHIMP",
+  "composioManaged": true,
+  "slug": "mailchimp",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Facebook",
+  "composioSlug": "FACEBOOK",
+  "composioManaged": true,
+  "slug": "facebook",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Instagram",
+  "composioSlug": "INSTAGRAM",
+  "composioManaged": true,
+  "slug": "instagram",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Meta Ads",
+  "composioSlug": "METAADS",
+  "composioManaged": true,
+  "slug": "meta-ads",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Google Ads",
+  "composioSlug": "GOOGLEADS",
+  "composioManaged": true,
+  "slug": "google-ads",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "YouTube",
+  "composioSlug": "YOUTUBE",
+  "composioManaged": true,
+  "slug": "youtube",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Zendesk",
+  "composioSlug": "ZENDESK",
+  "composioManaged": true,
+  "slug": "zendesk",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Trello",
+  "composioSlug": "TRELLO",
+  "composioManaged": true,
+  "slug": "trello",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Todoist",
+  "composioSlug": "TODOIST",
+  "composioManaged": true,
+  "slug": "todoist",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Spotify",
+  "composioSlug": "SPOTIFY",
+  "composioManaged": false,
+  "slug": "spotify",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Twitter",
+  "composioSlug": "TWITTER",
+  "composioManaged": false,
+  "slug": "twitter",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Tiktok",
+  "composioSlug": "TIKTOK",
+  "composioManaged": false,
+  "slug": "tiktok",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Pipedrive",
+  "composioSlug": "PIPEDRIVE",
+  "composioManaged": false,
+  "slug": "pipedrive",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "DocuSign",
+  "composioSlug": "DOCUSIGN",
+  "composioManaged": false,
+  "slug": "docusign",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "QuickBooks",
+  "composioSlug": "QUICKBOOKS",
+  "composioManaged": true,
+  "slug": "quickbooks",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Stripe",
+  "composioSlug": "STRIPE",
+  "composioManaged": true,
+  "slug": "stripe",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Paypal",
+  "composioSlug": "PAYPAL",
+  "composioManaged": false,
+  "slug": "paypal",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Square",
+  "composioSlug": "SQUARE",
+  "composioManaged": true,
+  "slug": "square",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "WordPress.com",
+  "composioSlug": "WORDPRESS_COM",
+  "composioManaged": false,
+  "slug": "wordpress-com",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Webflow",
+  "composioSlug": "WEBFLOW",
+  "composioManaged": false,
+  "slug": "webflow",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Wix",
+  "composioSlug": "WIX",
+  "composioManaged": false,
+  "slug": "wix",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Squarespace",
+  "composioSlug": "SQUARESPACE",
+  "composioManaged": false,
+  "slug": "squarespace",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Vercel",
+  "composioSlug": "VERCEL",
+  "composioManaged": false,
+  "slug": "vercel",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "DigitalOcean",
+  "composioSlug": "DIGITAL_OCEAN",
+  "composioManaged": false,
+  "slug": "digitalocean",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Datadog",
+  "composioSlug": "DATADOG",
+  "composioManaged": false,
+  "slug": "datadog",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Snowflake",
+  "composioSlug": "SNOWFLAKE",
+  "composioManaged": false,
+  "slug": "snowflake",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Databricks",
+  "composioSlug": "DATABRICKS",
+  "composioManaged": false,
+  "slug": "databricks",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "ServiceNow",
+  "composioSlug": "SERVICENOW",
+  "composioManaged": false,
+  "slug": "servicenow",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Workday",
+  "composioSlug": "WORKDAY",
+  "composioManaged": false,
+  "slug": "workday",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Netsuite",
+  "composioSlug": "NETSUITE",
+  "composioManaged": false,
+  "slug": "netsuite",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Gusto",
+  "composioSlug": "GUSTO",
+  "composioManaged": false,
+  "slug": "gusto",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Deel",
+  "composioSlug": "DEEL",
+  "composioManaged": false,
+  "slug": "deel",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "BambooHR",
+  "composioSlug": "BAMBOOHR",
+  "composioManaged": false,
+  "slug": "bamboohr",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Lever",
+  "composioSlug": "LEVER",
+  "composioManaged": false,
+  "slug": "lever",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Workable",
+  "composioSlug": "WORKABLE",
+  "composioManaged": false,
+  "slug": "workable",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Greenhouse",
+  "composioSlug": "GREENHOUSE",
+  "composioManaged": true,
+  "slug": "greenhouse",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Smartsheet",
+  "composioSlug": "SMARTSHEET",
+  "composioManaged": false,
+  "slug": "smartsheet",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "SurveyMonkey",
+  "composioSlug": "SURVEY_MONKEY",
+  "composioManaged": false,
+  "slug": "surveymonkey",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Typeform",
+  "composioSlug": "TYPEFORM",
+  "composioManaged": true,
+  "slug": "typeform",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Front",
+  "composioSlug": "FRONT",
+  "composioManaged": false,
+  "slug": "front",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Help Scout",
+  "composioSlug": "HELP_SCOUT",
+  "composioManaged": false,
+  "slug": "help-scout",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Freshsales",
+  "composioSlug": "FRESHSALES",
+  "composioManaged": false,
+  "slug": "freshsales",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Klaviyo",
+  "composioSlug": "KLAVIYO",
+  "composioManaged": false,
+  "slug": "klaviyo",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Constant Contact",
+  "composioSlug": "CONSTANT_CONTACT",
+  "composioManaged": false,
+  "slug": "constant-contact",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Brevo",
+  "composioSlug": "BREVO",
+  "composioManaged": false,
+  "slug": "brevo",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Bitly",
+  "composioSlug": "BITLY",
+  "composioManaged": false,
+  "slug": "bitly",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Buffer",
+  "composioSlug": "BUFFER",
+  "composioManaged": false,
+  "slug": "buffer",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Sprout Social",
+  "composioSlug": "SPROUT_SOCIAL",
+  "composioManaged": false,
+  "slug": "sprout-social",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Threads",
+  "composioSlug": "THREADS",
+  "composioManaged": false,
+  "slug": "threads",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Snapchat",
+  "composioSlug": "SNAPCHAT",
+  "composioManaged": false,
+  "slug": "snapchat",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Vimeo",
+  "composioSlug": "VIMEO",
+  "composioManaged": false,
+  "slug": "vimeo",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Twilio",
+  "composioSlug": "TWILIO",
+  "composioManaged": false,
+  "slug": "twilio",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Ramp",
+  "composioSlug": "RAMP",
+  "composioManaged": false,
+  "slug": "ramp",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Brex",
+  "composioSlug": "BREX",
+  "composioManaged": false,
+  "slug": "brex",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Razorpay",
+  "composioSlug": "RAZORPAY",
+  "composioManaged": false,
+  "slug": "razorpay",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Epic Games",
+  "composioSlug": "EPIC_GAMES",
+  "composioManaged": false,
+  "slug": "epic-games",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Roblox",
+  "composioSlug": "ROBLOX",
+  "composioManaged": false,
+  "slug": "roblox",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "Product Hunt",
+  "composioSlug": "PRODUCT_HUNT",
+  "composioManaged": false,
+  "slug": "product-hunt",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Dribbble",
+  "composioSlug": "DRIBBBLE",
+  "composioManaged": false,
+  "slug": "dribbble",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "eBay",
+  "composioSlug": "EBAY",
+  "composioManaged": false,
+  "slug": "ebay",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "BigCommerce",
+  "composioSlug": "BIGCOMMERCE",
+  "composioManaged": false,
+  "slug": "bigcommerce",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "Procore Core",
+  "composioSlug": "PROCORE_CORE",
+  "composioManaged": false,
+  "slug": "procore-core",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Clio Manage",
+  "composioSlug": "CLIO_MANAGE",
+  "composioManaged": false,
+  "slug": "clio-manage",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "MongoDB",
+  "composioSlug": "MONGODB",
+  "composioManaged": false,
+  "slug": "mongodb",
+  "tier": "batch",
+  "batch": 6
+ },
+ {
+  "name": "Neon",
+  "composioSlug": "NEON",
+  "composioManaged": false,
+  "slug": "neon",
+  "tier": "batch",
+  "batch": 7
+ },
+ {
+  "name": "LaunchDarkly",
+  "composioSlug": "LAUNCH_DARKLY",
+  "composioManaged": false,
+  "slug": "launchdarkly",
+  "tier": "batch",
+  "batch": 8
+ },
+ {
+  "name": "Microsoft Entra ID",
+  "composioSlug": "MICROSOFT_ENTRA_ID",
+  "composioManaged": false,
+  "slug": "microsoft-entra-id",
+  "tier": "batch",
+  "batch": 1
+ },
+ {
+  "name": "Google Search Console",
+  "composioSlug": "GOOGLE_SEARCH_CONSOLE",
+  "composioManaged": true,
+  "slug": "google-search-console",
+  "tier": "batch",
+  "batch": 2
+ },
+ {
+  "name": "Reddit",
+  "composioSlug": "REDDIT",
+  "composioManaged": true,
+  "slug": "reddit",
+  "tier": "batch",
+  "batch": 3
+ },
+ {
+  "name": "OneDrive",
+  "composioSlug": "ONE_DRIVE",
+  "composioManaged": true,
+  "slug": "onedrive",
+  "tier": "batch",
+  "batch": 4
+ },
+ {
+  "name": "Zoho",
+  "composioSlug": "ZOHO",
+  "composioManaged": true,
+  "slug": "zoho",
+  "tier": "batch",
+  "batch": 5
+ },
+ {
+  "name": "Personio",
+  "composioSlug": "PERSONIO",
+  "composioManaged": false,
+  "slug": "personio",
+  "tier": "batch",
+  "batch": 6
+ }
+]
