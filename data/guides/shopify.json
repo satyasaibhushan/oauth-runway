@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published App Store review timeline",
     "gate": "Shopify App Store review for distribution to unrelated merchants",
-    "note": "In one developer report, the app was submitted on February 19, 2026 and approved on March 28, 2026. This was one submission during a backlog. Shopify publishes review stages, and queue length, reviewer requests and fixes can change the wait."
+    "note": "In one developer report, the app was submitted on February 19, 2026 and approved on March 28, 2026. This was one submission during a backlog. Shopify publishes review stages, and queue length, reviewer requests and fixes can change the wait.",
+    "submitStepId": "submit"
   },
   "cost": {
     "level": "$",
@@ -41,28 +42,18 @@
   ],
   "steps": [
     {
-      "id": "open-dashboard",
-      "title": "Shopify redirected to account sign-in",
-      "detail": "The browser requested dev.shopify.com/dashboard. The Shopify account screen requested an email and offered passkey or third-party sign-in.",
-      "actor": "human",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [],
-        "note": "The browser requested dev.shopify.com/dashboard. The Shopify account screen requested an email and offered passkey or third-party sign-in."
-      }
-    },
-    {
       "id": "create",
       "title": "Create the client in the right Partner organization",
       "detail": "Use a Partner organization for an app you will distribute. In the Dev Dashboard, create the app and an app version. Configure its app URL, allowed redirects and access scopes, release the version and find the client ID and secret under Settings.",
       "actor": "both",
       "evidence": {
-        "status": "sourced",
+        "status": "tested",
         "sourceIds": [
           "create",
           "composio",
           "distribution"
-        ]
+        ],
+        "note": "dev.shopify.com/dashboard took the browser to accounts.shopify.com, where the form requested an email and offered passkey or third-party sign-in. The browser stopped without creating an app."
       },
       "agentCan": "Prepare URLs and map the minimum scopes to the app's features.",
       "humanMust": "Sign in to the Partner organization, create the app and store the secret."
@@ -185,7 +176,7 @@
         ]
       },
       "whatToDo": "Choose public distribution for an app that must reach unrelated merchants before the choice becomes permanent.",
-      "whatToDoFrom": "/steps/3"
+      "whatToDoFrom": "/steps/2"
     },
     {
       "title": "Granted scopes can still return redacted data",
@@ -199,7 +190,7 @@
         ]
       },
       "whatToDo": "Select the protected fields needed in the dev store and request public access before submitting the app.",
-      "whatToDoFrom": "/steps/4"
+      "whatToDoFrom": "/steps/3"
     },
     {
       "title": "A new submission can be blocked at the organization level",

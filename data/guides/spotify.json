@@ -23,7 +23,8 @@
     "days": null,
     "label": "Partner approval, then up to six weeks for review",
     "gate": "Extended quota mode",
-    "note": "Spotify gives up to six weeks for app review after partner approval. It gives no bound for the preceding partner decision."
+    "note": "Spotify gives up to six weeks for app review after partner approval. It gives no bound for the preceding partner decision.",
+    "submitStepId": "step-5"
   },
   "cost": {
     "level": "$",
@@ -51,7 +52,7 @@
     {
       "id": "step-1",
       "title": "Register a Web API app",
-      "detail": "Create an app in the Spotify Developer Dashboard and register the callback for your own OAuth credentials.",
+      "detail": "Check the Developer Policy for the planned feature first. Keep Spotify Content out of model inputs and training. Create an app in the Spotify Developer Dashboard and register the callback for your own OAuth credentials.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
@@ -140,6 +141,17 @@
           "quota"
         ]
       }
+    },
+    {
+      "label": "Confirm Spotify content stays out of models",
+      "when": "Before registering, if the app uses Spotify data or includes a model feature",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ],
+        "note": "Spotify says developers must not “otherwise ingest Spotify Content into a machine learning or AI model.” The policy also bars model training using the Spotify Platform or Spotify Content. Use only the data needed for the app. Keep personal data only while needed and delete it when the user disconnects or withdraws access."
+      }
     }
   ],
   "blockers": [
@@ -154,6 +166,18 @@
       },
       "whatToDo": "Apply for the quota extension if the app needs more than five authorized users and meets Spotify’s partner eligibility.",
       "whatToDoFrom": "/steps/4"
+    },
+    {
+      "title": "Confirm Spotify content stays out of models",
+      "detail": "Spotify says developers must not “otherwise ingest Spotify Content into a machine learning or AI model.” The policy also bars model training using the Spotify Platform or Spotify Content. Use only the data needed for the app. Keep personal data only while needed and delete it when the user disconnects or withdraws access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      },
+      "whatToDo": "Keep Spotify Content out of model inputs and training. Limit other Spotify personal data to the app's needs and delete it when the user disconnects.",
+      "whatToDoFrom": "/requirements/2"
     }
   ],
   "nuances": [
@@ -259,7 +283,7 @@
       "title": "Spotify Developer Policy",
       "url": "https://developer.spotify.com/policy",
       "kind": "policy",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "composio",

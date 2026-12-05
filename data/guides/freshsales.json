@@ -9,7 +9,7 @@
     "slug": "FRESHSALES",
     "managedOAuth": false
   },
-  "summary": "Allow about 15 to 35 minutes for a test client and an estimated few days to a month for Marketplace publication. Freshworks directs external apps to submit to its Marketplace after testing OAuth.",
+  "summary": "Allow about 15 to 35 minutes to configure and test OAuth in a Freshsales organization with access to credential setup. Freshworks retired the External app submission route and still documents Freshworks-built Marketplace apps and single-organization Custom apps.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -20,10 +20,11 @@
     "note": "Unmeasured setup estimate after the required account access is available. Excludes application development and any account onboarding wait."
   },
   "production": {
-    "days": { "min": 3, "max": 30 },
-    "label": "A few days to a month (Marketplace estimate)",
-    "gate": "External app publication",
-    "note": "Freshworks gives this typical range for Marketplace listings. It is an estimate for the external app submission, and Freshworks does not give a separate deadline for that app type."
+    "days": null,
+    "label": "External app submissions closed",
+    "gate": "Freshworks retired the External app listing route. Check which route supports your integration.",
+    "note": "Freshworks stopped accepting new External apps and updates on November 12, 2026. Its OAuth tutorial still describes the old submission. The Technology Partner Program's estimate of a few days to a month is for general Marketplace listing. The current docs give no public submission path for the former External app type.",
+    "submitStepId": null
   },
   "cost": {
     "level": "free",
@@ -39,9 +40,9 @@
       }
     },
     {
-      "label": "Marketplace review and publication (estimate)",
+      "label": "Confirm a supported Freshworks distribution route",
       "kind": "review",
-      "days": { "min": 3, "max": 30 }
+      "days": { "min": 0, "max": 0 }
     }
   ],
   "steps": [
@@ -90,16 +91,16 @@
     },
     {
       "id": "step-4",
-      "title": "Submit the External app",
-      "detail": "The documented path calls for publication on the third-party marketplace and submission as an External app to Freshworks Marketplace. After applicable reviews pass, publish from the submission portal.",
+      "title": "Confirm a supported production route",
+      "detail": "Freshworks stopped accepting new External apps on November 12, 2026. The current publication guide describes Freshworks-built Marketplace apps for public distribution and Custom apps for one organization. Confirm with Freshworks whether a standalone OAuth integration can launch before planning a multi-tenant rollout.",
       "actor": "both",
-      "agentCan": "Prepare the listing details and install instructions.",
-      "humanMust": "Submit the listing, address review feedback and publish.",
+      "agentCan": "Match the proposed deployment to the supported Freshworks app types.",
+      "humanMust": "Confirm the standalone deployment route with Freshworks before rollout.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "external",
-          "review"
+          "review",
+          "external"
         ]
       }
     }
@@ -119,16 +120,16 @@
   ],
   "blockers": [
     {
-      "title": "Unlisted cross-tenant access is unverified",
-      "detail": "Freshworks lists Marketplace submission in its external OAuth path. The docs do not say whether that submission is technically required for authorization from a second organization.",
+      "title": "The External app submission route closed",
+      "detail": "Freshworks no longer accepts creation, publication or updates for External apps. Its Freshsales OAuth tutorial still refers to that route and does not establish whether a standalone app can get production authorization from a second organization.",
       "evidence": {
-        "status": "uncertain",
+        "status": "sourced",
         "sourceIds": [
+          "review",
           "external"
-        ],
-        "note": "The public OAuth flow gives publication steps without describing enforcement for unlisted clients."
+        ]
       },
-      "whatToDo": "Follow the documented External app submission path if you need to connect a second organization.",
+      "whatToDo": "Check the current Freshworks app types. Confirm with Freshworks whether your standalone integration can authorize another organization before rolling it out.",
       "whatToDoFrom": "/steps/3"
     },
     {
@@ -176,15 +177,14 @@
       }
     },
     {
-      "title": "Marketplace review estimate",
-      "detail": "Freshworks gives a few days to a month for Marketplace listing, depending on integration complexity.",
+      "title": "The Marketplace estimate covers other listings",
+      "detail": "Freshworks gives a few days to a month for general Marketplace listing. The External app listing route has closed.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
-          "external",
+          "review",
           "listing-timing"
-        ],
-        "note": "The range translates the general listing estimate to calendar days for the documented external app submission path."
+        ]
       }
     }
   ],
@@ -237,12 +237,12 @@
       "Prepare the app description and callback URL.",
       "Select Freshsales scopes.",
       "Check the organization URL, bundle alias and token header.",
-      "Prepare the listing details and install instructions."
+      "Match the deployment to the supported Freshworks app types."
     ],
     "humanMust": [
       "Sign in and store the credentials.",
       "Authorize the test account.",
-      "Submit the listing and handle feedback."
+      "Confirm the standalone deployment route with Freshworks before rollout."
     ]
   },
   "attempt": {
@@ -277,7 +277,7 @@
       "title": "Freshworks App Marketplace submission and review",
       "url": "https://developers.freshworks.com/docs/app-sdk/v3.0/common/app-submission-process/",
       "kind": "policy",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "composio",
@@ -295,8 +295,7 @@
     }
   ],
   "openQuestions": [
-    "Can a Freshworks organization authorize an unlisted external OAuth client directly?",
-    "What review time applies to a Freshsales External app, and what is required if the integration has no third-party marketplace?"
+    "Can a new standalone OAuth app connect to a second Freshworks organization after External app submissions closed?"
   ],
   "meta": {
     "generatedBy": "agent-batch",

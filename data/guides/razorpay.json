@@ -26,7 +26,8 @@
     },
     "label": "At least 2 to 3 weeks",
     "gate": "Technology Partner approval, then KYC",
-    "note": "Razorpay says the partner type switch can take around 2 to 3 weeks and is not guaranteed. KYC time is not published, so treat this as a lower bound. The docs mark the OAuth flow as available in India."
+    "note": "Razorpay says the partner type switch can take around 2 to 3 weeks and is not guaranteed. KYC time is not published, so treat this as a lower bound. The docs mark the OAuth flow as available in India.",
+    "submitStepId": "request-switch"
   },
   "cost": {
     "level": "free",

@@ -25,7 +25,8 @@
     },
     "label": "Up to about 2 weeks for OAuth verification",
     "gate": "A live connection needs Cloud project Explorer access or higher and an externally verified OAuth client.",
-    "note": "Google normally automates Explorer access. The planning range reflects Google's 10-business-day sensitive OAuth review, with brand verification included when eligible. Standard access is a separate application."
+    "note": "Google normally automates Explorer access. The planning range reflects Google's 10-business-day sensitive OAuth review, with brand verification included when eligible. Standard access is a separate application.",
+    "submitStepId": "verify"
   },
   "cost": {
     "level": "free",

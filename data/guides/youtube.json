@@ -26,7 +26,8 @@
     },
     "label": "Up to about 2 weeks for OAuth verification",
     "gate": "External apps using sensitive YouTube channel scopes need Google OAuth verification.",
-    "note": "Google lists 10 business days for sensitive scope review. The calendar ceiling is inferred for a complete review with branding included where eligible. YouTube quota audits are a separate process."
+    "note": "Google lists 10 business days for sensitive scope review. The calendar ceiling is inferred for a complete review with branding included where eligible. YouTube quota audits are a separate process.",
+    "submitStepId": "publish"
   },
   "cost": {
     "level": "free",

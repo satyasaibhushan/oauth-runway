@@ -8,7 +8,7 @@
     "slug": "DISCORD",
     "managedOAuth": true
   },
-  "summary": "A Discord app takes about 10 minutes to create, and a client ID can authorize any user for standard scopes like identify and guilds with no review. The gates only appear at the edges: privileged bot intents need Discord review above 10,000 unique users, and a few scopes are limited to approved partners.",
+  "summary": "Allow about 10 minutes to register a Discord app. Standard user OAuth scopes such as identify and guilds work without provider review, while privileged bot intents and partner-only scopes have separate approvals.",
   "difficulty": "instant",
   "devReady": {
     "minutes": {
@@ -294,14 +294,14 @@
       "id": "dc-oauth2",
       "title": "Discord OAuth2 documentation",
       "url": "https://docs.discord.com/developers/topics/oauth2",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
       "id": "dc-intents",
       "title": "Getting started with privileged intent review",
       "url": "https://docs.discord.com/developers/gateway/getting-started-with-privileged-intent-review",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {

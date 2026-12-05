@@ -11,32 +11,41 @@
   "devReady": {
     "minutes": { "min": 30, "max": 60 },
     "label": "Unknown until Neon issues credentials",
-    "note": "Neon provisions OAuth clients only for active commercial partners and publishes no time to get an agreement or credentials. The 30 to 60 minutes is a hands-on estimate for wiring and testing with a ready callback after receiving the client."
+    "note": "Neon gives no timing for securing the commercial agreement and receiving the OAuth client. The 30 to 60 minutes estimates hands-on wiring and the first test call after Neon issues credentials, assuming a working callback."
   },
   "production": {
     "days": null,
     "label": "Depends on a commercial partnership",
     "gate": "Active commercial partnership with Neon",
-    "note": "Neon states it only provides OAuth integrations for partners it has active commercial relationships with. No review process or timeline is published."
+    "note": "Neon states it only provides OAuth integrations for partners it has active commercial relationships with. No review process or timeline is published.",
+    "submitStepId": "contact-neon"
   },
-  "cost": { "level": "$$$", "note": "Requires a commercial relationship with Neon; terms are not published. Marked $$$ as an inference from the commercial requirement." },
+  "cost": { "level": "unknown", "note": "Neon requires an active commercial partnership for OAuth and does not publish the cost of those terms. Project-scoped API keys are a separate authentication route." },
   "phases": [
+    {
+      "label": "Agree partnership terms and get OAuth credentials",
+      "kind": "partner",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    },
     { "label": "Wire the flow after credentials arrive", "kind": "setup", "days": { "min": 0, "max": 1 } }
   ],
   "steps": [
     {
       "id": "contact-neon",
-      "title": "Contact Neon about a partnership",
+      "title": "Contact Neon to request a commercial partnership",
       "detail": "The partner page's only route is Talk to our team. OAuth clients are registered by Neon for active commercial partners.",
       "actor": "human",
-      "humanMust": "Reach Neon sales and agree commercial terms.",
+      "humanMust": "Use Talk to our team to request a partnership.",
       "url": "https://neon.com/contact-sales",
       "evidence": { "status": "sourced", "sourceIds": ["neon-oauth", "neon-partner"] }
     },
     {
       "id": "register-client",
       "title": "Give Neon your callback URLs and scope set",
-      "detail": "Neon registers the app with your callback URLs and an allowed set of scopes. Requests outside that set fail with invalid_scope, and custom scopes are not supported.",
+      "detail": "Once a commercial agreement is active, Neon registers the app with your callback URLs and allowed scopes. Requests outside that set fail with invalid_scope, and custom scopes are unavailable.",
       "actor": "both",
       "agentCan": "List the callback URLs and the minimum urn:neoncloud scopes.",
       "humanMust": "Send them to your Neon point of contact.",

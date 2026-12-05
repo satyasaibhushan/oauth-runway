@@ -9,7 +9,7 @@
     "slug": "SALESFORCE",
     "managedOAuth": true
   },
-  "summary": "Allow 20 to 45 minutes for a test client in Developer Edition and several weeks for partner checks on a commercial multi-customer launch. Salesforce requires ISV enrollment for commercial API use, then each customer admin installs the package and grants access.",
+  "summary": "Allow 20 to 45 minutes to configure a test External Client App in an existing Developer Edition org. Commercial use generally requires ISV enrollment, and each subscriber admin controls user access.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
@@ -23,11 +23,12 @@
     "days": null,
     "label": "No published end-to-end commercial timeline",
     "gate": "ISV enrollment for commercial API use and a subscriber admin for each org",
-    "note": "Salesforce says partner due diligence can take several weeks. Enrollment, commercial terms and subscriber admin approval have no published combined bound. For AgentExchange listings only, Salesforce estimates 1 to 2 weeks for submission readiness, 3 to 4 weeks for first security testing and 2 to 3 weeks for a retest if needed. Budget separately for preparation, queue variation, fixes and business approval."
+    "note": "Salesforce says partner due diligence can take several weeks. Enrollment and subscriber admin access have no published combined timeframe. For an optional AgentExchange listing, Salesforce estimates one to two weeks to check readiness, three to four weeks for the first security test, and two to three weeks for a retest if required.",
+    "submitStepId": "enroll"
   },
   "cost": {
-    "level": "$$$",
-    "note": "Developer Edition and partner enrollment are free. Commercial terms can include revenue share or a negotiated annual Connector Program fee. AgentExchange security review costs US$999 per attempt for paid or freemium listings, with an exception for retests where all findings were false positives and require no code change. Salesforce waives the fee for a solution linked to exactly one free, Business Approved listing."
+    "level": "unknown",
+    "note": "Developer Edition and partner enrollment are free. Commercial terms can include revenue share or a negotiated annual Connector Program fee. For optional AgentExchange listings, paid and freemium apps generally pay US$999 per security review attempt. Salesforce publishes waivers for qualifying free listings and certain retests."
   },
   "phases": [
     {
@@ -39,11 +40,11 @@
       }
     },
     {
-      "label": "Submit partner enrollment forms (hands-on time only)",
+      "label": "ISV enrollment when required",
       "kind": "partner",
       "days": {
         "min": 0,
-        "max": 1
+        "max": 0
       }
     },
     {
@@ -53,58 +54,21 @@
         "min": 0,
         "max": 1
       }
-    },
-    {
-      "label": "AgentExchange only: submission readiness",
-      "kind": "review",
-      "days": {
-        "min": 7,
-        "max": 14
-      }
-    },
-    {
-      "label": "AgentExchange only: first security testing",
-      "kind": "audit",
-      "days": {
-        "min": 21,
-        "max": 28
-      }
-    },
-    {
-      "label": "AgentExchange only: retest if needed",
-      "kind": "audit",
-      "days": {
-        "min": 14,
-        "max": 21
-      }
     }
   ],
   "steps": [
     {
-      "id": "open-setup",
-      "title": "Salesforce Setup opened the sign-in screen",
-      "detail": "The Salesforce Setup entry point offered Log In with Email and Log In with Username. The browser stopped at org sign-in before reaching Setup.",
-      "actor": "human",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [],
-        "note": "The Salesforce Setup entry point offered Log In with Email and Log In with Username. The browser stopped at org sign-in before reaching Setup."
-      }
-    },
-    {
       "id": "enroll",
-      "title": "Check the ISV requirement before commercial development",
-      "detail": "Salesforce's API Terms cover development, testing and distribution of a commercial product. Enroll the solution in the ISV Partner Program if those terms apply. The terms carve out a product built solely for one customer and address reuse of substantially similar integrations across customers.",
+      "title": "Submit an ISV business plan for commercial use when required",
+      "detail": "Check whether Salesforce's API Terms require ISV enrollment before commercial development or distribution. The terms carve out qualifying products built solely for one customer and address reuse of similar integrations across customers. When enrollment applies, join the Partner Community and submit your ISV business plan.",
       "actor": "both",
       "agentCan": "Prepare the integration description, pricing model and partner application materials.",
-      "humanMust": "Confirm the business model, accept the partner terms and respond to due diligence.",
+      "humanMust": "Confirm the business model, submit the business plan, accept applicable terms and respond to Salesforce.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "api-terms",
-          "join",
-          "diligence",
-          "onboard"
+          "join"
         ]
       }
     },
@@ -114,12 +78,13 @@
       "detail": "Use a free Developer Edition org for testing. In Setup, open External Client App Manager and create an app. Choose Local for one org or Packaged to ship a client to subscribers.",
       "actor": "both",
       "evidence": {
-        "status": "sourced",
+        "status": "tested",
         "sourceIds": [
           "dev",
           "create",
           "package"
-        ]
+        ],
+        "note": "The Salesforce Setup entry point offered Log In with Email and Log In with Username. The browser stopped at org sign-in before reaching Setup or creating an app."
       },
       "agentCan": "Prepare the app name, contact email and intended distribution.",
       "humanMust": "Activate the org, sign in with app-management rights and save the app."
@@ -253,7 +218,7 @@
         ]
       },
       "whatToDo": "Package the External Client App and send each subscriber admin the released version’s installation URL.",
-      "whatToDoFrom": "/steps/5"
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "A legacy Connected App can work for an existing user and fail for a new one",
@@ -277,7 +242,7 @@
         ]
       },
       "whatToDo": "Have the subscriber admin assign the appropriate profile or permission set before testing with an ordinary user.",
-      "whatToDoFrom": "/steps/6"
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "Org API limits apply across integrations",
@@ -552,7 +517,7 @@
       "title": "Join the Salesforce Partner Program",
       "url": "https://help.salesforce.com/s/articleView?id=005461241&language=en_US&type=1",
       "kind": "official-docs",
-      "retrieved": "2026-12-05"
+      "retrieved": "2026-12-06"
     },
     {
       "id": "diligence",

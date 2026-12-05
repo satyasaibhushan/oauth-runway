@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published integration review time",
     "gate": "Create Integration form approved by Vercel before the integration can be shared",
-    "note": "Vercel's docs say that once an integration is approved it can be shared for installs. No review time was found. Which path Composio's Vercel OAuth uses was not confirmed."
+    "note": "Vercel's docs say that once an integration is approved it can be shared for installs. No review time was found. Which path Composio's Vercel OAuth uses was not confirmed.",
+    "submitStepId": "create-integration"
   },
   "cost": {
     "level": "free",
@@ -98,7 +99,7 @@
     },
     {
       "id": "create-integration",
-      "title": "Fill in the Create Integration form",
+      "title": "Submit the Create Integration form",
       "detail": "From Integrations, open the Integrations Console and click Create. You need a name, slug, legal developer name, contact and support emails, logo, category, website, documentation, EULA and privacy policy URLs, an overview, 1 to 8 feature images at 16:9, a redirect URL and optionally API scopes.",
       "actor": "both",
       "agentCan": "Draft every text field and the image brief.",

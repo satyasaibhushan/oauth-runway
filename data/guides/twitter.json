@@ -122,6 +122,17 @@
           "pricing"
         ]
       }
+    },
+    {
+      "label": "Keep X data out of foundation or frontier model training",
+      "when": "Before building a model feature on the X API",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "x-developer-agreement"
+        ],
+        "note": "The X Developer Agreement prohibits using “the X API or X Content to fine-tune or train a foundation or frontier model.” Check separate restrictions on transferring X Content to a model provider and the license governing your API access."
+      }
     }
   ],
   "scopes": [
@@ -192,6 +203,13 @@
       "url": "https://docs.composio.dev/toolkits/twitter.md",
       "kind": "composio-docs",
       "retrieved": "2026-12-05"
+    },
+    {
+      "id": "x-developer-agreement",
+      "title": "X Developer Agreement",
+      "url": "https://docs.x.com/developer-terms/agreement",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
     }
   ],
   "openQuestions": [],
@@ -226,6 +244,18 @@
       },
       "whatToDo": "Use Enterprise if your integration needs more than three million post reads in a monthly billing cycle.",
       "whatToDoFrom": "/blockers/1"
+    },
+    {
+      "title": "Keep X data out of foundation or frontier model training",
+      "detail": "The X Developer Agreement prohibits using “the X API or X Content to fine-tune or train a foundation or frontier model.” Check separate restrictions on transferring X Content to a model provider and the license governing your API access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "x-developer-agreement"
+        ]
+      },
+      "whatToDo": "Exclude X API data from foundation or frontier model training and fine-tuning. Confirm your license covers any model provider transfer before sending data to it.",
+      "whatToDoFrom": "/requirements/2"
     }
   ],
   "nuances": [

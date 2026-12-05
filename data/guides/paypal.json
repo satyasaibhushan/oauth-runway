@@ -14,15 +14,16 @@
     "note": "Create a REST app under Apps & Credentials and copy the sandbox client ID and secret. Sandbox apps need no review, and the developer account comes with sandbox personal and business accounts."
   },
   "production": {
-    "days": { "min": 14, "max": 42 },
+    "days": null,
     "label": "A few weeks for Log in with PayPal",
     "gate": "PayPal review of the live app; all Log in with PayPal scopes require approval",
-    "note": "PayPal states the review typically takes a few weeks; the 14 to 42 day range is our reading of that phrase. Multiparty (acting for other merchants) approval has no stated timeline."
+    "note": "PayPal says live Log in with PayPal reviews typically take a few weeks after the developer saves the live configuration. PayPal gives no exact range. Acting for other merchants requires separate platform approval with no published turnaround.",
+    "submitStepId": "live-review"
   },
   "cost": { "level": "free", "note": "No fee found for API access or review. Going live needs a verified PayPal Business or Premier account; transaction fees are separate." },
   "phases": [
     { "label": "Sandbox app", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Live app review", "kind": "review", "days": { "min": 14, "max": 42 } }
+    { "label": "Live app review", "kind": "review", "days": { "min": 0, "max": 0 } }
   ],
   "steps": [
     {
@@ -127,7 +128,7 @@
   "sources": [
     { "id": "pp-rest", "title": "Get started with PayPal REST APIs", "url": "https://developer.paypal.com/api/rest/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "pp-production", "title": "Move your app to production", "url": "https://developer.paypal.com/api/rest/production/", "retrieved": "2026-12-05", "kind": "official-docs" },
-    { "id": "pp-lipp", "title": "Integrate Log in with PayPal", "url": "https://developer.paypal.com/docs/log-in-with-paypal/integrate/", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "pp-lipp", "title": "Integrate Log in with PayPal", "url": "https://developer.paypal.com/log-in/build", "retrieved": "2026-12-06", "kind": "official-docs" },
     { "id": "pp-multiparty", "title": "PayPal multiparty", "url": "https://developer.paypal.com/docs/multiparty/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "composio", "title": "Composio PayPal toolkit", "url": "https://docs.composio.dev/toolkits/paypal.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
   ],

@@ -22,7 +22,8 @@
     "days": null,
     "label": "Partner onboarding",
     "gate": "Ramp directs integrations for other businesses to its Technology Partner Program.",
-    "note": "Ramp publishes the developer and partner paths, but does not give a production onboarding or app approval turnaround. Sandbox access and approval for restricted endpoints are separate."
+    "note": "Ramp publishes the developer and partner paths, but does not give a production onboarding or app approval turnaround. Sandbox access and approval for restricted endpoints are separate.",
+    "submitStepId": "partner"
   },
   "cost": {
     "level": "unknown",

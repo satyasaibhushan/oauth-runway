@@ -17,7 +17,8 @@
     "days": null,
     "label": "No published review time",
     "gate": "Roblox app review to lift the 10-user private-mode limit",
-    "note": "The registration docs give no turnaround. Roblox originally said to expect a decision within a few days, but more recent developer reports describe requests still pending after six to nine business days."
+    "note": "The registration docs give no turnaround. Roblox originally said to expect a decision within a few days, but more recent developer reports describe requests still pending after six to nine business days.",
+    "submitStepId": "submit-review"
   },
   "cost": { "level": "free", "note": "No fee for registration or review was found." },
   "phases": [

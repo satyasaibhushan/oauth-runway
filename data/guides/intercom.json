@@ -26,7 +26,8 @@
     },
     "label": "7 to 14 days for public app review",
     "gate": "Intercom review, including unlisted apps",
-    "note": "Intercom's developer guidelines give a typical 7 to 14 day review window. Its submission guide says the Developer Hub banner quotes up to seven business days. Both apply after submission, and changes can require resubmission."
+    "note": "Intercom's developer guidelines give a typical 7 to 14 day review window. Its submission guide says the Developer Hub banner quotes up to seven business days. Both apply after submission, and changes can require resubmission.",
+    "submitStepId": "review"
   },
   "cost": {
     "level": "free",

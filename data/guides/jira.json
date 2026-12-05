@@ -8,7 +8,7 @@
     "slug": "JIRA",
     "managedOAuth": true
   },
-  "summary": "Allow 10 to 30 minutes to register a Jira OAuth client. External users can connect after sharing is enabled by accepting a warning, and the one-to-three-week estimate for warning-free access is a proxy from related Marketplace guidance.",
+  "summary": "Allow 10 to 30 minutes to register a Jira OAuth client. Outside users can authorize after sharing is enabled and see an unreviewed-app warning until Atlassian approves the integration.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -20,9 +20,10 @@
   },
   "production": {
     "days": null,
-    "label": "Marketplace proxy: 7 to 21 days",
+    "label": "Same day with warning, review timing unpublished",
     "gate": "Atlassian review of the OAuth 2.0 integration to remove the unreviewed-app warning",
-    "note": "Sharing allows same-day access with a warning. The 7 to 21 calendar days is a proxy based on related Atlassian Marketplace guidance and a historic objective. Atlassian publishes no current turnaround for this exact 3LO review."
+    "note": "Enable sharing for same-day authorization with an unreviewed-app warning. Atlassian's Marketplace guidance gives 10 to 15 business days for new publicly listed apps. That is a different review process. Atlassian publishes no turnaround for 3LO approval to remove the warning.",
+    "submitStepId": "request-approval"
   },
   "cost": {
     "level": "free",
@@ -38,9 +39,9 @@
       }
     },
     {
-      "label": "Atlassian 3LO warning removal (Marketplace timing proxy)",
+      "label": "Atlassian 3LO review to remove the warning",
       "kind": "review",
-      "days": { "min": 7, "max": 21 }
+      "days": { "min": 0, "max": 0 }
     }
   ],
   "steps": [
@@ -113,7 +114,6 @@
       "detail": "Follow the Marketplace process for listing a third-party integration to get the integration approved. Atlassian says you do not need an informative Marketplace listing to submit it, and it asks for access to a test instance so reviewers can run the setup.",
       "actor": "human",
       "humanMust": "Submit through the Marketplace flow and supply test access.",
-      "duration": "Not published",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -165,6 +165,17 @@
           "composio-jira"
         ]
       }
+    },
+    {
+      "label": "Confirm permission to send Jira Marketplace data to a model",
+      "when": "Before a Jira Marketplace app sends end-user data to a model",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlassian-developer-terms"
+        ],
+        "note": "The Atlassian Developer Terms require “all necessary rights, permissions, and consents” for processing and sharing Marketplace app End User Data. Where the app retrieves End User Data directly through optional Atlassian APIs, limit processing to what users authorize or what the app needs to function. Apply your End User Terms and Privacy Policy to model processing and storage."
+      }
     }
   ],
   "blockers": [
@@ -203,6 +214,18 @@
       },
       "whatToDo": "Build and share one distributable 3LO integration for the product.",
       "whatToDoFrom": "/blockers/2"
+    },
+    {
+      "title": "Confirm permission to send Jira Marketplace data to a model",
+      "detail": "The Atlassian Developer Terms require “all necessary rights, permissions, and consents” for processing and sharing Marketplace app End User Data. Where the app retrieves End User Data directly through optional Atlassian APIs, limit processing to what users authorize or what the app needs to function. Apply your End User Terms and Privacy Policy to model processing and storage.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atlassian-developer-terms"
+        ]
+      },
+      "whatToDo": "List what Jira data reaches the model, its purpose and retention. Confirm your terms, privacy policy and user permissions cover the transfer and any later processing.",
+      "whatToDoFrom": "/requirements/4"
     }
   ],
   "nuances": [
@@ -379,6 +402,13 @@
       "url": "https://community.developer.atlassian.com/t/can-i-user-oauth-2-0-with-jira-cloud-rest-api/60498",
       "retrieved": "2026-12-05",
       "kind": "forum"
+    },
+    {
+      "id": "atlassian-developer-terms",
+      "title": "Atlassian Developer Terms",
+      "url": "https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
     }
   ],
   "openQuestions": [

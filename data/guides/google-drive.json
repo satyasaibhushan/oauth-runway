@@ -21,9 +21,10 @@
   },
   "production": {
     "days": null,
-    "label": "About six weeks for restricted-scope verification",
-    "gate": "Broad Drive scopes require review. Server-side handling of restricted data also requires a security assessment.",
-    "note": "Google estimates six weeks for restricted-scope verification and does not guarantee it. The 42-day phase shows that estimate only. Assessment scheduling and remediation can affect the total. Apps using drive.file can use basic brand verification instead."
+    "label": "Per-file brand verification or about six weeks for broad scopes",
+    "gate": "File-picker access uses drive.file with basic verification. Broad restricted scopes require Google review and a security assessment if servers store or transmit restricted data.",
+    "note": "For drive.file, use the app's verified branding when required. Google estimates two to three business days for brand verification. Broad scopes use a different route with an estimated six weeks for restricted-scope verification. A server-side assessment, scheduling and remediation can add time to that route.",
+    "submitStepId": "submit"
   },
   "cost": {
     "level": "free",
@@ -45,13 +46,21 @@
         "min": 42,
         "max": 42
       }
+    },
+    {
+      "label": "Security assessment for restricted server-side data",
+      "kind": "audit",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
     }
   ],
   "steps": [
     {
       "id": "register",
       "title": "Create a Drive OAuth client",
-      "detail": "Enable Drive API, configure Google Auth Platform for an External audience, and register a Web application client with the exact callback.",
+      "detail": "Confirm the user-facing purpose, model inputs, retention and Limited Use eligibility before you register. Enable Drive API, configure Google Auth Platform for an External audience, and register a Web application client with the exact callback.",
       "actor": "both",
       "agentCan": "Prepare the callback and consent details.",
       "humanMust": "Create the Cloud project and client.",
@@ -90,29 +99,30 @@
     },
     {
       "id": "submit",
-      "title": "Submit the production app",
-      "detail": "Publish the app for an External audience and submit scope justifications, a demo video, and the app's verified branding and policy URLs.",
+      "title": "Publish and submit verification for your access model",
+      "detail": "Publish the app for an External audience. If you chose drive.file, complete the basic branding check when required. For broad restricted scopes, submit the required scope justifications, demo video and verified branding and privacy policy.",
       "actor": "both",
-      "agentCan": "Draft the justifications and demo script.",
-      "humanMust": "Verify the domain, record the demo, and submit.",
+      "agentCan": "Prepare branding for either route. Draft the justifications and demo script only for the restricted route.",
+      "humanMust": "Verify the domain and submit the applicable verification. Record the demo only for restricted scopes.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
+          "drive",
           "review",
-          "composio"
+          "timing"
         ]
       }
     },
     {
       "id": "audit",
-      "title": "Complete the assessment",
-      "detail": "Follow Google's assessment instructions if your backend stores or transmits restricted-scope data.",
+      "title": "Complete the assessment if your servers handle restricted data",
+      "detail": "Skip this step for drive.file. If your backend stores or transmits data from a restricted scope, follow Google's assessment instructions.",
       "actor": "human",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "drive",
-          "review"
+          "assessment"
         ]
       }
     }
@@ -120,7 +130,7 @@
   "requirements": [
     {
       "label": "Verified domains and public privacy policy",
-      "when": "External verification",
+      "when": "Public branding verification, including drive.file where required",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -129,24 +139,39 @@
       }
     },
     {
-      "label": "Demo showing the requested scope use",
-      "when": "Restricted-scope verification",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "review"
-        ]
-      }
-    },
-    {
-      "label": "Security assessment",
-      "when": "Server-side storage or transmission of restricted Drive data",
+      "label": "Restricted Drive verification materials",
+      "when": "Broad restricted scopes only",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "drive",
           "review"
-        ]
+        ],
+        "note": "Provide scope justifications and a demo video showing how the app uses each restricted scope. The per-file route uses non-sensitive verification."
+      }
+    },
+    {
+      "label": "Restricted Drive server data handling",
+      "when": "Only when servers store or transmit restricted Drive data",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive",
+          "assessment"
+        ],
+        "note": "Follow Google's security assessment instructions for the restricted data path."
+      }
+    },
+    {
+      "label": "Confirm Google data use before choosing a model",
+      "when": "Before registration for a feature that sends Google user data to a model",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "workspace-user-data",
+          "google-userdata-policy"
+        ],
+        "note": "Map which files or metadata the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies."
       }
     }
   ],
@@ -175,6 +200,19 @@
       },
       "whatToDo": "Use drive.file with Google Picker if users can choose the files to share.",
       "whatToDoFrom": "/shortcuts/0"
+    },
+    {
+      "title": "Confirm Google data use before choosing a model",
+      "detail": "Map which files or metadata the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "workspace-user-data",
+          "google-userdata-policy"
+        ]
+      },
+      "whatToDo": "Document what the model receives, the visible feature the user requests, consent and retention. Prevent shared training and permanent copies. Check the processor's terms.",
+      "whatToDoFrom": "/requirements/3"
     }
   ],
   "nuances": [
@@ -254,13 +292,13 @@
       "Prepare the callback and consent details.",
       "Choose the Drive access model",
       "Prepare an authorization checklist and API calls.",
-      "Draft the justifications and demo script."
+      "Prepare branding and draft restricted-scope justifications and a demo script only if needed."
     ],
     "humanMust": [
       "Create the Cloud project and client.",
       "Sign in with a test Google account and grant consent.",
-      "Verify the domain, record the demo, and submit.",
-      "Complete the assessment"
+      "Verify the domain and submit the applicable verification. Record the demo only for restricted scopes.",
+      "Complete the assessment if your servers store or transmit restricted data."
     ]
   },
   "attempt": {
@@ -280,7 +318,7 @@
       "id": "review",
       "title": "Restricted scope verification",
       "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "policy"
     },
     {
@@ -317,6 +355,20 @@
       "url": "https://docs.composio.dev/toolkits/googledrive.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "workspace-user-data",
+      "title": "Google Workspace user data and developer policy",
+      "url": "https://developers.google.com/workspace/workspace-api-user-data-developer-policy",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
+    },
+    {
+      "id": "google-userdata-policy",
+      "title": "Google API Services User Data Policy",
+      "url": "https://developers.google.com/terms/api-services-user-data-policy",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
     }
   ],
   "openQuestions": [

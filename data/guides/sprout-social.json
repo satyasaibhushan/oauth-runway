@@ -22,7 +22,8 @@
     "days": null,
     "label": "Depends on the customer's plan; no review documented",
     "gate": "A Sprout plan that enables API access, plus the API Permissions permission",
-    "note": "The docs name no review or partner program for the API itself, but say the account needs the appropriate plan and point to sales or support. Which plans qualify is not stated."
+    "note": "The docs name no review or partner program for the API itself, but say the account needs the appropriate plan and point to sales or support. Which plans qualify is not stated.",
+    "submitStepId": null
   },
   "cost": {
     "level": "$$",

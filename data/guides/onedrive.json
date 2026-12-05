@@ -26,7 +26,8 @@
     },
     "label": "About 3 to 7 days for a new publisher",
     "gate": "Microsoft checks your organization in Partner Center before you can add the verified publisher badge.",
-    "note": "Microsoft quotes three to five business days for most Partner Center verifications. The calendar range is inferred for a ready domain and complete business details. An already-verified Partner Center account can be linked immediately. Tenant admin consent can still add time."
+    "note": "Microsoft quotes three to five business days for most Partner Center verifications. The calendar range is inferred for a ready domain and complete business details. An already-verified Partner Center account can be linked immediately. Tenant admin consent can still add time.",
+    "submitStepId": "publisher"
   },
   "cost": {
     "level": "free",
@@ -95,11 +96,11 @@
     },
     {
       "id": "publisher",
-      "title": "Verify the publisher and test tenant consent",
-      "detail": "Enroll and complete Partner Center business verification, then link the Partner Global Account ID to the app in Entra. Check consent in a second organizational tenant.",
+      "title": "Submit Partner Center business details for verification",
+      "detail": "Submit your business details in Partner Center. After Microsoft verifies the business, link the Partner Global Account ID to the app in Entra and check consent in a second organizational tenant.",
       "actor": "both",
       "agentCan": "Check domain, roles and admin-consent instructions.",
-      "humanMust": "Verify the company in Partner Center and link the approved Partner ID.",
+      "humanMust": "Submit the business information for Partner Center verification.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [

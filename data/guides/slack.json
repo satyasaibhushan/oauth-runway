@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published commercial launch timeline",
     "gate": "Separate commercial authorization, usually through Slack Marketplace",
-    "note": "Plan to test on at least 10 active non-sandbox workspaces before submission and keep 10 installed throughout review. Preliminary feedback can take up to 10 business days, then functional feedback up to 10 weeks for new apps. Recruiting workspaces, fixes and resubmissions can add time. An eligible unlisted pilot or an internal install can start the same day."
+    "note": "Plan to test on at least 10 active non-sandbox workspaces before submission and keep 10 installed throughout review. Preliminary feedback can take up to 10 business days, then functional feedback up to 10 weeks for new apps. Recruiting workspaces, fixes and resubmissions can add time. An eligible unlisted pilot or an internal install can start the same day.",
+    "submitStepId": "marketplace"
   },
   "cost": {
     "level": "free",
@@ -57,22 +58,9 @@
   ],
   "steps": [
     {
-      "id": "observed-create-dialog",
-      "title": "Slack showed the create-app dialog before sign-in",
-      "detail": "The browser opened api.slack.com/apps?new_app=1. The Create an app dialog offered From a manifest and From scratch, and the page required sign-in before app creation.",
-      "actor": "human",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [
-          "slack-create"
-        ],
-        "note": "The browser opened api.slack.com/apps and stopped at the sign-in notice below the Create an app dialog. The dialog offered From a manifest and From scratch."
-      }
-    },
-    {
       "id": "choose-distribution",
       "title": "Choose your distribution route",
-      "detail": "Use the associated workspace for an internal install or enable unlisted distribution for an eligible pilot. For commercial distribution to multiple customers, including freemium or an app connected to a paid service, plan for Marketplace approval and its agreement, or a separate authorizing partner agreement with Slack or Salesforce.",
+      "detail": "Use the associated workspace for an internal install or enable unlisted distribution for an eligible pilot. For commercial distribution to multiple customers, including freemium or an app connected to a paid service, plan for Marketplace approval and its agreement, or a separate authorizing partner agreement with Slack or Salesforce. Before creating the app, check whether each use, processing and retention of Slack data has explicit authorization from the installing organization.",
       "actor": "both",
       "agentCan": "Identify which distribution route fits the proposed audience and pricing.",
       "humanMust": "Confirm the route and obtain commercial authorization when required.",
@@ -94,25 +82,27 @@
       "duration": "2 minutes",
       "url": "https://api.slack.com/apps",
       "evidence": {
-        "status": "sourced",
+        "status": "tested",
         "sourceIds": [
           "slack-create",
           "slack-composio"
-        ]
+        ],
+        "note": "The browser opened api.slack.com/apps?new_app=1. The Create an app dialog offered From a manifest and From scratch and asked the developer to sign in. The browser stopped without creating an app."
       }
     },
     {
       "id": "scopes-manifest",
-      "title": "Write the manifest with granular bot scopes",
+      "title": "Write the manifest for the token your app needs",
       "actor": "agent",
-      "detail": "List only the bot scopes the features need (for example chat:write, channels:read, channels:history, users:read) and the HTTPS redirect URL. User scopes such as search:read are only needed when the app must act as the person; they make install consent heavier.",
-      "agentCan": "Generate the manifest YAML or JSON with scopes, redirect URLs and optional token rotation.",
+      "detail": "For a standalone bot, include the minimum Bot Token Scopes and your HTTPS redirect URL. For Composio's Slack toolkit with your own OAuth client, configure User Token Scopes. That toolkit acts as the connecting user and scopes such as search:read are user-only. For a bot identity in Composio, use Slackbot.",
+      "agentCan": "Generate a manifest with the correct bot or user scopes, redirect URLs and optional token rotation.",
       "duration": "10 minutes",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "slack-scopes",
-          "slack-install"
+          "slack-search-scope",
+          "slack-composio"
         ]
       }
     },
@@ -266,6 +256,17 @@
           "slack-api-terms"
         ]
       }
+    },
+    {
+      "label": "Confirm the installing organization authorizes Slack data use",
+      "when": "Before creating an app offered to other organizations",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms"
+        ],
+        "note": "For third-party deployments, Slack requires explicit authorization from the installing organization for use, processing and storage of API data. The terms bar apps from using “API Data to train a large language model.” Keep only the data needed for the feature. For Data Access or Real-Time Search, handle query-related data temporarily, delete it promptly, and avoid persistent copies or indexes."
+      }
     }
   ],
   "blockers": [
@@ -279,7 +280,7 @@
         ]
       },
       "whatToDo": "Use Events API subscriptions where they cover the workflow. Design history backfills around the documented request and page limits.",
-      "whatToDoFrom": "/steps/7"
+      "whatToDoFrom": "/steps/6"
     },
     {
       "title": "Lifting the throttle needs Marketplace approval",
@@ -292,7 +293,7 @@
         ]
       },
       "whatToDo": "Test the app in qualifying workspaces and submit it to Marketplace to restore Tier 3 limits for commercial use.",
-      "whatToDoFrom": "/steps/8"
+      "whatToDoFrom": "/steps/7"
     },
     {
       "title": "Workspace admins can require approval",
@@ -332,7 +333,19 @@
         ]
       },
       "whatToDo": "Obtain commercial authorization through Marketplace or a separate authorizing agreement before selling to multiple customers.",
-      "whatToDoFrom": "/steps/1"
+      "whatToDoFrom": "/steps/0"
+    },
+    {
+      "title": "Confirm the installing organization authorizes Slack data use",
+      "detail": "For third-party deployments, Slack requires explicit authorization from the installing organization for use, processing and storage of API data. The terms bar apps from using “API Data to train a large language model.” Keep only the data needed for the feature. For Data Access or Real-Time Search, handle query-related data temporarily, delete it promptly, and avoid persistent copies or indexes.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms"
+        ]
+      },
+      "whatToDo": "List what goes to a model, the user-facing purpose and retention. Get the installing organization's explicit authorization. Disable training and keep only necessary data.",
+      "whatToDoFrom": "/requirements/7"
     }
   ],
   "nuances": [
@@ -415,7 +428,7 @@
   "shortcuts": [
     {
       "title": "Use Composio's managed Slack app",
-      "detail": "Composio-managed auth needs no Slack app of your own. Its Standard managed app is approved by Slack (Marketplace); its Legacy managed app is not, so it gets the lower rate limits and a not-in-Marketplace notice, but it receives message triggers.",
+      "detail": "The Standard managed app is Marketplace approved and does not receive SLACK_CHANNEL_MESSAGE_RECEIVED, SLACK_DIRECT_MESSAGE_RECEIVED, SLACK_RECEIVE_BOT_MESSAGE or SLACK_RECEIVE_MESSAGE. Legacy receives these triggers, with lower rate limits and an unlisted-app notice. Your own Slack app can receive them too.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -598,7 +611,7 @@
       "id": "slack-composio",
       "title": "Composio Slack toolkit",
       "url": "https://docs.composio.dev/toolkits/slack.md",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "composio-docs"
     },
     {

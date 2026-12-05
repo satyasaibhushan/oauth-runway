@@ -52,28 +52,18 @@
   ],
   "steps": [
     {
-      "id": "open-portal",
-      "title": "LinkedIn My Apps redirected to member sign-in",
-      "detail": "The browser opened linkedin.com/developers/apps. LinkedIn redirected to /developers/login and displayed the member sign-in form.",
-      "actor": "human",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [],
-        "note": "The browser opened linkedin.com/developers/apps. LinkedIn redirected to /developers/login and displayed the member sign-in form."
-      }
-    },
-    {
       "id": "register",
       "title": "Register under the right company Page",
       "detail": "In My Apps, select Create app. Supply the app name, the publisher's LinkedIn Page and a logo, then accept the developer terms. A confirmed app cannot be transferred to another Page.",
       "actor": "both",
       "evidence": {
-        "status": "sourced",
+        "status": "tested",
         "sourceIds": [
           "composio",
           "page",
           "terms"
-        ]
+        ],
+        "note": "linkedin.com/developers/apps redirected the browser to /developers/login and showed the member sign-in form. The browser stopped without signing in or registering an app."
       },
       "agentCan": "Prepare the logo, publisher Page URL and app details.",
       "humanMust": "Sign in, confirm the publisher and accept the terms."
@@ -181,6 +171,17 @@
           "community"
         ]
       }
+    },
+    {
+      "label": "Check which LinkedIn Marketing data a model can use",
+      "when": "Before requesting LinkedIn Marketing API access for a model feature",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "marketing-ai-policy"
+        ],
+        "note": "LinkedIn restricts model training and prompts on Marketing API data to its listed exceptions. Eligible content from consenting app users can be used for the listed Marketing features. Content from other members or Pages is “Input/prompt to AI functionality (no training use cases)” for permitted review, analysis or accessibility. A third-party model provider needs an agreement at least as protective as the policy. Follow the Marketing API terms for storage and deletion."
+      }
     }
   ],
   "blockers": [
@@ -208,7 +209,7 @@
         ]
       },
       "whatToDo": "Apply for the relevant LinkedIn product’s Standard access before scaling customer use.",
-      "whatToDoFrom": "/steps/5"
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "Sales Navigator is closed to new API partners",
@@ -222,6 +223,18 @@
       },
       "whatToDo": null,
       "whatToDoFrom": null
+    },
+    {
+      "title": "Check which LinkedIn Marketing data a model can use",
+      "detail": "LinkedIn restricts model training and prompts on Marketing API data to its listed exceptions. Eligible content from consenting app users can be used for the listed Marketing features. Content from other members or Pages is “Input/prompt to AI functionality (no training use cases)” for permitted review, analysis or accessibility. A third-party model provider needs an agreement at least as protective as the policy. Follow the Marketing API terms for storage and deletion.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "marketing-ai-policy"
+        ]
+      },
+      "whatToDo": "Match the content, consent and purpose to a listed exception. Exclude member and Page profiles, and block training on other people's posts. Confirm processor terms and deletion rules.",
+      "whatToDoFrom": "/requirements/4"
     }
   ],
   "nuances": [
@@ -416,6 +429,13 @@
       "url": "https://docs.composio.dev/toolkits/linkedin.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "marketing-ai-policy",
+      "title": "LinkedIn Developer AI Policy for Marketing APIs",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/developer-ai-policy?view=li-lms-2026-07",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
     }
   ],
   "openQuestions": [

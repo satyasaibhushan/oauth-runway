@@ -23,7 +23,8 @@
     "days": null,
     "label": "Partner approval and production credentials",
     "gate": "Brex approves the partner, requests an API access agreement, and issues production credentials after a demo.",
-    "note": "Brex documents staged issuance and a demo video but gives no partner intake, staging or production issuance target."
+    "note": "Brex documents staged issuance and a demo video but gives no partner intake, staging or production issuance target.",
+    "submitStepId": "apply"
   },
   "cost": {
     "level": "unknown",

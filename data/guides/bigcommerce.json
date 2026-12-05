@@ -8,7 +8,7 @@
     "slug": "BIGCOMMERCE",
     "managedOAuth": false
   },
-  "summary": "A BigCommerce draft client takes about 20 to 45 minutes, and a historical first-pass Marketplace estimate is one to two weeks after partner onboarding. BigCommerce requires an active Technology Partner account and Marketplace approval even for an unlisted app.",
+  "summary": "Allow about 20 to 45 minutes to configure a draft BigCommerce OAuth client. Serving external stores requires Technology Partner approval and app review, with no published end-to-end timeline.",
   "difficulty": "partner-gated",
   "devReady": {
     "minutes": {
@@ -19,13 +19,11 @@
     "note": "Estimate for a Developer Portal draft plus sandbox install with the callback endpoints already running."
   },
   "production": {
-    "days": {
-      "min": 7,
-      "max": 14
-    },
-    "label": "About 1 to 2 weeks for a clean review",
+    "days": null,
+    "label": "Partner approval and app review timing unpublished",
     "gate": "BigCommerce requires an active Technology Partner account and Marketplace approval even for an unlisted app.",
-    "note": "A 2022 BigCommerce developer AMA gave one to two weeks if a submission passes on the first round. Treat it as a historical estimate for review after partner approval, not a current SLA or an end-to-end onboarding estimate."
+    "note": "BigCommerce's developer AMA in 2022 cited one to two weeks for a first-pass review after submission. It was historical guidance and does not cover partner approval.",
+    "submitStepId": "release"
   },
   "cost": {
     "level": "$",
@@ -41,11 +39,11 @@
       }
     },
     {
-      "label": "First-pass Marketplace review, historical estimate",
+      "label": "First-pass Marketplace review",
       "kind": "review",
       "days": {
-        "min": 7,
-        "max": 14
+        "min": 0,
+        "max": 0
       }
     }
   ],
@@ -236,7 +234,7 @@
       "id": "publish",
       "title": "BigCommerce app Marketplace submission and fee",
       "url": "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/publishing-apps",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -250,7 +248,7 @@
       "id": "timing",
       "title": "BigCommerce developer AMA on first-pass review time",
       "url": "https://medium.com/bigcommerce-developer-blog/ama-recap-everything-you-need-to-know-about-building-apps-with-bigcommerce-645e0533750f",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "blog"
     },
     {

@@ -22,7 +22,8 @@
     "days": null,
     "label": "No published brand review time",
     "gate": "Epic brand review of application name, website and verified domain",
-    "note": "External users can authorize once Epic approves the app’s brand settings. Epic’s brand review knowledge base says the timing depends on multiple factors and gives no exact timeframe."
+    "note": "External users can authorize once Epic approves the app’s brand settings. Epic’s brand review knowledge base says the timing depends on multiple factors and gives no exact timeframe.",
+    "submitStepId": "brand-review"
   },
   "cost": {
     "level": "free",

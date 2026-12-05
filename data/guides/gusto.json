@@ -23,7 +23,8 @@
     "days": null,
     "label": "Approval required, no published timeline",
     "gate": "Approved Production Pre-Approval and Security Review, then a QA review via the Partner Checklist",
-    "note": "Gusto says production access is gated and not guaranteed. Without approval it will not provide implementation support, QA review or production keys. Early-stage products still building a track record are listed as not currently supported."
+    "note": "Gusto says production access is gated and not guaranteed. Without approval it will not provide implementation support, QA review or production keys. Early-stage products still building a track record are listed as not currently supported.",
+    "submitStepId": "pre-approval"
   },
   "cost": {
     "level": "free",

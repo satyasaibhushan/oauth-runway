@@ -17,7 +17,8 @@
     "days": null,
     "label": "No published end-to-end timeline",
     "gate": "Enterprise agreement, app certification, security assessment and approved App Store listing",
-    "note": "Eligible external organisations can already connect within the Starter or Core caps. Plus starts the certified path at 1,000 connections and Advanced raises it to 10,000. Enterprise removes the per-app connection cap. Xero publishes a timing estimate for the security assessment and no overall certification, listing or Enterprise SLA."
+    "note": "Eligible organizations can connect within the Starter or Core caps. Plus starts the certified path at 1,000 connections, Advanced raises it to 10,000, and Enterprise removes the cap. The provider estimates about five working days for the developer to complete the assessment and five to ten working days for Xero to review it after submission. Certification, listing, and Enterprise terms have no published combined timeline.",
+    "submitStepId": "get-certified"
   },
   "cost": {
     "level": "$$$",
@@ -25,29 +26,19 @@
   },
   "phases": [
     { "label": "Register the client and test with a Demo Company", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Complete the Enterprise security assessment, typical", "kind": "audit", "days": { "min": 14, "max": 21 } }
+    { "label": "Xero reviews the submitted security assessment", "kind": "audit", "days": { "min": 7, "max": 14 } }
   ],
   "steps": [
     {
-      "id": "observed-xero-sign-in",
-      "title": "Xero Developer opened account sign-in",
-      "detail": "The browser opened the public Xero Developer homepage and selected Log in. Xero opened login.xero.com/identity/user/login and the browser stopped before My Apps.",
-      "actor": "human",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [],
-        "note": "The browser opened the public Xero Developer homepage and selected Log in. Xero opened login.xero.com/identity/user/login and the browser stopped before My Apps."
-      }
-    },
-    {
       "id": "open-xero",
-      "title": "Open Xero Developer and choose Log in",
+      "title": "Sign in to Xero Developer",
       "detail": "The developer homepage opens Xero's sign-in form. Sign in to reach My Apps and use a free Xero account with a Demo Company for testing.",
       "actor": "human",
       "url": "https://developer.xero.com/",
       "evidence": {
-        "status": "sourced",
-        "sourceIds": ["getting-started"]
+        "status": "tested",
+        "sourceIds": ["getting-started"],
+        "note": "The browser selected Log in on the Xero Developer homepage and reached login.xero.com/identity/user/login. It stopped at the sign-in form before reaching My Apps."
       }
     },
     {
@@ -123,7 +114,7 @@
       "detail": "Starter allows five connections per app and Core allows 50. Each organisation or practice can also connect to at most five uncertified apps, regardless of how much capacity your own app has. Certified apps do not count against that tenant's uncertified-app cap.",
       "evidence": { "status": "sourced", "sourceIds": ["limits", "pricing"] },
       "whatToDo": "Apply for App Partner certification if customers are hitting their per-organisation cap on uncertified apps.",
-      "whatToDoFrom": "/steps/5"
+      "whatToDoFrom": "/steps/4"
     },
     {
       "title": "The customer needs the right role",
@@ -239,7 +230,7 @@
     { "id": "commercial-terms", "title": "Xero Developer Platform Commercial Terms", "url": "https://developer.xero.com/xero-developer-platform-commercial-terms", "retrieved": "2026-12-05", "kind": "policy" },
     { "id": "partner-guide", "title": "Building and growing your app", "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/building-and-growing-your-app/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "checkpoints", "title": "Certification checkpoints", "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/", "retrieved": "2026-12-05", "kind": "official-docs" },
-    { "id": "security-timing", "title": "Xero Ecosystem Security Requirements Update FAQs", "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update", "retrieved": "2026-12-05", "kind": "official-docs" },
+    { "id": "security-timing", "title": "Xero Ecosystem Security Requirements Update FAQs", "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update", "retrieved": "2026-12-06", "kind": "official-docs" },
     { "id": "composio", "title": "Composio Xero toolkit", "url": "https://docs.composio.dev/toolkits/xero.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
   ],
   "openQuestions": [

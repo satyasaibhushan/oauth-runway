@@ -22,7 +22,8 @@
     "days": null,
     "label": "Developer Tools activation",
     "gate": "Smartsheet must activate Developer Tools for a licensed Business plan user or above before they can register an OAuth app.",
-    "note": "Smartsheet documents acceptance and activation but gives no turnaround. Once activated, the documented end-user OAuth flow has no separate external app review."
+    "note": "Smartsheet documents acceptance and activation but gives no turnaround. Once activated, the documented end-user OAuth flow has no separate external app review.",
+    "submitStepId": "access"
   },
   "cost": {
     "level": "$$",

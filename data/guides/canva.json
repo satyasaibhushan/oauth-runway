@@ -8,7 +8,7 @@
     "slug": "CANVA",
     "managedOAuth": true
   },
-  "summary": "A Canva draft test client takes about 20 to 40 minutes, and developers have reported waiting six weeks to two months for public review. Public apps with REST API access require Canva developer verification and app review.",
+  "summary": "Allow about 20 to 40 minutes to set up a Canva draft test client. Canva requires developer verification and app review for public apps with REST API access and publishes no review turnaround.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -19,13 +19,11 @@
     "note": "Estimate for creating a draft App with REST API capability, registering a redirect and testing user authorization with PKCE."
   },
   "production": {
-    "days": {
-      "min": 42,
-      "max": 60
-    },
-    "label": "6 to 9 weeks reported waiting",
+    "days": null,
+    "label": "No published public app review timeline",
     "gate": "Public apps with REST API access require Canva developer verification and app review.",
-    "note": "Canva staff confirmed a backlog in November 2026. Several developers in the unified App queue reported roughly six weeks to two months still waiting. The range reflects their observed waits. Canva gave no approval target and these reports do not establish an upper bound."
+    "note": "Canva staff announced a review backlog on October 27, 2026. In that thread, some developers reported still waiting roughly six weeks to two months after submission. These were ongoing waits. Canva gives no approval target in its submission documentation.",
+    "submitStepId": "release"
   },
   "cost": {
     "level": "free",
@@ -41,11 +39,11 @@
       }
     },
     {
-      "label": "Observed review-queue wait",
+      "label": "Public app review",
       "kind": "review",
       "days": {
-        "min": 42,
-        "max": 60
+        "min": 0,
+        "max": 0
       }
     }
   ],
@@ -93,7 +91,7 @@
     },
     {
       "id": "release",
-      "title": "Submit and release the public app",
+      "title": "Submit the public app for review",
       "detail": "Complete Canva developer verification and submit your app and testing details from the Release page. Track review in the Jira Service Desk ticket.",
       "actor": "both",
       "agentCan": "Prepare a test walkthrough for review.",
@@ -274,7 +272,7 @@
       "id": "timing",
       "title": "Canva staff update and developer reports on the app review queue",
       "url": "https://community.canva.dev/t/an-update-on-app-review-times/9032",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "forum"
     }
   ],

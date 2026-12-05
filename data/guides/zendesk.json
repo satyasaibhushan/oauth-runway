@@ -9,7 +9,7 @@
     "slug": "ZENDESK",
     "managedOAuth": true
   },
-  "summary": "A Zendesk OAuth client takes minutes to create but only works for the one Zendesk account that owns it. To serve other customers you need a global OAuth client plus Marketplace approval, which Zendesk says takes 1 to 3 weeks for a new app.",
+  "summary": "A local Zendesk OAuth client takes minutes to create in your own Zendesk account. To connect other customers, request a global OAuth client and submit for Marketplace review. Zendesk estimates one to three weeks for the review after app submission.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -20,13 +20,11 @@
     "note": "Add an OAuth client in Admin Center under Apps and integrations, APIs. The token only reaches that single Zendesk instance."
   },
   "production": {
-    "days": {
-      "min": 7,
-      "max": 21
-    },
+    "days": null,
     "label": "1 to 3 weeks of review, plus an unknown wait for the global client",
     "gate": "Zendesk Marketplace review and a Zendesk-issued global OAuth client",
-    "note": "Zendesk gives 1 to 3 weeks for new app submissions and 1 to 2 weeks for updates. No turnaround is published for the global OAuth client request, so the true total is longer than the review window."
+    "note": "After a new app is submitted to Marketplace, Zendesk estimates one to three weeks for review. Updates take one to two weeks. Request the global OAuth client separately. Zendesk publishes no turnaround for that request or for the full launch.",
+    "submitStepId": "submit-app"
   },
   "cost": {
     "level": "free",
@@ -39,6 +37,14 @@
       "days": {
         "min": 0,
         "max": 1
+      }
+    },
+    {
+      "label": "Zendesk global OAuth client request",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 0
       }
     },
     {
@@ -133,7 +139,7 @@
       "detail": "The listing must disclose which Zendesk data the app accesses and why. Expect 1 to 3 weeks for a new submission.",
       "actor": "human",
       "humanMust": "Submit and respond to reviewers.",
-      "duration": "1 to 3 weeks",
+      "duration": "1 to 3 weeks after Marketplace submission",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -369,7 +375,7 @@
       "id": "zd-global",
       "title": "Set up a global OAuth client (Zendesk)",
       "url": "https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/set-up-a-global-oauth-client/",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -383,7 +389,7 @@
       "id": "zd-submit",
       "title": "Submit your app (Zendesk Marketplace)",
       "url": "https://developer.zendesk.com/documentation/marketplace/publishing-to-the-marketplace/submit-your-app/",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {

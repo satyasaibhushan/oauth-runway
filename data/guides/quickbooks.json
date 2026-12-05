@@ -9,7 +9,7 @@
     "slug": "QUICKBOOKS",
     "managedOAuth": true
   },
-  "summary": "Sandbox keys work within minutes, but production keys are withheld until Intuit approves an app assessment questionnaire, which one guide puts at 1 to 2 weeks. Any app that passes 500 connected companies or lists on the App Store also faces an annual external security review.",
+  "summary": "Sandbox keys work within minutes. Intuit reviews your app assessment questionnaire before you can get production credentials, and the end-to-end launch time is unpublished.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -20,13 +20,11 @@
     "note": "Create an Intuit developer account and app, take the development keys, and connect a free sandbox company. Development keys only work with sandbox companies."
   },
   "production": {
-    "days": {
-      "min": 7,
-      "max": 14
-    },
-    "label": "About 1 to 2 weeks",
+    "days": null,
+    "label": "No published end-to-end production timeline",
     "gate": "App assessment questionnaire approved before production keys are shown",
-    "note": "The 1 to 2 week figure comes from a third-party guide, not an Intuit page, and the questionnaire itself is described as taking about 40 minutes to fill. Intuit's own docs did not render, so confirm the timing in the portal."
+    "note": "Intuit Developer Support cited a typical three to five business days after submitting a Builder-tier questionnaire in a community reply. Apideck estimates one to two weeks for assessment review. Neither gives a bound for getting production credentials, configuring them and connecting the first customer. The optional App Store listing has its own review.",
+    "submitStepId": "submit-assessment"
   },
   "cost": {
     "level": "free",
@@ -45,8 +43,8 @@
       "label": "App assessment review",
       "kind": "review",
       "days": {
-        "min": 7,
-        "max": 14
+        "min": 0,
+        "max": 0
       }
     }
   ],
@@ -101,15 +99,14 @@
     {
       "id": "submit-assessment",
       "title": "Submit the app assessment questionnaire",
-      "detail": "In the portal open Keys and credentials, then Production, then the compliance questionnaire. Production credentials stay hidden until it is approved. Expect roughly 1 to 2 weeks.",
+      "detail": "In the portal open Keys and credentials, then Production, then Compliance, and submit the app assessment questionnaire. Intuit reviews it before releasing production credentials.",
       "actor": "human",
       "humanMust": "Attest to the answers and submit in the Intuit portal.",
-      "duration": "About 40 min to fill, then 1 to 2 weeks",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "qb-key",
-          "qb-sec"
+          "intuit-go-live",
+          "intuit-builder-response"
         ]
       }
     },
@@ -353,16 +350,30 @@
     {
       "id": "qb-key",
       "title": "How to get your QuickBooks API Key (Apideck)",
-      "url": "https://www.apideck.com/blog/how-to-get-your-quickbooks-api-key.md",
-      "retrieved": "2026-12-05",
+      "url": "https://www.apideck.com/blog/how-to-get-your-quickbooks-api-key",
+      "retrieved": "2026-12-06",
       "kind": "blog"
     },
     {
       "id": "qb-sec",
       "title": "QuickBooks security review: what Intuit requires each year (Apideck)",
-      "url": "https://www.apideck.com/blog/quickbooks-security-review.md",
-      "retrieved": "2026-12-05",
+      "url": "https://www.apideck.com/blog/quickbooks-security-review",
+      "retrieved": "2026-12-06",
       "kind": "blog"
+    },
+    {
+      "id": "intuit-go-live",
+      "title": "Intuit: Publish your app and get production credentials",
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/go-live/publish-app.html",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    },
+    {
+      "id": "intuit-builder-response",
+      "title": "Intuit Developer Support: typical Builder-tier assessment review",
+      "url": "https://help.developer.intuit.com/s/question/0D5TR00001ZZFuG0AX/buildertier-app-assessment-review-timing-and-followup",
+      "retrieved": "2026-12-06",
+      "kind": "forum"
     }
   ],
   "openQuestions": [

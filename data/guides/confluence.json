@@ -14,15 +14,16 @@
     "note": "Create an OAuth 2.0 integration in the developer console, set the callback URL, add Confluence scopes, and copy the client ID and secret. The app is private by default: only you can install it."
   },
   "production": {
-    "days": { "min": 0, "max": 21 },
-    "label": "Same day with a warning; about 2 to 3 weeks for a reviewed app",
+    "days": null,
+    "label": "Same day with warning, review timing unpublished",
     "gate": "Atlassian approval of the 3LO integration to remove the unreviewed-app warning",
-    "note": "Enabling sharing lets outside users install on day 0 with a warning. The 21-day upper bound comes from the Marketplace guideline of 10 to 15 business days for new publicly listed apps; whether that applies to 3LO approval is not stated."
+    "note": "Enable sharing for same-day authorization with an unreviewed-app warning. Atlassian's Marketplace guidance gives 10 to 15 business days for new publicly listed apps. That is a different review process. Atlassian publishes no turnaround for 3LO approval to remove the warning.",
+    "submitStepId": "submit-approval"
   },
   "cost": { "level": "free", "note": "No fee found for creating or sharing a 3LO integration or for submitting it for approval." },
   "phases": [
     { "label": "Create integration and scopes", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Optional Atlassian approval to remove warning", "kind": "review", "days": { "min": 14, "max": 21 } }
+    { "label": "Atlassian 3LO review to remove the warning", "kind": "review", "days": { "min": 0, "max": 0 } }
   ],
   "steps": [
     {

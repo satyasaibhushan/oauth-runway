@@ -23,7 +23,8 @@
     "days": null,
     "label": "Partner onboarding and production QA",
     "gate": "Lever issues production OAuth credentials after QA",
-    "note": "Lever also provisions the sandbox client manually. There is no verified turnaround for either stage."
+    "note": "Lever also provisions the sandbox client manually. There is no verified turnaround for either stage.",
+    "submitStepId": "step-1"
   },
   "cost": {
     "level": "free",

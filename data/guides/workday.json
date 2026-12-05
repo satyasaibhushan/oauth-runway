@@ -22,7 +22,8 @@
     "days": null,
     "label": "Customer tenant rollout",
     "gate": "A Workday security administrator must configure access in each customer tenant.",
-    "note": "There is no universal self-serve login for arbitrary Workday customers in the documented tenant-registered flow. Customer security review, tenant provisioning, and any Marketplace partnership run on separate schedules."
+    "note": "There is no universal self-serve login for arbitrary Workday customers in the documented tenant-registered flow. Customer security review, tenant provisioning, and any Marketplace partnership run on separate schedules.",
+    "submitStepId": null
   },
   "cost": {
     "level": "$$$",

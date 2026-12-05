@@ -22,7 +22,8 @@
     "days": null,
     "label": "Approval and commercial agreement",
     "gate": "Reddit requires explicit Data API approval and separate permission and a contract for commercial use.",
-    "note": "Reddit gives no commercial vetting or contract turnaround. Community reports describe rejections and intake problems, so they do not establish a useful approval range for a commercial OAuth app."
+    "note": "Reddit gives no commercial vetting or contract turnaround. Community reports describe rejections and intake problems, so they do not establish a useful approval range for a commercial OAuth app.",
+    "submitStepId": "request"
   },
   "cost": {
     "level": "unknown",
@@ -121,6 +122,18 @@
           "policy"
         ]
       }
+    },
+    {
+      "label": "Confirm Reddit permits the proposed model use",
+      "when": "Before requesting Data API access for a model feature",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "reddit-developer-terms",
+          "reddit-data-api-terms"
+        ],
+        "note": "Reddit requires its permission to use Reddit Services and Data “to train large language, artificial intelligence, or other algorithmic models or related services.” Training on User Content also requires express permission from the rightsholders. Keep model inputs, use and retention within the approved use case and apply deletion obligations."
+      }
     }
   ],
   "blockers": [
@@ -136,6 +149,19 @@
       },
       "whatToDo": "Request Reddit’s approval for your Data API use case before registering or distributing the client.",
       "whatToDoFrom": "/steps/0"
+    },
+    {
+      "title": "Confirm Reddit permits the proposed model use",
+      "detail": "Reddit requires its permission to use Reddit Services and Data “to train large language, artificial intelligence, or other algorithmic models or related services.” Training on User Content also requires express permission from the rightsholders. Keep model inputs, use and retention within the approved use case and apply deletion obligations.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "reddit-developer-terms",
+          "reddit-data-api-terms"
+        ]
+      },
+      "whatToDo": "Explain the model inputs, purpose and retention in the access request. Obtain Reddit's permission and applicable rightsholder permission before training on User Content.",
+      "whatToDoFrom": "/requirements/2"
     }
   ],
   "nuances": [
@@ -258,6 +284,20 @@
       "url": "https://docs.composio.dev/toolkits/reddit.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "reddit-developer-terms",
+      "title": "Reddit Developer Terms",
+      "url": "https://redditinc.com/policies/developer-terms",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
+    },
+    {
+      "id": "reddit-data-api-terms",
+      "title": "Reddit Data API Terms",
+      "url": "https://redditinc.com/policies/data-api-terms",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
     }
   ],
   "openQuestions": [

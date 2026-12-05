@@ -15,9 +15,10 @@
   },
   "production": {
     "days": null,
-    "label": "No published full Zoom review timeline",
+    "label": "First response within five US business days",
     "gate": "Zoom Marketplace review and activation",
-    "note": "Zoom’s first-response target is five US business days. Earlier forum guidance estimated two to four weeks after a complete submission. Public and unlisted apps undergo review, and remediation or security checks can extend the wait."
+    "note": "Zoom's Marketplace team announced a five-US-business-day target for its first response after submission. An earlier Zoom forum reply estimated two to four weeks for a complete submission. Public and unlisted apps undergo review, and remediation or security checks can extend the wait. Zoom publishes no overall approval turnaround.",
+    "submitStepId": "submit-review"
   },
   "cost": {
     "level": "free",
@@ -26,34 +27,23 @@
   "phases": [
     { "label": "Create and test General app", "kind": "setup", "days": { "min": 0, "max": 1 } },
     {
-      "label": "Marketplace first response (five US business days)",
+      "label": "Marketplace review and approval",
       "kind": "review",
       "days": {
         "min": 0,
-        "max": 7
+        "max": 0
       }
     },
     { "label": "Activate and verify an external install", "kind": "setup", "days": { "min": 0, "max": 1 } }
   ],
   "steps": [
     {
-      "id": "observed-zoom-sign-in",
-      "title": "Zoom App Marketplace opened account sign-in",
-      "detail": "The browser opened Zoom App Marketplace and selected Sign In. Zoom opened zoom.us/signin and the browser stopped before Developers and Created Apps.",
-      "actor": "human",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [],
-        "note": "The browser opened Zoom App Marketplace and selected Sign In. Zoom opened zoom.us/signin and the browser stopped before Developers and Created Apps."
-      }
-    },
-    {
       "id": "open-marketplace",
-      "title": "Open Marketplace and choose Sign In",
+      "title": "Sign in to Zoom App Marketplace",
       "detail": "The public Marketplace opens the Zoom sign-in page. Sign in as an account owner, admin, or user with Zoom for developers view and edit permissions to reach the app builder.",
       "actor": "human",
       "url": "https://marketplace.zoom.us/",
-      "evidence": { "status": "sourced", "sourceIds": ["general-app"] }
+      "evidence": { "status": "tested", "sourceIds": ["general-app"], "note": "The browser selected Sign In in Zoom App Marketplace and reached zoom.us/signin. It stopped at the sign-in form before reaching Developers or Created Apps." }
     },
     {
       "id": "create-general-app",
@@ -172,8 +162,8 @@
   "shortcuts": [
     {
       "title": "Start with Composio's managed Zoom app",
-      "detail": "Use Composio-managed OAuth to connect without creating your own Zoom app if its scopes and consent branding fit. Customer Zoom admin policies still apply.",
-      "evidence": { "status": "sourced", "sourceIds": ["composio", "scope-overview"] }
+      "detail": "Use Composio-managed OAuth if the available scopes and consent branding fit. A customer's Zoom Marketplace admin may still have to pre-approve the app before users can connect.",
+      "evidence": { "status": "sourced", "sourceIds": ["composio", "scope-overview", "admin-preapproval"] }
     },
     {
       "title": "Use internal distribution for one Zoom account",
@@ -246,7 +236,14 @@
       "kind": "forum"
     },
     { "id": "timing-delay", "title": "Developer report of an update pending after one month, November 2026", "url": "https://devforum.zoom.us/t/follow-up-rimo-update-request-still-waiting-for-app-approved-step-since-october-29-no-reply-since-nov-10/148432", "retrieved": "2026-12-05", "kind": "forum" },
-    { "id": "composio", "title": "Composio Zoom toolkit", "url": "https://docs.composio.dev/toolkits/zoom.md", "retrieved": "2026-12-05", "kind": "composio-docs" }
+    { "id": "composio", "title": "Composio Zoom toolkit", "url": "https://docs.composio.dev/toolkits/zoom.md", "retrieved": "2026-12-05", "kind": "composio-docs" },
+    {
+      "id": "admin-preapproval",
+      "title": "Zoom end user authorization and Marketplace admin pre-approval",
+      "url": "https://developers.zoom.us/docs/integrations/end-user-auth/",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
+    }
   ],
   "openQuestions": ["What is the current end-to-end approval time for a complete first submission with these scopes? Zoom publishes a first-response target and forum reports show variable total waits."],
   "meta": {

@@ -9,7 +9,7 @@
     "slug": "FIGMA",
     "managedOAuth": true
   },
-  "summary": "A Figma draft client takes about 10 to 20 minutes, and the submission page reportedly quotes one to two weeks for public review, with longer waits reported. Figma reviews public REST OAuth apps before they can authorize outside users.",
+  "summary": "Allow about 10 to 20 minutes to configure a draft Figma OAuth client. Figma reviews public REST OAuth apps before outside users can authorize them.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -20,13 +20,11 @@
     "note": "Estimate for selecting a team, configuring a draft client and authorizing the creator or a plan administrator."
   },
   "production": {
-    "days": {
-      "min": 7,
-      "max": 14
-    },
-    "label": "About 1 to 2 weeks quoted, longer in practice",
+    "days": null,
+    "label": "Public OAuth app approval timing unpublished",
     "gate": "Figma reviews public REST OAuth apps before they can authorize outside users.",
-    "note": "A developer on Figma's forum reported the submission page quoted 5 to 10 business days, converted here to about 7 to 14 calendar days. Figma staff confirmed a backlog and the same thread reports a wait past one month. Treat the quoted range as a baseline with no reliable upper bound."
+    "note": "A developer on Figma's forum reported that the submission page quoted five to ten business days. They were still waiting after more than a month, and Figma Support confirmed the app was still in the queue. Figma's published REST OAuth guide gives no approval estimate.",
+    "submitStepId": "release"
   },
   "cost": {
     "level": "free",
@@ -42,11 +40,11 @@
       }
     },
     {
-      "label": "Quoted Figma review estimate",
+      "label": "Figma OAuth review",
       "kind": "review",
       "days": {
-        "min": 7,
-        "max": 14
+        "min": 0,
+        "max": 0
       }
     }
   ],
@@ -258,7 +256,7 @@
       "id": "app",
       "title": "Figma OAuth app creation, testing and publishing",
       "url": "https://developers.figma.com/docs/rest-api/oauth-apps/",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -286,7 +284,7 @@
       "id": "timing",
       "title": "Figma forum on OAuth approval timing and backlog",
       "url": "https://forum.figma.com/ask-the-community-7/how-long-does-it-take-for-a-figma-oauth-app-to-get-approved-52433",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "forum"
     },
     {

@@ -25,7 +25,8 @@
     },
     "label": "Google estimates 10 business days for sensitive scopes",
     "gate": "External apps using broad Sheets scopes must pass Google sensitive scope verification.",
-    "note": "Google estimates 10 business days for sensitive scopes and can review branding in the same request. The calendar-day range is a planning estimate for a complete submission. Allow more time if Google requests changes."
+    "note": "Google estimates 10 business days for sensitive scopes and can review branding in the same request. The calendar-day range is a planning estimate for a complete submission. Allow more time if Google requests changes.",
+    "submitStepId": "publish"
   },
   "cost": {
     "level": "free",

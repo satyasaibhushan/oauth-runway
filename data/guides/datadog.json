@@ -17,13 +17,14 @@
     "days": null,
     "label": "Partner approval timing unpublished, then typically 4 to 6 weeks to publish",
     "gate": "Technology Partner approval, then Datadog review and publication of the integration",
-    "note": "Datadog gives a typical four to six weeks for integration publication in its Technology Partner guide. The initial partner application has no published duration."
+    "note": "Datadog gives a typical four to six weeks for integration publication in its Technology Partner guide. The initial partner application has no published duration.",
+    "submitStepId": "submit-review"
   },
   "cost": { "level": "free", "note": "No partner or review fee was found in the pages read; a Datadog partner sandbox account is provided through the program." },
   "phases": [
     { "label": "Technology Partner application (no stated time)", "kind": "partner", "days": { "min": 0, "max": 0 } },
     { "label": "Build in partner sandbox", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Integration publication (typically 4 to 6 weeks)", "kind": "review", "days": { "min": 0, "max": 42 } }
+    { "label": "Integration publication (typically 4 to 6 weeks)", "kind": "review", "days": { "min": 28, "max": 42 } }
   ],
   "steps": [
     {
@@ -136,7 +137,7 @@
     { "id": "dd-integrations", "title": "Build an integration", "url": "https://docs.datadoghq.com/developers/integrations/", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "dd-scopes", "title": "Authorization scopes", "url": "https://docs.datadoghq.com/api/latest/scopes.md", "retrieved": "2026-12-05", "kind": "official-docs" },
     { "id": "composio", "title": "Composio Datadog toolkit", "url": "https://docs.composio.dev/toolkits/datadog.md", "retrieved": "2026-12-05", "kind": "composio-docs" },
-    { "id": "dd-partner-timing", "title": "Datadog Technology Partner Program guide", "url": "https://partners.datadoghq.com/resource/1765384088000/PRM_TechnologyPartners#page=2", "retrieved": "2026-12-05", "kind": "official-docs" }
+    { "id": "dd-partner-timing", "title": "Datadog Technology Partner Program guide", "url": "https://partners.datadoghq.com/resource/1765384088000/PRM_TechnologyPartners#page=2", "retrieved": "2026-12-06", "kind": "official-docs" }
   ],
   "openQuestions": [
     "How long does Technology Partner approval take?",

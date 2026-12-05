@@ -26,7 +26,8 @@
     },
     "label": "Same day to about two weeks",
     "gate": "Google OAuth verification when required",
-    "note": "Google lists 2 to 3 business days for brand verification and 10 business days for sensitive-scope verification. This planning range spans self-serve publication through a typical scope review and is not a guaranteed maximum."
+    "note": "Google lists 2 to 3 business days for brand verification and 10 business days for sensitive-scope verification. This planning range spans self-serve publication through a typical scope review and is not a guaranteed maximum.",
+    "submitStepId": "production"
   },
   "cost": {
     "level": "free",

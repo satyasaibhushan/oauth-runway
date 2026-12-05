@@ -9,7 +9,7 @@
     "slug": "HUBSPOT",
     "managedOAuth": true
   },
-  "summary": "Allow 10 to 30 minutes to set up a HubSpot test client. Marketplace listing lifts the 25-install cap for current Marketplace-distributed apps, and submission requires three active unaffiliated production installs with no published time to recruit them.",
+  "summary": "Allow 10 to 30 minutes to set up a HubSpot test client. Current Marketplace-distributed apps can install unlisted on up to 25 accounts, and listing to lift that cap requires three active installs from unaffiliated production accounts.",
   "difficulty": "reviewed",
   "devReady": {
     "minutes": {
@@ -21,9 +21,10 @@
   },
   "production": {
     "days": null,
-    "label": "No published end-to-end listing timeline",
+    "label": "Up to 25 unlisted installs on the current platform",
     "gate": "Marketplace review after three active installs from unaffiliated production accounts",
-    "note": "HubSpot completes initial review within 10 business days after submission and says review and feedback should take no more than 60 days from the date it shares feedback. Recruiting the three qualifying accounts has no published timeline."
+    "note": "HubSpot completes initial review within 10 business days after submission and says review and feedback should take no more than 60 days from the date it shares feedback. Recruiting the three qualifying accounts has no published timeline. On app versions covered by HubSpot's 2025.2 policy, Marketplace distribution allows 25 installs before listing. Private OAuth distribution instead allows up to 10 customers, or 100 for Solution Partners. The installing user needs the applicable HubSpot permissions.",
+    "submitStepId": "submit-listing"
   },
   "cost": {
     "level": "free",
@@ -136,10 +137,10 @@
     },
     {
       "id": "submit-listing",
-      "title": "Submit the listing and answer feedback",
+      "title": "Submit the listing for review",
       "detail": "HubSpot completes initial review within 10 business days of submission. Address the feedback it sends. HubSpot says the review and feedback process should take no more than 60 days from that feedback and allows one app in review at a time.",
       "actor": "human",
-      "humanMust": "Submit from the developer account and reply to reviewer feedback.",
+      "humanMust": "Submit the listing from the developer account.",
       "duration": "10 business days for first response",
       "evidence": {
         "status": "sourced",
@@ -187,16 +188,6 @@
         "status": "sourced",
         "sourceIds": [
           "hs-listing"
-        ]
-      }
-    },
-    {
-      "label": "Verified domain, security questionnaire and demo video",
-      "when": "Optional certification only",
-      "evidence": {
-        "status": "sourced",
-        "sourceIds": [
-          "hs-cert"
         ]
       }
     }
@@ -297,7 +288,7 @@
     },
     {
       "title": "Certification is separate and optional",
-      "detail": "Certification adds a badge, a security questionnaire and a demo video, and must be renewed every two years. A listing alone does not need it.",
+      "detail": "Optional Marketplace certification adds a badge and requires a verified domain, a security questionnaire and a demo video. It must be renewed every two years and is separate from listing.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -393,7 +384,7 @@
       "id": "hs-cert",
       "title": "HubSpot Marketplace certification requirements",
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {

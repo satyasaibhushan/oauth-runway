@@ -22,8 +22,9 @@
   "production": {
     "days": null,
     "label": "Tenant consent timing varies",
-    "gate": "Publisher identity verification when needed and consent from the user or their tenant admin",
-    "note": "Microsoft says Partner Center account checks usually take 3 to 5 business days. The developer marks the app using the verified partner account. Risk-based step-up for new unverified multitenant apps excludes basic sign-in and reading the user profile. Each customer tenant controls user consent, and admin approval can take an unknown amount of time."
+    "gate": "The customer tenant controls consent. Its admin decides when its policy or the requested permissions require admin approval. Microsoft separately verifies the developer's Partner Center identity when publisher verification is needed.",
+    "note": "Microsoft says Partner Center account checks usually take 3 to 5 business days. The developer marks the app using the verified partner account. Risk-based step-up for new unverified multitenant apps excludes basic sign-in and reading the user profile. Each customer tenant controls user consent, and admin approval can take an unknown amount of time.",
+    "submitStepId": null
   },
   "cost": {
     "level": "free",

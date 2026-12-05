@@ -25,6 +25,15 @@ export function validateGuide(raw: unknown, slug: string):
   const g = parsed.data;
   const problems: string[] = [];
   if (slug !== g.slug) problems.push(`slug "${g.slug}" must match file name`);
+  const submitStepId = g.production.submitStepId;
+  if (typeof submitStepId === "string" && !g.steps.some((step) => step.id === submitStepId)) {
+    problems.push("production.submitStepId: expected an existing step id");
+  }
+  for (const step of g.steps) {
+    if (/\b(redirected|showed|opened|returned|loaded|displayed|landed)\b/i.test(step.title)) {
+      problems.push(`steps.${step.id}.title: write an instruction and put browser observations in evidence`);
+    }
+  }
   const ids = new Set(g.sources.map((source) => source.id));
   const evidence = [
     ...g.steps.map((step) => ({ where: `steps.${step.id}`, evidence: step.evidence })),

@@ -23,7 +23,8 @@
     "days": null,
     "label": "No reliable estimate for warning-free external authorization",
     "gate": "monday.com approval to remove the not-vetted banner; no separate unlisted approval route is documented in the supplied sources.",
-    "note": "Publishing a live version gives you an external install link, not warning-free distribution. The reviewed rating reflects the approval needed to remove the banner, not a documented unlisted review process. Marketplace listing review is not included in this clock."
+    "note": "Publishing a live version gives you an external install link, not warning-free distribution. The reviewed rating reflects the approval needed to remove the banner, not a documented unlisted review process. Marketplace listing review is not included in this clock.",
+    "submitStepId": null
   },
   "cost": {
     "level": "unknown",

@@ -23,7 +23,8 @@
     "days": null,
     "label": "New applications paused",
     "gate": "Greenhouse partner onboarding",
-    "note": "Greenhouse's partner page says applications are paused and gives no reopening date. Existing partners should use their partner support channel."
+    "note": "Greenhouse's partner page says applications are paused and gives no reopening date. Existing partners should use their partner support channel.",
+    "submitStepId": "launch"
   },
   "cost": {
     "level": "free",

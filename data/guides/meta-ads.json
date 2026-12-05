@@ -23,7 +23,8 @@
     "days": null,
     "label": "App Review and access verification",
     "gate": "Advanced Access and Tech Provider verification",
-    "note": "The combination of business setup, App Review, Tech Provider verification and possible resubmission has no published end-to-end bound."
+    "note": "The combination of business setup, App Review, Tech Provider verification and possible resubmission has no published end-to-end bound.",
+    "submitStepId": "review"
   },
   "cost": {
     "level": "free",

@@ -23,7 +23,8 @@
     "days": null,
     "label": "Partner verification, timing unknown",
     "gate": "Verified OAuth client",
-    "note": "LaunchDarkly offers verification to partners for external organizations. Its registration guide gives no time bound."
+    "note": "LaunchDarkly offers verification to partners for external organizations. Its registration guide gives no time bound.",
+    "submitStepId": "step-4"
   },
   "cost": {
     "level": "free",

@@ -22,7 +22,8 @@
     "days": null,
     "label": "No published review time",
     "gate": "Front App Store publication: notify Front, possible security or legal review for smaller teams",
-    "note": "Private apps serve one customer. Public availability requires publishing through Front. The pages read give no review time."
+    "note": "Private apps serve one customer. Public availability requires publishing through Front. The pages read give no review time.",
+    "submitStepId": "publish-app"
   },
   "cost": {
     "level": "free",

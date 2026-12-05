@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published end-to-end time for App Review and verification",
     "gate": "Advanced Access for external professional accounts",
-    "note": "A recent developer report cites a Meta dashboard estimate of up to 20 business days for one App Review round. Required business or Tech Provider checks and resubmissions can add time."
+    "note": "A recent developer report cites a Meta dashboard estimate of up to 20 business days for one App Review round. Required business or Tech Provider checks and resubmissions can add time.",
+    "submitStepId": "submit"
   },
   "cost": {
     "level": "free",
@@ -39,11 +40,11 @@
       }
     },
     {
-      "label": "One App Review round (reported estimate)",
+      "label": "Meta App Review",
       "kind": "review",
       "days": {
         "min": 0,
-        "max": 28
+        "max": 0
       }
     }
   ],

@@ -23,7 +23,8 @@
     "days": null,
     "label": "Partner authorization with no published turnaround",
     "gate": "Workable partner approval before OAuth credentials",
-    "note": "Workable publishes the partner process and an integration-build expectation. That expectation does not bound application approval or credential issuance."
+    "note": "Workable publishes the partner process and an integration-build expectation. That expectation does not bound application approval or credential issuance.",
+    "submitStepId": "apply"
   },
   "cost": {
     "level": "free",

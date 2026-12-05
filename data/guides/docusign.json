@@ -26,7 +26,8 @@
     },
     "label": "Same day to 2 days after Go-Live submission",
     "gate": "An eligible API plan and Go-Live promotion of the demo integration key are required.",
-    "note": "Docusign can promote eligible keys automatically. It says manual reviews typically take 24 to 48 hours. The range assumes a ready production account and excludes buying a plan, fixes and resubmissions."
+    "note": "Docusign can promote eligible keys automatically. It says manual reviews typically take 24 to 48 hours. The range assumes a ready production account and excludes buying a plan, fixes and resubmissions.",
+    "submitStepId": "promote"
   },
   "cost": {
     "level": "$$",
@@ -81,7 +82,7 @@
     },
     {
       "id": "promote",
-      "title": "Select the production management account",
+      "title": "Submit the integration key for Go-Live",
       "detail": "Open the integration key's Go-Live workflow, select a paid production account with API access and complete any requested review.",
       "actor": "both",
       "agentCan": "Check the key and demo activity against the Go-Live requirements.",

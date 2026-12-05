@@ -24,7 +24,7 @@
       "min": 0,
       "max": 0
     },
-    "label": "Immediate for personal authorization",
+    "label": "Same day for personal authorization",
     "gate": "No GitHub review for personal authorization. A restricted organization needs owner approval.",
     "note": "The zero-day wait applies to personal authorization after the app and callback are working. Restricted organizations set their own approval timeline. A Marketplace listing is a separate process."
   },
@@ -60,20 +60,6 @@
       }
     },
     {
-      "id": "observed-github-sign-in",
-      "title": "GitHub redirected to account sign-in",
-      "detail": "The browser requested github.com/settings/applications/new. GitHub redirected to github.com/login with the new-app form as the return target.",
-      "actor": "human",
-      "url": "https://github.com/settings/applications/new",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [
-          "gh-creating"
-        ],
-        "note": "The browser requested github.com/settings/applications/new. GitHub redirected to github.com/login with the new-app form as the return target."
-      }
-    },
-    {
       "id": "sign-in",
       "title": "Sign in with the owning account",
       "actor": "human",
@@ -82,10 +68,11 @@
       "duration": "1 minute",
       "url": "https://github.com/settings/developers",
       "evidence": {
-        "status": "sourced",
+        "status": "tested",
         "sourceIds": [
           "gh-creating"
-        ]
+        ],
+        "note": "github.com/settings/applications/new redirected the browser to github.com/login with the new-app form as the return target. The browser stopped before signing in."
       }
     },
     {
@@ -109,14 +96,14 @@
       "id": "scopes",
       "title": "Request the narrowest scopes",
       "actor": "agent",
-      "detail": "OAuth App scopes are coarse: repo grants read and write to all public and private repositories. Use public_repo, read:user, user:email or read:org where they suffice. Scopes never exceed what the user can already do. Composio's default scope list is broad (repo, user, gist, notifications, project, workflow, codespace), so trim it.",
+      "detail": "Map each operation to its minimum permission. With no scopes, a token can read public information. public_repo allows writes on public repositories within the user's permissions. For read-only access on selected repositories, use a GitHub App with Contents: read-only.",
       "agentCan": "Map features to scopes and trim the default list.",
       "duration": "10 minutes",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "gh-scopes",
-          "gh-composio"
+          "gh-app-permissions"
         ]
       }
     },
@@ -194,7 +181,7 @@
         ]
       },
       "whatToDo": "Have the customer’s member request access and ask an organization owner to approve the OAuth app.",
-      "whatToDoFrom": "/steps/6"
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "Ten tokens per user, app and scope set",
@@ -290,15 +277,15 @@
       }
     },
     {
-      "title": "Ask for read-only scopes to ease org approval",
-      "detail": "Org owners approve narrower requests more readily. Prefer read:org and public_repo over repo where the product allows.",
+      "title": "Request read-only access for the operation",
+      "detail": "For public information, try the operation with no OAuth scopes. If the integration needs read access to selected repositories, use a GitHub App with Contents set to read-only and install it on the selected repositories. The organization may still require an owner's approval.",
       "evidence": {
-        "status": "inferred",
+        "status": "sourced",
         "sourceIds": [
           "gh-scopes",
+          "gh-app-permissions",
           "gh-org-restrictions"
-        ],
-        "note": "Owner behaviour is an inference; scope breadth is sourced."
+        ]
       }
     }
   ],
@@ -311,7 +298,7 @@
     {
       "name": "public_repo",
       "tier": "basic",
-      "note": "Public repositories only."
+      "note": "Grants read and write access to public repository code, commit and deployment statuses, projects, collaborators and hooks, within the user's permissions. Also lets the user star public repositories."
     },
     {
       "name": "read:user",
@@ -397,7 +384,7 @@
       "id": "gh-scopes",
       "title": "Scopes for OAuth apps",
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {
@@ -455,6 +442,13 @@
       "url": "https://docs.composio.dev/toolkits/github.md",
       "retrieved": "2026-12-05",
       "kind": "composio-docs"
+    },
+    {
+      "id": "gh-app-permissions",
+      "title": "Choose permissions for a GitHub App",
+      "url": "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app",
+      "retrieved": "2026-12-06",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [

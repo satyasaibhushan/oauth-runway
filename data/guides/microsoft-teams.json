@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published end-to-end tenant consent timeline",
     "gate": "Publisher identity verification when required and per-tenant consent",
-    "note": "Microsoft says Partner Center account verification usually takes 3 to 5 business days. A developer can then mark the publisher verified. App permissions and each customer’s consent policy determine whether their admin must approve access, with no published time for customer approval."
+    "note": "Microsoft says Partner Center account verification usually takes 3 to 5 business days. A developer can then mark the publisher verified. App permissions and each customer’s consent policy determine whether their admin must approve access, with no published time for customer approval.",
+    "submitStepId": "partner-account"
   },
   "cost": {
     "level": "free",
@@ -87,10 +88,10 @@
     },
     {
       "id": "partner-account",
-      "title": "Enroll and verify in the Microsoft AI Cloud Partner Program",
+      "title": "Submit Partner Center enrollment for verification",
       "detail": "Publisher verification needs a verified Partner One ID for the partner global account. Verification has several checks and usually takes 3 to 5 business days.",
       "actor": "human",
-      "humanMust": "Enroll the business, pass identity and business checks, and use an email on a domain you control.",
+      "humanMust": "Submit your business details for Partner Center verification using an email on a domain you control.",
       "url": "https://learn.microsoft.com/partner-center/verification-responses",
       "evidence": {
         "status": "sourced",

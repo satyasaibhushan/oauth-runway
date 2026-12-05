@@ -26,7 +26,8 @@
     },
     "label": "Several days to two weeks",
     "gate": "TikTok App Review",
-    "note": "TikTok estimates several days to two weeks after submission. The range uses three days for several and allows a day for setup. Build time, resubmission and any Direct Post audit are separate."
+    "note": "TikTok estimates several days to two weeks after submission. The range uses three days for several and allows a day for setup. Build time, resubmission and any Direct Post audit are separate.",
+    "submitStepId": "submit"
   },
   "cost": {
     "level": "free",

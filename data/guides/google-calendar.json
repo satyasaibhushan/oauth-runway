@@ -26,7 +26,8 @@
     },
     "label": "Google estimates 10 business days for sensitive scopes",
     "gate": "Google OAuth verification",
-    "note": "Google estimates 10 business days for sensitive-scope verification and 2 to 3 business days for brand verification. The calendar-day range is a planning estimate for a ready submission and can be exceeded if reviewers request changes."
+    "note": "Google estimates 10 business days for sensitive-scope verification and 2 to 3 business days for brand verification. The calendar-day range is a planning estimate for a ready submission and can be exceeded if reviewers request changes.",
+    "submitStepId": "verify"
   },
   "cost": {
     "level": "free",

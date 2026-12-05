@@ -22,7 +22,8 @@
     "days": null,
     "label": "No reliable public timeline",
     "gate": "Separate developer agreement and a specific application ID provided by PandaDoc",
-    "note": "For an unlisted integration serving accounts or assets you do not control, confirm the agreement, application ID, and warning-free authorization path directly with PandaDoc. The supplied sources do not establish a turnaround or a separate consent review process. Optional marketplace listing is outside this clock."
+    "note": "For an unlisted integration serving accounts or assets you do not control, confirm the agreement, application ID, and warning-free authorization path directly with PandaDoc. The supplied sources do not establish a turnaround or a separate consent review process. Optional marketplace listing is outside this clock.",
+    "submitStepId": "confirm-external-access"
   },
   "cost": {
     "level": "$$",

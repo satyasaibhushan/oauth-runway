@@ -24,9 +24,9 @@
       "min": 0,
       "max": 1
     },
-    "label": "Same day by direct OAuth link",
-    "gate": "Create a public OAuth integration with Any workspace and share the authorization URL.",
-    "note": "Notion says OAuth authorization is available as soon as client credentials and the redirect URI are configured. Marketplace submission and review apply to discovery, which is optional."
+    "label": "Same day for Any workspace via direct link",
+    "gate": "Create the public integration with Any workspace. The installing user grants access to the pages they can share.",
+    "note": "Set Any workspace when you create the OAuth integration, since its installation scope is fixed. Direct OAuth works after configuring the callback and credentials. The connection can access only pages shared with it, including their child pages. Marketplace listing is optional."
   },
   "cost": {
     "level": "free",
@@ -104,8 +104,7 @@
       "evidence": {
         "status": "sourced",
         "sourceIds": [
-          "auth",
-          "create"
+          "auth"
         ]
       }
     }

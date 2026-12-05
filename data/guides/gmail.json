@@ -21,13 +21,14 @@
   },
   "production": {
     "days": null,
-    "label": "Review depends on scopes and data handling",
-    "gate": "Sensitive or restricted scope review, plus CASA when servers store or transmit restricted data",
-    "note": "Google estimates 2 to 3 business days for brand verification, 10 business days for sensitive scopes and 6 weeks for restricted scopes. Developer reports put CASA at 5 to 20 days in some cases and 6 to 8 weeks in others. Google does not guarantee its estimates, and the sources do not establish how much review and assessment overlap. These figures describe different steps and do not support a combined launch range."
+    "label": "10 business days for send-only review, six weeks for restricted review",
+    "gate": "Google reviews sensitive send-only scopes or restricted mailbox scopes. CASA applies when servers store or transmit restricted data.",
+    "note": "Google estimates two to three business days for brand verification, 10 business days for sensitive send-only verification, and six weeks for restricted-scope verification. The last two are alternative review routes. The cited Nango guide and developer forum discussions describe CASA timelines of five to 20 days in some cases and six to eight weeks in others. Google publishes no combined timeframe or estimate for how much the stages overlap.",
+    "submitStepId": "submit"
   },
   "cost": {
-    "level": "$$",
-    "note": "Google charges nothing for verification. The CASA assessment is paid to the lab: developer reports range from about $540 to $720 a year (TAC Security) to $3,000+ (other labs), and some quote far more. It recurs every 12 months."
+    "level": "free",
+    "note": "Google charges no verification fee. Send-only apps using gmail.send have no CASA assessment. Server-side storage or transmission of restricted Gmail data can add paid lab work and yearly reassessment. Quotes vary by lab and assurance level."
   },
   "phases": [
     {
@@ -47,11 +48,19 @@
       }
     },
     {
-      "label": "Google estimates for sensitive or restricted scope verification",
+      "label": "Scope review: sensitive send-only or restricted",
       "kind": "review",
       "days": {
         "min": 14,
         "max": 42
+      }
+    },
+    {
+      "label": "CASA when servers handle restricted data",
+      "kind": "audit",
+      "days": {
+        "min": 0,
+        "max": 0
       }
     }
   ],
@@ -60,7 +69,7 @@
       "id": "pick-scopes",
       "title": "Pick the narrowest Gmail scopes",
       "actor": "agent",
-      "detail": "Map each feature to the narrowest Gmail scope. Sending only needs gmail.send, a sensitive scope. Reading, drafting or labelling messages, including access to headers, uses restricted scopes. A security assessment applies if your servers store or transmit restricted data.",
+      "detail": "Confirm the user-facing purpose, model inputs, retention and Limited Use eligibility before you register. Map each feature to the narrowest Gmail scope. Sending only needs gmail.send, a sensitive scope. Reading, drafting or labelling messages, including access to headers, uses restricted scopes. A security assessment applies if your servers store or transmit restricted data.",
       "agentCan": "Build the feature-to-scope table and flag every restricted scope with its cheaper alternative.",
       "duration": "15 minutes",
       "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
@@ -72,20 +81,6 @@
       }
     },
     {
-      "id": "observed-sign-in",
-      "title": "Google Cloud redirected to account sign-in",
-      "detail": "The browser requested console.cloud.google.com/projectcreate and was redirected to accounts.google.com for Google Account sign-in.",
-      "actor": "human",
-      "url": "https://console.cloud.google.com/projectcreate",
-      "evidence": {
-        "status": "tested",
-        "sourceIds": [
-          "google-credentials"
-        ],
-        "note": "The browser requested console.cloud.google.com/projectcreate and was redirected to accounts.google.com for Google Account sign-in."
-      }
-    },
-    {
       "id": "create-project",
       "title": "Sign in to Google Cloud and create a project",
       "actor": "human",
@@ -94,11 +89,12 @@
       "duration": "5 minutes",
       "url": "https://console.cloud.google.com/projectcreate",
       "evidence": {
-        "status": "sourced",
+        "status": "tested",
         "sourceIds": [
           "google-credentials",
           "google-annual"
-        ]
+        ],
+        "note": "console.cloud.google.com/projectcreate redirected the browser to accounts.google.com, which asked for a Google Account to continue to Google Cloud Platform. The browser stopped before signing in or creating a project."
       }
     },
     {
@@ -167,9 +163,9 @@
       "id": "casa",
       "title": "Complete CASA if your servers handle restricted data",
       "actor": "both",
-      "detail": "If your servers store or transmit restricted Gmail data, follow the assessment instructions from Google. Work with an authorized lab for the assigned assurance level and obtain a Letter of Validation.",
-      "agentCan": "Collect the lab list, compare quotes, prepare the scan target and fix findings in code.",
-      "humanMust": "Choose and pay a lab, sign its terms, and coordinate fixes and retests.",
+      "detail": "For gmail.send alone, continue without an assessment. If your servers store or transmit restricted Gmail data, follow Google's CASA instructions. Get the Letter of Validation from an authorized lab when Google requires one.",
+      "agentCan": "Confirm the assigned assessment level, compare available options and prepare the scan target.",
+      "humanMust": "Coordinate the assigned assessment and any retests. Agree to lab terms and pay if Google requires a paid assessment.",
       "duration": "Varies by lab and remediation",
       "evidence": {
         "status": "sourced",
@@ -182,10 +178,10 @@
     },
     {
       "id": "recertify",
-      "title": "Renew the security assessment when required",
+      "title": "Renew CASA if your restricted app requires it",
       "actor": "human",
       "detail": "The 12-month clock runs from the effective date of the previous Letter of Validation. Google emails project owners and editors when reassessment is due, and the required assurance level can rise as your user base grows.",
-      "humanMust": "Keep owner contacts current, budget for the yearly lab fee and complete the reassessment.",
+      "humanMust": "Keep owner contacts current and complete reassessment when required. Budget for any lab fee.",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -257,15 +253,28 @@
       }
     },
     {
-      "label": "CASA security assessment and Letter of Validation, renewed yearly",
-      "when": "When servers store or transmit restricted Gmail data",
+      "label": "Restricted Gmail server data handling",
+      "when": "Only when servers store or transmit restricted Gmail data",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
           "gmail-scopes",
           "google-casa",
           "google-annual"
-        ]
+        ],
+        "note": "Follow Google's CASA instructions and obtain the required Letter of Validation. Budget for reassessment every 12 months when required. gmail.send on its own is sensitive and does not trigger this requirement."
+      }
+    },
+    {
+      "label": "Confirm Google data use before choosing a model",
+      "when": "Before registration for a feature that sends Google user data to a model",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "workspace-user-data",
+          "google-userdata-policy"
+        ],
+        "note": "Map which messages, headers or attachments the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies."
       }
     }
   ],
@@ -305,7 +314,7 @@
         ]
       },
       "whatToDo": "Submit the production app for verification to remove the warning and user cap.",
-      "whatToDoFrom": "/steps/6"
+      "whatToDoFrom": "/steps/5"
     },
     {
       "title": "Scope changes can restart review",
@@ -330,7 +339,20 @@
         ]
       },
       "whatToDo": "Arrange reassessment before the current Letter of Validation expires.",
-      "whatToDoFrom": "/steps/8"
+      "whatToDoFrom": "/steps/7"
+    },
+    {
+      "title": "Confirm Google data use before choosing a model",
+      "detail": "Map which messages, headers or attachments the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "workspace-user-data",
+          "google-userdata-policy"
+        ]
+      },
+      "whatToDo": "Document what the model receives, the visible feature the user requests, consent and retention. Prevent shared training and permanent copies. Check the processor's terms.",
+      "whatToDoFrom": "/requirements/7"
     }
   ],
   "nuances": [
@@ -640,6 +662,13 @@
       "url": "https://developers.google.com/workspace/guides/create-credentials",
       "retrieved": "2026-12-06",
       "kind": "official-docs"
+    },
+    {
+      "id": "workspace-user-data",
+      "title": "Google Workspace user data and developer policy",
+      "url": "https://developers.google.com/workspace/workspace-api-user-data-developer-policy",
+      "retrieved": "2026-12-06",
+      "kind": "policy"
     }
   ],
   "openQuestions": [

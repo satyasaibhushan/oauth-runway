@@ -25,7 +25,8 @@
     },
     "label": "Usually within 7 days of submission",
     "gate": "Brevo reviews public consent-based OAuth apps before outside accounts can authorize them.",
-    "note": "Brevo generally emails a review decision within seven days. The range is inferred from that target for one complete submission. Fixes and resubmissions can take longer."
+    "note": "Brevo generally emails a review decision within seven days. The range is inferred from that target for one complete submission. Fixes and resubmissions can take longer.",
+    "submitStepId": "review"
   },
   "cost": {
     "level": "unknown",

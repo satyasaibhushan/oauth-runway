@@ -26,7 +26,8 @@
     },
     "label": "Up to 10 business days for a decision",
     "gate": "Webflow Marketplace review",
-    "note": "Webflow aims to decide within 10 business days after submission. The calendar estimate assumes a complete submission, no holidays and approval in the first review round."
+    "note": "Webflow aims to decide within 10 business days after submission. The calendar estimate assumes a complete submission, no holidays and approval in the first review round.",
+    "submitStepId": "submit"
   },
   "cost": {
     "level": "free",

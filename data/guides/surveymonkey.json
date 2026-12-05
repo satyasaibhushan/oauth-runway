@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published review time",
     "gate": "SurveyMonkey requires approval before a public app launches to other customers.",
-    "note": "The approval checklist describes testing, support and listing requirements. It does not give a decision target, and general SurveyMonkey Apply schedules concern a separate product."
+    "note": "The approval checklist describes testing, support and listing requirements. It does not give a decision target, and general SurveyMonkey Apply schedules concern a separate product.",
+    "submitStepId": "launch"
   },
   "cost": {
     "level": "free",

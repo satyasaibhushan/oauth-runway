@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published timeline to qualify for production review",
     "gate": "Dropbox production approval",
-    "note": "Dropbox normally reviews after 50 users link their accounts and does not give a fixed turnaround. Linking new users freezes two weeks after the 50th link if Dropbox has not approved the app. You can request early review with a compelling reason and supporting evidence."
+    "note": "Dropbox Support says it responds to nearly all production requests within a few business days. The request can be filed earlier, but Dropbox generally reviews it after the app links 50 users. An early-review exception can apply. At 50 users, the app has two weeks to obtain approval before new links are frozen. There is no published total for reaching the threshold and getting approved.",
+    "submitStepId": "submit"
   },
   "cost": {
     "level": "free",
@@ -236,7 +237,7 @@
       "id": "support",
       "title": "Dropbox developer support",
       "url": "https://www.dropbox.com/developers/support",
-      "retrieved": "2026-12-05",
+      "retrieved": "2026-12-06",
       "kind": "official-docs"
     },
     {

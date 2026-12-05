@@ -23,7 +23,8 @@
     "days": null,
     "label": "No published review time",
     "gate": "Clio Application Security and Compliance review, a recorded demo and App Directory listing",
-    "note": "Clio does not publish durations for any of the four launch steps. Whether an unlisted public app can already be used by other firms is not confirmed, see open questions."
+    "note": "Clio does not publish durations for any of the four launch steps. Whether an unlisted public app can already be used by other firms is not confirmed, see open questions.",
+    "submitStepId": "security-questionnaire"
   },
   "cost": {
     "level": "free",

@@ -23,7 +23,8 @@
     "days": null,
     "label": "Same day for noncommercial reads; commercial approval timing unknown",
     "gate": "Permission for commercial use or writes",
-    "note": "Public noncommercial reads can start with a registered client. Product Hunt directs commercial users and developers seeking write access to contact its team."
+    "note": "Public noncommercial reads can start with a registered client. Product Hunt directs commercial users and developers seeking write access to contact its team.",
+    "submitStepId": "step-4"
   },
   "cost": {
     "level": "free",

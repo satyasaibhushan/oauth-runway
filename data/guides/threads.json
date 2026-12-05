@@ -14,16 +14,17 @@
     "note": "Create an app with the Threads use case, set redirect, deauthorize and data deletion URLs, and invite Threads testers, who accept in their Threads account settings."
   },
   "production": {
-    "days": { "min": 7, "max": 42 },
-    "label": "About 1 to 6 weeks",
+    "days": null,
+    "label": "App Review may take several weeks",
     "gate": "Meta App Review for each Threads permission, app publishing, and Business Verification for Advanced Access",
-    "note": "Meta's App Review FAQ says the process may take up to several weeks and business verification a few days. The range is our reading of that and of forum reports of reviews past two weeks."
+    "note": "Meta's App Review FAQ says the process may take up to several weeks and business verification a few days. Neither phrase establishes a calendar-day range for a new Threads app. The review and business verification are separate.",
+    "submitStepId": "app-review"
   },
   "cost": { "level": "free", "note": "No fee for App Review or Business Verification was found." },
   "phases": [
     { "label": "App and testers", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Business Verification", "kind": "review", "days": { "min": 2, "max": 7 } },
-    { "label": "App Review", "kind": "review", "days": { "min": 7, "max": 42 } }
+    { "label": "Business Verification", "kind": "review", "days": { "min": 0, "max": 0 } },
+    { "label": "App Review", "kind": "review", "days": { "min": 0, "max": 0 } }
   ],
   "steps": [
     {
@@ -63,11 +64,11 @@
     },
     {
       "id": "app-review",
-      "title": "Submit each permission for App Review and publish",
-      "detail": "Request review for threads_basic and each other permission you use, give reviewers working access to test the app, add an app icon and privacy policy URL, and publish the app.",
+      "title": "Submit each permission for App Review",
+      "detail": "Request review for threads_basic and each other permission you use. Give reviewers working test access, an app icon and a privacy policy URL. Publish the app after Meta approves the permissions.",
       "actor": "both",
       "agentCan": "Write per-permission justifications, reviewer test instructions and the screencast shot list.",
-      "humanMust": "Record the walkthrough, submit, and publish the app.",
+      "humanMust": "Record the walkthrough and submit the app for review.",
       "duration": "Up to several weeks",
       "evidence": { "status": "sourced", "sourceIds": ["th-start", "meta-review", "meta-review-faq", "th-usecase"] }
     }

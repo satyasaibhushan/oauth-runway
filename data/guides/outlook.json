@@ -23,7 +23,8 @@
     "days": null,
     "label": "Customer consent timing varies",
     "gate": "Publisher identity verification when required, plus tenant consent for work or school accounts",
-    "note": "Microsoft says most Partner Center verification checks take 3 to 5 business days. That is the account identity check. Separate tenant policy and admin-required permissions can add customer wait with no published bound. Personal-account authorization uses scopes that support consumer mailboxes."
+    "note": "Microsoft says most Partner Center verification checks take 3 to 5 business days. That is the account identity check. Separate tenant policy and admin-required permissions can add customer wait with no published bound. Personal-account authorization uses scopes that support consumer mailboxes.",
+    "submitStepId": null
   },
   "cost": {
     "level": "free",

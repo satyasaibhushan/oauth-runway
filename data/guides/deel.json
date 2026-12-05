@@ -25,7 +25,8 @@
     },
     "label": "About 1 to 2 weeks after submission",
     "gate": "Deel App Store review (technical, listing and user experience)",
-    "note": "Deel says a decision typically comes in 1 to 2 weeks total, with stages of 1-2, 3-5 and 2-3 business days, and that the timeline may vary. Plan for longer if changes are requested."
+    "note": "Deel says a decision typically comes in 1 to 2 weeks total, with stages of 1-2, 3-5 and 2-3 business days, and that the timeline may vary. Plan for longer if changes are requested.",
+    "submitStepId": "submit-review"
   },
   "cost": {
     "level": "free",

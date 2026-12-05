@@ -23,7 +23,8 @@
     "days": null,
     "label": "Partner vetting and certification",
     "gate": "Procore verifies Marketplace partners and certifies each multi-customer app before production.",
-    "note": "The program describes fit review, a feasibility assessment, app certification, and contracting. Procore publishes no reliable overall timeframe. A single-customer pilot is a separate arrangement."
+    "note": "The program describes fit review, a feasibility assessment, app certification, and contracting. Procore publishes no reliable overall timeframe. A single-customer pilot is a separate arrangement.",
+    "submitStepId": "partner"
   },
   "cost": {
     "level": "free",
