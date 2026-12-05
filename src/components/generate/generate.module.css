@@ -1,0 +1,62 @@
+/* The research page's one animation: filled fields fade in from the skeleton over 200ms. */
+.fade {
+  animation: fade 200ms ease-out both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Static placeholders. Nothing on this page shimmers; the timer is what shows the run is alive. */
+.bone {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--sunken);
+}
+
+.bar {
+  position: sticky;
+  top: 56px;
+  z-index: 30;
+  background: color-mix(in oklab, var(--page) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+
+.domain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.thumb {
+  width: 96px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade {
+    animation: none;
+  }
+}
