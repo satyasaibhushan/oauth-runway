@@ -1,0 +1,311 @@
+{
+  "slug": "tiktok",
+  "name": "Tiktok",
+  "provider": "TikTok",
+  "website": "https://www.tiktok.com",
+  "developerPortal": "https://developers.tiktok.com",
+  "category": "Social media",
+  "composio": {
+    "slug": "TIKTOK",
+    "managedOAuth": false
+  },
+  "summary": "Plan on 20 to 90 minutes for sandbox authorization and several days to two weeks for production review after submission. TikTok reviews the requested products and scopes, and public Direct Post also needs a separate audit.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 20,
+      "max": 90
+    },
+    "label": "20 to 90 minutes",
+    "note": "Setup estimate with a developer account and a registered sandbox target user. TikTok says target users can take up to an hour to appear."
+  },
+  "production": {
+    "days": {
+      "min": 3,
+      "max": 15
+    },
+    "label": "Several days to two weeks",
+    "gate": "TikTok App Review",
+    "note": "TikTok estimates several days to two weeks after submission. The range uses three days for several and allows a day for setup. Build time, resubmission and any Direct Post audit are separate."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The cited Login Kit and App Review docs list no registration or review fee."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "TikTok App Review",
+      "kind": "review",
+      "days": {
+        "min": 3,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register a TikTok app",
+      "detail": "Create the web app, add Login Kit and register the callback. Add Display API or Content Posting API only when the feature needs it.",
+      "actor": "both",
+      "agentCan": "Prepare platform details and redirect URI.",
+      "humanMust": "Register the integration in TikTok for Developers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    },
+    {
+      "id": "sandbox",
+      "title": "Authorize a sandbox target user",
+      "detail": "Add an account you control as a sandbox target user and run the Login Kit flow.",
+      "actor": "both",
+      "agentCan": "Prepare a scoped sandbox authorization request.",
+      "humanMust": "Sign in as the target user and grant access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "id": "prepare",
+      "title": "Prepare the site and review materials",
+      "detail": "Verify required URLs and prepare an end-to-end demo of each requested product and permission.",
+      "actor": "both",
+      "agentCan": "Draft the scope explanation and demo steps.",
+      "humanMust": "Verify required URLs and record the working demo.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "submit",
+      "title": "Submit for live review",
+      "detail": "Submit the app for review. Wait for Live status before onboarding outside users on the approved scopes.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "faq"
+        ]
+      }
+    },
+    {
+      "id": "audit",
+      "title": "Request an audit for public Direct Post",
+      "detail": "Complete the Content Posting audit if your app must publish videos with public visibility.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "post"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Public website, privacy policy and terms URLs",
+      "when": "Web app review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Demo of every requested product and scope",
+      "when": "App review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Content Posting audit",
+      "when": "Direct Post without private-only visibility",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "post"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Sandbox account cap",
+      "detail": "Each sandbox supports at most 10 target accounts.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "title": "Unaudited posting stays private",
+      "detail": "Direct Post restricts posts to private visibility until the client passes the audit.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "post"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Live changes go back to review",
+      "detail": "A change after launch needs review before it appears in the live release.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "faq"
+        ]
+      }
+    },
+    {
+      "title": "Custom credentials",
+      "detail": "Composio supports TikTok OAuth with developer-supplied credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Submit only products you demonstrate",
+      "detail": "Remove unused scopes and products before review so each remaining permission is visible in the demo.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "user.info.basic",
+      "tier": "basic",
+      "note": "Read basic profile information."
+    },
+    {
+      "name": "user.info.profile",
+      "tier": "basic",
+      "note": "Read username, bio and related profile fields."
+    },
+    {
+      "name": "user.info.stats",
+      "tier": "basic",
+      "note": "Read profile statistics."
+    },
+    {
+      "name": "video.list",
+      "tier": "basic",
+      "note": "Read the user's public videos."
+    },
+    {
+      "name": "video.publish",
+      "tier": "restricted",
+      "note": "Direct Post. An audit is needed for public visibility."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare platform details and redirect URI.",
+      "Prepare a scoped sandbox authorization request.",
+      "Draft the scope explanation and demo steps."
+    ],
+    "humanMust": [
+      "Register the integration in TikTok for Developers.",
+      "Sign in as the target user and grant access.",
+      "Verify required URLs and record the working demo.",
+      "Submit for live review",
+      "Request an audit for public Direct Post"
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "app",
+      "title": "Register a TikTok app",
+      "url": "https://developers.tiktok.com/docs/en/getting-started-create-an-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "sandbox",
+      "title": "TikTok sandbox setup",
+      "url": "https://developers.tiktok.com/docs/en/add-a-sandbox",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "TikTok App Review guidelines",
+      "url": "https://developers.tiktok.com/docs/en/app-review-guidelines",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "faq",
+      "title": "TikTok App Review FAQ",
+      "url": "https://developers.tiktok.com/docs/en/getting-started-faq?enter_method=left_navigation",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "post",
+      "title": "TikTok Direct Post setup",
+      "url": "https://developers.tiktok.com/docs/en/content-posting-api-get-started?enter_method=left_navigation",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Tiktok toolkit",
+      "url": "https://docs.composio.dev/toolkits/tiktok.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current turnaround for a Content Posting audit after App Review?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

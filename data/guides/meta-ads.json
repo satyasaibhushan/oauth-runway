@@ -1,0 +1,287 @@
+{
+  "slug": "meta-ads",
+  "name": "Meta Ads",
+  "provider": "Meta",
+  "website": "https://www.facebook.com/business/ads",
+  "developerPortal": "https://developers.facebook.com/apps/",
+  "category": "Advertising",
+  "composio": {
+    "slug": "METAADS",
+    "managedOAuth": true
+  },
+  "summary": "Plan on 20 to 60 minutes for a test connection to your own ad account, with no published end-to-end production timeline. Customer ad accounts require Advanced Access and, for listed permissions on business-owned apps, Tech Provider access verification.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 20,
+      "max": 60
+    },
+    "label": "20 to 60 minutes",
+    "note": "Setup estimate with an existing Meta developer login, accessible ad account and callback."
+  },
+  "production": {
+    "days": null,
+    "label": "App Review and access verification",
+    "gate": "Advanced Access and Tech Provider verification",
+    "note": "The combination of business setup, App Review, Tech Provider verification and possible resubmission has no published end-to-end bound."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Meta does not list an App Review fee in the cited guidance. Campaign spend uses the ad account's billing."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Create a Meta developer app",
+      "detail": "In the Meta App Dashboard, configure the Marketing API use case. Register the OAuth callback for the client you will use.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and permission list.",
+      "humanMust": "Register as a developer and create the app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "start",
+          "permissions"
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "title": "Test against your ad account",
+      "detail": "Use an account that can access both the app and the ad account. Test reporting with ads_read or add ads_management for edits.",
+      "actor": "both",
+      "agentCan": "Prepare read-only test calls first.",
+      "humanMust": "Authorize using a user with the required roles.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "start",
+          "permissions",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "business",
+      "title": "Verify access as a Tech Provider",
+      "detail": "Have the business admin complete access verification when the business claims the app and needs covered permissions for customer assets.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tech"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Request Advanced Access",
+      "detail": "Submit the features and permissions customers need. Give Meta a way to sign in and exercise each permission on reviewable data.",
+      "actor": "both",
+      "agentCan": "Write permission justifications and prepare a reviewer walkthrough.",
+      "humanMust": "Submit for App Review and resolve any feedback.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "verify",
+      "title": "Test with a customer ad account",
+      "detail": "Once approved, verify that a user without an app role can grant the approved permissions and access their ad account.",
+      "actor": "both",
+      "agentCan": "Prepare a customer-side test checklist.",
+      "humanMust": "Complete consent with an authorized customer user.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions",
+          "review",
+          "tech"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Advanced Access approval",
+      "when": "Customer ad accounts",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions",
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Tech Provider access verification",
+      "when": "Covered permissions on business-owned apps used by non-role users",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tech"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "App roles can hide a launch blocker",
+      "detail": "Standard Access can work for developers and their own ad account while the same permission remains unavailable to customers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions",
+          "review"
+        ]
+      }
+    },
+    {
+      "title": "Review access matters",
+      "detail": "Meta can reject a submission when reviewers cannot reach the app or test the feature that uses the permission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Catalog access is a separate grant",
+      "detail": "The Composio toolkit documents catalog tools that require catalog_management outside its default grant.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start on your own ad account",
+      "detail": "Test the use case with Standard Access while the customer-access approvals are pending.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "permissions"
+        ]
+      }
+    },
+    {
+      "title": "Use managed OAuth where scopes match",
+      "detail": "Composio supplies an OAuth app. Confirm that its scopes cover your tools and that your connecting user has the required asset access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "permissions"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "ads_read",
+      "tier": "basic",
+      "note": "Read ad accounts and reporting. Advanced Access is required for other businesses' accounts."
+    },
+    {
+      "name": "ads_management",
+      "tier": "basic",
+      "note": "Create and manage ads. Advanced Access is required for other businesses' accounts."
+    },
+    {
+      "name": "business_management",
+      "tier": "admin",
+      "note": "Access business assets when integration operations require it."
+    },
+    {
+      "name": "catalog_management",
+      "tier": "admin",
+      "note": "Manage product catalogs."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and permission list.",
+      "Prepare read-only test calls first.",
+      "Write permission justifications and prepare a reviewer walkthrough.",
+      "Prepare a customer-side test checklist."
+    ],
+    "humanMust": [
+      "Register as a developer and create the app.",
+      "Authorize using a user with the required roles.",
+      "Verify access as a Tech Provider",
+      "Submit for App Review and resolve any feedback.",
+      "Complete consent with an authorized customer user."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "start",
+      "title": "Marketing API get started",
+      "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/get-started",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "permissions",
+      "title": "Meta Marketing API permissions",
+      "url": "https://www.postman.com/meta/facebook-marketing-api/collection/0zr4mes/facebook-marketing-api-mapi",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "Meta App Review",
+      "url": "https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "tech",
+      "title": "Meta Tech Providers",
+      "url": "https://developers.facebook.com/docs/development/release/tech-providers/",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "composio",
+      "title": "Meta Ads toolkit",
+      "url": "https://docs.composio.dev/toolkits/metaads.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What turnaround applies to Tech Provider access verification for this business?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "slug": "google-drive",
+  "name": "Google Drive",
+  "provider": "Google",
+  "website": "https://drive.google.com",
+  "developerPortal": "https://console.cloud.google.com",
+  "category": "File management",
+  "composio": {
+    "slug": "GOOGLEDRIVE",
+    "managedOAuth": true
+  },
+  "summary": "Plan on 15 to 45 minutes for test authorization and about six weeks for Google's restricted-scope production process. Full-Drive access requires scope verification and a security assessment when your server stores or transmits the data.",
+  "difficulty": "audited",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Setup estimate with project access and a working callback. External Testing lets approved test users connect."
+  },
+  "production": {
+    "days": {
+      "min": 42,
+      "max": 49
+    },
+    "label": "About six weeks",
+    "gate": "Restricted scope verification and assessment",
+    "note": "Google lists six weeks for restricted-scope verification. The estimate includes setup allowance and assumes a complete submission. Assessor scheduling and remediation can extend it."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Google lists no verification fee. Some assessments qualify for a free option. For paid assessments and reassessments, the assessor sets the price."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Restricted scope verification and assessment",
+      "kind": "audit",
+      "days": {
+        "min": 42,
+        "max": 42
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Create a Drive OAuth client",
+      "detail": "Enable Drive API, configure Google Auth Platform for an External audience, and register a Web application client with the exact callback.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and consent details.",
+      "humanMust": "Create the Cloud project and client.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "scope",
+      "title": "Choose the Drive access model",
+      "detail": "Use drive.file when users choose individual files. Use a restricted scope only when the documented use case qualifies and requires it.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test consent with a named user",
+      "detail": "Add a test user, authorize the client and check the intended Drive operations before starting verification.",
+      "actor": "both",
+      "agentCan": "Prepare an authorization checklist and API calls.",
+      "humanMust": "Sign in with a test Google account and grant consent.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "submit",
+      "title": "Submit the production app",
+      "detail": "Publish the app for an External audience and submit scope justifications, a demo video, and the app's verified branding and policy URLs.",
+      "actor": "both",
+      "agentCan": "Draft the justifications and demo script.",
+      "humanMust": "Verify the domain, record the demo, and submit.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "audit",
+      "title": "Complete the assessment",
+      "detail": "Follow Google's assessment instructions if your backend stores or transmits restricted-scope data.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive",
+          "review"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Verified domains and public privacy policy",
+      "when": "External verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Demo showing the requested scope use",
+      "when": "Restricted-scope verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Security assessment",
+      "when": "Server-side storage or transmission of restricted Drive data",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive",
+          "review"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Testing limits",
+      "detail": "External Testing supports up to 100 listed test users. Refresh tokens expire after seven days when Drive scopes are requested.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "audience",
+          "tokens"
+        ]
+      }
+    },
+    {
+      "title": "Restricted-use eligibility",
+      "detail": "Google allows restricted Drive scopes only for documented categories of apps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Metadata still triggers review",
+      "detail": "drive.metadata.readonly is restricted even though it cannot download file contents.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive"
+        ]
+      }
+    },
+    {
+      "title": "Annual assessment renewal",
+      "detail": "Google uses CASA for security assessments and requires annual revalidation for apps subject to assessment.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "assessment"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use per-file access",
+      "detail": "Combine drive.file with Google Picker when customers can select the files to share. Basic brand verification can still apply.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive",
+          "timing"
+        ]
+      }
+    },
+    {
+      "title": "Use managed OAuth",
+      "detail": "Use Composio's existing OAuth app if its granted Drive scopes cover the integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "https://www.googleapis.com/auth/drive.file",
+      "tier": "basic",
+      "note": "Files the app creates or the user opens with it."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive",
+      "tier": "restricted",
+      "note": "Read and manage all Drive files."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive.readonly",
+      "tier": "restricted",
+      "note": "Read and download all Drive files."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive.metadata.readonly",
+      "tier": "restricted",
+      "note": "Read metadata across Drive."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive.appdata",
+      "tier": "basic",
+      "note": "Access the app's configuration files."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and consent details.",
+      "Choose the Drive access model",
+      "Prepare an authorization checklist and API calls.",
+      "Draft the justifications and demo script."
+    ],
+    "humanMust": [
+      "Create the Cloud project and client.",
+      "Sign in with a test Google account and grant consent.",
+      "Verify the domain, record the demo, and submit.",
+      "Complete the assessment"
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "drive",
+      "title": "Drive scope classifications and permitted uses",
+      "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "Restricted scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "timing",
+      "title": "Google OAuth verification FAQ",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "tokens",
+      "title": "Google OAuth token expiration",
+      "url": "https://developers.google.com/identity/protocols/oauth2?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "assessment",
+      "title": "Google Cloud security assessment",
+      "url": "https://support.google.com/cloud/answer/13465431?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "audience",
+      "title": "Manage Google OAuth app audience",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en-MC",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Google Drive toolkit",
+      "url": "https://docs.composio.dev/toolkits/googledrive.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What assessment tier, assessor fee and turnaround will Google assign to this deployment?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

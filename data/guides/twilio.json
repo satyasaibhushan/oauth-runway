@@ -1,0 +1,266 @@
+{
+  "slug": "twilio",
+  "name": "Twilio",
+  "provider": "Twilio",
+  "website": "https://www.twilio.com",
+  "developerPortal": "https://console.twilio.com",
+  "category": "Communications",
+  "composio": {
+    "slug": "TWILIO",
+    "managedOAuth": false
+  },
+  "summary": "Plan on 15 to 45 minutes to test Twilio organization OAuth and same-day production setup once the customer's organization admin is available. The customer admin approves organization permissions, and account-level messaging and voice use different authentication paths.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Setup estimate with an active Twilio organization, qualifying admin access and a working callback."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day with admin consent",
+    "gate": "Twilio organization admin approval",
+    "note": "Twilio documents self-serve registration and approval by the customer's organization admin. The estimate excludes customer procurement and applies only to organization-level APIs."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The cited organization OAuth docs list no registration fee. Twilio Connect requires an upgraded customer account and billable activity uses Twilio pricing."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose",
+      "title": "Choose the Twilio API and grant",
+      "detail": "Use authorization code for delegated organization APIs. Account-level OAuth uses client credentials, while Twilio Connect handles its own customer-account permissions.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org",
+          "account",
+          "connect"
+        ]
+      }
+    },
+    {
+      "id": "register",
+      "title": "Create an Organization OAuth app",
+      "detail": "In Organization API access, choose Authorization code, enter company and app details, callback and terms URL, then select permissions.",
+      "actor": "both",
+      "agentCan": "Prepare the callback, app details and endpoint-to-permission map.",
+      "humanMust": "Register the app as an organization admin and store the secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Authorize and test organization access",
+      "detail": "Run the code flow with an organization admin and check one read operation from the selected permission map.",
+      "actor": "both",
+      "agentCan": "Prepare the authorization exchange and test request.",
+      "humanMust": "Grant access with an eligible organization admin account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org"
+        ]
+      }
+    },
+    {
+      "id": "customer",
+      "title": "Get approval from each customer organization",
+      "detail": "Send the customer to the authorization URL. The customer's organization admin reviews and approves the requested access.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org",
+          "approval"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Organization admin approval",
+      "when": "Delegated organization access",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org",
+          "approval"
+        ]
+      }
+    },
+    {
+      "label": "Company details, images, homepage, terms and callback",
+      "when": "Authorization code app registration",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org"
+        ]
+      }
+    },
+    {
+      "label": "Upgraded customer account",
+      "when": "Twilio Connect authorization",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "connect"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "SSO cannot be used on the organization authorization page",
+      "detail": "Twilio directs the approving admin to use an admin account with SSO deactivated.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "org"
+        ]
+      }
+    },
+    {
+      "title": "Different scope sets for organization and account APIs",
+      "detail": "Account-level OAuth supports client credentials. Composio's Twilio toolkit lists server-to-server OAuth, API key and Basic authentication.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "account",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Connect uses your credentials with its own account grant",
+      "detail": "For Twilio Connect, save the Account SID from the grant and authenticate API calls with your own Twilio credentials. This is a separate flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "connect"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use account OAuth for a customer-provisioned connection",
+      "detail": "When users can provision credentials for their own Twilio account, use a scoped account-level app for supported API operations.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "account",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "managed-users/list",
+      "tier": "admin",
+      "note": "List managed organization users."
+    },
+    {
+      "name": "role-assignments/list",
+      "tier": "admin",
+      "note": "List organization role assignments."
+    },
+    {
+      "name": "usage/read",
+      "tier": "admin",
+      "note": "Read organization billing group usage."
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Requested in the documented organization authorization URL."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose the Twilio API and grant",
+      "Prepare the callback, app details and endpoint-to-permission map.",
+      "Prepare the authorization exchange and test request."
+    ],
+    "humanMust": [
+      "Register the app as an organization admin and store the secret.",
+      "Grant access with an eligible organization admin account.",
+      "Get approval from each customer organization"
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "org",
+      "title": "Twilio organization OAuth apps",
+      "url": "https://www.twilio.com/docs/iam/oauth-apps/org-oauth-apps?pass=1",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "account",
+      "title": "Twilio account-level OAuth apps",
+      "url": "https://www.twilio.com/docs/iam/oauth-apps/account-oauth-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "approval",
+      "title": "Approve an app's access to a Twilio organization",
+      "url": "https://help.twilio.com/articles/55716112118555",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "connect",
+      "title": "Twilio Connect",
+      "url": "https://www.twilio.com/docs/iam/connect",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Twilio toolkit",
+      "url": "https://docs.composio.dev/toolkits/twilio.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

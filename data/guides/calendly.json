@@ -1,0 +1,248 @@
+{
+  "slug": "calendly",
+  "name": "Calendly",
+  "provider": "Calendly",
+  "website": "https://calendly.com",
+  "developerPortal": "https://developer.calendly.com",
+  "category": "Scheduling",
+  "composio": {
+    "slug": "CALENDLY",
+    "managedOAuth": true
+  },
+  "summary": "Plan on 10 to 30 minutes for sandbox authorization and same-day production registration. Calendly's published setup lets you create a Production client with an HTTPS callback and the scopes you need.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Setup estimate with an existing Calendly account."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day",
+    "gate": "Production client registration",
+    "note": "The official setup describes self-serve registration for real users. The range estimates setup with a live callback."
+  },
+  "cost": {
+    "level": "free",
+    "note": "OAuth registration and basic webhooks are available without a paid plan. Some webhook events depend on features in the connected account’s plan."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "sandbox",
+      "title": "Create a sandbox client",
+      "detail": "Open Developer tools, create a Sandbox app and register one callback URI. Localhost HTTP is allowed here.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Map scopes to API operations",
+      "detail": "Choose at least one scope and include the relevant read scope for each webhook event family you plan to consume.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "scope"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test authorization",
+      "detail": "Complete the code exchange and test an API request using the signed-in user's permissions.",
+      "actor": "both",
+      "agentCan": "Implement the exchange and prepare a test request.",
+      "humanMust": "Grant access from a Calendly account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "intro"
+        ]
+      }
+    },
+    {
+      "id": "prod",
+      "title": "Create the Production app",
+      "detail": "Register a separate Production client with one HTTPS callback and use its credentials for real customer authorization.",
+      "actor": "both",
+      "agentCan": "Configure the production callback and scope list.",
+      "humanMust": "Register the client and store the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Exactly one HTTPS callback URI",
+      "when": "Production",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Account permissions still apply",
+      "detail": "OAuth scope grants and the user's role both matter. An account owner or admin can access organization-wide data that ordinary members cannot.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "intro",
+          "scope"
+        ]
+      }
+    },
+    {
+      "title": "Some webhook events depend on the plan",
+      "detail": "Free accounts can use webhooks. Subscribing to events for plan-specific features requires access to those features.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "webhooks"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Credentials shown at creation",
+      "detail": "Save the secret and webhook signing key when you create the app. The edit screen does not display them.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use managed OAuth",
+      "detail": "Connect through Composio's OAuth app if its available operations meet your needs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "users:read",
+      "tier": "basic",
+      "note": "Read user information."
+    },
+    {
+      "name": "scheduled_events:read",
+      "tier": "basic",
+      "note": "Read scheduled events and invitees."
+    },
+    {
+      "name": "event_types:read",
+      "tier": "basic",
+      "note": "Read event types."
+    },
+    {
+      "name": "webhooks:write",
+      "tier": "basic",
+      "note": "Manage webhook subscriptions."
+    },
+    {
+      "name": "shares:write",
+      "tier": "basic",
+      "note": "Create or change single-use scheduling links."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map scopes to API operations",
+      "Implement the exchange and prepare a test request.",
+      "Configure the production callback and scope list."
+    ],
+    "humanMust": [
+      "Create a sandbox client",
+      "Grant access from a Calendly account.",
+      "Register the client and store the credentials."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "app",
+      "title": "Create a Calendly OAuth app",
+      "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "scope",
+      "title": "Calendly authorization scopes",
+      "url": "https://developer.calendly.com/docs/authentication/scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "intro",
+      "title": "Calendly API introduction",
+      "url": "https://developer.calendly.com/docs/getting-started/introduction",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "webhooks",
+      "title": "Calendly webhook requirements",
+      "url": "https://developer.calendly.com/docs/webhooks/overview",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Calendly toolkit",
+      "url": "https://docs.composio.dev/toolkits/calendly.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

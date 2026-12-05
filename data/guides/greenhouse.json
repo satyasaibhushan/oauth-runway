@@ -1,0 +1,271 @@
+{
+  "slug": "greenhouse",
+  "name": "Greenhouse",
+  "provider": "Greenhouse",
+  "website": "https://www.greenhouse.com",
+  "developerPortal": "https://harvestdocs.greenhouse.io",
+  "category": "Recruiting",
+  "composio": {
+    "slug": "GREENHOUSE",
+    "managedOAuth": true
+  },
+  "summary": "Plan on 15 to 45 minutes to test a custom Harvest v3 connection in an existing tenant, with no production timeline for new partner OAuth apps. Greenhouse issues delegated OAuth credentials through its Integration Partner Program, which currently lists new applications as paused.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Estimate for custom client credentials with access to a Greenhouse tenant and an authorized admin. The partner authorization-code client depends on Greenhouse issuing credentials."
+  },
+  "production": {
+    "days": null,
+    "label": "New applications paused",
+    "gate": "Greenhouse partner onboarding",
+    "note": "Greenhouse's partner page says applications are paused and gives no reopening date. Existing partners should use their partner support channel."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Partner fees and commercial terms are unpublished in the cited program overview. A tenant with Harvest v3 is needed for the custom route."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "custom",
+      "title": "Create a custom test credential",
+      "detail": "Use API Credential Management in an existing tenant to create a custom Harvest v3 OAuth credential and assign the required scopes.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test the Harvest operations",
+      "detail": "Exchange the custom client credentials for a token and make a scoped read call. This tests the API while partner authorization is pending.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "auth",
+          "partner"
+        ],
+        "note": "The custom and partner grants use different token flows, but both can access Harvest v3 endpoints."
+      }
+    },
+    {
+      "id": "partner",
+      "title": "Arrange partner access",
+      "detail": "Use Partner Support if you are already a partner. Greenhouse lists new program applications as paused.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "program",
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Request the partner OAuth client",
+      "detail": "Give Greenhouse the integration name, redirect URI and required scopes. Implement the authorization code flow using the issued credentials.",
+      "actor": "both",
+      "agentCan": "Prepare callback details, scope requests and code exchange.",
+      "humanMust": "Request credentials from Greenhouse and store the secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Complete review and validate customer consent",
+      "detail": "Submit the integration through the partner process and verify consent with a customer admin and the approved scopes.",
+      "actor": "both",
+      "agentCan": "Prepare the review walkthrough and scope checks.",
+      "humanMust": "Submit the integration and arrange authorization with the customer admin.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner",
+          "program"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Greenhouse-issued client ID and secret",
+      "when": "Partner authorization code integration",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "label": "Partner qualification and agreement",
+      "when": "New partner onboarding when intake resumes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "program"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "New partner intake paused",
+      "detail": "The program page currently says Greenhouse is not accepting new applications.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "program"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Refresh window",
+      "detail": "Greenhouse documents a one-hour access token and a 14-day refresh window for partner auth.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "partner"
+        ]
+      }
+    },
+    {
+      "title": "Partner scope changes require support",
+      "detail": "Request an updated scope set through Greenhouse Partner Support.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use tenant-issued custom credentials",
+      "detail": "An authorized customer can provision a separate client credentials integration in their own tenant.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "title": "Use managed OAuth if it covers your actions",
+      "detail": "Composio lists managed OAuth and a server-to-server option for Greenhouse. Confirm the action and grant you need before choosing the config.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "harvest:job_posts:list",
+      "tier": "basic",
+      "note": "List job posts."
+    },
+    {
+      "name": "harvest:candidates:list",
+      "tier": "basic",
+      "note": "List candidates."
+    },
+    {
+      "name": "harvest:jobs:list",
+      "tier": "basic",
+      "note": "List jobs."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Test the Harvest operations",
+      "Prepare callback details, scope requests and code exchange.",
+      "Prepare the review walkthrough and scope checks."
+    ],
+    "humanMust": [
+      "Create a custom test credential",
+      "Arrange partner access",
+      "Request credentials from Greenhouse and store the secret.",
+      "Submit the integration and arrange authorization with the customer admin."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "auth",
+      "title": "Greenhouse Harvest v3 authentication",
+      "url": "https://harvestdocs.greenhouse.io/docs/authentication",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "partner",
+      "title": "Harvest partner authorization-code grant",
+      "url": "https://harvestdocs.greenhouse.io/docs/harvest-partner-oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "program",
+      "title": "Greenhouse Integration Partner Program",
+      "url": "https://www.greenhouse.com/integration-partner",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "jobs",
+      "title": "Harvest v3 list jobs",
+      "url": "https://harvestdocs.greenhouse.io/reference/get_v3-jobs",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Greenhouse toolkit",
+      "url": "https://docs.composio.dev/toolkits/greenhouse.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "When will Greenhouse reopen partner applications, and what are the current review and commercial terms?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

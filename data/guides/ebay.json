@@ -1,0 +1,301 @@
+{
+  "slug": "ebay",
+  "name": "eBay",
+  "provider": "eBay",
+  "website": "https://www.ebay.com",
+  "developerPortal": "https://developer.ebay.com",
+  "category": "Commerce",
+  "composio": {
+    "slug": "EBAY",
+    "managedOAuth": false
+  },
+  "summary": "Plan on 15 to 45 minutes for a Sandbox authorization and up to a day of setup for standard Sell API production access. eBay activates the Production keyset after you configure account deletion notifications or qualify for the exemption.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Setup estimate with an active eBay Developer Program account and a Sandbox user. Developer registration and email verification are separate."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day with active developer access",
+    "gate": "Production keyset activation",
+    "note": "Setup estimate for standard Sell API scopes with a ready deletion endpoint or valid exemption. Limited-release Buy APIs follow a separate approval path."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Basic Developers Program membership is free. The standard Production keyset setup does not list an activation fee."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "keys",
+      "title": "Create Sandbox and Production keysets",
+      "detail": "Join the Developers Program and generate a separate keyset for each environment in Application Keys.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "account",
+          "start"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Choose the token grant and scopes",
+      "detail": "Use user authorization for seller data, and check the keyset's assigned scopes against each endpoint's reference.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "inventory"
+        ]
+      }
+    },
+    {
+      "id": "sandbox",
+      "title": "Register a Sandbox RuName and test",
+      "detail": "Create an OAuth redirect configuration and use the generated RuName in redirect_uri. Authorize with an eBay Sandbox user.",
+      "actor": "both",
+      "agentCan": "Implement the callback, state check and token exchange.",
+      "humanMust": "Create the RuName and authorize as a Sandbox seller.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "start"
+        ]
+      }
+    },
+    {
+      "id": "activate",
+      "title": "Activate the Production keyset",
+      "detail": "Subscribe to marketplace account deletion notifications and verify your endpoint, or claim the exemption if you qualify.",
+      "actor": "both",
+      "agentCan": "Implement the verification and account deletion handling where required.",
+      "humanMust": "Register the Production endpoint or attest to a qualifying exemption.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deletion",
+          "start"
+        ]
+      }
+    },
+    {
+      "id": "connect",
+      "title": "Test Production seller authorization",
+      "detail": "Create the Production redirect configuration, use the Production credentials and obtain seller consent.",
+      "actor": "both",
+      "agentCan": "Switch the app to the Production RuName, endpoints and scopes.",
+      "humanMust": "Authorize as an eligible production seller.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "start"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Active eBay Developer Program account",
+      "when": "Sandbox and Production keys",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "account",
+          "start"
+        ]
+      }
+    },
+    {
+      "label": "Deletion notification subscription or valid exemption",
+      "when": "Production keyset activation",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deletion",
+          "start"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production keyset starts gated",
+      "detail": "Configure deletion notifications or qualify for an exemption before making Production API calls.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "deletion",
+          "start"
+        ]
+      }
+    },
+    {
+      "title": "Limited-release Buy access requires approval",
+      "detail": "Apply through the eBay Partner Network and satisfy the Buy API use-case and contractual requirements.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "buy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Redirect parameter uses an eBay identifier",
+      "detail": "Send the RuName as redirect_uri and configure actual callback URLs on the eBay side.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "title": "Composio covers application tokens",
+      "detail": "The listed eBay toolkit uses client credentials. Seller-authorized calls require an authorization code integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "oauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use application OAuth for public resources",
+      "detail": "When an endpoint accepts an application token, use client credentials without a seller consent flow. Production endpoint eligibility still applies.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "buy",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "https://api.ebay.com/oauth/api_scope",
+      "tier": "basic",
+      "note": "App access for supported public resources."
+    },
+    {
+      "name": "https://api.ebay.com/oauth/api_scope/sell.inventory.readonly",
+      "tier": "basic",
+      "note": "Read seller inventory."
+    },
+    {
+      "name": "https://api.ebay.com/oauth/api_scope/sell.inventory",
+      "tier": "basic",
+      "note": "Manage seller inventory."
+    },
+    {
+      "name": "https://api.ebay.com/oauth/api_scope/sell.fulfillment",
+      "tier": "basic",
+      "note": "Read and manage seller orders and fulfillment."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose the token grant and scopes",
+      "Implement the callback, state check and token exchange.",
+      "Implement the verification and account deletion handling where required.",
+      "Switch the app to the Production RuName, endpoints and scopes."
+    ],
+    "humanMust": [
+      "Create Sandbox and Production keysets",
+      "Create the RuName and authorize as a Sandbox seller.",
+      "Register the Production endpoint or attest to a qualifying exemption.",
+      "Authorize as an eligible production seller."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "start",
+      "title": "Get started with eBay APIs",
+      "url": "https://www.developer.ebay.com/develop/guides/sell/get-started-with-ebay-apis",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "oauth",
+      "title": "eBay authorization setup and RuName",
+      "url": "https://developer.ebay.com/develop/guides/sell/authorization",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "deletion",
+      "title": "Marketplace user account deletion",
+      "url": "https://developer.ebay.com/develop/guides/sell/marketplace-user-account-deletion",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "buy",
+      "title": "eBay Buy API production requirements",
+      "url": "https://www.developer.ebay.com/api-docs/buy/buy-requirements.html",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "account",
+      "title": "eBay Developer Program registration",
+      "url": "https://developer.ebay.com/signin?tab=register",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "inventory",
+      "title": "eBay getInventoryItem scopes",
+      "url": "https://developer.ebay.com/api-docs/sell/inventory/resources/inventory_item/methods/getInventoryItem",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "eBay toolkit",
+      "url": "https://docs.composio.dev/toolkits/ebay.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

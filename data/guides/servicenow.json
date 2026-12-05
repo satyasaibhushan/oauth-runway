@@ -1,0 +1,287 @@
+{
+  "slug": "servicenow",
+  "name": "ServiceNow",
+  "provider": "ServiceNow",
+  "website": "https://www.servicenow.com",
+  "developerPortal": "https://developer.servicenow.com",
+  "category": "IT operations",
+  "composio": {
+    "slug": "SERVICENOW",
+    "managedOAuth": false
+  },
+  "summary": "Plan on 15 to 45 minutes to authorize against an existing development instance and same-day setup in a customer instance once its admin is ready. Each customer admin registers the OAuth client and grants access through their own instance.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Setup estimate after an instance is provisioned and an admin is available."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day per ready instance",
+    "gate": "Customer instance setup",
+    "note": "ServiceNow documents direct registration inside each instance. The range covers configuration with the customer's admin available. It excludes their internal approval and instance procurement."
+  },
+  "cost": {
+    "level": "free",
+    "note": "ServiceNow offers free developer instances. This route assumes the customer already has a licensed production instance and the relevant modules."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "instance",
+      "title": "Choose a test instance",
+      "detail": "Use a nonproduction instance or get a free Personal Developer Instance.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pdi"
+        ]
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register an inbound OAuth client",
+      "detail": "In System OAuth, open Application Registry and create an OAuth API endpoint for external clients. Record the instance, credentials and callback.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the instance endpoints.",
+      "humanMust": "Create the registry entry as an admin.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "registry",
+          "flow"
+        ]
+      }
+    },
+    {
+      "id": "permissions",
+      "title": "Map access to REST endpoints",
+      "detail": "Check the client scope, the API's auth-scope mapping and the integrating user's endpoint and table ACLs.",
+      "actor": "both",
+      "agentCan": "Map requested API operations to the required roles and ACLs.",
+      "humanMust": "Review or grant the needed access in the test instance.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "scopes",
+          "rest"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Run a scoped OAuth smoke test",
+      "detail": "Authorize on the instance, exchange the code on that instance and call one approved endpoint as the integrating user.",
+      "actor": "both",
+      "agentCan": "Prepare the exchange and one read-only request.",
+      "humanMust": "Authorize with the intended integration identity.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "flow",
+          "rest"
+        ]
+      }
+    },
+    {
+      "id": "rollout",
+      "title": "Repeat registration in each customer instance",
+      "detail": "Give the customer's admin the callback and access requirements. Verify one endpoint using the customer's production credentials.",
+      "actor": "both",
+      "agentCan": "Prepare the customer setup details and check the assigned instance.",
+      "humanMust": "Have the customer admin create the client and approve access.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "registry",
+          "flow",
+          "rest"
+        ],
+        "note": "The authorization server, client registry and ACLs live on each target instance."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Instance admin",
+      "when": "Registering the OAuth client",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "registry"
+        ]
+      }
+    },
+    {
+      "label": "Endpoint and table access",
+      "when": "Calls to production REST data",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rest"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "A valid token can still be denied",
+      "detail": "REST endpoint and table ACLs still apply. A REST API Auth Scope requirement can also block a client without the matching scope.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "scopes",
+          "rest"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Store distribution is a separate route",
+      "detail": "ServiceNow's Build partner program covers distribution on the ServiceNow Store. Direct inbound OAuth registration happens inside the target instance.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "store",
+          "registry"
+        ]
+      }
+    },
+    {
+      "title": "OAuth uses your instance details",
+      "detail": "Composio supports bring-your-own ServiceNow OAuth credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Start with a free development instance",
+      "detail": "Use a Personal Developer Instance to test registration and consent before asking a customer to create production credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "pdi",
+          "registry"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "useraccount",
+      "tier": "basic",
+      "note": "Special scope spanning REST Auth Scope checks. The token user's ACLs still apply."
+    },
+    {
+      "name": "Instance-defined REST API Auth Scope",
+      "tier": "unknown",
+      "note": "Create and associate a customer-defined scope with the target API and OAuth entity."
+    },
+    {
+      "name": "Empty Auth Scope",
+      "tier": "unknown",
+      "note": "Default for a new OAuth entity. APIs with an explicit Auth Scope requirement need a matching scope."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and identify the instance endpoints.",
+      "Map requested API operations to the required roles and ACLs.",
+      "Prepare the exchange and one read-only request.",
+      "Prepare the customer setup details and check the assigned instance."
+    ],
+    "humanMust": [
+      "Choose a test instance",
+      "Create the registry entry as an admin.",
+      "Review or grant the needed access in the test instance.",
+      "Authorize with the intended integration identity.",
+      "Have the customer admin create the client and approve access."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "registry",
+      "title": "ServiceNow inbound OAuth client registration",
+      "url": "https://www.servicenow.com/docs/r/platform-security/authentication/t_CreateEndpointforExternalClients.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "flow",
+      "title": "ServiceNow authorization code flow",
+      "url": "https://www.servicenow.com/docs/r/platform-security/authentication/t_InstanceAsAuthorizationServer.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "scopes",
+      "title": "ServiceNow REST API Auth Scope",
+      "url": "https://www.servicenow.com/docs/r/platform-security/authentication/rest-api-auth-scope.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "rest",
+      "title": "ServiceNow REST API roles and ACLs",
+      "url": "https://www.servicenow.com/docs/r/api-reference/rest-api-explorer/c_RESTAPI.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "pdi",
+      "title": "Get a ServiceNow development instance",
+      "url": "https://www.servicenow.com/docs/r/application-development/get-dev-instance.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "store",
+      "title": "ServiceNow Partner Program",
+      "url": "https://www.servicenow.com/in/partners.html",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "composio",
+      "title": "ServiceNow toolkit",
+      "url": "https://docs.composio.dev/toolkits/servicenow.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

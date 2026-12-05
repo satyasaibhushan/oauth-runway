@@ -1,0 +1,284 @@
+{
+  "slug": "google-search-console",
+  "name": "Google Search Console",
+  "provider": "Google",
+  "website": "https://search.google.com/search-console",
+  "developerPortal": "https://console.cloud.google.com",
+  "category": "Search analytics",
+  "composio": {
+    "slug": "GOOGLE_SEARCH_CONSOLE",
+    "managedOAuth": true
+  },
+  "summary": "Plan on 15 to 45 minutes for test authorization and up to 10 business days for the sensitive-scope verification path. The scope tier Google Auth Platform shows determines whether that review applies to your app.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Setup estimate with an existing Google Cloud project, callback and access to a Search Console property."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 15
+    },
+    "label": "Same day to about two weeks",
+    "gate": "Google OAuth verification when required",
+    "note": "Google lists 2 to 3 business days for brand verification and 10 business days for sensitive-scope verification. This planning range spans self-serve publication through a typical scope review and is not a guaranteed maximum."
+  },
+  "cost": {
+    "level": "free",
+    "note": "The cited authorization and verification documentation lists no fee for the standard OAuth review path."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Google OAuth verification when required",
+      "kind": "review",
+      "days": {
+        "min": 0,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register a Search Console OAuth client",
+      "detail": "Enable Search Console API, set the audience to External and register a Web application client with the exact callback URI.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and consent screen details.",
+      "humanMust": "Enable the API and create the client in Google Cloud.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "api"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Choose the scope and check its tier",
+      "detail": "For reporting, request webmasters.readonly. Check its current classification in Data Access before setting a launch date.",
+      "actor": "both",
+      "agentCan": "Map read and write features to API scopes.",
+      "humanMust": "Confirm the current tier in Google Auth Platform.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "api",
+          "review",
+          "reports",
+          "report2"
+        ],
+        "note": "The API docs list scope names but do not identify verification tiers. Published setup reports disagree on the current read-only classification."
+      }
+    },
+    {
+      "id": "test",
+      "title": "Connect a user with a Search Console property",
+      "detail": "Add the Google account as a test user, authorize the app and list the properties visible to that account.",
+      "actor": "both",
+      "agentCan": "Prepare the sites.list smoke test.",
+      "humanMust": "Authorize with a user who already has property access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "audience",
+          "site",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "production",
+      "title": "Publish the app and submit verification if required",
+      "detail": "Switch the audience to In production. If the scope shows as sensitive, submit the production branding, scope explanation and demo in Verification Center.",
+      "actor": "both",
+      "agentCan": "Prepare the review materials if Google asks for them.",
+      "humanMust": "Publish the app, verify the domain where required and submit for review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "audience",
+          "review",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Verified domains and review materials",
+      "when": "When Google requires scope verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "label": "Existing Search Console property access",
+      "when": "Reading or changing a customer's property",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "site",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Testing limits",
+      "detail": "External Testing limits the configured audience to 100 test users. Search Console testing refresh tokens expire after seven days.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "audience",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "OAuth consent and property authorization are separate",
+      "detail": "The token lists properties visible to the Google account. It does not grant the account access to a missing property.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "site",
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use managed OAuth",
+      "detail": "Composio can handle user consent with its managed client when its Search Console scopes match your tools.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "https://www.googleapis.com/auth/webmasters.readonly",
+      "tier": "unknown",
+      "note": "Read-only Search Console access. Check Google Auth Platform for its current tier."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/webmasters",
+      "tier": "unknown",
+      "note": "Read and modify Search Console data, subject to the user's property permissions."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/siteverification",
+      "tier": "unknown",
+      "note": "Optional Site Verification API scope for tools that verify ownership. Separate from Search Console reporting."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and consent screen details.",
+      "Map read and write features to API scopes.",
+      "Prepare the sites.list smoke test.",
+      "Prepare the review materials if Google asks for them."
+    ],
+    "humanMust": [
+      "Enable the API and create the client in Google Cloud.",
+      "Confirm the current tier in Google Auth Platform.",
+      "Authorize with a user who already has property access.",
+      "Publish the app, verify the domain where required and submit for review."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "api",
+      "title": "Authorize Search Console API requests",
+      "url": "https://developers.google.com/webmaster-tools/v1/how-tos/authorizing",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "site",
+      "title": "Search Console properties available to a user",
+      "url": "https://developers.google.com/webmaster-tools/v1/sites/list",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "audience",
+      "title": "Manage Google OAuth app audience",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en-MC",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "Sensitive scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "timing",
+      "title": "Google OAuth verification FAQ",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "reports",
+      "title": "OpenPanel Search Console configuration",
+      "url": "https://openpanel.dev/docs/self-hosting/google-search-console",
+      "retrieved": "2026-12-05",
+      "kind": "other"
+    },
+    {
+      "id": "report2",
+      "title": "Search Console Cloud Console configuration report",
+      "url": "https://zenn.dev/naozi/articles/ba6b3dcb82c736?locale=en",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    },
+    {
+      "id": "composio",
+      "title": "Google Search Console toolkit",
+      "url": "https://docs.composio.dev/toolkits/google_search_console.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "Which tier does Google Auth Platform show for webmasters.readonly and webmasters on the target project?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

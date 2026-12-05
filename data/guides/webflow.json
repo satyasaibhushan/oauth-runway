@@ -1,0 +1,305 @@
+{
+  "slug": "webflow",
+  "name": "Webflow",
+  "provider": "Webflow",
+  "website": "https://webflow.com",
+  "developerPortal": "https://developers.webflow.com",
+  "category": "Website management",
+  "composio": {
+    "slug": "WEBFLOW",
+    "managedOAuth": false
+  },
+  "summary": "Plan on 15 to 45 minutes for a test installation and up to about two calendar weeks for a Marketplace review decision. Webflow reviews public apps before general installation, including unlisted public distribution where available.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 45
+    },
+    "label": "15 to 45 minutes",
+    "note": "Setup estimate with access to a Webflow Workspace and an OAuth callback."
+  },
+  "production": {
+    "days": {
+      "min": 1,
+      "max": 15
+    },
+    "label": "Up to 10 business days for a decision",
+    "gate": "Webflow Marketplace review",
+    "note": "Webflow aims to decide within 10 business days after submission. The calendar estimate assumes a complete submission, no holidays and approval in the first review round."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Webflow offers a free Developer Workspace. The cited submission process lists no Marketplace review fee."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Webflow Marketplace review",
+      "kind": "review",
+      "days": {
+        "min": 1,
+        "max": 14
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register a Data Client app",
+      "detail": "Create the app in your Workspace, enable Data Client and add the permissions and callback.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and list of Data API scopes.",
+      "humanMust": "Register the app and store the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test in your Workspace",
+      "detail": "Authorize a site or Workspace from the developer Workspace and verify that the token can perform the selected operations.",
+      "actor": "both",
+      "agentCan": "Build the install URL with the configured scopes and verify the connection.",
+      "humanMust": "Select and approve the site or Workspace in Webflow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "submit"
+        ]
+      }
+    },
+    {
+      "id": "pilot",
+      "title": "Request external testing if needed",
+      "detail": "Use Webflow's external testing process to let approved users install before launch.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "submit"
+        ]
+      }
+    },
+    {
+      "id": "submit",
+      "title": "Submit the public app for review",
+      "detail": "Provide a reachable install URL, staged testing site, reviewer access, demo and policy links.",
+      "actor": "both",
+      "agentCan": "Prepare scope explanations, documentation and the install URL.",
+      "humanMust": "Provide review access and submit the app.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "publish",
+      "title": "Publish after approval",
+      "detail": "Confirm a customer outside the developer Workspace can install the approved public app.",
+      "actor": "both",
+      "agentCan": "Prepare an install smoke test.",
+      "humanMust": "Publish and approve a test install from an external Workspace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "submit"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Install URL with matching Client ID and scopes",
+      "when": "Data Client review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit"
+        ]
+      }
+    },
+    {
+      "label": "Testing site, demo video, privacy policy and terms",
+      "when": "Public review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit"
+        ]
+      }
+    },
+    {
+      "label": "Preflight receipt",
+      "when": "Designer Extension bundles or Custom Code scopes where required",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "External installs are blocked by default",
+      "detail": "New apps start inside the registering Workspace. External testing requires Webflow's testing process.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "submit"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Private apps have limited distribution",
+      "detail": "A private app is for a specific Workspace or implementation. Unlisted public apps are a separate distribution option where supported.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "private"
+        ]
+      }
+    },
+    {
+      "title": "Custom OAuth credentials",
+      "detail": "Composio offers OAuth and API-key auth for Webflow, with no managed OAuth client.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Test with approved external users",
+      "detail": "Use Webflow's testing process to test real customer installs before publication.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "app",
+          "submit"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "sites:read",
+      "tier": "basic",
+      "note": "Read site information."
+    },
+    {
+      "name": "sites:write",
+      "tier": "basic",
+      "note": "Change site resources and create supported webhooks."
+    },
+    {
+      "name": "cms:read",
+      "tier": "basic",
+      "note": "Read CMS collections and items."
+    },
+    {
+      "name": "cms:write",
+      "tier": "basic",
+      "note": "Create or edit CMS collections and items."
+    },
+    {
+      "name": "assets:read",
+      "tier": "basic",
+      "note": "Read asset information."
+    },
+    {
+      "name": "assets:write",
+      "tier": "basic",
+      "note": "Create or change assets."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and list of Data API scopes.",
+      "Build the install URL with the configured scopes and verify the connection.",
+      "Prepare scope explanations, documentation and the install URL.",
+      "Prepare an install smoke test."
+    ],
+    "humanMust": [
+      "Register the app and store the credentials.",
+      "Select and approve the site or Workspace in Webflow.",
+      "Request external testing if needed",
+      "Provide review access and submit the app.",
+      "Publish and approve a test install from an external Workspace."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "app",
+      "title": "Register a Webflow Data Client app",
+      "url": "https://developers.webflow.com/apps/data/docs/register-an-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "private",
+      "title": "Webflow private apps",
+      "url": "https://developers.webflow.com/apps/docs/private-apps",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "submit",
+      "title": "Submit a Webflow app for review",
+      "url": "https://developers.webflow.com/apps/docs/marketplace/submitting-your-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Webflow Marketplace guidelines",
+      "url": "https://developers.webflow.com/apps/docs/marketplace-guidelines",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "composio",
+      "title": "Webflow toolkit",
+      "url": "https://docs.composio.dev/toolkits/webflow.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What public unlisted distribution options are available for this app's Workspace?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

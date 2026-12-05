@@ -1,0 +1,235 @@
+{
+  "slug": "constant-contact",
+  "name": "Constant Contact",
+  "provider": "Constant Contact",
+  "website": "https://www.constantcontact.com",
+  "developerPortal": "https://developer.constantcontact.com",
+  "category": "Email marketing",
+  "composio": {
+    "slug": "CONSTANT_CONTACT",
+    "managedOAuth": false
+  },
+  "summary": "Plan on 10 to 30 minutes for the creating account to connect, with no published time to open the app to customers. Constant Contact support starts the approval process for public access.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Setup estimate with access to an existing Constant Contact account."
+  },
+  "production": {
+    "days": null,
+    "label": "Support approval",
+    "gate": "Public access approval",
+    "note": "Constant Contact publishes the support phone number but gives no turnaround estimate in its quick start."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No separate public access review fee is stated in the quick start. Customer access is tied to a Constant Contact account."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register in My Applications",
+      "detail": "Create an app, select the server authorization code flow, register the callback and generate the client secret.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and app details.",
+      "humanMust": "Register the app and save the secret.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quick",
+          "flow"
+        ]
+      }
+    },
+    {
+      "id": "scopes",
+      "title": "Pick API access and refresh permissions",
+      "detail": "Request the scopes for the API endpoints you call and add offline_access if the service needs refresh tokens.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "scopes",
+          "flow"
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "title": "Connect the creating account",
+      "detail": "Authorize the private app while signed in as the Constant Contact user who created it.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quick"
+        ]
+      }
+    },
+    {
+      "id": "public",
+      "title": "Ask support for public access",
+      "detail": "Call 866-289-2101 to open the public-access approval process. After approval, verify that a separate customer account can authorize.",
+      "actor": "both",
+      "agentCan": "Prepare the API use case and a customer-account verification checklist.",
+      "humanMust": "Contact support and confirm public authorization with a second account.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quick"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Public access approval",
+      "when": "Any user beyond the app creator",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quick"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Private by default",
+      "detail": "Only the Constant Contact user who created the app can grant access until Constant Contact approves wider access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quick"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Quota applies to the API key",
+      "detail": "The published limits are 10,000 requests per day and four requests per second.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "limits"
+        ]
+      }
+    },
+    {
+      "title": "Bring your own credentials",
+      "detail": "Composio's Constant Contact toolkit supports OAuth without a managed OAuth client.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [
+    {
+      "name": "contact_data",
+      "tier": "basic",
+      "note": "Access contact and list data."
+    },
+    {
+      "name": "campaign_data",
+      "tier": "basic",
+      "note": "Access campaign data."
+    },
+    {
+      "name": "account_read",
+      "tier": "basic",
+      "note": "Read account details."
+    },
+    {
+      "name": "account_update",
+      "tier": "basic",
+      "note": "Update account details."
+    },
+    {
+      "name": "offline_access",
+      "tier": "basic",
+      "note": "Request a refresh token."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and app details.",
+      "Pick API access and refresh permissions",
+      "Prepare the API use case and a customer-account verification checklist."
+    ],
+    "humanMust": [
+      "Register the app and save the secret.",
+      "Connect the creating account",
+      "Contact support and confirm public authorization with a second account."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "quick",
+      "title": "Constant Contact V3 quick start",
+      "url": "https://v3.developer.constantcontact.com/api_guide/getting-started/getting-started",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "scopes",
+      "title": "Constant Contact authorization scopes",
+      "url": "https://v3.developer.constantcontact.com/api_guide/user-authorization-and-api-access/scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "flow",
+      "title": "OAuth authorization code flow",
+      "url": "https://developer.constantcontact.com/api_guide/oauth2-authorization/server-flow",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "limits",
+      "title": "Constant Contact rate limits",
+      "url": "https://v3.developer.constantcontact.com/api_guide/rate_limits.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Constant Contact toolkit",
+      "url": "https://docs.composio.dev/toolkits/constant_contact.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What materials and turnaround does support require for public access?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "slug": "dropbox",
+  "name": "Dropbox",
+  "provider": "Dropbox",
+  "website": "https://www.dropbox.com",
+  "developerPortal": "https://www.dropbox.com/developers/apps",
+  "category": "File management",
+  "composio": {
+    "slug": "DROPBOX",
+    "managedOAuth": true
+  },
+  "summary": "Plan on 10 to 30 minutes for a test connection and an open-ended wait for uncapped production. Dropbox usually starts production review at 50 linked users and responds to most requests within a few business days.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 10,
+      "max": 30
+    },
+    "label": "10 to 30 minutes",
+    "note": "Setup estimate with an existing Dropbox account."
+  },
+  "production": {
+    "days": null,
+    "label": "After 50 users and review",
+    "gate": "Dropbox production approval",
+    "note": "Time to recruit 50 linked users has no meaningful bound. Dropbox can consider a supported request for early review."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Dropbox does not list a production review fee in its developer guide."
+  },
+  "phases": [
+    {
+      "label": "Set up and test",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Create a scoped Dropbox app",
+      "detail": "Choose App folder or Full Dropbox based on which files the app needs and register its callback.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and access recommendation.",
+      "humanMust": "Create the app in the Developer Console.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "permissions",
+      "title": "Enable required permissions",
+      "detail": "Save the scopes on the Permissions tab and make the consent request match the chosen permissions.",
+      "actor": "agent",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide",
+          "composio"
+        ]
+      }
+    },
+    {
+      "id": "pilot",
+      "title": "Enable additional development users",
+      "detail": "Connect your own account first, then enable additional users in the console for pilot installations.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide"
+        ]
+      }
+    },
+    {
+      "id": "submit",
+      "title": "Request production status",
+      "detail": "Upload an app icon and explain how your app uses Dropbox. Submit in the console and include evidence if requesting review before 50 connections.",
+      "actor": "both",
+      "agentCan": "Draft the API-use explanation.",
+      "humanMust": "Upload the icon and submit the request.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "App icon",
+      "when": "Production submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide"
+        ]
+      }
+    },
+    {
+      "label": "Developer terms",
+      "when": "When using the Dropbox platform",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "terms"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Development limits",
+      "detail": "Development apps can link up to 500 users after additional users are enabled. Two weeks after linking the 50th user, Dropbox freezes new links if the app still lacks approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Scope changes affect new grants",
+      "detail": "Saving permissions does not change existing tokens. Authorize again when a connection needs more access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Request early review",
+      "detail": "Use the early review field if you have a compelling reason and evidence for approval before 50 users.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "guide"
+        ]
+      }
+    },
+    {
+      "title": "Use managed OAuth",
+      "detail": "Use Composio's existing OAuth app if the default permissions cover your integration.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "account_info.read",
+      "tier": "basic",
+      "note": "Read account details."
+    },
+    {
+      "name": "files.metadata.read",
+      "tier": "basic",
+      "note": "List files and read metadata."
+    },
+    {
+      "name": "files.content.read",
+      "tier": "basic",
+      "note": "Download files."
+    },
+    {
+      "name": "files.content.write",
+      "tier": "basic",
+      "note": "Upload or change file content."
+    },
+    {
+      "name": "sharing.read",
+      "tier": "basic",
+      "note": "Read sharing information."
+    },
+    {
+      "name": "sharing.write",
+      "tier": "basic",
+      "note": "Change sharing settings."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the callback and access recommendation.",
+      "Enable required permissions",
+      "Draft the API-use explanation."
+    ],
+    "humanMust": [
+      "Create the app in the Developer Console.",
+      "Enable additional development users",
+      "Upload the icon and submit the request."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation review only.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "guide",
+      "title": "DBX Platform developer guide",
+      "url": "https://docs.dropboxapi.com/dropbox-api/docs/developer-resources/developer-guide",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "support",
+      "title": "Dropbox developer support",
+      "url": "https://www.dropbox.com/developers/support",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "terms",
+      "title": "Dropbox developer terms",
+      "url": "https://www.dropbox.com/developers/reference/tos",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "composio",
+      "title": "Dropbox toolkit",
+      "url": "https://docs.composio.dev/toolkits/dropbox.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.2-sol",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}
