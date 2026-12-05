@@ -1,0 +1,551 @@
+{
+  "slug": "salesforce",
+  "name": "Salesforce",
+  "provider": "Salesforce",
+  "website": "https://www.salesforce.com/",
+  "developerPortal": "https://login.salesforce.com/",
+  "category": "CRM",
+  "composio": {
+    "slug": "SALESFORCE",
+    "managedOAuth": true
+  },
+  "summary": "Allow 20 to 45 minutes for a test client in Developer Edition and several weeks for partner checks on a commercial multi-customer launch. Salesforce requires ISV enrollment for commercial API use, then each customer admin installs the package and grants access.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 20,
+      "max": 45
+    },
+    "label": "20 to 45 minutes",
+    "note": "Hands-on estimate for opening a free Developer Edition org, registering an External Client App and trying a callback. Email activation and access to Setup can add time. We reached the login screen only."
+  },
+  "production": {
+    "days": null,
+    "label": "Several weeks for partner checks, then customer approval",
+    "gate": "ISV enrollment for commercial API use and a subscriber admin for each org",
+    "note": "Salesforce says partner due diligence can take several weeks. It gives no upper bound for enrollment, a distribution agreement and customer approval together. An app built solely for one customer can qualify for an exception and connect the day its admin installs and approves it."
+  },
+  "cost": {
+    "level": "$$$",
+    "note": "The commercial rating reflects a partner contract. Developer Edition and partner enrollment are free. Commercial terms can involve revenue share or a negotiated annual Connector Program fee. A paid or freemium marketplace listing adds US$999 per security review attempt. Salesforce waives that fee for one linked free listing with an approved business plan."
+  },
+  "phases": [
+    {
+      "label": "Create the test client",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Submit partner enrollment forms (hands-on time only)",
+      "kind": "partner",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Package and install with an available admin",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-setup",
+      "title": "Open Salesforce Setup",
+      "detail": "The Setup entry point offered email or username login before showing any org settings.",
+      "actor": "human",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [],
+        "note": "Observed in the sign-in screenshot."
+      }
+    },
+    {
+      "id": "enroll",
+      "title": "Check the ISV requirement before commercial development",
+      "detail": "Salesforce's API Terms cover development, testing and distribution of a commercial product. Enroll the solution in the ISV Partner Program if those terms apply. The terms carve out a product built solely for one customer and address reuse of substantially similar integrations across customers.",
+      "actor": "both",
+      "agentCan": "Prepare the integration description, pricing model and partner application materials.",
+      "humanMust": "Confirm the business model, accept the partner terms and respond to due diligence.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api-terms",
+          "join",
+          "diligence",
+          "onboard"
+        ]
+      }
+    },
+    {
+      "id": "choose-org",
+      "title": "Choose a development org and distribution state",
+      "detail": "Use a free Developer Edition org for testing. In Setup, open External Client App Manager and create an app. Choose Local for one org or Packaged to ship a client to subscribers.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dev",
+          "create",
+          "package"
+        ]
+      },
+      "agentCan": "Prepare the app name, contact email and intended distribution.",
+      "humanMust": "Activate the org, sign in with app-management rights and save the app."
+    },
+    {
+      "id": "configure",
+      "title": "Register the redirect and scopes",
+      "detail": "Enable OAuth. Register the exact callback, select the scopes your client requests and copy the consumer key and secret into your server's credential store. For Composio custom OAuth, its documented callback is https://backend.composio.dev/api/v1/auth-apps/add.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create",
+          "composio",
+          "scopes"
+        ]
+      },
+      "agentCan": "Match the redirect URI and map each requested scope to a feature.",
+      "humanMust": "Save the settings and store the consumer secret."
+    },
+    {
+      "id": "exercise",
+      "title": "Try authorization and refresh",
+      "detail": "Use the web server authorization code flow with PKCE. Request offline access if needed and replace a rotated refresh token when it is used. Test with a user who has the permissions the integration needs.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "security",
+          "scopes",
+          "edition"
+        ]
+      },
+      "agentCan": "Implement the callback and refresh handling for the selected flow.",
+      "humanMust": "Authorize a test user and confirm access to the intended records."
+    },
+    {
+      "id": "package",
+      "title": "Prepare an installable package",
+      "detail": "For a shared client, package the External Client App. Salesforce recommends second-generation managed packaging with a Dev Hub and a Salesforce DX project. Give the customer admin the released version's installation URL.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "package",
+          "install"
+        ]
+      },
+      "agentCan": "Prepare the package metadata and version-specific install link.",
+      "humanMust": "Authorize packaging in the Dev Hub and approve the release."
+    },
+    {
+      "id": "approve",
+      "title": "Have each customer configure user access",
+      "detail": "The subscriber admin installs the package and sets Permitted Users. With admin preauthorization, assign the right profiles or permission sets before asking ordinary users to connect.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "install",
+          "preauth"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "ISV enrollment and applicable commercial terms",
+      "when": "For commercial use as defined in the API Terms, including paid or freemium integrations offered to multiple customers.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api-terms",
+          "onboard"
+        ]
+      }
+    },
+    {
+      "label": "Published user agreement and privacy policy",
+      "when": "When making a non-Salesforce application available to users under the API Terms.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api-terms"
+        ]
+      }
+    },
+    {
+      "label": "An org with API access and an API-enabled user",
+      "when": "When the integration calls Salesforce APIs. Professional Edition may require the API add-on.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "edition"
+        ]
+      }
+    },
+    {
+      "label": "A package and a subscriber admin",
+      "when": "When you distribute one External Client App to other orgs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "package",
+          "install",
+          "preauth"
+        ]
+      }
+    },
+    {
+      "label": "Security review and a partner submission",
+      "when": "For an AppExchange listing. The review covers the package and external systems it integrates with.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "fees",
+          "review",
+          "review-scope"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "A local app stays in its home org",
+      "detail": "A consumer key obtained from a Local app is insufficient for distributing that app. Set up a Packaged app for customer installs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create",
+          "package"
+        ]
+      }
+    },
+    {
+      "title": "A legacy Connected App can work for an existing user and fail for a new one",
+      "detail": "Since September 2025 Salesforce blocks ordinary new users of uninstalled Connected Apps. Previous authorizations could continue for non-device flows. Have an admin install the trusted app and assign access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "legacy-usage"
+        ]
+      }
+    },
+    {
+      "title": "An admin's successful login can hide a missing assignment",
+      "detail": "With admin preauthorization, ordinary users need an assigned profile or permission set. Test with a representative user after the admin configures access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "preauth"
+        ]
+      }
+    },
+    {
+      "title": "Org API limits apply across integrations",
+      "detail": "The rolling 24-hour allowance depends on the org's licenses. Inspect the API limits response header or the org's limits resource before sizing a sync.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "limits"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "External Client Apps are the default for new integrations",
+      "detail": "Starting in Spring '26, new Connected App creation generally needs an exception from Salesforce Support. Existing Connected Apps can still be edited and installed.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "legacy-create"
+        ]
+      }
+    },
+    {
+      "title": "A refresh token can expire after 30 idle days",
+      "detail": "A successful refresh resets the idle window. New locally managed apps created on or after July 9, 2026 also require PKCE and refresh token rotation. Use the provider's current security controls when following third-party setup instructions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "idle",
+          "security"
+        ]
+      }
+    },
+    {
+      "title": "Marketplace review runs on a different clock",
+      "detail": "Salesforce budgets one to two weeks to verify a submission and three to four weeks for initial security testing. It budgets two to three weeks for a retest showing progress. Budget separately for fixes and business approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "fees"
+        ]
+      }
+    },
+    {
+      "title": "Private installation can show an admin warning",
+      "detail": "When the partner program has not authorized a managed package, Salesforce asks the installer to acknowledge that fact. Preauthorized end users can skip the separate OAuth consent prompt.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "warning",
+          "preauth"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Test locally before packaging",
+      "detail": "Developer Edition and a Local app are enough to try the flow in your own org.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "dev",
+          "create"
+        ]
+      }
+    },
+    {
+      "title": "Scope a genuinely one-customer integration separately",
+      "detail": "The API Terms provide an exception for a solution built solely for one customer. Reusing substantially similar functionality for multiple customers can bring the integration back under the commercial-use rules.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api-terms"
+        ]
+      }
+    },
+    {
+      "title": "Use a managed client for a Composio integration",
+      "detail": "Composio supplies Salesforce OAuth credentials. The customer admin still decides whether the app and its users are allowed in that org. Check how the API terms apply to your product.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "legacy-usage",
+          "preauth",
+          "api-terms"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "openid",
+      "tier": "basic",
+      "note": "Returns an OpenID Connect identifier for the signed-in user."
+    },
+    {
+      "name": "api",
+      "tier": "sensitive",
+      "note": "Allows API operations within the signed-in user's existing Salesforce access."
+    },
+    {
+      "name": "refresh_token",
+      "tier": "sensitive",
+      "note": "Also called offline_access. Request it explicitly for eligible flows that need to renew access."
+    },
+    {
+      "name": "full",
+      "tier": "sensitive",
+      "note": "Covers all data the user can access. Request a narrower scope when possible. Full alone does not issue a refresh token."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map Salesforce operations to scopes and check the callback.",
+      "Build the PKCE flow, rotating-token storage and package metadata."
+    ],
+    "humanMust": [
+      "Confirm ISV enrollment and commercial terms if the product will serve multiple customers.",
+      "Activate Developer Edition and authorize the app and package release.",
+      "Have each customer admin install the package, set policy and assign users.",
+      "Submit and pay for marketplace security review if listing the app."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "Opened the Salesforce login route for Setup in a fresh browser. The email form loaded.",
+    "stoppedAt": "Salesforce org sign-in",
+    "steps": [
+      {
+        "action": "Request Salesforce Setup through the login entry point.",
+        "result": "Salesforce offered Log In with Email and Log In with Username. Only the promotional panel showed Access Denied.",
+        "screenshot": "01-wall.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "dev",
+      "title": "Developer Edition for API testing",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/quickstart-dev-org.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "create",
+      "title": "Create an External Client App",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&language=en_US",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "package",
+      "title": "Package an External Client App",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.configure_packageable_external_client_apps.htm&language=en_US",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "install",
+      "title": "Install a second-generation managed package by URL",
+      "url": "https://developer.salesforce.com/docs/platform/pkg2-dev/guide/sfdx-dev-dev2gp-install-pkg-ui.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "preauth",
+      "title": "Preauthorize user access through External Client App policies",
+      "url": "https://help.salesforce.com/s/articleView?id=sf.preauth_user_app_access_through_eca.htm&language=en_US&type=5",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "legacy-create",
+      "title": "Connected App creation changes in Spring '26",
+      "url": "https://help.salesforce.com/s/articleView?id=005228017&language=en_US&type=1",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "legacy-usage",
+      "title": "Prepare for Connected App usage restrictions",
+      "url": "https://help.salesforce.com/s/articleView?id=005132365&language=en_US&type=1",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "scopes",
+      "title": "OAuth tokens and scopes",
+      "url": "https://help.salesforce.com/s/articleView?id=sf.remoteaccess_oauth_tokens_scopes.htm&language=en_US&type=5",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "security",
+      "title": "Required and locked OAuth security controls",
+      "url": "https://help.salesforce.com/s/articleView?id=005433465&language=en_US&type=1",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "idle",
+      "title": "Limit the idle refresh token TTL",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.eca_limit_idle_refresh_token_ttl.htm&language=en_US&type=5",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "edition",
+      "title": "Salesforce editions with API access",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-rest-compatible-editions.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "limits",
+      "title": "Salesforce Platform API limits",
+      "url": "https://developer.salesforce.com/docs/platform/salesforce-app-limits-cheatsheet/guide/salesforce-app-limits-platform-api.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "How the marketplace security review works",
+      "url": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "fees",
+      "title": "AgentExchange security review fees and waivers",
+      "url": "https://help.salesforce.com/s/articleView?id=005467094&language=en_US&type=1",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "warning",
+      "title": "Unauthorized managed package installation notice",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.appexchange_install_notification.htm&language=en_US&type=5",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review-scope",
+      "title": "AppExchange review of Connected Apps and External Client Apps",
+      "url": "https://help.salesforce.com/s/articleView?id=005232552&language=en_US&type=1",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio toolkit and credential setup",
+      "url": "https://docs.composio.dev/toolkits/salesforce.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "api-terms",
+      "title": "SFDC API Terms of Service",
+      "url": "https://www.salesforce.com/company/legal/sfdc-api-terms-of-service/",
+      "kind": "policy",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "join",
+      "title": "Join the Salesforce Partner Program",
+      "url": "https://help.salesforce.com/s/articleView?id=005461241&language=en_US&type=1",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "diligence",
+      "title": "Due diligence for partner applicants",
+      "url": "https://help.salesforce.com/s/articleView?id=000389750&language=en_US&type=1",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "id": "onboard",
+      "title": "Salesforce ISV partner onboarding and commercial models",
+      "url": "https://www.salesforce.com/partners/isv-onboarding-guide",
+      "kind": "official-docs",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "openQuestions": [
+    "Which partner agreement and price will Salesforce offer for this product, and how long will its due diligence take?",
+    "Who can install the app and approve its permission sets in each customer's org?"
+  ],
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "gpt-6.2-astra",
+    "lastChecked": "2026-12-05",
+    "reviewed": true
+  }
+}

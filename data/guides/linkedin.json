@@ -1,0 +1,425 @@
+{
+  "slug": "linkedin",
+  "name": "LinkedIn",
+  "provider": "LinkedIn",
+  "website": "https://www.linkedin.com/",
+  "developerPortal": "https://www.linkedin.com/developers/apps",
+  "category": "Social media",
+  "composio": {
+    "slug": "LINKEDIN",
+    "managedOAuth": true
+  },
+  "summary": "Allow 15 to 30 minutes to test member sign-in or personal sharing and plan for a same-day launch if your company Page is ready. Posting as a company, managing ad campaigns and integrating Sales Navigator each require separate access.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 30
+    },
+    "label": "15 to 30 minutes",
+    "note": "Setup estimate for an existing member with a company Page, logo and callback ready. It covers creating a client and testing open permissions. Page creation or waiting for another admin adds time."
+  },
+  "production": {
+    "days": {
+      "min": 0,
+      "max": 1
+    },
+    "label": "Same day for member sign-in or sharing",
+    "gate": "Enable the self-serve products in the developer portal",
+    "note": "Estimated for the open permissions with a Page admin available. LinkedIn lists these products as self-serve. Community Management and Advertising have separate reviews with no guaranteed completion date here. Sales Navigator says it is closed to new partners."
+  },
+  "cost": {
+    "level": "free",
+    "note": "LinkedIn's API terms currently provide the self-serve APIs at no charge. This estimate covers member sign-in and personal sharing. Separate partner agreements can apply to commercial products."
+  },
+  "phases": [
+    {
+      "label": "Create the client and associate the company Page",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Enable open permissions and authorize a member",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-portal",
+      "title": "Open My Apps",
+      "detail": "The developer portal redirected to a LinkedIn member sign-in form with email or phone and password fields.",
+      "actor": "human",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [],
+        "note": "Observed in the sign-in screenshot."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register under the right company Page",
+      "detail": "In My Apps, select Create app. Supply the app name, the publisher's LinkedIn Page and a logo, then accept the developer terms. A confirmed app cannot be transferred to another Page.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "page",
+          "terms"
+        ]
+      },
+      "agentCan": "Prepare the logo, publisher Page URL and app details.",
+      "humanMust": "Sign in, confirm the publisher and accept the terms."
+    },
+    {
+      "id": "associate",
+      "title": "Verify the Page association when the product requires it",
+      "detail": "Send the app verification request to a super admin of the selected Page. They have 30 days to approve it. Community Management checks the verified association during its access review.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "page",
+          "community"
+        ]
+      }
+    },
+    {
+      "id": "products",
+      "title": "Enable products for the member actions you need",
+      "detail": "Under Products, add Sign In with LinkedIn using OpenID Connect for login. Add Share on LinkedIn only if members will publish to their own profiles. Check the permissions granted to the app before building the consent request.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "access",
+          "oidc",
+          "share"
+        ]
+      },
+      "agentCan": "Choose products and map their permissions to the actions users will take.",
+      "humanMust": "Request the products in My Apps and accept their terms."
+    },
+    {
+      "id": "callback",
+      "title": "Register the callback and test member consent",
+      "detail": "Under Auth, register the exact redirect URL and store the client credentials on your server. Use the authorization code flow, check state and exchange the code using the same redirect URI. A Composio custom client uses https://backend.composio.dev/api/v1/auth-apps/add.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "composio"
+        ]
+      },
+      "agentCan": "Build the authorize request and token exchange, and check the callback.",
+      "humanMust": "Save the redirect URL and authorize with a member account."
+    },
+    {
+      "id": "partner",
+      "title": "Apply separately for organization and advertising access",
+      "detail": "For Community Management, request Development access, complete the integration, then apply for Standard with a recording and reviewer credentials. For the Advertising API, request its own product and upgrade separately when you need more write-enabled ad accounts.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "community",
+          "tiers",
+          "access"
+        ]
+      },
+      "agentCan": "Draft the use case and a walkthrough covering the requested capabilities.",
+      "humanMust": "Verify the business, record the demo, supply test access and submit each request."
+    }
+  ],
+  "requirements": [
+    {
+      "label": "App logo, publisher Page and developer terms",
+      "when": "When registering the app in My Apps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "terms"
+        ]
+      }
+    },
+    {
+      "label": "Page super admin approval",
+      "when": "When a product requires a verified publisher. Community Management explicitly requires it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "page",
+          "community"
+        ]
+      }
+    },
+    {
+      "label": "Registered legal organization, business email, website and privacy policy",
+      "when": "For commercial Community Management access. Applicants must verify the business email.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "community"
+        ]
+      }
+    },
+    {
+      "label": "Test credentials and a recording of the integration",
+      "when": "When requesting Community Management Standard access after Development approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "community"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Personal sharing cannot publish a company post",
+      "detail": "The self-serve permission w_member_social posts for the member. Organization posting requires w_organization_social through Community Management, plus the necessary Page role.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share",
+          "community",
+          "composio"
+        ]
+      }
+    },
+    {
+      "title": "Development access has production limits",
+      "detail": "Community Management Development allows 500 calls per app and 100 per member in 24 hours. Advertising Development allows writes for up to five ad accounts. Each product has its own Standard upgrade.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tiers"
+        ]
+      }
+    },
+    {
+      "title": "Sales Navigator is closed to new API partners",
+      "detail": "The Sales Navigator Application Platform documentation currently says it is not accepting new partners. A Sales Navigator subscription does not establish API partner access.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "sales",
+          "access"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Plan for the member to authorize again",
+      "detail": "LinkedIn documents a 60-day access token. Approved Marketing Developer Platform partners can receive a programmatic refresh token with a 365-day lifetime measured from the original grant. Self-serve apps should support returning the member to authorization.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oauth",
+          "refresh"
+        ]
+      }
+    },
+    {
+      "title": "Email can be absent",
+      "detail": "Use the OpenID Connect subject to identify a returning member. The email and email_verified claims are optional even when the app requests email.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "oidc"
+        ]
+      }
+    },
+    {
+      "title": "Sharing has request quotas after launch",
+      "detail": "The Share on LinkedIn product documents daily limits of 150 requests per member and 100,000 per application.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "share"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Launch sign-in or personal posting independently",
+      "detail": "Enable just the open permissions needed for these features. Add organization or advertising access on its own schedule.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "access",
+          "oidc",
+          "share"
+        ]
+      }
+    },
+    {
+      "title": "Use the Composio-managed app for its offered scopes",
+      "detail": "Composio offers managed LinkedIn OAuth for member sign-in and sharing. Using your own app gives you your own branding and rate limits. Organization and partner permissions still need the corresponding LinkedIn product.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio",
+          "access",
+          "community"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "openid",
+      "tier": "basic",
+      "note": "Sign In with LinkedIn using OpenID Connect. Requests an ID token."
+    },
+    {
+      "name": "profile",
+      "tier": "basic",
+      "note": "OpenID Connect. Reads the signed-in member's basic profile."
+    },
+    {
+      "name": "email",
+      "tier": "basic",
+      "note": "OpenID Connect. Requests the member's email when available."
+    },
+    {
+      "name": "w_member_social",
+      "tier": "basic",
+      "note": "Share on LinkedIn. Publishes as the member."
+    },
+    {
+      "name": "w_organization_social",
+      "tier": "restricted",
+      "note": "Community Management. Publishes as an organization when the member has the required Page role."
+    },
+    {
+      "name": "r_sales_nav_analytics",
+      "tier": "restricted",
+      "note": "Sales Navigator Application Platform. Requires an approved SNAP integration."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Choose the smallest product set and match redirect URLs.",
+      "Implement code exchange and reauthorization when tokens expire.",
+      "Draft partner application answers and a screencast shot list."
+    ],
+    "humanMust": [
+      "Create the app, accept terms and obtain Page super admin verification where required.",
+      "Authorize a member test and submit any partner applications and recordings."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "Opened My Apps in a fresh browser and reached the developer login page.",
+    "stoppedAt": "LinkedIn member sign-in",
+    "steps": [
+      {
+        "action": "Open linkedin.com/developers/apps.",
+        "result": "LinkedIn redirected to /developers/login and displayed the member sign-in form.",
+        "screenshot": "01-wall.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "access",
+      "title": "Getting access to LinkedIn APIs",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "oidc",
+      "title": "Sign In with LinkedIn using OpenID Connect",
+      "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "share",
+      "title": "Share on LinkedIn",
+      "url": "https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "page",
+      "title": "Associate an app with a LinkedIn Page",
+      "url": "https://www.linkedin.com/help/linkedin/answer/a548360",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "terms",
+      "title": "LinkedIn API terms of use",
+      "url": "https://developer.linkedin.com/legal",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "community",
+      "title": "Community Management app review",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review?view=li-lms-2026-09",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "tiers",
+      "title": "LinkedIn access tiers and limits by product",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access?view=li-lms-2026-11",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "sales",
+      "title": "Sales Navigator Application Platform partner availability",
+      "url": "https://learn.microsoft.com/en-us/linkedin/sales",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "oauth",
+      "title": "LinkedIn three-legged OAuth flow",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "refresh",
+      "title": "Programmatic refresh tokens",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio toolkit and credential setup",
+      "url": "https://docs.composio.dev/toolkits/linkedin.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long will the publisher's Page super admin take to verify this app?",
+    "If the integration needs a partner product, when will LinkedIn decide its specific Development or Standard access request?"
+  ],
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "gpt-6.2-astra",
+    "lastChecked": "2026-12-05",
+    "reviewed": true
+  }
+}

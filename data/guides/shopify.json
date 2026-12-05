@@ -1,0 +1,484 @@
+{
+  "slug": "shopify",
+  "name": "Shopify",
+  "provider": "Shopify",
+  "website": "https://www.shopify.com/",
+  "developerPortal": "https://dev.shopify.com/dashboard",
+  "category": "E-commerce",
+  "composio": {
+    "slug": "SHOPIFY",
+    "managedOAuth": false
+  },
+  "summary": "Allow 20 to 45 minutes for a dev-store install and several weeks for public review, based on one developer's five-to-six-week wait. Shopify reviews public apps before unrelated merchants can install them, even when the listing is hidden from search.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 20,
+      "max": 45
+    },
+    "label": "20 to 45 minutes",
+    "note": "Hands-on estimate for creating a Partner organization or using an existing one, preparing a dev store, registering a client and testing a working callback. Excludes building the product and any account verification delay."
+  },
+  "production": {
+    "days": {
+      "min": 35,
+      "max": 42
+    },
+    "label": "5 to 6 weeks in one reported launch",
+    "gate": "Shopify App Store review for distribution to unrelated merchants",
+    "note": "A developer reported this range during the 2026 backlog, with submission on February 19 and approval on March 28. Use it as an example for a review-ready app. Shopify gives no completion date in its review process, and fixes or access requests change the wait."
+  },
+  "cost": {
+    "level": "$",
+    "note": "Public distribution requires a one-time US$19 App Store registration per Partner account. One-merchant custom development does not require this registration. Revenue share and processing fees on app sales are separate."
+  },
+  "phases": [
+    {
+      "label": "Register the app and test on a dev store",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "label": "Public review including queue, one developer report",
+      "kind": "review",
+      "days": {
+        "min": 35,
+        "max": 42
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-dashboard",
+      "title": "Open the Dev Dashboard",
+      "detail": "The Dev Dashboard redirected to a Shopify account login offering email, passkey and identity-provider sign-in.",
+      "actor": "human",
+      "evidence": {
+        "status": "tested",
+        "sourceIds": [],
+        "note": "Observed in the sign-in screenshot."
+      }
+    },
+    {
+      "id": "create",
+      "title": "Create the client in the right Partner organization",
+      "detail": "Use a Partner organization for an app you will distribute. In the Dev Dashboard, create the app and an app version. Configure its app URL, allowed redirects and access scopes, release the version and find the client ID and secret under Settings.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create",
+          "composio",
+          "distribution"
+        ]
+      },
+      "agentCan": "Prepare URLs and map the minimum scopes to the app's features.",
+      "humanMust": "Sign in to the Partner organization, create the app and store the secret."
+    },
+    {
+      "id": "install-test",
+      "title": "Test one complete dev-store install",
+      "detail": "For an embedded app, use Shopify's token exchange. For a non-embedded app, use the authorization code grant. Install on a dev store and check one API operation with the granted scopes. A Composio custom client uses https://backend.composio.dev/api/v1/auth-apps/add as the redirect.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create",
+          "distribution",
+          "composio"
+        ]
+      },
+      "agentCan": "Implement the appropriate token flow and prepare an API check.",
+      "humanMust": "Authorize installation on the dev store."
+    },
+    {
+      "id": "distribution",
+      "title": "Select public distribution for unrelated merchants",
+      "detail": "Choose the distribution method in the Partner Dashboard. This choice is permanent for the app. Register the Partner account for the Shopify App Store and pay the one-time fee for public distribution.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "select",
+          "fee"
+        ]
+      }
+    },
+    {
+      "id": "customer-data",
+      "title": "Request the customer data the app actually uses",
+      "detail": "In the Dev Dashboard, open Settings, Access requests and Protected customer data. Identify each protected field and its purpose. Configure dev-store access before testing protected queries and finish the public access request before submitting the app.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data",
+          "submit",
+          "scopes"
+        ]
+      },
+      "agentCan": "Trace the queries and webhooks to the customer fields they consume, then draft the reasons.",
+      "humanMust": "Confirm the data protection details and request access."
+    },
+    {
+      "id": "submit",
+      "title": "Submit a working app and review materials",
+      "detail": "Complete the listing, privacy policy, app icon, compliance webhooks and review checks. Give the reviewer a screencast and working test credentials for any external service. Monitor the submission email and reply to requested fixes until Shopify publishes the app.",
+      "actor": "both",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit",
+          "listing",
+          "review"
+        ]
+      },
+      "agentCan": "Check the install flow, prepare the listing and write reviewer instructions.",
+      "humanMust": "Record the walkthrough, provide working test access and submit the review."
+    }
+  ],
+  "requirements": [
+    {
+      "label": "A Partner organization and App Store registration",
+      "when": "For public distribution. Registration requires the App development and Manage financials permissions.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "fee"
+        ]
+      }
+    },
+    {
+      "label": "Privacy policy, app listing and compliance webhooks",
+      "when": "For every App Store submission, including limited visibility.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit",
+          "listing",
+          "visibility"
+        ]
+      }
+    },
+    {
+      "label": "Justification for protected data and individual fields",
+      "when": "For public apps using customer data. Level 1 covers customer data without direct identifiers. Level 2 adds individual requests for name, address, email or phone.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data"
+        ]
+      }
+    },
+    {
+      "label": "Review instructions, screencast and test access",
+      "when": "For the review team to exercise the app. Include credentials when the app depends on a third-party service.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "listing"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Custom distribution cannot reach unrelated merchants",
+      "detail": "It covers one store or multiple stores within one Shopify Plus organization, as well as dev stores. The distribution method cannot be switched after selection.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "distribution",
+          "select"
+        ]
+      }
+    },
+    {
+      "title": "Granted scopes can still return redacted data",
+      "detail": "An app with read_orders or read_customers can receive null fields and GraphQL errors for protected resources. A dev-store data selection lets you test them. Public access requires Shopify approval, and you cannot apply while the app is under review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data",
+          "scopes",
+          "submit"
+        ]
+      }
+    },
+    {
+      "title": "A new submission can be blocked at the organization level",
+      "detail": "Only one new app can be in review at a time. If the organization already has published apps, each needs at least ten installs on active paid stores before another new app can be submitted. Trial and dev stores do not count.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "submit"
+        ]
+      }
+    },
+    {
+      "title": "December and January security deadlines affect new installs",
+      "detail": "Shopify requires a network access declaration for public and custom app submissions and deployments from December 8, 2026. On January 1, 2027 public apps missing the declaration or required expiring tokens face delisting and blocked new installs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "security"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Five to six weeks describes one completed review",
+      "detail": "One developer submitted February 19, 2026 and reported both reviewer assignment and approval on March 28. Other developers in the thread were still waiting. Shopify's published process specifies review stages and responses to fixes.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "queue",
+          "review"
+        ],
+        "note": "One completed launch during a backlog cannot establish today's queue or an upper bound."
+      }
+    },
+    {
+      "title": "Choose tokens by who is using the app",
+      "detail": "Online tokens carry the staff member's permissions and expire after 24 hours or logout, whichever comes first. For background jobs, expiring offline access tokens last an hour and return a replacement refresh token on refresh. New custom apps have required expiring tokens since December 1, 2026.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tokens",
+          "offline",
+          "security"
+        ]
+      }
+    },
+    {
+      "title": "API capacity is per app and store",
+      "detail": "GraphQL Admin API queries consume calculated cost. Each app and store pair has its own capacity and restore rate based on the store's plan.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rate"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use custom distribution for a single client",
+      "detail": "Give the store owner a custom install link if the app is genuinely for one merchant or one Plus organization. This route has no App Store listing review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "distribution",
+          "select",
+          "fee"
+        ]
+      }
+    },
+    {
+      "title": "Test protected queries before public review",
+      "detail": "Select only the protected fields the dev-store build needs. Shopify allows this testing before choosing a distribution method or submitting the public review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data"
+        ]
+      }
+    },
+    {
+      "title": "Keep a catalog-only app at level 0",
+      "detail": "A product catalog that uses no customer data has no protected customer data request. The ordinary public app review still applies.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data",
+          "review"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read_products",
+      "tier": "basic",
+      "note": "Reads products for a catalog without requesting customer records."
+    },
+    {
+      "name": "write_products",
+      "tier": "sensitive",
+      "note": "Changes products and includes read_products access."
+    },
+    {
+      "name": "read_inventory",
+      "tier": "basic",
+      "note": "Reads inventory data."
+    },
+    {
+      "name": "read_orders",
+      "tier": "sensitive",
+      "note": "Reads the most recent 60 days of orders. Customer data in orders can require separate approval."
+    },
+    {
+      "name": "read_all_orders",
+      "tier": "restricted",
+      "note": "Extends read_orders or write_orders to older orders. Public apps must request approval and include one of those scopes."
+    },
+    {
+      "name": "read_customers",
+      "tier": "sensitive",
+      "note": "Reads customer records. Request protected data and each direct identifier the public app uses."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map store operations and protected fields to scopes.",
+      "Implement the install flow, token renewal and compliance webhooks.",
+      "Prepare the App Store listing, reviewer instructions and data-use explanations."
+    ],
+    "humanMust": [
+      "Create or join the correct Partner organization and authorize the dev-store install.",
+      "Choose distribution, pay the registration fee and confirm data handling.",
+      "Record the demo, submit the app and respond to the reviewer."
+    ]
+  },
+  "attempt": {
+    "performed": true,
+    "date": "2026-12-05",
+    "summary": "Opened the Dev Dashboard in a fresh browser. Shopify redirected to its account lookup page.",
+    "stoppedAt": "Shopify account sign-in",
+    "steps": [
+      {
+        "action": "Open dev.shopify.com/dashboard.",
+        "result": "The accounts.shopify.com login screen requested an email and offered a passkey or a third-party sign-in.",
+        "screenshot": "01-wall.png"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "create",
+      "title": "Create apps using the Dev Dashboard",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "distribution",
+      "title": "App distribution methods and authentication",
+      "url": "https://shopify.dev/docs/apps/launch/distribution",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "select",
+      "title": "Select a distribution method",
+      "url": "https://shopify.dev/docs/apps/launch/distribution/select-distribution-method",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "visibility",
+      "title": "App listing visibility",
+      "url": "https://shopify.dev/docs/apps/launch/distribution/visibility",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "fee",
+      "title": "App Store registration and revenue share",
+      "url": "https://shopify.dev/docs/apps/launch/distribution/revenue-share",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "data",
+      "title": "Work with protected customer data",
+      "url": "https://shopify.dev/docs/apps/launch/protected-customer-data",
+      "retrieved": "2026-12-05",
+      "kind": "policy"
+    },
+    {
+      "id": "scopes",
+      "title": "Manage access scopes",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "submit",
+      "title": "Submit an app for review",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "listing",
+      "title": "App Store listing and review materials",
+      "url": "https://shopify.dev/docs/apps/launch/shopify-app-store/best-practices",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "review",
+      "title": "About the app review process",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/review-process",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "queue",
+      "title": "Developer reports submission and approval dates during the 2026 backlog",
+      "url": "https://community.shopify.dev/t/longer-app-store-review-times-what-you-need-to-know/31728/27",
+      "retrieved": "2026-12-05",
+      "kind": "forum"
+    },
+    {
+      "id": "security",
+      "title": "December 2026 app security enforcement dates",
+      "url": "https://shopify.dev/changelog/blog/app-security-updates-new-protections-on-the-way",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "tokens",
+      "title": "Shopify access tokens",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "offline",
+      "title": "Expiring offline access token requirements",
+      "url": "https://shopify.dev/docs/apps/build/security/credentials-and-data/use-expiring-offline-access-tokens",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "rate",
+      "title": "GraphQL Admin API rate limits",
+      "url": "https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio toolkit and credential setup",
+      "url": "https://docs.composio.dev/toolkits/shopify.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long is the current App Store review queue? Shopify gives no approval deadline, and the reported range comes from one earlier submission.",
+    "Which customer fields, if any, will Shopify approve for this app's specific use case?"
+  ],
+  "meta": {
+    "generatedBy": "hand-reviewed",
+    "model": "gpt-6.2-astra",
+    "lastChecked": "2026-12-05",
+    "reviewed": true
+  }
+}
