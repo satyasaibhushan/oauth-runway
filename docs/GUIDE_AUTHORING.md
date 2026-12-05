@@ -83,7 +83,12 @@ developer console. Deep guides: use Playwright (installed in `node_modules`) to 
 public developer-portal and sign-up flow headlessly until a sign-in, email verification,
 CAPTCHA or payment wall. Never sign in, never create accounts with real identities,
 never solve CAPTCHAs. Save screenshots to `data/attempts/<slug>/NN-name.png` (served at `/api/attempts/<slug>/NN-name.png`) and record
-each step in `attempt.steps`; `stoppedAt` names the wall.
+each step in `attempt.steps`, with the optional `url` set to the page the browser landed on;
+`stoppedAt` names the wall. Start from the provider's own registration or console page and
+stay on the provider's domains: a sign-in wall on a docs host such as GitHub is not the
+provider's registration.
 
 `meta`: `generatedBy` is `agent-batch` (batch) or `hand-reviewed` (deep), `model` is your
-model id, `lastChecked` today, `reviewed` true only for deep guides.
+model id, `lastChecked` today, `reviewed` true only for deep guides. The UI labels the
+tiers by how the guide was made, not by who approved it: `hand-reviewed` is "Deep research +
+sandbox attempt", `agent-batch` is "Agent research", `agent-live` is "Generated live".

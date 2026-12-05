@@ -10,7 +10,7 @@ import { Screenshot } from "@/components/Screenshot";
 import { StepList } from "@/components/StepList";
 import { VerdictTiles } from "@/components/VerdictTiles";
 import type { Guide } from "@/lib/guide-schema";
-import { composioDocsUrl, formatDate, formatDays, formatMinutes } from "@/lib/format";
+import { TIER_LABEL, composioDocsUrl, formatDate, formatDays, formatMinutes } from "@/lib/format";
 import { getGuide } from "@/lib/guides";
 import { guideToMarkdown } from "@/lib/markdown";
 
@@ -30,6 +30,29 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     alternates: { canonical: `/g/${guide.slug}`, types: { "application/json": `/api/guides/${guide.slug}`, "text/markdown": `/api/guides/${guide.slug}.md` } },
     openGraph: { title, description: guide.summary, type: "article", url: `/g/${guide.slug}` },
   };
+}
+
+/** Where the browser actually was for a step, so a reader can tell the provider's page from a third-party one. */
+function AttemptUrl({ url }: { url: string }) {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const shown = `${parsed.hostname}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+  return (
+    <p className="small m-0 mt-0.5 [overflow-wrap:anywhere]">
+      <span className="muted">Page: </span>
+      {parsed.protocol === "https:" ? (
+        <a className="link" href={parsed.href} target="_blank" rel="noreferrer nofollow">
+          {shown}
+        </a>
+      ) : (
+        shown
+      )}
+    </p>
+  );
 }
 
 const KIND_LABEL = {
@@ -92,9 +115,7 @@ export default async function GuidePage({ params }: Params) {
           <p className="lead m-0 mt-4">{guide.summary}</p>
           <ul className="small m-0 mt-4 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0">
             <li>
-              <span className={guide.meta.reviewed ? "actor actor-agent" : "note-tag"}>
-                {guide.meta.reviewed ? "Reviewed by a person" : "Agent-generated, not yet reviewed"}
-              </span>
+              <span className={guide.meta.generatedBy === "hand-reviewed" ? "actor actor-agent" : "note-tag"}>{TIER_LABEL[guide.meta.generatedBy]}</span>
             </li>
             {origin === "fixture" && (
               <li>
@@ -222,6 +243,7 @@ export default async function GuidePage({ params }: Params) {
                           </strong>
                         </p>
                         <p className="small muted m-0 mt-0.5 [overflow-wrap:anywhere]">{step.result}</p>
+                        {step.url && <AttemptUrl url={step.url} />}
                       </li>
                     ))}
                   </ol>

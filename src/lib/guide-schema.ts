@@ -68,6 +68,8 @@ export const AttemptStep = z.object({
   result: z.string(),
   /** file name under data/attempts/<slug>/, served at /api/attempts/<slug>/<file> */
   screenshot: z.string().optional(),
+  /** the page the browser actually landed on for this step, after redirects */
+  url: z.string().url().optional(),
 });
 
 export const Attempt = z.object({

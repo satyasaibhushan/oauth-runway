@@ -11,7 +11,8 @@ const day = 24 * 60 * 60 * 1000;
 const freshness = 7 * day;
 const folders = ["guides", "generated"] as const;
 
-type LibraryEntry = { guide: Guide; fresh: boolean };
+/** library: the researched data/guides set, never regenerated live. generated: a live run's output. */
+export type LibraryEntry = { guide: Guide; fresh: boolean; origin: "library" | "generated" };
 
 export async function findGuide(slug: string): Promise<LibraryEntry | undefined> {
   if (!/^[a-z0-9-]+$/.test(slug)) return;
@@ -24,7 +25,8 @@ export async function findGuide(slug: string): Promise<LibraryEntry | undefined>
         const checkedDate = Date.parse(guide.meta.lastChecked);
         const generatedAt = Number.isFinite(checkedDate) && info.mtimeMs - checkedDate >= day
           ? checkedDate : info.mtimeMs;
-        return { guide, fresh: folder === "guides" || Date.now() - generatedAt < freshness };
+        const origin = folder === "guides" ? "library" : "generated";
+        return { guide, origin, fresh: origin === "library" || Date.now() - generatedAt < freshness };
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;

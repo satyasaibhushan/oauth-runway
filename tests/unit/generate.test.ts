@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GenerationLimit, GenerationQueue } from "../../src/lib/generate/admission";
-import { encodeEvent } from "../../src/lib/generate/events";
+import { startTargets } from "../../src/lib/generate/attempt";
+import { encodeEvent, type GenerateEvent } from "../../src/lib/generate/events";
 import { parseQuery, publicUrl, slugify } from "../../src/lib/generate/input";
+import { answerFromSaved } from "../../src/lib/generate/pipeline";
+import { isProviderUrl, providerDomains, registrableDomain } from "../../src/lib/generate/provider-hosts";
 import { validateGuide } from "../../src/lib/generate/validate";
 import type { Guide } from "../../src/lib/guide-schema";
 import { parseDuckDuckGo, readableText } from "../../src/lib/llm/duckduckgo";
@@ -105,8 +108,52 @@ test("queue admits one task at a time and removes canceled waiters", async () =>
 test("per-IP limit allows five requests per rolling hour", () => {
   const limit = new GenerationLimit();
   for (let index = 0; index < 5; index++) limit.admit("192.0.2.10", 100 + index);
-  assert.throws(() => limit.admit("192.0.2.10", 3_600_099), /five guide requests/);
+  assert.throws(() => limit.admit("192.0.2.10", 3_600_099), /five new guide runs/);
   assert.doesNotThrow(() => limit.admit("192.0.2.11", 3_600_099));
   assert.doesNotThrow(() => limit.admit("192.0.2.10", 3_600_100));
-  assert.throws(() => limit.admit("192.0.2.10", 3_600_100), /five guide requests/);
+  assert.throws(() => limit.admit("192.0.2.10", 3_600_100), /five new guide runs/);
+});
+
+test("force never regenerates a library guide but does refresh a live-generated one", async () => {
+  const events: GenerateEvent[] = [];
+  const library = await answerFromSaved(parseQuery("GitHub"), true, (event) => events.push(event));
+  assert.equal(library?.slug, "github");
+  const resolved = events.find((event) => event.type === "resolved");
+  assert.equal(resolved?.type === "resolved" && resolved.refreshable, false);
+  assert.ok(events.some((event) => event.type === "done" && event.url === "/g/github"));
+
+  // miro exists only in data/generated, so a forced request goes on to research.
+  assert.equal(await answerFromSaved(parseQuery("Miro"), true, () => {}), undefined);
+});
+
+test("a refunded run frees its slot in the hourly limit", () => {
+  const limit = new GenerationLimit();
+  for (let index = 0; index < 4; index++) limit.admit("192.0.2.20", 100 + index);
+  const refund = limit.admit("192.0.2.20", 200);
+  refund();
+  refund();
+  assert.doesNotThrow(() => limit.admit("192.0.2.20", 300));
+  assert.throws(() => limit.admit("192.0.2.20", 301), /five new guide runs/);
+});
+
+test("sandbox attempt stays on the provider's own domains", () => {
+  const website = "https://basecamp.com/";
+  const portal = "https://github.com/basecamp/bc3-api";
+  const setup = ["https://launchpad.37signals.com/integrations", "https://basecamp.github.io/api"];
+  const domains = providerDomains(website, portal, setup);
+  assert.deepEqual([...domains].sort(), ["37signals.com", "basecamp.com"]);
+  assert.equal(isProviderUrl("https://launchpad.37signals.com/signin", domains), true);
+  assert.equal(isProviderUrl("https://3.basecamp.com/sign_up", domains), true);
+  assert.equal(isProviderUrl("https://github.com/login", domains), false);
+  assert.equal(isProviderUrl("https://basecamp.github.io/api", domains), false);
+  assert.equal(isProviderUrl("http://basecamp.com/", domains), false, "plain HTTP is never followed");
+  assert.equal(isProviderUrl("https://basecamp.com.evil.dev/", domains), false);
+
+  // Researched registration pages go first, then the portal, and shared hosts are dropped.
+  assert.deepEqual(startTargets(portal, setup, domains).map((target) => target.url), ["https://launchpad.37signals.com/integrations"]);
+
+  // GitHub is the provider's own domain when the provider is GitHub.
+  const github = providerDomains("https://github.com", "https://github.com/settings/developers", []);
+  assert.equal(isProviderUrl("https://github.com/settings/applications/new", github), true);
+  assert.equal(registrableDomain("developer.example.co.uk"), "example.co.uk");
 });

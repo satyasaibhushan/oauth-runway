@@ -2,7 +2,7 @@ import { isIP } from "node:net";
 import { GenerationLimit, GenerationQueue } from "@/lib/generate/admission";
 import { encodeEvent, type GenerateEvent } from "@/lib/generate/events";
 import { GenerationError, parseQuery } from "@/lib/generate/input";
-import { generateGuide, runTimeoutMs } from "@/lib/generate/pipeline";
+import { answerFromSaved, generateGuide, runTimeoutMs } from "@/lib/generate/pipeline";
 import { record } from "@/lib/llm/types";
 
 export const runtime = "nodejs";
@@ -73,14 +73,18 @@ export function POST(request: Request): Response {
           if (body.force !== undefined && typeof body.force !== "boolean") {
             throw new GenerationError("The force flag must be a boolean.");
           }
-          limit.admit(clientIp(request));
+          // Saved guides answer here, outside the run quota and the queue. Only research runs count.
+          if (await answerFromSaved(query, body.force === true, emit)) return;
+          const refund = limit.admit(clientIp(request));
           let queued = false;
           await queue.run(signal, () => {
             queued = true;
             emit({ type: "step", id: "queued", label: "Queued", status: "running", at: new Date().toISOString() });
           }, async () => {
             if (queued) emit({ type: "step", id: "queued", label: "Queued", status: "ok", at: new Date().toISOString() });
-            await generateGuide(query, body.force === true, signal, emit);
+            // Another run may have saved this guide while the request waited in the queue.
+            const { reused } = await generateGuide(query, body.force === true, signal, emit);
+            if (reused) refund();
           });
         } catch (error) {
           const message = timeout.aborted ? "Generation took more than four minutes."

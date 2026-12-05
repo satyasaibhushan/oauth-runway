@@ -108,6 +108,16 @@ export function composioDocsUrl(composioSlug: string): string {
   return `https://docs.composio.dev/toolkits/${composioSlug.toLowerCase()}`;
 }
 
+/**
+ * How a guide was made, by meta.generatedBy. Labels describe the method, not
+ * an approval: no guide claims a person signed off on it.
+ */
+export const TIER_LABEL: Record<Guide["meta"]["generatedBy"], string> = {
+  "hand-reviewed": "Deep research + sandbox attempt",
+  "agent-batch": "Agent research",
+  "agent-live": "Generated live",
+};
+
 export const COST_LABEL: Record<Guide["cost"]["level"], string> = {
   free: "Free",
   $: "$",
@@ -137,7 +147,7 @@ export type GuideSummary = {
   gate: string;
   managed: boolean | null;
   cost: Guide["cost"]["level"];
-  reviewed: boolean;
+  tier: Guide["meta"]["generatedBy"];
   origin: "library" | "generated" | "fixture";
   notable: boolean;
 };

@@ -5,7 +5,7 @@ import { record } from "../llm/types";
 import { attemptSetup } from "./attempt";
 import type { GenerateEvent } from "./events";
 import { GenerationError, slugify, type AppQuery } from "./input";
-import { findExistingGuide, findGuide, saveGuide } from "./library";
+import { findExistingGuide, findGuide, saveGuide, type LibraryEntry } from "./library";
 import { researchProvider } from "./research";
 import { validateGuide } from "./validate";
 
@@ -17,12 +17,40 @@ const GuideDraft = Guide.omit({
   composio: true, sources: true, attempt: true, meta: true,
 });
 
+/** Library guides always answer. A live-generated guide answers while fresh, unless the caller forces a new run. */
+function answering(entry: LibraryEntry | undefined, force: boolean): LibraryEntry | undefined {
+  if (entry && (entry.origin === "library" || (entry.fresh && !force))) return entry;
+}
+
+function reuse(entry: LibraryEntry, force: boolean, start: number, emit: Emit): Guide {
+  const { slug, name, website, provider } = entry.guide;
+  emit({ type: "resolved", slug, name, website, provider, inLibrary: true, refreshable: entry.origin === "generated" });
+  const detail = force && entry.origin === "library"
+    ? "A researched library guide covers this app, so it is not generated again."
+    : "A guide is already available.";
+  emit({ type: "step", id: "resolve", label: "Identify the app", status: "ok", detail, at: new Date().toISOString() });
+  emit({ type: "done", slug, url: `/g/${slug}`, seconds: (Date.now() - start) / 1000, model: entry.guide.meta.model });
+  return entry.guide;
+}
+
+/**
+ * Answers from a saved guide without research. Cheap, so the API serves it
+ * before the hourly run quota and the single-run queue.
+ */
+export async function answerFromSaved(query: AppQuery, force: boolean, emit: Emit): Promise<Guide | undefined> {
+  const start = Date.now();
+  emit({ type: "step", id: "resolve", label: "Identify the app", status: "running", at: new Date().toISOString() });
+  const saved = answering(await findExistingGuide(query), force);
+  return saved && reuse(saved, force, start, emit);
+}
+
+/** reused: a saved guide answered, so no research ran. */
 export async function generateGuide(
   query: AppQuery,
   force: boolean,
   signal: AbortSignal,
   emit: Emit,
-): Promise<Guide> {
+): Promise<{ guide: Guide; reused: boolean }> {
   const start = Date.now();
   function step(id: string, label: string, status: "running" | "ok", detail?: string, tag?: "sourced") {
     emit({ type: "step", id, label, status, detail, tag, at: new Date().toISOString() });
@@ -37,16 +65,13 @@ export async function generateGuide(
       type: "done", slug: guide.slug, url: `/g/${guide.slug}`,
       seconds: (Date.now() - start) / 1000, model: guide.meta.model,
     });
-    return guide;
+    return { guide, reused: false };
   }
 
   step("resolve", "Identify the app", "running");
   const existing = await findExistingGuide(query);
-  if (!force && existing?.fresh) {
-    resolved(existing.guide, true);
-    step("resolve", "Identify the app", "ok", "A guide is already available.");
-    return done(existing.guide);
-  }
+  const saved = answering(existing, force);
+  if (saved) return { guide: reuse(saved, force, start, emit), reused: true };
   if (existing) {
     resolved(existing.guide, false);
     step("resolve", "Identify the app", "ok");
@@ -60,12 +85,11 @@ export async function generateGuide(
   const canonicalSlug = slugify(research.name);
   const slug = existing?.guide.slug || canonicalSlug;
   if (!slug) throw new GenerationError("Research did not return a usable app name.", true);
-  const canonical = !force && !existing ? await findGuide(slug) : undefined;
-  if (canonical?.fresh) {
-    resolved(canonical.guide, true);
-    step("resolve", "Identify the app", "ok", "A guide is already available.");
-    return done(canonical.guide);
-  }
+  // The query may name a library app differently ("37signals Basecamp"). A library guide
+  // still wins under force, or a forced run would save a copy the library shadows.
+  const canonical = !existing ? await findGuide(slug) : undefined;
+  const savedCanonical = answering(canonical, force);
+  if (savedCanonical) return { guide: reuse(savedCanonical, force, start, emit), reused: true };
   const { name, provider, website, developerPortal, composio } = research;
   const identity = { slug, name, provider, website, developerPortal, composio };
   const sources = research.sources.map(({ id, title, url, kind, retrieved }) => ({ id, title, url, kind, retrieved }));
@@ -76,7 +100,7 @@ export async function generateGuide(
   step("research", "Research OAuth setup and approval", "ok", `Found ${sources.length} sources.`, "sourced");
   emit({ type: "partial", guide: { ...identity, sources } });
 
-  const attempt = await attemptSetup(slug, developerPortal, research.setupLinks, signal, emit);
+  const attempt = await attemptSetup(slug, website, developerPortal, research.setupLinks, signal, emit);
   emit({ type: "partial", guide: { attempt } });
 
   step("synthesis", "Write and validate the guide", "running");

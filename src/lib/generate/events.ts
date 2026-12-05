@@ -3,7 +3,9 @@ import type { Guide } from "@/lib/guide-schema";
 /**
  * Live generation contract between the server pipeline and the /generate UI.
  *
- * POST /api/generate  body: { query: string }  (app name or website)
+ * POST /api/generate  body: { query: string, force?: boolean }  (app name or website)
+ * A saved guide answers without research and without using the hourly run quota.
+ * `force` researches a live-generated guide again; library guides are never regenerated.
  * Response: text/event-stream. Each SSE message is `event: <type>\ndata: <json>\n\n`
  * where <json> is the matching payload below. The stream always ends with
  * exactly one `done` or `error`.
@@ -15,8 +17,11 @@ import type { Guide } from "@/lib/guide-schema";
 export type StepStatus = "running" | "ok" | "stop" | "error";
 
 export type GenerateEvent =
-  /** first event: what the pipeline resolved the query to */
-  | { type: "resolved"; slug: string; name: string; website: string; inLibrary: boolean; provider: string }
+  /**
+   * first event: what the pipeline resolved the query to. inLibrary: a saved guide answers it.
+   * refreshable: that saved guide came from a live run, so `force` may research it again.
+   */
+  | { type: "resolved"; slug: string; name: string; website: string; inLibrary: boolean; provider: string; refreshable?: boolean }
   /** a trace line; the same id is re-sent as its status changes */
   | {
       type: "step";

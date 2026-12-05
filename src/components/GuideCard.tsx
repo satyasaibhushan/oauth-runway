@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ComposioTag, DifficultyTag } from "@/components/tags";
-import { DIFFICULTY_META, formatDays, formatMinutes, type GuideSummary, type Range } from "@/lib/format";
+import { DIFFICULTY_META, TIER_LABEL, formatDays, formatMinutes, type GuideSummary, type Range } from "@/lib/format";
 
 /** Position of a wait on the shared log scale: 0 at no wait, 1 at six months or more. */
 const onScale = (days: number) => Math.min(1, Math.log1p(days) / Math.log1p(180));
@@ -54,8 +54,7 @@ export function GuideCard({ guide }: { guide: GuideSummary }) {
       <p className="small muted clamp-3 m-0">{guide.gate}</p>
       <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
         <ComposioTag managed={guide.managed} />
-        {guide.origin === "generated" && <span className="note-tag">Generated live</span>}
-        {guide.reviewed && <span className="note-tag">Reviewed</span>}
+        {guide.tier !== "agent-batch" && <span className="note-tag">{TIER_LABEL[guide.tier]}</span>}
       </div>
     </Link>
   );

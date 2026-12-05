@@ -2,39 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { EvidenceGlyph } from "@/components/icons";
-import type { Tally } from "@/lib/findings";
-import { DIFFICULTIES, DIFFICULTY_META, EVIDENCE_META } from "@/lib/format";
+import { DIFFICULTIES, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL } from "@/lib/format";
 import { composioCatalog, getFindings } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Findings",
-  description: "What the guides say in aggregate: how many providers need a review, how long it takes, and what blocks a launch most often.",
+  description: "What the guides say in aggregate: how many providers need a review, how many publish no timeline, and how long the rest take.",
 };
 
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 const days = (value: number | null) => (value === null ? "n/a" : `${Math.round(value)} ${Math.round(value) === 1 ? "day" : "days"}`);
-
-function TallyList({ rows, total, empty }: { rows: Tally[]; total: number; empty: string }) {
-  if (!rows.length) return <p className="small muted m-0">{empty}</p>;
-  const top = rows[0].count;
-  return (
-    <ol className="m-0 list-none space-y-3.5 p-0">
-      {rows.slice(0, 8).map((row) => (
-        <li key={row.label} className="tally">
-          <span>{row.label}</span>
-          <span className="small muted tabular-nums">
-            {row.count} of {total}
-          </span>
-          <span className="bar">
-            <span style={{ width: `${((row.count / top) * 100).toFixed(1)}%` }} />
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 const EVIDENCE_COLOR = { tested: "var(--d-instant)", sourced: "var(--d-self)", inferred: "var(--line-strong)", uncertain: "var(--d-reviewed)" } as const;
 
@@ -42,7 +21,6 @@ export default function FindingsPage() {
   const f = getFindings();
   const catalogTotal = composioCatalog.managed + composioCatalog.byo;
   const steps = f.actors.agent + f.actors.human + f.actors.both;
-  const gated = f.difficulty.reviewed + f.difficulty.audited + f.difficulty["partner-gated"];
 
   if (f.total === 0) {
     return (
@@ -61,26 +39,39 @@ export default function FindingsPage() {
         where Composio supplies one. The toolkit pages explain how to create an app. They do not say how long approval takes or what blocks it.
       </p>
       <p className="small muted m-0 mt-3 max-w-[68ch]">
-        Every number below is computed from the guides in the library when this page loads. {f.reviewedByHand} of {f.total} guides were reviewed by a
-        person; the rest are agent-generated and say so.
+        Every number below is computed from the guides in the library when this page loads:{" "}
+        {(Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>)
+          .filter((tier) => f.tiers[tier] > 0)
+          .map((tier) => `${f.tiers[tier]} ${TIER_LABEL[tier].toLowerCase()}`)
+          .join(", ")}
+        .
       </p>
 
       <div className="mt-9 grid gap-x-10 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
         <div className="stat">
           <div className="figure">{percent(f.difficulty.instant + f.difficulty["self-serve"], f.total)}%</div>
           <p className="m-0 mt-2 font-semibold">reach any user with no review</p>
-          <p className="small muted m-0 mt-1">Instant or self-serve: forms at most, no one has to approve the app.</p>
+          <p className="small muted m-0 mt-1">
+            Instant or self-serve: forms at most. The other {percent(f.wait.gated, f.total)}% are gated by a review, an audit or a partner program.
+          </p>
+        </div>
+        <div className="stat">
+          <div className="figure">
+            {f.wait.unbounded} of {f.wait.gated}
+          </div>
+          <p className="m-0 mt-2 font-semibold">gated guides have no bounded production estimate</p>
+          <p className="small muted m-0 mt-1">Reviewed, audited and partner-gated providers whose sources give no review time or partner SLA.</p>
         </div>
         <div className="stat">
           <div className="figure">{days(f.wait.median)}</div>
-          <p className="m-0 mt-2 font-semibold">median wait when a review applies</p>
+          <p className="m-0 mt-2 font-semibold">median wait, gated guides with an estimate</p>
           <p className="small muted m-0 mt-1">
-            Midpoint of each stated range, across {f.wait.sample} reviewed, audited and partner-gated guides.
+            Midpoint of each stated range, over only the {f.wait.sample} gated {f.wait.sample === 1 ? "guide" : "guides"} with a bounded estimate.
           </p>
         </div>
         <div className="stat">
           <div className="figure">{days(f.wait.p75)}</div>
-          <p className="m-0 mt-2 font-semibold">75th percentile of that wait</p>
+          <p className="m-0 mt-2 font-semibold">75th percentile, same {f.wait.sample}</p>
           <p className="small muted m-0 mt-1">
             {f.wait.longest ? (
               <>
@@ -91,18 +82,16 @@ export default function FindingsPage() {
                 at about {days(f.wait.longest.days)}.
               </>
             ) : (
-              "No guide states a bounded wait yet."
+              "No gated guide states a bounded wait yet."
             )}
           </p>
         </div>
-        <div className="stat">
-          <div className="figure">
-            {f.wait.unbounded} of {gated}
-          </div>
-          <p className="m-0 mt-2 font-semibold">gated providers state no timeline</p>
-          <p className="small muted m-0 mt-1">No published review time or partner SLA. These are left out of the median instead of guessed.</p>
-        </div>
       </div>
+      <p className="m-0 mt-5 max-w-[72ch]">
+        Where the sources give no bound, a guide shows &quot;No set timeline&quot; instead of a guessed number. For many providers that is the
+        honest answer: approval depends on a reviewer queue or a partner conversation with no published SLA. Showing it plainly is a product
+        decision, so the median above covers only the guides that do have an estimate.
+      </p>
 
       <section className="mt-10" aria-labelledby="distribution">
         <h2 id="distribution" className="h-section m-0">
@@ -129,24 +118,7 @@ export default function FindingsPage() {
         </ul>
       </section>
 
-      <div className="mt-12 grid gap-5 lg:grid-cols-2">
-        <section className="panel box" aria-labelledby="requirements">
-          <h2 id="requirements" className="h-section m-0">
-            Most common requirements
-          </h2>
-          <p className="small muted m-0 mb-5 mt-1">Guides that list each one. Labels are grouped by theme, so one guide counts once per theme.</p>
-          <TallyList rows={f.requirements} total={f.total} empty="No requirements recorded yet." />
-        </section>
-        <section className="panel box" aria-labelledby="blockers">
-          <h2 id="blockers" className="h-section m-0">
-            Most common blockers
-          </h2>
-          <p className="small muted m-0 mb-5 mt-1">What stops a launch after the client ID already works.</p>
-          <TallyList rows={f.blockers} total={f.total} empty="No blockers recorded yet." />
-        </section>
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+      <div className="mt-12 grid gap-5 lg:grid-cols-3">
         <section className="panel box" aria-labelledby="split">
           <h2 id="split" className="h-box m-0">
             Who supplies the OAuth app

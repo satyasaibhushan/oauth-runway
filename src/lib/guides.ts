@@ -4,6 +4,7 @@ import apps from "../../data/apps.json";
 import catalog from "../../data/composio-catalog.json";
 import { computeFindings, type Findings } from "@/lib/findings";
 import type { GuideSummary } from "@/lib/format";
+import { slugify } from "@/lib/generate/input";
 import { Guide } from "@/lib/guide-schema";
 
 /**
@@ -76,6 +77,43 @@ export function getGuide(slug: string): LoadedGuide | null {
   return listGuides().find((entry) => entry.guide.slug === slug) ?? null;
 }
 
+/** The newest live-generated guide that /g/<slug> actually shows (not shadowed by a library guide). */
+export function latestGenerated(): Guide | null {
+  if (!existsSync(GENERATED_DIR)) return null;
+  const library = new Set(readDir(LIBRARY_DIR, "library").map(({ guide }) => guide.slug));
+  let latest: { guide: Guide; mtimeMs: number } | null = null;
+  for (const name of readdirSync(GENERATED_DIR)) {
+    if (!name.endsWith(".json")) continue;
+    const file = path.join(GENERATED_DIR, name);
+    const guide = readGuideFile(file);
+    if (!guide || library.has(guide.slug)) continue;
+    const mtimeMs = cache.get(file)?.mtimeMs ?? 0;
+    const newer = !latest || guide.meta.lastChecked > latest.guide.meta.lastChecked
+      || (guide.meta.lastChecked === latest.guide.meta.lastChecked && mtimeMs > latest.mtimeMs);
+    if (newer) latest = { guide, mtimeMs };
+  }
+  return latest?.guide ?? null;
+}
+
+/**
+ * Lowercase keys a typed app name could match: slug, slugified name, and the
+ * website's first host label ("monday" for monday.com).
+ */
+export function knownAppKeys(): Set<string> {
+  const keys = new Set<string>();
+  const all = [...readDir(LIBRARY_DIR, "library"), ...readDir(GENERATED_DIR, "generated")];
+  for (const { guide } of all) {
+    keys.add(guide.slug);
+    keys.add(slugify(guide.name));
+    try {
+      keys.add(slugify(new URL(guide.website).hostname.replace(/^www\./, "").split(".")[0]));
+    } catch {
+      // The schema already requires a URL; a bad one only loses this key.
+    }
+  }
+  return keys;
+}
+
 const deepSlugs = new Set(apps.filter((app) => app.tier === "deep").map((app) => app.slug));
 
 export function toSummary({ guide, origin }: LoadedGuide): GuideSummary {
@@ -91,7 +129,7 @@ export function toSummary({ guide, origin }: LoadedGuide): GuideSummary {
     gate: guide.production.gate,
     managed: guide.composio.managedOAuth,
     cost: guide.cost.level,
-    reviewed: guide.meta.reviewed,
+    tier: guide.meta.generatedBy,
     origin,
     notable: guide.meta.reviewed || deepSlugs.has(guide.slug),
   };

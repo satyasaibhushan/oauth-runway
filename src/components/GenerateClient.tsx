@@ -10,7 +10,7 @@ import { PhaseTimeline } from "@/components/PhaseTimeline";
 import { Screenshot } from "@/components/Screenshot";
 import { StepList } from "@/components/StepList";
 import { VerdictTiles } from "@/components/VerdictTiles";
-import { formatElapsed } from "@/lib/format";
+import { TIER_LABEL, formatElapsed } from "@/lib/format";
 import { mockGenerate, streamGenerate } from "@/lib/generate-client";
 import type { GenerateEvent, StepStatus } from "@/lib/generate/events";
 import type { Guide } from "@/lib/guide-schema";
@@ -179,7 +179,9 @@ function Draft({ run }: { run: Run }) {
   );
 }
 
-export function GenerateClient({ initialQuery, suggestions, mock }: { initialQuery: string; suggestions: string[]; mock: boolean }) {
+type Example = { slug: string; name: string };
+
+export function GenerateClient({ initialQuery, suggestions, example, mock }: { initialQuery: string; suggestions: string[]; example: Example | null; mock: boolean }) {
   const [query, setQuery] = useState(initialQuery);
   const [run, dispatch] = useReducer(reduce, idle);
   const [now, setNow] = useState(0);
@@ -227,6 +229,8 @@ export function GenerateClient({ initialQuery, suggestions, mock }: { initialQue
   const target = run.resolved?.name ?? run.query;
   // The pipeline answers a library hit with `done` and no draft: there is nothing new to show, only the existing guide.
   const existing = run.phase === "done" && Boolean(run.resolved?.inLibrary) && !run.guide.steps;
+  // Only a live-generated guide can be researched again; library guides come from deeper research than a live run.
+  const refreshable = existing && Boolean(run.resolved?.refreshable);
 
   return (
     <div className="wrap pb-6 pt-9">
@@ -244,7 +248,7 @@ export function GenerateClient({ initialQuery, suggestions, mock }: { initialQue
             name="app"
             autoComplete="off"
             spellCheck={false}
-            placeholder="App name or website, for example pipedrive.com"
+            placeholder="App name or website"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             disabled={running}
@@ -269,6 +273,14 @@ export function GenerateClient({ initialQuery, suggestions, mock }: { initialQue
               {name}
             </button>
           ))}
+        </p>
+      )}
+      {run.phase === "idle" && example && (
+        <p className="small m-0 mt-3">
+          <span className="muted">Want to see a completed run first? </span>
+          <Link className="link font-semibold" href={`/g/${example.slug}`}>
+            See a finished example: {example.name}
+          </Link>
         </p>
       )}
       {mock && <p className="small m-0 mt-3"><span className="note-tag">Scripted demo run</span> <span className="muted">The mock flag is on, so events are replayed from a script and no guide is saved.</span></p>}
@@ -381,7 +393,7 @@ export function GenerateClient({ initialQuery, suggestions, mock }: { initialQue
             <h2 id="draft-title" className="h-box muted m-0">
               {existing ? "Already in the library" : run.phase === "done" ? "Finished guide" : "Guide draft, filling in as evidence arrives"}
             </h2>
-            {run.phase !== "idle" && !existing && <span className="note-tag">Agent-generated, not yet reviewed</span>}
+            {run.phase !== "idle" && !existing && <span className="note-tag">{TIER_LABEL["agent-live"]}</span>}
           </div>
 
           {run.phase === "done" && run.done && (
@@ -398,7 +410,7 @@ export function GenerateClient({ initialQuery, suggestions, mock }: { initialQue
                 <CopyButton text={() => new URL(run.done?.url ?? "/", window.location.origin).href} done="Link copied" icon={<LinkIcon />}>
                   Copy permalink
                 </CopyButton>
-                {existing && (
+                {refreshable && (
                   <button type="button" className="btn btn-ghost" onClick={() => void start(run.query, true)}>
                     Research it again
                   </button>
@@ -426,7 +438,9 @@ export function GenerateClient({ initialQuery, suggestions, mock }: { initialQue
             </div>
           ) : existing ? (
             <p className="muted m-0 max-w-[60ch]">
-              The library guide is recent enough to trust. Research it again if the provider has changed its review process since.
+              {refreshable
+                ? "This guide came from a live run in the last week. Research it again if the provider has changed its review process since."
+                : "This app is in the researched library, which goes deeper than a live run, so it is not generated again here."}
             </p>
           ) : (
             <ErrorBoundary resetKey={run.guide} fallback={<p className="well small m-0 p-4">The draft preview could not be drawn from the latest update. The run is still going.</p>}>

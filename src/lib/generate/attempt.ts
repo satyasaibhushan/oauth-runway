@@ -6,6 +6,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import type { Guide } from "../guide-schema";
 import type { GenerateEvent } from "./events";
 import { publicUrl } from "./input";
+import { isProviderUrl, providerDomains } from "./provider-hosts";
 import { startBrowserProxy } from "./public-network";
 
 type Emit = (event: GenerateEvent) => void;
@@ -70,7 +71,8 @@ async function wall(page: Page): Promise<string | undefined> {
 
 const linkPattern = /^(?:\s*)(?:create (?:an? |(?:new|your) )?(?:oauth |developer |test |web )?(?:app(?:lication)?|account|team)|register (?:an? )?(?:oauth |developer )?app(?:lication)?|(?:your|my|manage) (?:developer )?apps|(?:open|go to|visit) (?:the |your )?(?:developer |app )?(?:dashboard|console)|(?:developer|app) (?:dashboard|console)|sign\s?up|sign\s?in|log\s?in)\b/i;
 
-async function setupLink(page: Page, seen: Set<string>): Promise<{ url: string; label: string } | undefined> {
+/** The best in-page setup link on a provider host, strongest wording first. */
+async function setupLink(page: Page, seen: Set<string>, domains: Set<string>): Promise<Target | undefined> {
   const links = await page.locator("a[href]:visible").evaluateAll((anchors) => anchors.map((anchor) => ({
     href: (anchor as HTMLAnchorElement).href,
     text: anchor.textContent?.trim().replace(/\s+/g, " ") || anchor.getAttribute("aria-label") || "",
@@ -78,16 +80,37 @@ async function setupLink(page: Page, seen: Set<string>): Promise<{ url: string; 
   for (const pattern of [linkPattern, /\b(?:create|register)\b.{0,40}\b(?:app|developer team)\b/i]) {
     for (const link of links) {
       const url = publicUrl(link.href);
-      if (url?.protocol === "https:" && !seen.has(url.href) && pattern.test(link.text)
+      if (url && isProviderUrl(url.href, domains) && !seen.has(url.href) && pattern.test(link.text)
         && !/delete|revoke|logout|sign.out|disconnect/i.test(url.pathname)) {
-        return { url: url.href, label: link.text.slice(0, 80) };
+        return { url: url.href, label: link.text.slice(0, 80), kind: "setup" };
       }
     }
   }
 }
 
+type Target = { url: string; label: string; kind: "register" | "portal" | "setup" };
+
+/**
+ * Researched registration and console pages come first, then the developer
+ * portal. Anything off the provider's own domains (a docs repo on GitHub, say)
+ * is dropped, because a sign-in wall there says nothing about the provider.
+ */
+export function startTargets(developerPortal: string | undefined, setupLinks: string[], domains: Set<string>): Target[] {
+  const targets: Target[] = [];
+  const add = (value: string | undefined, label: string, kind: Target["kind"]) => {
+    const url = value ? publicUrl(value) : undefined;
+    if (!url) return;
+    url.protocol = "https:";
+    if (isProviderUrl(url.href, domains) && !targets.some((target) => target.url === url.href)) targets.push({ url: url.href, label, kind });
+  };
+  for (const link of setupLinks) add(link, "Open the app registration page", "register");
+  add(developerPortal, "Open the developer portal", "portal");
+  return targets;
+}
+
 export async function attemptSetup(
   slug: string,
+  website: string,
   developerPortal: string | undefined,
   setupLinks: string[],
   signal: AbortSignal,
@@ -105,7 +128,13 @@ export async function attemptSetup(
     sendStep("stop", stoppedAt, "handoff");
     return attempt;
   };
-  if (!developerPortal) return finish("Developer portal unavailable", "Research did not identify a developer portal to try.");
+  const domains = providerDomains(website, developerPortal, setupLinks);
+  const queue = startTargets(developerPortal, setupLinks, domains);
+  if (!queue.length) {
+    return finish("No provider setup page to try", developerPortal || setupLinks.length
+      ? "Research found setup pages only on other sites, so the browser did not open them."
+      : "Research did not identify a developer portal to try.");
+  }
 
   sendStep("running", "Opening a fresh browser session.", "tested");
   let browser: Browser | undefined;
@@ -133,35 +162,36 @@ export async function attemptSetup(
     await mkdir(directory, { recursive: true });
     const token = randomUUID().slice(0, 8);
     const seen = new Set<string>();
-    let next: { url: string; label: string } | undefined = { url: developerPortal, label: "Open the developer portal" };
+    let next: Target | undefined = queue.shift();
 
     for (let index = 1; next && index <= 4; index++) {
       attemptSignal.throwIfAborted();
-      const target: URL = new URL(next.url);
-      target.protocol = "https:";
-      seen.add(target.href);
-      const response = await page.goto(target.href, { waitUntil: "domcontentloaded", timeout: 8_000 });
+      seen.add(next.url);
+      const response = await page.goto(next.url, { waitUntil: "domcontentloaded", timeout: 8_000 });
       if (!response) break;
-      seen.add(page.url());
+      const landed = publicUrl(page.url());
+      if (landed) seen.add(landed.href);
       attempt.performed = true;
       attempt.date ??= new Date().toISOString().slice(0, 10);
       const status = await wall(page) || (response.status() >= 400 ? `Portal returned HTTP ${response.status()}` : undefined);
-      const entry: Attempt["steps"][number] = { action: next.label, result: status || `Opened ${new URL(page.url()).hostname}.` };
+      const entry: Attempt["steps"][number] = {
+        action: next.label,
+        result: status || `Opened ${landed?.hostname ?? new URL(next.url).hostname}.`,
+        url: landed?.href,
+      };
       attempt.steps.push(entry);
-      const filename = `${String(index).padStart(2, "0")}-${index === 1 ? "portal" : "setup"}-${token}.png`;
+      const filename = `${String(index).padStart(2, "0")}-${next.kind}-${token}.png`;
       const screenshot = await page.screenshot({ timeout: 2_500, animations: "disabled" }).catch(() => undefined);
       if (screenshot && !attemptSignal.aborted) {
         await writeFile(join(directory, filename), screenshot, { signal: attemptSignal, flag: "wx" });
         entry.screenshot = filename;
-        emit({ type: "screenshot", stepId: "attempt", url: `/api/attempts/${slug}/${filename}`, caption: `${entry.action}. ${entry.result}` });
+        const where = landed ? ` (${landed.hostname}${landed.pathname === "/" ? "" : landed.pathname})` : "";
+        emit({ type: "screenshot", stepId: "attempt", url: `/api/attempts/${slug}/${filename}`, caption: `${entry.action}${where}. ${entry.result}` });
       }
       if (status) return finish(status, `The browser stopped at: ${status}.`);
       sendStep("ok", entry.result, "tested");
-      next = await setupLink(page, seen);
-      if (!next) {
-        const link = setupLinks.find((url) => !seen.has(url));
-        if (link) next = { url: link, label: "Open the documented app setup page" };
-      }
+      do next = queue.shift(); while (next && seen.has(next.url));
+      next ??= await setupLink(page, seen, domains);
     }
 
     return finish("Public app setup ended", attempt.performed

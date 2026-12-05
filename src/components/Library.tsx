@@ -106,7 +106,7 @@ export function Library({ guides, planned }: { guides: GuideSummary[]; planned: 
                 name="q"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Search an app, or paste a website to generate a new guide"
+                placeholder="Search apps or paste a website"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onFocus={() => setFocused(true)}

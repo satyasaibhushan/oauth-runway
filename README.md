@@ -16,14 +16,14 @@ can do for you and which ones you must do yourself.
 
 - **Library of 102 guides.** The app list comes from Composio's own catalogue: 46 apps
   where Composio supplies an OAuth app (teams still bring their own for branding or
-  quota) and 56 where developers must bring their own. 8 guides are hand-reviewed and
-  include a sandbox attempt; 94 were researched by agents and are labelled as such.
+  quota) and 56 where developers must bring their own. 8 guides got deep research
+  and a sandbox attempt; 94 were researched by agents and are labelled as such.
 - **Live generation.** Type any app name or website. An agent finds the developer portal,
   OAuth docs and review policy, opens the real developer console in a sandbox browser
   until it hits a sign-in or payment wall, and writes a guide that validates against the
   same schema. Progress streams to the page. Typical run: 1 to 2 minutes.
 - **Findings.** What the library says in aggregate: how many providers are ready in
-  minutes, how long reviews take, which requirements block launches most often.
+  minutes, how many gated providers publish no timeline, and how long the rest take.
 - **For agents.** Every guide is JSON at `/api/guides/<slug>`, Markdown at
   `/api/guides/<slug>.md`, and indexed in `/llms.txt`, so a developer's coding agent can
   follow it.

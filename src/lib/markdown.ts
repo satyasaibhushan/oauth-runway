@@ -1,4 +1,4 @@
-import { COST_LABEL, COST_MEANING, DIFFICULTY_META, EVIDENCE_META, composioDocsUrl, formatDays, formatMinutes } from "@/lib/format";
+import { COST_LABEL, COST_MEANING, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL, composioDocsUrl, formatDays, formatMinutes } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
 
 type Evidence = Guide["steps"][number]["evidence"];
@@ -91,8 +91,7 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   guide.sources.forEach((source, index) => push(`${index + 1}. [${source.title}](${source.url}) (${source.kind}, retrieved ${source.retrieved})`));
   push("");
 
-  const status = guide.meta.reviewed ? "reviewed by a person" : "agent-generated, not yet reviewed";
-  push(`Last checked ${guide.meta.lastChecked}. Status: ${status}.${permalink ? ` Permalink: ${permalink}` : ""}`);
+  push(`Last checked ${guide.meta.lastChecked}. Method: ${TIER_LABEL[guide.meta.generatedBy].toLowerCase()}.${permalink ? ` Permalink: ${permalink}` : ""}`);
 
   return lines.join("\n");
 }

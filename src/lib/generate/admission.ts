@@ -44,7 +44,8 @@ export class GenerationLimit {
   private readonly attempts = new Map<string, number[]>();
   private nextSweep = 0;
 
-  admit(ip: string, now = Date.now()): void {
+  /** Counts one research run against the address. Returns a refund for a run that turned out not to research. */
+  admit(ip: string, now = Date.now()): () => void {
     if (now >= this.nextSweep) {
       for (const [key, times] of this.attempts) {
         if (times[times.length - 1] <= now - hour) this.attempts.delete(key);
@@ -52,8 +53,13 @@ export class GenerationLimit {
       this.nextSweep = now + 60_000;
     }
     const recent = (this.attempts.get(ip) || []).filter((time) => time > now - hour);
-    if (recent.length >= 5) throw new GenerationError("Up to five guide requests are allowed per hour. Try again later.", true);
+    if (recent.length >= 5) throw new GenerationError("Up to five new guide runs are allowed per hour. Saved guides do not count. Try again later.", true);
     recent.push(now);
     this.attempts.set(ip, recent);
+    return () => {
+      const times = this.attempts.get(ip);
+      const index = times?.indexOf(now) ?? -1;
+      if (times && index !== -1) times.splice(index, 1);
+    };
   }
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { CopyButton } from "@/components/CopyButton";
 import { CopyIcon } from "@/components/icons";
-import { DIFFICULTIES, DIFFICULTY_META, EVIDENCE_META, formatDays, formatMinutes } from "@/lib/format";
+import { DIFFICULTIES, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL, formatDays, formatMinutes } from "@/lib/format";
 import { listGuides, requestOrigin } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function ForAgentsPage() {
   const origin = requestOrigin(await headers());
   const guides = listGuides();
-  const example = guides.find(({ guide }) => guide.meta.reviewed)?.guide ?? guides[0]?.guide;
+  const example = guides.find(({ guide }) => guide.meta.generatedBy === "hand-reviewed")?.guide ?? guides[0]?.guide;
   const slug = example?.slug ?? "gmail";
 
   const prompt = [
@@ -179,10 +179,17 @@ export default async function ForAgentsPage() {
                   </tr>
                   <tr>
                     <th>
-                      <code>meta.reviewed</code>
+                      <code>meta.generatedBy</code>
                     </th>
                     <td>
-                      <code>true</code> when a person checked the guide. Otherwise it is agent-generated and unreviewed.
+                      {(Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>).map((tier) => (
+                        <span key={tier} className="block">
+                          <code>{tier}</code>: {TIER_LABEL[tier]}
+                        </span>
+                      ))}
+                      <span className="block">
+                        <code>meta.reviewed</code> is <code>true</code> for the first tier. It marks the method, not a sign-off by a person.
+                      </span>
                     </td>
                   </tr>
                 </tbody>
