@@ -9,6 +9,12 @@ export function SiteFooter() {
           change, so check the sources on each guide before you plan a launch around them.
         </p>
         <p className="m-0 flex flex-wrap gap-x-5 gap-y-1">
+          <a className="link" href="/walkthrough.mp4">
+            3-minute walkthrough
+          </a>
+          <a className="link" href="https://github.com/satyasaibhushan/oauth-runway">
+            Source on GitHub
+          </a>
           <Link className="link" href="/for-agents">
             API for agents
           </Link>
