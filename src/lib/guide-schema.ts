@@ -109,7 +109,7 @@ export const Guide = z.object({
     gate: z.string(),
     note: z.string(),
   }),
-  cost: z.object({ level: z.enum(["free", "$", "$$", "$$$"]), note: z.string() }),
+  cost: z.object({ level: z.enum(["free", "$", "$$", "$$$", "unknown"]), note: z.string() }),
   phases: z.array(Phase),
   steps: z.array(Step).min(3),
   requirements: z.array(Requirement),

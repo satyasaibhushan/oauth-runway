@@ -69,7 +69,7 @@ or `inferred`. A guide that admits uncertainty beats a confident wrong one.
 - `shortcuts`: legitimate ways to cut the wait (narrower scope, internal-only app, using
   Composio's managed app when `composio.managedOAuth` is true).
 - `handoff`: short bullet lists, agent vs human, for the whole journey.
-- `cost.level`: `free` unless money is required (`$` < $100, `$$` hundreds to low
+- `cost.level`: `unknown` when you cannot establish whether money is required; otherwise `free` unless money is required (`$` < $100, `$$` hundreds to low
   thousands per year, `$$$` more or enterprise contract).
 - Composio's toolkit page `https://docs.composio.dev/toolkits/<lowercase composio slug>.md`
   often has setup steps and the redirect URI `https://backend.composio.dev/api/v1/auth-apps/add`.
