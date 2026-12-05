@@ -117,6 +117,11 @@ export const Guide = z.object({
     label: z.string(),
     gate: z.string(),
     note: z.string(),
+    /**
+     * Id of the step whose completion starts the provider's clock (the actual
+     * submission or application). Null when no step does. Absent: derived.
+     */
+    submitStepId: z.string().nullish(),
   }),
   cost: z.object({ level: z.enum(["free", "$", "$$", "$$$", "unknown"]), note: z.string() }),
   phases: z.array(Phase),
