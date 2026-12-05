@@ -22,6 +22,7 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   push(`- **Difficulty:** ${DIFFICULTY_META[guide.difficulty].label}. ${DIFFICULTY_META[guide.difficulty].meaning}`);
   push(`- **Dev-ready:** ${formatMinutes(guide.devReady.minutes)}. ${guide.devReady.note}`);
   push(`- **Production:** ${formatDays(guide.production.days)}. ${guide.production.gate}`);
+  if (guide.production.note) push(`  - ${guide.production.note}`);
   push(`- **Cost:** ${COST_LABEL[guide.cost.level]} (${COST_MEANING[guide.cost.level].toLowerCase()}). ${guide.cost.note}`);
   if (guide.composio.managedOAuth === true) push(`- **On Composio:** managed OAuth app available, so users can connect without this process.`);
   if (guide.composio.managedOAuth === false) push(`- **On Composio:** bring your own OAuth app. This path is required before users can connect.`);
@@ -45,19 +46,32 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   });
   push("");
 
-  const items = (title: string, list: Guide["blockers"]) => {
+  const note = (evidence: Evidence, indent = "  ") => {
+    if (evidence.note) push(`${indent}- Evidence note: ${evidence.note}`);
+  };
+
+  const items = (title: string, list: Guide["blockers"], blockers = false) => {
     if (!list.length) return;
     push(`## ${title}`, "");
-    for (const item of list) push(`- **${item.title}.** ${item.detail} ${cite(item.evidence)}`);
+    for (const item of list) {
+      push(`- **${item.title}.** ${item.detail} ${cite(item.evidence)}`);
+      const fix = item.whatToDo?.trim();
+      if (fix) push(`  - What to do: ${fix}`);
+      else if (blockers) push(`  - What to do: nothing in the sources gets around this. Ask ${guide.provider}.`);
+      note(item.evidence);
+    }
     push("");
   };
 
   items("Shortcuts", guide.shortcuts);
-  items("Blockers", guide.blockers);
+  items("Blockers", guide.blockers, true);
 
   if (guide.requirements.length) {
     push("## Requirements", "");
-    for (const requirement of guide.requirements) push(`- ${requirement.label} (${requirement.when}) ${cite(requirement.evidence)}`);
+    for (const requirement of guide.requirements) {
+      push(`- ${requirement.label} (${requirement.when}) ${cite(requirement.evidence)}`);
+      note(requirement.evidence);
+    }
     push("");
   }
 

@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { AgentBox } from "@/components/AgentBox";
-import { EvidenceChip } from "@/components/EvidenceChip";
-import { GuideActions } from "@/components/GuideActions";
-import { ExternalIcon, StopIcon } from "@/components/icons";
-import { PhaseTimeline } from "@/components/PhaseTimeline";
-import { Screenshot } from "@/components/Screenshot";
-import { StepList } from "@/components/StepList";
-import { VerdictTiles } from "@/components/VerdictTiles";
+import type { ReactNode } from "react";
+import { AppIcon } from "@/components/runway/AppIcon";
+import { BrowserFrame } from "@/components/runway/BrowserFrame";
+import { ExternalGlyph } from "@/components/runway/Button";
+import { Checklist } from "@/components/runway/Checklist";
+import { Citation, sourceNumbers } from "@/components/runway/Citation";
+import { EvidenceMark } from "@/components/runway/EvidenceMark";
+import { GuideActions, GuideCaseChart, GuideNotices } from "@/components/runway/GuideClient";
+import { GuideProvider } from "@/components/runway/GuideProvider";
+import { appIconPath } from "@/components/runway/icon-path";
+import { NextUpCard } from "@/components/runway/NextUpCard";
+import { SomethingElseRow, StuckRow } from "@/components/runway/StuckRow";
+import { actorCounts, composioShortcutIndex, effortSentence, evidenceItems, feeLine, hasWait, orderedShortcuts, verdictSentence } from "@/lib/derive";
+import { TIER_LABEL, composioDocsUrl, formatDate, formatDays } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
-import { TIER_LABEL, composioDocsUrl, formatDate, formatDays, formatMinutes } from "@/lib/format";
-import { getGuide } from "@/lib/guides";
+import { getGuide, requestOrigin } from "@/lib/guides";
 import { guideToMarkdown } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
@@ -23,58 +28,99 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const entry = getGuide(slug);
   if (!entry) return { title: "Guide not found" };
   const { guide } = entry;
-  const title = `${guide.name} OAuth: ${formatMinutes(guide.devReady.minutes)} to a dev app, ${formatDays(guide.production.days).toLowerCase()} to production`;
+  const wait = guide.production.days;
+  const title = `${guide.name} OAuth app: ${wait ? (wait.max <= 1 ? "no review wait" : `${formatDays(wait).toLowerCase()} to approval`) : "no published approval timeline"}`;
+  const description = `${verdictSentence(guide)} The gate: ${gateText(guide)}`;
   return {
     title,
-    description: guide.summary,
+    description,
     alternates: { canonical: `/g/${guide.slug}`, types: { "application/json": `/api/guides/${guide.slug}`, "text/markdown": `/api/guides/${guide.slug}.md` } },
-    openGraph: { title, description: guide.summary, type: "article", url: `/g/${guide.slug}` },
+    openGraph: { title, description, type: "article", url: `/g/${guide.slug}` },
   };
 }
 
-/** Where the browser actually was for a step, so a reader can tell the provider's page from a third-party one. */
-function AttemptUrl({ url }: { url: string }) {
-  let parsed: URL;
+/** Lowercase the first letter for use mid-sentence, unless the first word is a name such as the provider's. */
+function gateText(guide: Guide): string {
+  const text = guide.production.gate.trim();
+  const first = text.split(/[\s,]/)[0] ?? "";
+  const names = new Set(`${guide.provider} ${guide.name}`.split(/\s+/));
+  if (!/^[A-Z][a-z]/.test(first) || names.has(first)) return text;
+  return text[0].toLowerCase() + text.slice(1);
+}
+const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+const KIND_LABEL: Record<Guide["sources"][number]["kind"], string> = {
+  "official-docs": "Official docs",
+  policy: "Policy",
+  "composio-docs": "Composio docs",
+  forum: "Forum",
+  blog: "Blog",
+  other: "Other",
+};
+
+const REVIEW_TIERS = new Set(["sensitive", "restricted", "admin"]);
+
+function hostOf(url: string): string {
   try {
-    parsed = new URL(url);
+    return new URL(url).hostname.replace(/^www\./, "");
   } catch {
-    return null;
+    return url;
   }
-  const shown = `${parsed.hostname}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+}
+
+function Section({ id, title, intro, children }: { id: string; title: ReactNode; intro?: ReactNode; children: ReactNode }) {
   return (
-    <p className="small m-0 mt-0.5 [overflow-wrap:anywhere]">
-      <span className="muted">Page: </span>
-      {parsed.protocol === "https:" ? (
-        <a className="link" href={parsed.href} target="_blank" rel="noreferrer nofollow">
-          {shown}
-        </a>
-      ) : (
-        shown
-      )}
-    </p>
+    <section id={id} aria-labelledby={`${id}-title`} className="section scroll-mt-20">
+      <h2 id={`${id}-title`} className="t-h2 m-0">
+        {title}
+      </h2>
+      {intro && <p className="t-small muted measure m-0 mt-1">{intro}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
   );
 }
 
-const KIND_LABEL = {
-  "official-docs": "Official docs",
-  policy: "Policy page",
-  "composio-docs": "Composio docs",
-  forum: "Forum report",
-  blog: "Blog post",
-  other: "Other",
-} as const;
-
-function Shortcut({ shortcut, sources }: { shortcut: Guide["shortcuts"][number]; sources: Guide["sources"] }) {
+function ItemText({ item, numbers }: { item: Guide["nuances"][number]; numbers: Map<string, number> }) {
   return (
-    <div className="well p-3.5">
+    <>
       <p className="m-0">
-        <span className="actor actor-you mr-2">Shortcut</span>
-        <strong>{shortcut.title}.</strong> {shortcut.detail}
+        <span className="font-semibold">{item.title}.</span> {item.detail}
+        <Citation ids={item.evidence.sourceIds} numbers={numbers} />
       </p>
-      <div className="mt-2.5">
-        <EvidenceChip evidence={shortcut.evidence} sources={sources} />
-      </div>
-    </div>
+      {item.evidence.status !== "sourced" && (
+        <div className="mt-1.5">
+          <EvidenceMark status={item.evidence.status} note={item.evidence.note} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function ShortcutCard({ item, numbers }: { item: Guide["shortcuts"][number]; numbers: Map<string, number> }) {
+  return (
+    <li className="panel p-4">
+      <p className="t-row m-0">{item.title}</p>
+      <p className="t-small m-0 mt-1">
+        {item.detail}
+        <Citation ids={item.evidence.sourceIds} numbers={numbers} />
+      </p>
+      {item.evidence.status !== "sourced" && (
+        <div className="mt-2">
+          <EvidenceMark status={item.evidence.status} note={item.evidence.note} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+function More({ count, label, children }: { count: number; label: string; children: ReactNode }) {
+  return (
+    <details className="acc mt-3">
+      <summary className="btn btn-text t-small inline-flex">
+        {label.replace("{n}", String(count))}
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
   );
 }
 
@@ -82,323 +128,334 @@ export default async function GuidePage({ params }: Params) {
   const { slug } = await params;
   const entry = getGuide(slug);
   if (!entry) notFound();
-  const { guide, origin } = entry;
-
-  const tested = guide.steps.filter((step) => step.evidence.status === "tested").length;
-  const facts = [
-    `Last checked ${formatDate(guide.meta.lastChecked)}`,
-    `${guide.sources.length} ${guide.sources.length === 1 ? "source" : "sources"}`,
-    tested ? `${tested} ${tested === 1 ? "step" : "steps"} tested in a sandbox` : null,
-    guide.openQuestions.length ? `${guide.openQuestions.length} open ${guide.openQuestions.length === 1 ? "question" : "questions"}` : null,
-  ].filter((fact): fact is string => Boolean(fact));
+  const { guide, origin: dataOrigin } = entry;
+  const origin = requestOrigin(await headers());
+  const numbers = sourceNumbers(guide.sources);
+  const icon = appIconPath(guide);
 
   const managed = guide.composio.managedOAuth;
+  const composioIndex = composioShortcutIndex(guide);
+  const composioShortcut = composioIndex === null ? null : guide.shortcuts[composioIndex];
+  const shortcuts = orderedShortcuts(guide).filter((entry) => !(managed === true && entry.index === composioIndex));
+
+  const counts = actorCounts([guide]);
+  const testedSteps = guide.steps.filter((step) => step.evidence.status === "tested").length;
+  const items = evidenceItems(guide);
+  const reasoning = items.filter((item) => item.evidence.status === "inferred");
+  const uncertain = items.filter((item) => item.evidence.status === "uncertain");
+  const waits = hasWait(guide.production.days);
+
+  const attemptShots = guide.attempt.steps.filter((step) => step.screenshot);
 
   return (
-    <article className="wrap pb-6 pt-7">
-      <nav aria-label="Breadcrumb" className="small muted no-print">
-        <Link className="link" href="/">
-          Library
-        </Link>
-        <span aria-hidden className="mx-2">
-          /
-        </span>
-        <span>{guide.name}</span>
-      </nav>
+    <GuideProvider guide={guide} origin={origin}>
+      <article className="wrap pb-28 pt-8 lg:pb-12">
+        <GuideNotices />
 
-      <header className="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-        <div className="min-w-0 max-w-[760px]">
-          <h1 className="h-page m-0">
-            {guide.name}
-            <span className="sr-only">: OAuth path to production</span>
-          </h1>
-          <p className="lead m-0 mt-4">{guide.summary}</p>
-          <ul className="small m-0 mt-4 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0">
-            <li>
-              <span className={guide.meta.generatedBy === "hand-reviewed" ? "actor actor-agent" : "note-tag"}>{TIER_LABEL[guide.meta.generatedBy]}</span>
-            </li>
-            {origin === "fixture" && (
-              <li>
-                <span className="note-tag">Fixture data</span>
-              </li>
-            )}
-            {facts.map((fact) => (
-              <li key={fact} className="muted border-l border-line pl-4">
-                {fact}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <GuideActions slug={guide.slug} markdown={guideToMarkdown(guide)} />
-      </header>
-
-      <div className="mt-8">
-        <VerdictTiles difficulty={guide.difficulty} devReady={guide.devReady} production={guide.production} cost={guide.cost} />
-      </div>
-
-      <section className="panel mt-4 p-5 sm:p-6" aria-labelledby="path">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="path" className="h-section m-0">
-            The path to production
-          </h2>
-          <p className="small muted m-0">{guide.production.note}</p>
-        </div>
-        {guide.phases.length > 0 ? (
-          <PhaseTimeline phases={guide.phases} production={guide.production} />
-        ) : (
-          <p className="muted m-0">This guide lists no phases.</p>
-        )}
-        {guide.shortcuts.length > 0 && (
-          <div className="mt-5 border-t border-line pt-5">
-            <div className="grid gap-3 lg:grid-cols-2">
-              {guide.shortcuts.slice(0, 2).map((shortcut) => (
-                <Shortcut key={shortcut.title} shortcut={shortcut} sources={guide.sources} />
-              ))}
+        {/* Header */}
+        <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
+          <div className="min-w-0 max-w-[760px]">
+            <div className="flex items-center gap-3">
+              <AppIcon name={guide.name} path={icon} size={32} />
+              <h1 className="t-h1 m-0">
+                {guide.name}
+                <span className="sr-only">: OAuth app setup and approval</span>
+              </h1>
             </div>
-            {guide.shortcuts.length > 2 && (
-              <details className="more mt-3">
-                <summary>
-                  {guide.shortcuts.length - 2} more {guide.shortcuts.length - 2 === 1 ? "shortcut" : "shortcuts"}
-                </summary>
-                <div className="grid gap-3 lg:grid-cols-2">
-                  {guide.shortcuts.slice(2).map((shortcut) => (
-                    <Shortcut key={shortcut.title} shortcut={shortcut} sources={guide.sources} />
-                  ))}
-                </div>
-              </details>
-            )}
+            <p className="t-verdict m-0 mt-4">{verdictSentence(guide)}</p>
+            <p className="muted measure m-0 mt-2">
+              <span className="font-medium text-ink">The gate:</span> {gateText(guide)}
+            </p>
+            <p className="t-small muted m-0 mt-3 flex flex-wrap gap-x-1">
+              <span>
+                <a className="link-quiet" href="#sources">
+                  {plural(guide.sources.length, "source")}
+                </a>
+                , checked {formatDate(guide.meta.lastChecked)}.
+              </span>
+              {testedSteps > 0 ? (
+                <span>
+                  <a className="link-quiet" href="#tested">
+                    {plural(testedSteps, "step")} tried in a real browser
+                  </a>
+                  .
+                </span>
+              ) : guide.attempt.performed ? (
+                <span>
+                  <a className="link-quiet" href="#tested">
+                    Tried in a real browser
+                  </a>
+                  .
+                </span>
+              ) : null}
+              {guide.openQuestions.length > 0 && (
+                <span>
+                  <a className="link-quiet" href="#not-confirmed">
+                    {plural(guide.openQuestions.length, "open question")}
+                  </a>
+                  .
+                </span>
+              )}
+              <span className="text-ink/80">{TIER_LABEL[guide.meta.generatedBy]}.</span>
+              {dataOrigin === "fixture" && <span>Fixture data.</span>}
+            </p>
           </div>
-        )}
-      </section>
+          <div className="flex-none">
+            <GuideActions markdown={guideToMarkdown(guide, `${origin}/g/${guide.slug}`)} />
+          </div>
+        </header>
 
-      <div className="guide-cols mt-10 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-12">
-          <section aria-labelledby="steps">
-            <h2 id="steps" className="h-section m-0 mb-3">
-              Steps
-            </h2>
-            <StepList steps={guide.steps} sources={guide.sources} />
-          </section>
-
-          <section aria-labelledby="handoff">
-            <h2 id="handoff" className="h-section m-0 mb-4">
-              Who does what
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="panel box">
-                <span className="actor actor-agent">Agent</span>
-                <ul className="prose-list mt-2">
-                  {guide.handoff.agentCan.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="panel box">
-                <span className="actor actor-you">You</span>
-                <ul className="prose-list mt-2">
-                  {guide.handoff.humanMust.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
-
-          {guide.nuances.length > 0 && (
-            <section aria-labelledby="nuances">
-              <h2 id="nuances" className="h-section m-0 mb-3">
-                What surprises developers
+        {/* Override 1: the managed app comes first. */}
+        {managed === true && (
+          <aside className="panel mt-6 flex gap-3 p-4 sm:p-5" aria-labelledby="managed-title">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 flex-none text-done">
+              <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M6.5 10.2 8.9 12.5 13.5 7.8" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="min-w-0">
+              <h2 id="managed-title" className="t-row m-0">
+                You may not need your own app
               </h2>
-              <div className="rows">
-                {guide.nuances.map((nuance) => (
-                  <div key={nuance.title}>
-                    <p className="m-0 max-w-[70ch]">
-                      <strong>{nuance.title}.</strong> {nuance.detail}
-                    </p>
-                    <div className="mt-2">
-                      <EvidenceChip evidence={nuance.evidence} sources={guide.sources} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+              <p className="measure m-0 mt-1">
+                Composio runs its own {guide.name} OAuth app. Your users can connect today, with Composio&apos;s name on the consent screen and
+                Composio&apos;s shared limits. Register your own when you need your brand, your own scopes, or higher limits.
+                {composioShortcut && <Citation ids={composioShortcut.evidence.sourceIds} numbers={numbers} />}
+              </p>
+              {guide.composio.slug && (
+                <a className="link t-small mt-2 inline-flex items-center gap-1 font-semibold" href={composioDocsUrl(guide.composio.slug)} target="_blank" rel="noreferrer">
+                  {guide.name} in the Composio docs
+                  <ExternalGlyph />
+                </a>
+              )}
+            </div>
+          </aside>
+        )}
 
-          <section aria-labelledby="attempt">
-            <h2 id="attempt" className="h-section m-0 mb-3">
-              Sandbox attempt
-            </h2>
-            {guide.attempt.performed ? (
-              <>
-                <p className="m-0 max-w-[70ch]">{guide.attempt.summary}</p>
-                {guide.attempt.date && <p className="small muted m-0 mt-1">Run on {formatDate(guide.attempt.date)} in a headless browser with no account.</p>}
-                {guide.attempt.steps.length > 0 && (
-                  <ol className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2">
-                    {guide.attempt.steps.map((step, index) => (
-                      <li key={index} className="min-w-0">
-                        {step.screenshot && <Screenshot src={`/api/attempts/${guide.slug}/${step.screenshot}`} caption={step.action} />}
-                        <p className="small m-0 mt-2 [overflow-wrap:anywhere]">
-                          <strong>
-                            {index + 1}. {step.action}
-                          </strong>
+        {/* Timeline */}
+        <section className="panel mt-4 p-4 sm:p-6" aria-labelledby="timeline-title">
+          <h2 id="timeline-title" className="sr-only">
+            How long it takes
+          </h2>
+          {waits ? (
+            <GuideCaseChart />
+          ) : (
+            <p className="t-row m-0">No review. Any user can connect as soon as you finish setup.</p>
+          )}
+        </section>
+
+        {/* Facts row */}
+        <ul className="t-small m-0 mt-4 grid list-none gap-x-6 gap-y-2 p-0 md:grid-cols-3 md:divide-x md:divide-line">
+          <li className="md:pr-6">
+            <span className="block font-semibold">Effort</span>
+            {effortSentence(counts)}
+          </li>
+          <li className="md:px-6">
+            <span className="block font-semibold">Fees</span>
+            {feeLine(guide.cost)}
+          </li>
+          {managed !== null && (
+            <li className="md:pl-6">
+              <span className="block font-semibold">Composio app</span>
+              {managed ? `Composio runs its own ${guide.name} app. Your users can connect through it today.` : "No Composio app. You need your own."}
+            </li>
+          )}
+        </ul>
+
+        <div className="mt-2 grid gap-x-6 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8">
+            {shortcuts.length > 0 && (
+              <Section id="shortcuts" title="Ways to shorten this">
+                <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+                  {shortcuts.slice(0, 2).map(({ shortcut, index }) => (
+                    <ShortcutCard key={index} item={shortcut} numbers={numbers} />
+                  ))}
+                </ul>
+                {shortcuts.length > 2 && (
+                  <More count={shortcuts.length - 2} label="Show {n} more">
+                    <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+                      {shortcuts.slice(2).map(({ shortcut, index }) => (
+                        <ShortcutCard key={index} item={shortcut} numbers={numbers} />
+                      ))}
+                    </ul>
+                  </More>
+                )}
+              </Section>
+            )}
+
+            <Section id="checklist" title="Checklist" intro="Check steps off as you go. Your progress stays in this browser and in the link.">
+              <Checklist numbers={numbers} />
+            </Section>
+
+            <Section id="stuck" title="If you get stuck">
+              <div className="panel hairlines overflow-hidden">
+                {guide.blockers.map((blocker, index) => (
+                  <StuckRow key={index} blocker={blocker} numbers={numbers} />
+                ))}
+                <SomethingElseRow />
+              </div>
+            </Section>
+
+            {guide.nuances.length > 0 && (
+              <Section id="good-to-know" title="Good to know">
+                <ul className="m-0 grid list-none gap-4 p-0">
+                  {guide.nuances.slice(0, 2).map((nuance, index) => (
+                    <li key={index} className="measure">
+                      <ItemText item={nuance} numbers={numbers} />
+                    </li>
+                  ))}
+                </ul>
+                {guide.nuances.length > 2 && (
+                  <More count={guide.nuances.length - 2} label="Show all">
+                    <ul className="m-0 grid list-none gap-4 p-0">
+                      {guide.nuances.slice(2).map((nuance, index) => (
+                        <li key={index} className="measure">
+                          <ItemText item={nuance} numbers={numbers} />
+                        </li>
+                      ))}
+                    </ul>
+                  </More>
+                )}
+              </Section>
+            )}
+
+            {guide.scopes.length > 0 && (
+              <section id="scopes" className="section scroll-mt-20" aria-label="Scopes">
+                <details className="acc">
+                  <summary className="flex items-center gap-2">
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="chev muted">
+                      <path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <h2 className="t-h2 m-0">Scopes ({guide.scopes.length})</h2>
+                  </summary>
+                  <div className="panel mt-4 overflow-x-auto">
+                    <table className="w-full border-collapse text-left">
+                      <thead>
+                        <tr className="t-small muted border-b border-line">
+                          <th className="px-4 py-2 font-medium">Scope</th>
+                          <th className="px-4 py-2 font-medium">Tier</th>
+                          <th className="px-4 py-2 font-medium">Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {guide.scopes.map((scope) => (
+                          <tr key={scope.name} className="border-b border-line align-top last:border-0">
+                            <td className="px-4 py-2.5">
+                              <code className="[overflow-wrap:anywhere]">{scope.name}</code>
+                            </td>
+                            <td className="t-small whitespace-nowrap px-4 py-2.5">
+                              {REVIEW_TIERS.has(scope.tier) ? <span className="mark mark-review">{scope.tier}, triggers review</span> : scope.tier}
+                            </td>
+                            <td className="t-small muted px-4 py-2.5">{scope.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </section>
+            )}
+
+            <Section id="how-we-know" title="How we know">
+              <div className="grid gap-8">
+                <div id="tested" className="scroll-mt-20">
+                  <h3 className="t-row m-0">Tried in a real browser</h3>
+                  {guide.attempt.performed ? (
+                    <>
+                      <p className="measure m-0 mt-1">{guide.attempt.summary}</p>
+                      {guide.attempt.stoppedAt && (
+                        <p className="t-small m-0 mt-2">
+                          <span className="font-semibold">Stopped at:</span> {guide.attempt.stoppedAt}. The agent never signs in, pays, or solves a
+                          CAPTCHA, so this is where you take over.
                         </p>
-                        <p className="small muted m-0 mt-0.5 [overflow-wrap:anywhere]">{step.result}</p>
-                        {step.url && <AttemptUrl url={step.url} />}
+                      )}
+                      {attemptShots.length > 0 && (
+                        <ul className="m-0 mt-4 grid list-none gap-4 p-0 sm:grid-cols-2">
+                          {attemptShots.map((step, index) => (
+                            <li key={index} className="min-w-0">
+                              <BrowserFrame
+                                src={`/api/attempts/${guide.slug}/${step.screenshot}`}
+                                url={step.url ?? /https?:\/\/\S+/.exec(step.action)?.[0] ?? null}
+                                alt={step.result}
+                              />
+                              <p className="t-small m-0 mt-2 font-medium [overflow-wrap:anywhere]">{step.action}</p>
+                              <p className="t-small muted m-0 [overflow-wrap:anywhere]">{step.result}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {guide.attempt.date && <p className="t-small muted m-0 mt-3">Run on {formatDate(guide.attempt.date)} in a headless browser with no account.</p>}
+                    </>
+                  ) : (
+                    <p className="muted measure m-0 mt-1">Nothing was tried in a browser for this guide. It is built from the pages below.</p>
+                  )}
+                </div>
+
+                <div id="sources" className="scroll-mt-20">
+                  <h3 className="t-row m-0">Read on these pages</h3>
+                  <ol className="panel hairlines m-0 mt-3 list-none overflow-hidden p-0">
+                    {guide.sources.map((source, index) => (
+                      <li
+                        key={source.id}
+                        id={`source-${index + 1}`}
+                        className="grid scroll-mt-24 grid-cols-[28px_minmax(0,1fr)] px-4 py-2 target:bg-agent-wash sm:grid-cols-[28px_minmax(0,1fr)_auto] sm:gap-x-4"
+                      >
+                        <span className="t-small muted tnum">{index + 1}</span>
+                        <span className="min-w-0">
+                          <a className="link t-small font-medium [overflow-wrap:anywhere]" href={source.url} target="_blank" rel="noreferrer">
+                            {source.title}
+                          </a>
+                          <span className="t-small muted"> {hostOf(source.url)}</span>
+                        </span>
+                        <span className="t-small muted col-start-2 whitespace-nowrap sm:col-start-3 sm:text-right">
+                          {KIND_LABEL[source.kind]}, read {formatDate(source.retrieved)}
+                        </span>
                       </li>
                     ))}
                   </ol>
-                )}
-                {guide.attempt.stoppedAt && (
-                  <p className="well m-0 mt-5 flex items-start gap-2.5 p-3.5">
-                    <StopIcon className="status-stop mt-0.5 flex-none" />
-                    <span>
-                      <strong>Where the agent stopped:</strong> {guide.attempt.stoppedAt}. It does not sign in, create accounts or solve CAPTCHAs, so
-                      this is where you take over.
-                    </span>
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="muted m-0 max-w-[70ch]">
-                No sandbox run for this guide, so nothing here is marked tested. {guide.attempt.summary}
-              </p>
-            )}
-          </section>
+                </div>
 
-          {guide.openQuestions.length > 0 && (
-            <section aria-labelledby="questions">
-              <h2 id="questions" className="h-section m-0 mb-2">
-                Open questions
-              </h2>
-              <p className="small muted m-0 mb-2">What the run could not confirm. Check these before you commit to a date.</p>
-              <ul className="prose-list">
-                {guide.openQuestions.map((question) => (
-                  <li key={question}>{question}</li>
-                ))}
-              </ul>
-            </section>
-          )}
+                {reasoning.length > 0 && (
+                  <div id="reasoning" className="scroll-mt-20">
+                    <h3 className="t-row m-0">Our reasoning</h3>
+                    <p className="t-small muted m-0 mt-1">Claims no page states outright. We worked them out from the sources.</p>
+                    <ul className="panel hairlines m-0 mt-3 list-none overflow-hidden p-0">
+                      {reasoning.map((item) => (
+                        <li key={item.pointer} className="px-4 py-3">
+                          <p className="t-small m-0 font-semibold">{item.title}</p>
+                          {item.evidence.note && <p className="t-small muted measure m-0">{item.evidence.note}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-          <section aria-labelledby="sources">
-            <h2 id="sources" className="h-section m-0 mb-3">
-              Sources
-            </h2>
-            <ol className="m-0 list-none space-y-2.5 p-0">
-              {guide.sources.map((source, index) => (
-                <li key={source.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)]">
-                  <span className="muted tabular-nums">{index + 1}.</span>
-                  <span className="min-w-0">
-                    <a className="link print-url font-semibold [overflow-wrap:anywhere]" href={source.url} target="_blank" rel="noreferrer">
-                      {source.title}
-                    </a>
-                    <span className="small muted block">
-                      {KIND_LABEL[source.kind]}, read {formatDate(source.retrieved)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
+                {(guide.openQuestions.length > 0 || uncertain.length > 0) && (
+                  <div id="not-confirmed" className="scroll-mt-20">
+                    <h3 className="t-row m-0">Not confirmed</h3>
+                    <p className="t-small muted m-0 mt-1">What the research could not settle. Check these before you commit to a date.</p>
+                    <ul className="panel hairlines m-0 mt-3 list-none overflow-hidden p-0">
+                      {guide.openQuestions.map((question) => (
+                        <li key={question} className="t-small measure px-4 py-3">
+                          {question}
+                        </li>
+                      ))}
+                      {uncertain.map((item) => (
+                        <li key={item.pointer} className="t-small px-4 py-3">
+                          <span className="font-semibold">{item.title}.</span> <span className="muted">{item.evidence.note ?? item.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </Section>
+          </div>
+
+          <aside className="min-w-0 lg:col-span-4 lg:pt-12" aria-label="Next up">
+            <NextUpCard />
+          </aside>
         </div>
-
-        <aside className="min-w-0 space-y-4">
-          {guide.blockers.length > 0 && (
-            <section className="panel box" aria-labelledby="blockers">
-              <h2 id="blockers" className="h-box m-0 mb-3">
-                Blockers you might hit
-              </h2>
-              <div className="rows">
-                {guide.blockers.map((blocker) => (
-                  <div key={blocker.title}>
-                    <p className="m-0 font-semibold">{blocker.title}</p>
-                    <p className="small m-0 mt-0.5">{blocker.detail}</p>
-                    <div className="mt-2">
-                      <EvidenceChip evidence={blocker.evidence} sources={guide.sources} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {guide.requirements.length > 0 && (
-            <section className="panel box" aria-labelledby="requirements">
-              <h2 id="requirements" className="h-box m-0 mb-3">
-                Requirements
-              </h2>
-              <div className="rows">
-                {guide.requirements.map((requirement) => (
-                  <div key={requirement.label}>
-                    <p className="m-0 font-semibold">{requirement.label}</p>
-                    <p className="small muted m-0 mt-0.5">Applies: {requirement.when}</p>
-                    <div className="mt-2">
-                      <EvidenceChip evidence={requirement.evidence} sources={guide.sources} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {guide.scopes.length > 0 && (
-            <section className="panel box" aria-labelledby="scopes">
-              <h2 id="scopes" className="h-box m-0 mb-3">
-                Scopes developers ask for
-              </h2>
-              <div className="rows">
-                {guide.scopes.map((scope) => (
-                  <div key={scope.name}>
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <code className="[overflow-wrap:anywhere]">{scope.name}</code>
-                      <span className={`tier tier-${scope.tier}`}>{scope.tier}</span>
-                    </div>
-                    {scope.note && <p className="small muted m-0 mt-1">{scope.note}</p>}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section className="panel box" aria-labelledby="composio">
-            <h2 id="composio" className="h-box m-0 mb-2">
-              On Composio
-            </h2>
-            {managed === true && (
-              <p className="small m-0">
-                <strong>Managed.</strong> Composio supplies a {guide.name} OAuth app, so your users can connect today without this process. Bring
-                your own app when you want your name on the consent screen, your own quota, or scopes the shared app does not request.
-              </p>
-            )}
-            {managed === false && (
-              <p className="small m-0">
-                <strong>Bring your own app.</strong> Composio has no shared OAuth app for {guide.name}. You need your own client ID and secret
-                before any user can connect, so this guide is the critical path.
-              </p>
-            )}
-            {managed === null && <p className="small m-0">{guide.name} is not in Composio&apos;s toolkit catalog.</p>}
-            {guide.composio.slug && (
-              <a className="link small print-url mt-3 inline-flex items-center gap-1.5 font-semibold" href={composioDocsUrl(guide.composio.slug)} target="_blank" rel="noreferrer">
-                {guide.name} toolkit in the Composio docs
-                <ExternalIcon width={13} height={13} />
-              </a>
-            )}
-          </section>
-
-          <section className="panel box" aria-labelledby="agent">
-            <h2 id="agent" className="h-box m-0 mb-3">
-              For your coding agent
-            </h2>
-            <AgentBox slug={guide.slug} name={guide.name} />
-          </section>
-
-          {guide.developerPortal && (
-            <a className="btn btn-ghost no-print w-full" href={guide.developerPortal} target="_blank" rel="noreferrer">
-              Open the {guide.provider} developer portal
-              <ExternalIcon />
-            </a>
-          )}
-        </aside>
-      </div>
-    </article>
+      </article>
+    </GuideProvider>
   );
 }
