@@ -1,0 +1,207 @@
+{
+  "slug": "wix",
+  "name": "Wix",
+  "provider": "Wix",
+  "website": "https://www.wix.com",
+  "category": "Integration",
+  "composio": {
+    "slug": "WIX",
+    "managedOAuth": false
+  },
+  "summary": "Wix setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Release a version and distribute an unlisted install link without marketplace review.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "Estimated setup",
+    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Timing varies",
+    "gate": "Release a version and distribute an unlisted install link without marketplace review.",
+    "note": "No reliable end-to-end upper bound was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+  },
+  "phases": [
+    {
+      "label": "Registration and testing",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Create a self-managed Wix app and configure OAuth.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Select the permissions required for the APIs your app uses.",
+      "actor": "both",
+      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
+      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test the connection",
+      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow and API request.",
+      "humanMust": "Sign in and grant consent for the test account.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    },
+    {
+      "id": "release",
+      "title": "Complete the production path",
+      "detail": "Release a version and share its install link with site owners.",
+      "actor": "both",
+      "agentCan": "Prepare the integration details and any required submission materials.",
+      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Eligible developer or tenant account",
+      "when": "Registration and testing",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production access",
+      "detail": "Release a version and distribute an unlisted install link without marketplace review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Distribution and access",
+      "detail": "Marketplace listing goes through a separate automated review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "title": "External installation",
+      "detail": "Unlisted apps using the external install flow pass the share link ID as shareUrlId.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "install"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Share an install link",
+      "detail": "Release a version and distribute the app directly without a marketplace review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    }
+  ],
+  "scopes": [],
+  "handoff": {
+    "agentCan": [
+      "Map required permissions and prepare the OAuth flow.",
+      "Check the callback and prepare test cases."
+    ],
+    "humanMust": [
+      "Sign in and authorize the test account.",
+      "Complete provider or customer approvals where applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only; no provider console was opened.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "provider",
+      "title": "Wix app distribution",
+      "url": "https://dev.wix.com/docs/build-apps/launch-your-app/app-distribution/about-app-distribution",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Wix toolkit",
+      "url": "https://docs.composio.dev/toolkits/wix.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "install",
+      "title": "Share a Wix app install link",
+      "url": "https://dev.wix.com/docs/build-apps/launch-your-app/app-distribution/install-your-app/share-an-app-install-link",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long do setup and any applicable approval take for this specific account and use case?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

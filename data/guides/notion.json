@@ -1,0 +1,192 @@
+{
+  "slug": "notion",
+  "name": "Notion",
+  "provider": "Notion",
+  "website": "https://www.notion.com",
+  "developerPortal": "https://www.notion.com/help/create-integrations-with-the-notion-api",
+  "category": "Notes",
+  "composio": {
+    "slug": "NOTION",
+    "managedOAuth": true
+  },
+  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Public OAuth integrations select capabilities and users choose which pages to share.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 15 to 60 minutes, estimated",
+    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "Public OAuth integrations select capabilities and users choose which pages to share.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+  },
+  "phases": [
+    {
+      "label": "Setup, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Create a Notion integration and select Public in its settings.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Configure the callback URL and select only the content and user capabilities needed.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Copy the OAuth client credentials and test a connection by selecting pages to share.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "Public OAuth integrations select capabilities and users choose which pages to share.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "title": "Distribution rules need confirmation",
+      "detail": "The cited documentation does not settle every requirement for distributing this integration to external users.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The consulted documentation does not give a reliable end-to-end duration or establish all distribution requirements."
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "Notion controls page access through capabilities and page sharing rather than OAuth scope strings.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio managed OAuth",
+      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "scopes": [],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Notion developer documentation",
+      "url": "https://www.notion.com/help/create-integrations-with-the-notion-api",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Notion production and authorization guidance",
+      "url": "https://docs.composio.dev/toolkits/notion.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "Does this particular distribution path require any additional provider approval or impose user caps?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

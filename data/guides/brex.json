@@ -1,0 +1,197 @@
+{
+  "slug": "brex",
+  "name": "Brex",
+  "provider": "Brex",
+  "website": "https://www.brex.com",
+  "developerPortal": "https://developer.brex.com/guides/partner_authentication",
+  "category": "Finance",
+  "composio": {
+    "slug": "BREX",
+    "managedOAuth": false
+  },
+  "summary": "Unknown until credentials are issued; the production timeline is unknown. OAuth for other Brex accounts requires partner credentials issued by Brex support.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "Unknown until credentials are issued",
+    "note": "No duration is published for credential issuance."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "OAuth for other Brex accounts requires partner credentials issued by Brex support.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "Partner pricing was not established."
+  },
+  "phases": [
+    {
+      "label": "Setup, duration unknown",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Contact Brex developer support for partner OAuth credentials and provide the redirect URI.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Request only the scopes provided for your client and implement authorization code OAuth.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Have an eligible Brex user authorize the application and compare granted scopes with the requested scopes.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "OAuth for other Brex accounts requires partner credentials issued by Brex support.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "Refresh tokens rotate and expire after 90 days; store the new token from each refresh.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [
+    {
+      "name": "openid",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "offline_access",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "cards.readonly",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "accounting.integration.read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Brex developer documentation",
+      "url": "https://developer.brex.com/guides/partner_authentication",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Brex production and authorization guidance",
+      "url": "https://developer.brex.com/guides/roles_permissions_scopes",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio Brex toolkit",
+      "url": "https://docs.composio.dev/toolkits/brex.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "How long does partner credential issuance take and what fees, if any, apply?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

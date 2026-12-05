@@ -1,0 +1,225 @@
+{
+  "slug": "figma",
+  "name": "Figma",
+  "provider": "Figma",
+  "website": "https://www.figma.com",
+  "developerPortal": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+  "category": "Design",
+  "composio": {
+    "slug": "FIGMA",
+    "managedOAuth": true
+  },
+  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Public OAuth apps require Figma approval.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 15 to 60 minutes, estimated",
+    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "Public OAuth apps require Figma approval.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+  },
+  "phases": [
+    {
+      "label": "Setup, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Create an OAuth app under My Apps and set its callback URL.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Select granular scopes and explain why the app needs each one.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Add the app name, logo, description and reviewer testing instructions, then submit the public app.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Logo, description and testing instructions",
+      "when": "Public app submission",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "Public OAuth apps require Figma approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "Private apps are limited to the team or organization and do not require Figma approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use Composio managed OAuth",
+      "detail": "Composio offers a managed OAuth app for this toolkit. Check whether its branding and permissions fit your use case.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "file_content:read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "file_metadata:read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "file_comments:read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "file_comments:write",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Figma developer documentation",
+      "url": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Figma production and authorization guidance",
+      "url": "https://developers.figma.com/docs/rest-api/republish-oauth-apps/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "extra",
+      "title": "Figma scopes",
+      "url": "https://developers.figma.com/docs/rest-api/scopes/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio Figma toolkit",
+      "url": "https://docs.composio.dev/toolkits/figma.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

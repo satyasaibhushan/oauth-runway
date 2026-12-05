@@ -1,0 +1,180 @@
+{
+  "slug": "procore-core",
+  "name": "Procore Core",
+  "provider": "Procore Core",
+  "website": "https://www.procore.com",
+  "developerPortal": "https://developers.procore.com/documentation/content/agentic-apis",
+  "category": "Construction",
+  "composio": {
+    "slug": "PROCORE_CORE",
+    "managedOAuth": false
+  },
+  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. A reusable multi-customer app needs Marketplace partnership and per-app certification.",
+  "difficulty": "partner-gated",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 15 to 60 minutes, estimated",
+    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "A reusable multi-customer app needs Marketplace partnership and per-app certification.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+  },
+  "phases": [
+    {
+      "label": "Setup, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Create a developer account and app and test it in the Developer Sandbox.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Apply as a Marketplace Partner with a business email and complete technical feasibility and the partner agreement.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Request app certification and promote the app version to production after approval.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Partner agreement and technical feasibility",
+      "when": "Marketplace Partner verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "A reusable multi-customer app needs Marketplace partnership and per-app certification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "A single-customer Marketplace pilot can be arranged with the Marketplace team before certification.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Procore Core developer documentation",
+      "url": "https://developers.procore.com/documentation/content/agentic-apis",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Procore Core production and authorization guidance",
+      "url": "https://developers.procore.com/documentation/content/verification-and-production-access",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "The Composio toolkit page could not be retrieved. Are there current toolkit-specific setup constraints?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

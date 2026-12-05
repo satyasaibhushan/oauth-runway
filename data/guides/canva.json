@@ -1,0 +1,236 @@
+{
+  "slug": "canva",
+  "name": "Canva",
+  "provider": "Canva",
+  "website": "https://www.canva.com",
+  "category": "Integration",
+  "composio": {
+    "slug": "CANVA",
+    "managedOAuth": true
+  },
+  "summary": "Canva setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. Public integrations for all Canva users require review; draft and private use have different eligibility.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "Estimated setup",
+    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Timing varies",
+    "gate": "Public integrations for all Canva users require review; draft and private use have different eligibility.",
+    "note": "No reliable end-to-end upper bound was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+  },
+  "phases": [
+    {
+      "label": "Registration and testing",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Register a Connect integration in the Canva developer portal and obtain credentials.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Select only the Connect API scopes your integration needs.",
+      "actor": "both",
+      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
+      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test the connection",
+      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow and API request.",
+      "humanMust": "Sign in and grant consent for the test account.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    },
+    {
+      "id": "release",
+      "title": "Complete the production path",
+      "detail": "Submit the public integration for Canva review when it is ready for all users.",
+      "actor": "both",
+      "agentCan": "Prepare the integration details and any required submission materials.",
+      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Eligible developer or tenant account",
+      "when": "Registration and testing",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production access",
+      "detail": "Public integrations for all Canva users require review; draft and private use have different eligibility.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "provider",
+          "composio"
+        ],
+        "note": "Canva describes review for marketplace availability; Composio says all public integrations need approval. Direct public distribution is unclear."
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Distribution and access",
+      "detail": "Draft mode supports building and testing before submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "title": "Private integrations",
+      "detail": "Composio documents that private integrations are limited to the team and require Canva Enterprise.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Consider Composio managed OAuth",
+      "detail": "Composio lists a managed OAuth app for this toolkit. Confirm that its permissions and provider terms cover your use case.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "name": "asset:read",
+      "tier": "unknown"
+    },
+    {
+      "name": "asset:write",
+      "tier": "unknown"
+    },
+    {
+      "name": "design:content:read",
+      "tier": "unknown"
+    },
+    {
+      "name": "design:content:write",
+      "tier": "unknown"
+    },
+    {
+      "name": "design:meta:read",
+      "tier": "unknown"
+    },
+    {
+      "name": "folder:read",
+      "tier": "unknown"
+    },
+    {
+      "name": "folder:write",
+      "tier": "unknown"
+    },
+    {
+      "name": "profile:read",
+      "tier": "unknown"
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Map required permissions and prepare the OAuth flow.",
+      "Check the callback and prepare test cases."
+    ],
+    "humanMust": [
+      "Sign in and authorize the test account.",
+      "Complete provider or customer approvals where applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only; no provider console was opened.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "provider",
+      "title": "Canva Connect integrations and review",
+      "url": "https://www.canva.dev/blog/developers/canva-and-coding-agents-platforms/",
+      "retrieved": "2026-12-05",
+      "kind": "blog"
+    },
+    {
+      "id": "composio",
+      "title": "Canva toolkit",
+      "url": "https://docs.composio.dev/toolkits/canva.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long do setup and any applicable approval take for this specific account and use case?",
+    "How do Canva\u2019s current app-portal changes affect direct distribution without a Marketplace listing?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

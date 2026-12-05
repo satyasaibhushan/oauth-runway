@@ -1,0 +1,213 @@
+{
+  "slug": "docusign",
+  "name": "DocuSign",
+  "provider": "DocuSign",
+  "website": "https://www.docusign.com",
+  "developerPortal": "https://developers.docusign.com/platform/build-integration",
+  "category": "Signatures",
+  "composio": {
+    "slug": "DOCUSIGN",
+    "managedOAuth": false
+  },
+  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. A production management account and Go-Live promotion are required; some integrations qualify for automatic promotion.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 15 to 60 minutes, estimated",
+    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "A production management account and Go-Live promotion are required; some integrations qualify for automatic promotion.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "A paid production management account is normally required; eligible ISV partners may qualify for a free account. Price is not established."
+  },
+  "phases": [
+    {
+      "label": "Setup, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Create a free developer account and an integration key for the demo environment.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Configure authorization code OAuth, a callback and the eSignature scope, then test against demo.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy",
+          "scopes"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Select a production account and submit the key for Go-Live; complete identity verification or review if required.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Production management account with API access",
+      "when": "Go-Live",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "A production management account and Go-Live promotion are required; some integrations qualify for automatic promotion.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "Production OAuth settings, including secrets and redirect URIs, must be configured separately.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "extra"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [
+    {
+      "name": "signature",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "impersonation",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "DocuSign developer documentation",
+      "url": "https://developers.docusign.com/platform/build-integration",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "DocuSign production and authorization guidance",
+      "url": "https://developers.docusign.com/docs/esign-rest-api/go-live",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "extra",
+      "title": "After Go-Live",
+      "url": "https://developers.docusign.com/platform/go-live/after-go-live",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio DocuSign toolkit",
+      "url": "https://docs.composio.dev/toolkits/docusign.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    },
+    {
+      "id": "scopes",
+      "title": "Docusign eSignature OAuth scopes",
+      "url": "https://developers.docusign.com/docs/esign-rest-api/sdks/php/auth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "What does an eligible production API plan cost for this integration?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

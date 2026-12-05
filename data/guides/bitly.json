@@ -1,0 +1,170 @@
+{
+  "slug": "bitly",
+  "name": "Bitly",
+  "provider": "Bitly",
+  "website": "https://bitly.com",
+  "developerPortal": "https://dev.bitly.com/docs/getting-started/authentication/",
+  "category": "Links",
+  "composio": {
+    "slug": "BITLY",
+    "managedOAuth": false
+  },
+  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. Bitly documents app registration by email, but its documentation does not establish a production review policy.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 15 to 60 minutes, estimated",
+    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "Bitly documents app registration by email, but its documentation does not establish a production review policy.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory OAuth registration fee was established from the consulted sources; product plans and usage can cost extra."
+  },
+  "phases": [
+    {
+      "label": "Setup, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "In Developer settings select Register new app and follow the emailed registration link.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Record the client ID and secret and configure the redirect URI.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Send users to Bitly authorization and exchange the code for an OAuth access token.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    }
+  ],
+  "requirements": [],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "Bitly documents app registration by email, but its documentation does not establish a production review policy.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "title": "Distribution rules need confirmation",
+      "detail": "The cited documentation does not settle every requirement for distributing this integration to external users.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "docs"
+        ],
+        "note": "The consulted documentation does not give a reliable end-to-end duration or establish all distribution requirements."
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "The documented web flow returns an access token and user login.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Bitly developer documentation",
+      "url": "https://dev.bitly.com/docs/getting-started/authentication/",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "Does this particular distribution path require any additional provider approval or impose user caps?",
+    "The Composio toolkit page could not be retrieved. Are there current toolkit-specific setup constraints?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

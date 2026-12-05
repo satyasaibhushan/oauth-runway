@@ -1,0 +1,201 @@
+{
+  "slug": "pipedrive",
+  "name": "Pipedrive",
+  "provider": "Pipedrive",
+  "website": "https://www.pipedrive.com",
+  "category": "Integration",
+  "composio": {
+    "slug": "PIPEDRIVE",
+    "managedOAuth": false
+  },
+  "summary": "Pipedrive setup is estimated at 15 to 60 minutes where an eligible developer account is available; production timing is not reliably bounded. A live private app can be shared with any company by unlisted installation link without marketplace review.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "Estimated setup",
+    "note": "Rough estimate, not a provider commitment; account eligibility, approvals, and tenant access may take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Timing varies",
+    "gate": "A live private app can be shared with any company by unlisted installation link without marketplace review.",
+    "note": "No reliable end-to-end upper bound was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "No mandatory app-registration fee was established by the sources consulted; account, contract, or assessment costs may apply."
+  },
+  "phases": [
+    {
+      "label": "Registration and testing",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Create a developer sandbox and register a private app in Developer Hub.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Configure the app\u2019s OAuth scopes and redirect URL.",
+      "actor": "both",
+      "agentCan": "Map the required API operations to permissions and prepare the callback configuration.",
+      "humanMust": "Sign in and apply the configuration in the provider\u2019s developer tools.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    },
+    {
+      "id": "test",
+      "title": "Test the connection",
+      "detail": "Complete an authorization with an eligible test account and verify a permitted API operation.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow and API request.",
+      "humanMust": "Sign in and grant consent for the test account.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    },
+    {
+      "id": "release",
+      "title": "Complete the production path",
+      "detail": "Make the private app live and share its installation link.",
+      "actor": "both",
+      "agentCan": "Prepare the integration details and any required submission materials.",
+      "humanMust": "Complete the applicable provider or customer approval and distribute the app.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Eligible developer or tenant account",
+      "when": "Registration and testing",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "provider"
+        ],
+        "note": "Preparation and testing follow from the provider registration and authorization flow."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production access",
+      "detail": "A live private app can be shared with any company by unlisted installation link without marketplace review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Distribution and access",
+      "detail": "Public marketplace apps follow a separate review process.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "title": "Separate app credentials",
+      "detail": "Private and public apps are separate registrations; users must install the public app if moving to it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "private"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "title": "Use an unlisted private app",
+      "detail": "A live private app can be shared with any company using its direct install link, without marketplace approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "provider"
+        ]
+      }
+    }
+  ],
+  "scopes": [],
+  "handoff": {
+    "agentCan": [
+      "Map required permissions and prepare the OAuth flow.",
+      "Check the callback and prepare test cases."
+    ],
+    "humanMust": [
+      "Sign in and authorize the test account.",
+      "Complete provider or customer approvals where applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "Documentation research only; no provider console was opened.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "provider",
+      "title": "Pipedrive Developer Hub",
+      "url": "https://pipedrive.readme.io/docs/developer-hub",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "private",
+      "title": "Registering a private app",
+      "url": "https://pipedrive.readme.io/docs/marketplace-registering-a-private-app",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "How long do setup and any applicable approval take for this specific account and use case?",
+    "The Composio toolkit page could not be retrieved during this research; confirm its current authentication requirements."
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

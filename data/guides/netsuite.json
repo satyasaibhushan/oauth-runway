@@ -1,0 +1,212 @@
+{
+  "slug": "netsuite",
+  "name": "Netsuite",
+  "provider": "Netsuite",
+  "website": "https://www.netsuite.com",
+  "developerPortal": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html",
+  "category": "ERP",
+  "composio": {
+    "slug": "NETSUITE",
+    "managedOAuth": false
+  },
+  "summary": "About 15 to 60 minutes, estimated; the production timeline is unknown. A NetSuite administrator must configure the integration and relevant account features.",
+  "difficulty": "self-serve",
+  "devReady": {
+    "minutes": {
+      "min": 15,
+      "max": 60
+    },
+    "label": "About 15 to 60 minutes, estimated",
+    "note": "Working estimate, not a measured or provider-guaranteed time; account access and setup can take longer."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "A NetSuite administrator must configure the integration and relevant account features.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "A NetSuite account and relevant features are needed. Licensing cost was not established."
+  },
+  "phases": [
+    {
+      "label": "Setup, estimated",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Enable OAuth 2.0 and create an integration record in the NetSuite account.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Enable the authorization code grant, select REST scopes and set the redirect URI.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Save the client ID and secret shown on first save and have the user authorize the app.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "A NetSuite administrator must configure the integration and relevant account features.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "title": "Distribution rules need confirmation",
+      "detail": "The cited documentation does not settle every requirement for distributing this integration to external users.",
+      "evidence": {
+        "status": "uncertain",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The consulted documentation does not give a reliable end-to-end duration or establish all distribution requirements."
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "Production and sandbox authorizations are separate; sandbox refresh requires authorization again.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "extra"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [
+    {
+      "name": "rest_webservices",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "restlets",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "suite_analytics",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Netsuite developer documentation",
+      "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Netsuite production and authorization guidance",
+      "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771863841.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "extra",
+      "title": "NetSuite OAuth environments",
+      "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157780312610.html",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "composio",
+      "title": "Composio Netsuite toolkit",
+      "url": "https://docs.composio.dev/toolkits/netsuite.md",
+      "retrieved": "2026-12-05",
+      "kind": "composio-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "Does this particular distribution path require any additional provider approval or impose user caps?",
+    "Can a single integration record be distributed across customers for this use case, and what licensing applies?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "slug": "squarespace",
+  "name": "Squarespace",
+  "provider": "Squarespace",
+  "website": "https://www.squarespace.com",
+  "developerPortal": "https://commerce-apis.squarespace.com/oauth",
+  "category": "Commerce",
+  "composio": {
+    "slug": "SQUARESPACE",
+    "managedOAuth": false
+  },
+  "summary": "Unknown until credentials are issued; the production timeline is unknown. Squarespace reviews client registrations and issues the credentials.",
+  "difficulty": "reviewed",
+  "devReady": {
+    "minutes": {
+      "min": 0,
+      "max": 0
+    },
+    "label": "Unknown until credentials are issued",
+    "note": "No duration is published for credential issuance."
+  },
+  "production": {
+    "days": null,
+    "label": "Unknown",
+    "gate": "Squarespace reviews client registrations and issues the credentials.",
+    "note": "No reliable end-to-end duration was established from the sources."
+  },
+  "cost": {
+    "level": "free",
+    "note": "OAuth client registration cost and required site plans were not established."
+  },
+  "phases": [
+    {
+      "label": "Setup, duration unknown",
+      "kind": "setup",
+      "days": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare the integration",
+      "detail": "Choose the intended users and API operations, and prepare a redirect URI for the OAuth flow.",
+      "actor": "agent",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ],
+        "note": "The chosen audience and API operations determine the authorization configuration."
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register the application",
+      "detail": "Prepare a client name, square icon, redirect URIs, terms and privacy links.",
+      "actor": "human",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "configure",
+      "title": "Configure access",
+      "detail": "Submit the OAuth client registration form and wait for Squarespace to issue a client ID and secret.",
+      "actor": "both",
+      "agentCan": "Prepare the callback and identify the permissions needed.",
+      "humanMust": "Sign in and configure or request the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "title": "Test and reach production",
+      "detail": "Request the minimum commerce permissions in the authorization URL and exchange the returned code.",
+      "actor": "both",
+      "agentCan": "Implement and check the authorization flow.",
+      "humanMust": "Complete account authorization and any provider submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Icon, terms and privacy links",
+      "when": "OAuth client registration",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Production gate",
+      "detail": "Squarespace reviews client registrations and issues the credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "docs",
+          "policy"
+        ]
+      }
+    }
+  ],
+  "nuances": [
+    {
+      "title": "Access details",
+      "detail": "Partner apps also provide an initiate URL for links inside Squarespace.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [],
+  "scopes": [
+    {
+      "name": "website.orders.read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "website.orders",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "website.inventory.read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "website.inventory",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    },
+    {
+      "name": "website.transactions.read",
+      "tier": "unknown",
+      "note": "Check the provider documentation and account eligibility for this permission."
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Prepare the redirect URI and identify the minimum access needed.",
+      "Implement and check the OAuth flow."
+    ],
+    "humanMust": [
+      "Sign in and manage application credentials.",
+      "Complete provider or customer approvals when applicable."
+    ]
+  },
+  "attempt": {
+    "performed": false,
+    "summary": "No developer console was opened or tested.",
+    "steps": []
+  },
+  "sources": [
+    {
+      "id": "docs",
+      "title": "Squarespace developer documentation",
+      "url": "https://commerce-apis.squarespace.com/oauth",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    },
+    {
+      "id": "policy",
+      "title": "Squarespace production and authorization guidance",
+      "url": "https://commerce-apis.squarespace.com/commerce-apis/authentication-and-permissions",
+      "retrieved": "2026-12-05",
+      "kind": "official-docs"
+    }
+  ],
+  "openQuestions": [
+    "What is the current end-to-end time for this exact app and account?",
+    "The Composio toolkit page could not be retrieved. Are there current toolkit-specific setup constraints?"
+  ],
+  "meta": {
+    "generatedBy": "agent-batch",
+    "model": "gpt-6.1-terra",
+    "lastChecked": "2026-12-05",
+    "reviewed": false
+  }
+}
