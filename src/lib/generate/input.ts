@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { resolveLookup, type LookupGuide } from "../lookup";
 
 export class GenerationError extends Error {
   constructor(message: string, readonly retryable = false) {
@@ -6,7 +7,18 @@ export class GenerationError extends Error {
   }
 }
 
-export type AppQuery = { value: string; slug: string; website?: string };
+export class AmbiguousQueryError extends GenerationError {
+  constructor(readonly candidates: string[]) {
+    super("Several guides match. Enter the exact app name or its product website.");
+  }
+}
+
+export type AppQuery = { value: string; slug: string; website?: string; lookupPath?: string };
+
+export function resolveAppQuery(query: AppQuery, guides: readonly LookupGuide[]) {
+  const input = query.website ? query.website + (query.lookupPath ?? "") : query.value;
+  return resolveLookup(input, guides);
+}
 
 export function slugify(value: string): string {
   return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
@@ -27,7 +39,7 @@ export function publicUrl(value: string): URL | undefined {
   }
 }
 
-export function parseQuery(raw: unknown): AppQuery {
+export function parseQuery(raw: unknown, { keepLookupPath = false } = {}): AppQuery {
   const invalid = "Enter an app name or public website up to 120 characters.";
   if (typeof raw !== "string" || !raw.trim() || raw.length > 120 || /[\p{C}]/u.test(raw)) {
     throw new GenerationError(invalid);
@@ -39,7 +51,9 @@ export function parseQuery(raw: unknown): AppQuery {
     const host = url.hostname.replace(/^www\./, "");
     const slug = slugify(host.split(".")[0]);
     if (!slug) throw new GenerationError(invalid);
-    return { value: host, website: url.origin, slug };
+    // The product path can disambiguate a stored guide. Research still receives only the origin.
+    const lookupPath = keepLookupPath && url.pathname !== "/" ? { lookupPath: url.pathname } : {};
+    return { value: host, website: url.origin, slug, ...lookupPath };
   }
   if (!/^[\p{L}\p{N}\p{M} .&+'’_-]+$/u.test(value)) throw new GenerationError(invalid);
   const slug = slugify(value);

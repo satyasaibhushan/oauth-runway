@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { GenerationLimit, GenerationQueue } from "@/lib/generate/admission";
 import { encodeEvent, type GenerateEvent } from "@/lib/generate/events";
-import { GenerationError, parseQuery } from "@/lib/generate/input";
+import { AmbiguousQueryError, GenerationError, parseQuery } from "@/lib/generate/input";
 import { answerFromSaved, generateGuide, runTimeoutMs } from "@/lib/generate/pipeline";
 import { record } from "@/lib/llm/types";
 
@@ -69,7 +69,7 @@ export function POST(request: Request): Response {
       void (async () => {
         try {
           const body = await readBody(request, signal);
-          const query = parseQuery(body.query);
+          const query = parseQuery(body.query, { keepLookupPath: true });
           if (body.force !== undefined && typeof body.force !== "boolean") {
             throw new GenerationError("The force flag must be a boolean.");
           }
@@ -89,7 +89,8 @@ export function POST(request: Request): Response {
         } catch (error) {
           const message = timeout.aborted ? "Generation took more than four minutes."
             : error instanceof GenerationError ? error.message : "Guide generation failed.";
-          emit({ type: "error", message, retryable: timeout.aborted || !(error instanceof GenerationError) || error.retryable });
+          const candidates = error instanceof AmbiguousQueryError ? error.candidates : undefined;
+          emit({ type: "error", message, retryable: timeout.aborted || !(error instanceof GenerationError) || error.retryable, candidates });
         } finally {
           clearInterval(heartbeat);
           if (!disconnected.signal.aborted) controller.close();

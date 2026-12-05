@@ -5,6 +5,42 @@ import type { Guide } from "@/lib/guide-schema";
 
 const EVENT_TYPES = new Set(["resolved", "step", "screenshot", "partial", "done", "error"]);
 
+export type GenerationRun = {
+  events: AsyncGenerator<GenerateEvent>;
+  retry(): GenerationRun;
+  stop(): { slug?: string };
+};
+
+export function createGenerationRun(query: string, { force = false, mock = false } = {}): GenerationRun {
+  const controller = new AbortController();
+  let slug: string | undefined;
+
+  async function* events() {
+    const { signal } = controller;
+    if (signal.aborted) return;
+    try {
+      const source = mock ? mockGenerate(query, signal) : streamGenerate(query, signal, force);
+      for await (const event of source) {
+        if (signal.aborted) return;
+        if (event.type === "resolved" || event.type === "done") slug = event.slug;
+        else if (event.type === "partial" && event.guide.slug) slug = event.guide.slug;
+        yield event;
+      }
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    }
+  }
+
+  return {
+    events: events(),
+    retry: () => createGenerationRun(query, { force, mock }),
+    stop() {
+      controller.abort();
+      return slug ? { slug } : {};
+    },
+  };
+}
+
 function parseMessage(block: string): GenerateEvent | null {
   let type = "";
   const data: string[] = [];
@@ -52,18 +88,23 @@ export async function* streamGenerate(query: string, signal: AbortSignal, force 
   let buffer = "";
   let finished = false;
 
-  while (true) {
-    const { value, done } = await reader.read();
-    buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
-    const blocks = buffer.split(/\r?\n\r?\n/);
-    buffer = done ? "" : (blocks.pop() ?? "");
-    for (const block of blocks) {
-      const event = parseMessage(block);
-      if (!event) continue;
-      yield event;
-      if (event.type === "done" || event.type === "error") finished = true;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = done ? "" : (blocks.pop() ?? "");
+      for (const block of blocks) {
+        const event = parseMessage(block);
+        if (!event) continue;
+        yield event;
+        if (event.type === "done" || event.type === "error") finished = true;
+      }
+      if (done) break;
     }
-    if (done) break;
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
 
   if (!finished) yield { type: "error", message: "The connection closed before the run finished.", retryable: true };
@@ -71,11 +112,16 @@ export async function* streamGenerate(query: string, signal: AbortSignal, force 
 
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
+    signal.throwIfAborted();
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", abort);
+      resolve();
+    }, ms);
+    const abort = () => {
       clearTimeout(timer);
-      reject(new DOMException("Aborted", "AbortError"));
-    });
+      reject(signal.reason);
+    };
+    signal.addEventListener("abort", abort, { once: true });
   });
 
 /**
@@ -136,6 +182,8 @@ export async function* mockGenerate(query: string, signal: AbortSignal): AsyncGe
         title: "Unlisted apps install on your own account only",
         detail: "Until review passes, other companies cannot authorize the app.",
         evidence: { status: "sourced", sourceIds: ["review-policy"] },
+        whatToDo: "Submit the app for marketplace review before inviting other companies.",
+        whatToDoFrom: "/steps/3",
       },
     ],
     requirements: [
@@ -152,6 +200,9 @@ export async function* mockGenerate(query: string, signal: AbortSignal): AsyncGe
   const script: Array<[number, GenerateEvent]> = [
     [400, { type: "resolved", slug, name, website, inLibrary: false, provider: name }],
     [200, { type: "step", id: "docs", label: "Finding the developer portal and OAuth docs", status: "running", at: at() }],
+    [600, { type: "partial", guide: {}, discoveredSources: (draft.sources ?? []).map(({ url, title }) => ({
+      url, title, domain: new URL(url).hostname,
+    })) }],
     [1400, { type: "step", id: "docs", label: "Found the developer portal and OAuth docs", status: "ok", detail: "4 pages", tag: "sourced", at: at() }],
     [150, { type: "partial", guide: { slug, name, provider: name, website, category: "CRM", composio: { managedOAuth: false } } }],
     [150, { type: "step", id: "scopes", label: "Reading scopes, redirect rules and token lifetimes", status: "running", at: at() }],

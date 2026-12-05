@@ -88,8 +88,13 @@ export const codex: LlmProvider = {
       if (event.type === "item.completed" && item.type === "agent_message" && typeof item.text === "string") {
         final = item.text;
       }
-      if (event.type === "item.completed" && item.type === "web_search" && record(item.action).type === "search") {
+      if (event.type !== "item.completed" || item.type !== "web_search") return;
+      const action = record(item.action);
+      if (action.type === "search") {
         request.onProgress?.(`Completed ${++searches} web ${searches === 1 ? "search" : "searches"}.`);
+      }
+      if ((action.type === "open_page" || action.type === "find_in_page") && typeof action.url === "string") {
+        request.onSource?.({ url: action.url, title: typeof action.title === "string" ? action.title : undefined });
       }
     });
     return { value: parseModelJson(final), model };

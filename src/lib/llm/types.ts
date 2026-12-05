@@ -1,11 +1,14 @@
 import type { z } from "zod";
 
+export type ResearchSource = { url: string; title?: string };
+
 export type CompletionRequest = {
   prompt: string;
   schema: z.ZodType;
   signal: AbortSignal;
   researchQueries?: string[];
   onProgress?: (detail: string) => void;
+  onSource?: (source: ResearchSource) => void;
 };
 
 export type Completion = { value: unknown; model: string };

@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { encodeEvent } from "../src/lib/generate/events";
-import { GenerationError, parseQuery } from "../src/lib/generate/input";
+import { AmbiguousQueryError, GenerationError, parseQuery } from "../src/lib/generate/input";
 import { generateGuide, runTimeoutMs } from "../src/lib/generate/pipeline";
 
 async function main() {
@@ -18,13 +18,15 @@ async function main() {
   const timeout = AbortSignal.timeout(runTimeoutMs);
   const signal = AbortSignal.any([interrupted.signal, timeout]);
   try {
-    await generateGuide(parseQuery(positionals.join(" ")), values.force === true, signal, (event) => {
+    const query = parseQuery(positionals.join(" "), { keepLookupPath: true });
+    await generateGuide(query, values.force === true, signal, (event) => {
       process.stdout.write(encodeEvent(event));
     });
   } catch (error) {
     const message = timeout.aborted ? "Generation took more than four minutes."
       : error instanceof GenerationError ? error.message : "Guide generation failed.";
-    process.stdout.write(encodeEvent({ type: "error", message, retryable: timeout.aborted || !(error instanceof GenerationError) || error.retryable }));
+    const candidates = error instanceof AmbiguousQueryError ? error.candidates : undefined;
+    process.stdout.write(encodeEvent({ type: "error", message, retryable: timeout.aborted || !(error instanceof GenerationError) || error.retryable, candidates }));
     process.exitCode = 1;
   }
 }

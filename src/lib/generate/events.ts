@@ -16,6 +16,8 @@ import type { Guide } from "@/lib/guide-schema";
 
 export type StepStatus = "running" | "ok" | "stop" | "error";
 
+export type DiscoveredSource = { url: string; domain: string; title: string };
+
 export type GenerateEvent =
   /**
    * first event: what the pipeline resolved the query to. inLibrary: a saved guide answers it.
@@ -34,10 +36,10 @@ export type GenerateEvent =
     }
   /** sandbox browser screenshot, url is /api/attempts/<slug>/<file> */
   | { type: "screenshot"; stepId: string; url: string; caption: string }
-  /** progressively filled guide fields, merged shallowly by the client */
-  | { type: "partial"; guide: Partial<Guide> }
+  /** Guide fields merge shallowly. discoveredSources replaces the run log's discovery list when present. */
+  | { type: "partial"; guide: Partial<Guide>; discoveredSources?: DiscoveredSource[] }
   | { type: "done"; slug: string; url: string; seconds: number; model: string }
-  | { type: "error"; message: string; retryable: boolean };
+  | { type: "error"; message: string; retryable: boolean; candidates?: string[] };
 
 export type GenerateEventType = GenerateEvent["type"];
 
