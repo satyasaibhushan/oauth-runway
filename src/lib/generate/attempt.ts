@@ -181,6 +181,11 @@ export async function attemptSetup(
       };
       attempt.steps.push(entry);
       const filename = `${String(index).padStart(2, "0")}-${next.kind}-${token}.png`;
+      // Single-page dashboards paint after domcontentloaded; capturing earlier saves a blank white frame.
+      await page.waitForLoadState("load", { timeout: 3_000 }).catch(() => undefined);
+      await page
+        .waitForFunction(() => (document.body?.innerText.trim().length ?? 0) > 40, undefined, { timeout: 3_000 })
+        .catch(() => undefined);
       const screenshot = await page.screenshot({ timeout: 2_500, animations: "disabled" }).catch(() => undefined);
       if (screenshot && !attemptSignal.aborted) {
         await writeFile(join(directory, filename), screenshot, { signal: attemptSignal, flag: "wx" });
