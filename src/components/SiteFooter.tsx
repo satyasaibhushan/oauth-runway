@@ -12,6 +12,9 @@ export function SiteFooter() {
           <a className="link-quiet" href="https://github.com/satyasaibhushan/oauth-runway">
             Source on GitHub
           </a>
+          <a className="link-quiet" href="/walkthrough.mp4">
+            Demo video
+          </a>
           <Link className="link-quiet" href="/for-agents">
             API
           </Link>
