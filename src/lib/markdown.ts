@@ -1,5 +1,6 @@
 import { COST_LABEL, COST_MEANING, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL, composioDocsUrl, formatDays, formatMinutes } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
+import { knownWait, waitWords } from "@/lib/derive";
 
 type Evidence = Guide["steps"][number]["evidence"];
 
@@ -21,7 +22,7 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   push(`# ${guide.name}: OAuth path to production`, "", guide.summary, "");
   push(`- **Difficulty:** ${DIFFICULTY_META[guide.difficulty].label}. ${DIFFICULTY_META[guide.difficulty].meaning}`);
   push(`- **Dev-ready:** ${formatMinutes(guide.devReady.minutes)}. ${guide.devReady.note}`);
-  push(`- **Production:** ${formatDays(guide.production.days)}. ${guide.production.gate}`);
+  push(`- **Production:** ${waitWords(knownWait(guide))}. ${guide.production.gate}`);
   if (guide.production.note) push(`  - ${guide.production.note}`);
   push(`- **Cost:** ${COST_LABEL[guide.cost.level]} (${COST_MEANING[guide.cost.level].toLowerCase()}). ${guide.cost.note}`);
   if (guide.composio.managedOAuth === true) push(`- **On Composio:** managed OAuth app available, so users can connect without this process.`);

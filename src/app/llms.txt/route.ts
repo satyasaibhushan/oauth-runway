@@ -1,5 +1,5 @@
-import { GATE_LABEL } from "@/lib/derive";
-import { formatDays, formatMinutes } from "@/lib/format";
+import { GATE_LABEL, knownWait, waitWords } from "@/lib/derive";
+import { formatMinutes } from "@/lib/format";
 import { composioCatalog, listGuides, requestOrigin } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export function GET(request: Request) {
     `Composio's docs list ${composioCatalog.byo} toolkits where a developer must bring their own OAuth app and ${composioCatalog.managed} where Composio supplies one. Guides say when Composio's own app can serve users while your approval runs.`,
     "",
     "How to read a guide:",
-    "- production.days is the wait for approval in days. null means no cited source gives a timeline. It is not zero and it does not mean slow.",
+    "- production.days is the end-to-end wait for approval in days. null means no cited source gives a total. It is not zero and it does not mean slow: phases may still publish some review stages, and the wait below sums those (\"then unpublished\" means a later stage has no published time).",
     "- Every step is tagged agent, human or both. Do the agent steps. For both, prepare and stop before the part the developer must do. For human, stop and say exactly what to click. Never sign in, pay, accept terms or solve a CAPTCHA for the developer.",
     "- Claims cite sources by number. Claims marked inferred or uncertain are our reasoning or unconfirmed: treat them as unverified. A tested claim means a page was opened in a real browser and the run stopped before signing in.",
     "- Each blocker carries whatToDo when the guide holds a way around it.",
@@ -34,7 +34,7 @@ export function GET(request: Request) {
     "",
     ...guides.map(
       ({ guide }) =>
-        `- [${guide.name}](${origin}/api/guides/${guide.slug}.md): ${GATE_LABEL[guide.difficulty].toLowerCase()}, setup ${formatMinutes(guide.devReady.minutes).toLowerCase()}, wait: ${guide.production.days ? formatDays(guide.production.days).toLowerCase() : "no published timeline"}`,
+        `- [${guide.name}](${origin}/api/guides/${guide.slug}.md): ${GATE_LABEL[guide.difficulty].toLowerCase()}, setup ${formatMinutes(guide.devReady.minutes).toLowerCase()}, wait: ${waitWords(knownWait(guide)).toLowerCase()}`,
     ),
     "",
   ];
