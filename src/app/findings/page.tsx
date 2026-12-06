@@ -82,7 +82,7 @@ export default function FindingsPage() {
       </p>
 
       <div className="mt-10 divide-y divide-line">
-        <Finding n={1} title="Setup is never the slow part.">
+        <Finding n={1} title="Setup is rarely the slow part.">
           <p className="m-0">
             {f.setup.withinHour} of {f.total} apps put the top of the setup estimate at an hour or less: a client ID that you and your test users can
             authorize.

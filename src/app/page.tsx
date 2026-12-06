@@ -14,7 +14,7 @@ function facts(apps: PickerApp[]) {
   const unknown = apps.filter((app) => waitGroup(app) === "unknown").length;
   const managed = apps.filter((app) => app.managed === true).length;
   return [
-    { lead: "Setup is never the slow part.", text: `${withinHour} of ${total} apps give you a working test app within an hour.` },
+    { lead: "Setup is rarely the slow part.", text: `${withinHour} of ${total} apps estimate an hour or less to a working test app.` },
     { lead: "The wait is.", text: `${waiting} apps make you wait days or weeks. ${unknown} publish no timeline at all.` },
     { lead: "You can often launch anyway.", text: `Composio runs its own OAuth app for ${managed} of these.` },
   ];
