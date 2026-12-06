@@ -198,7 +198,12 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
           {guides.length > 0 && (
             <>
               <p className="t-verdict m-0 mt-4">{planSentenceOne(guides, dated)}</p>
-              {sentenceTwo && <p className="muted measure m-0 mt-2">{sentenceTwo}</p>}
+              {sentenceTwo && (
+                <p className="measure m-0 mt-3 flex items-start gap-2.5 font-medium">
+                  <span aria-hidden className="mt-[9px] h-2 w-2 flex-none rounded-full bg-[var(--done)]" />
+                  {sentenceTwo}
+                </p>
+              )}
             </>
           )}
         </div>

@@ -75,11 +75,12 @@ export function HomeHero({ apps, example }: { apps: PickerApp[]; example: Picker
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-5 lg:pt-4">
-        <h1 className="t-home m-0">Which apps do your users need to connect?</h1>
+        <h1 className="t-home m-0">Know the OAuth wait before you build.</h1>
         <p className="t-body measure m-0 mt-4 text-[17px] leading-[27px]">
-          Pick them. You get one plan that shows what to start today, what an agent can do for you, and how long each provider will keep you waiting.
+          Pick the apps your users connect. Get one launch plan ordered by wait, split between your agent and you.
         </p>
         <div className="mt-6">
+          <p className="t-row m-0 mb-2">Which apps do your users need to connect?</p>
           <AppPicker
             apps={apps}
             selected={picked.map((app) => app.slug)}

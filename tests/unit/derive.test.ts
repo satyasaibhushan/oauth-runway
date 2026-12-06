@@ -248,8 +248,8 @@ test("D9 plan math: unknown first, then longest wait, then same day; range and d
   assert.equal(planSentenceOne([gmail, hubspot, brex]), "Gmail and HubSpot can be live in 2 to 13 weeks. Brex has no published timeline, so apply today and ask for a date.");
   assert.equal(planSentenceOne([slack]), "None of these apps has a review. Your users can connect the day you finish setup.");
   assert.equal(planSentenceOne([brex]), "Brex has no published timeline, so apply today and ask for a date.");
-  assert.equal(planSentenceTwo([gmail, slack, hubspot]), "Your users can connect today through Composio's apps for all three, with Composio's name on the consent screen.");
-  assert.equal(planSentenceTwo([gmail, brex]), "Your users can connect today through Composio's app for Gmail, with Composio's name on the consent screen.");
+  assert.equal(planSentenceTwo([gmail, slack, hubspot]), "Ship today on Composio's managed OAuth for all three while your own apps clear review. Composio's name appears on the consent screen.");
+  assert.equal(planSentenceTwo([gmail, brex]), "Ship today on Composio's managed OAuth for Gmail while your own app clears review. Composio's name appears on the consent screen.");
   assert.equal(planSentenceTwo([brex]), null);
 
   assert.equal(previewSummary([gmail, slack, hubspot]), "Gmail sets the date. Start it first.");
@@ -298,6 +298,8 @@ test("partly known apps lead the plan and say the published stages are not a tot
   const zendesk = guide({ slug: "zendesk", name: "Zendesk", provider: "Zendesk", days: { min: 7, max: 21 } });
   assert.deepEqual(planMath([zendesk, gmail]).order.map((g) => g.slug), ["gmail", "zendesk"]);
   assert.equal(planSentenceOne([gmail]), "Gmail takes at least 2 to 7 weeks and has no published total, so start it first.");
+  const slack = guide({ slug: "slack", name: "Slack", provider: "Slack", days: null, phases: [phase(0, 14), phase(0, 70)] });
+  assert.equal(planSentenceOne([gmail, slack]), "Start Slack and Gmail today. Neither publishes a total review time, so they set your launch date.");
   assert.equal(previewSummary([zendesk, gmail]), "Gmail takes at least 2 to 7 weeks and has no published total. Start it first.");
   assert.equal(
     verdictSentence({ ...gmail, phases: [phase(2, 5), phase(14, 42), { label: "Assessment", kind: "audit", days: { min: 0, max: 0 } }] }),

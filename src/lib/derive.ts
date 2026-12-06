@@ -593,9 +593,12 @@ function openSentence<G extends PlanGuide>(math: PlanMath<G>): string {
   const open = [...math.unknown, ...math.partly];
   const submitted = (guide: G) => math.dates.get(guide.slug)?.submitted ?? false;
   if (open.length > 1) {
+    const names = joinNames(open.map((guide) => guide.name));
     const pending = open.filter((guide) => !submitted(guide));
+    // Lead with the action while nothing is submitted yet; once some are in, the ask is the action.
+    if (pending.length === open.length) return `Start ${names} today. ${open.length === 2 ? "Neither publishes" : "None of them publishes"} a total review time, so they set your launch date.`;
     const ask = pending.length ? "so apply today and ask each for a date" : "so ask each provider for a date";
-    return `${joinNames(open.map((guide) => guide.name))} have no published total, ${ask}.`;
+    return `${names} have no published total, ${ask}.`;
   }
   const only = open[0];
   const wait = math.wait.get(only.slug)!;
@@ -668,8 +671,8 @@ export function planSentenceTwo(guides: PlanGuide[]): string | null {
   if (!managed.length) return null;
   const all = managed.length === guides.length && guides.length > 1;
   const names = all ? COUNT_WORDS[guides.length] ?? `all ${guides.length}` : joinNames(managed.map((guide) => guide.name));
-  const apps = managed.length === 1 ? "app" : "apps";
-  return `Your users can connect today through Composio's ${apps} for ${names}, with Composio's name on the consent screen.`;
+  const own = managed.length === 1 ? "your own app clears" : "your own apps clear";
+  return `Ship today on Composio's managed OAuth for ${names} while ${own} review. Composio's name appears on the consent screen.`;
 }
 
 /* ---------- Actor labels ---------- */
