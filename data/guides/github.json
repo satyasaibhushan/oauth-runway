@@ -398,11 +398,11 @@
     "probedAt": "2026-12-10T19:26:09.180Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://github.com/login",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {
-      "title": "Org OAuth app access restrictions",
+      "title": "Organization blocks OAuth access",
       "detail": "Restrictions are on by default for new organizations. Until an owner approves your OAuth App, members cannot authorize it for that org's resources, so repos and data in customer orgs stay invisible.",
       "evidence": {
         "status": "sourced",
@@ -414,7 +414,7 @@
       "whatToDoFrom": "/steps/5"
     },
     {
-      "title": "Ten tokens per user, app and scope set",
+      "title": "Old tokens stop working",
       "detail": "GitHub keeps at most ten tokens per user/application/scope combination and creates at most ten per hour. An eleventh token revokes an older one, which breaks apps that mint a token per device or session.",
       "evidence": {
         "status": "sourced",
@@ -426,7 +426,7 @@
       "whatToDoFrom": "/blockers/1"
     },
     {
-      "title": "OAuth App rate limits do not scale",
+      "title": "App hits the rate limit",
       "detail": "Requests with a user token count toward that user's 5,000 requests per hour. GitHub App installations scale with repositories up to 12,500 per hour (15,000 on Enterprise Cloud).",
       "evidence": {
         "status": "sourced",

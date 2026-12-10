@@ -525,14 +525,14 @@
     "probedAt": "2026-12-10T19:26:19.048Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://api.slack.com/apps",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://slack.com was not recorded because it describes Sign in with Slack, while app installs use oauth/v2/authorize."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test. Discovery metadata from https://slack.com was not recorded because it describes Sign in with Slack, while app installs use oauth/v2/authorize."
   },
   "reviewContact": {
     "label": "Slack Marketplace review team (reply in the submission thread)"
   },
   "blockers": [
     {
-      "title": "Message history is throttled for unlisted apps",
+      "title": "Message history hits a rate limit",
       "detail": "Unlisted commercial apps created on or after May 29, 2025, and new installs of older unlisted apps, get conversations.history and conversations.replies at 1 request per minute and 15 objects per call. That breaks backfills, search-by-history and AI agents that read channel context.",
       "evidence": {
         "status": "sourced",
@@ -544,7 +544,7 @@
       "whatToDoFrom": "/steps/6"
     },
     {
-      "title": "Lifting the throttle needs Marketplace approval",
+      "title": "Higher limits need Marketplace approval",
       "detail": "Marketplace approval restores Tier 3 history and reply limits for commercial apps. Slack normally requires testing on 10 active workspaces before submission and can take up to 10 weeks to provide functional feedback after preliminary review.",
       "evidence": {
         "status": "sourced",
@@ -557,7 +557,7 @@
       "whatToDoFrom": "/steps/7"
     },
     {
-      "title": "Workspace admins can require approval",
+      "title": "Install needs admin approval",
       "detail": "On Enterprise plans admins can require that apps be requested by a user and approved by an admin before install, and the setting can apply across the whole org. Some workspaces also only allow Marketplace apps.",
       "evidence": {
         "status": "sourced",
@@ -570,7 +570,7 @@
       "whatToDoFrom": "/blockers/2"
     },
     {
-      "title": "Adding scopes means reinstall, and re-review if listed",
+      "title": "New scopes require a reinstall",
       "detail": "New scopes take effect only after each workspace reinstalls. Marketplace apps must resubmit for substantial changes, and functional re-review can take up to 6 weeks.",
       "evidence": {
         "status": "inferred",
@@ -585,7 +585,7 @@
       "whatToDoFrom": "/blockers/3"
     },
     {
-      "title": "An unlisted install link does not authorize commercial distribution",
+      "title": "Unlisted link cannot ship commercially",
       "detail": "Slack requires a separate agreement for a commercial multi-customer app, including customer-built templates that connect to a shared paid product. Most apps obtain authorization through Marketplace.",
       "evidence": {
         "status": "sourced",
@@ -597,7 +597,7 @@
       "whatToDoFrom": "/steps/0"
     },
     {
-      "title": "Confirm the installing organization authorizes Slack data use",
+      "title": "Slack data use needs org approval",
       "detail": "For third-party deployments, Slack requires explicit authorization from the installing organization for use, processing and storage of API data. The terms bar apps from using “API Data to train a large language model.” Keep only the data needed for the feature. For Data Access or Real-Time Search, handle query-related data temporarily, delete it promptly, and avoid persistent copies or indexes.",
       "evidence": {
         "status": "sourced",

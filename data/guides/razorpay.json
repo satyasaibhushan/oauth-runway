@@ -191,7 +191,7 @@
     "probedAt": "2026-12-10T19:26:17.816Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://razorpay.com/docs/partners",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://mcp.razorpay.com was not recorded because it belongs to an MCP server."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test. Discovery metadata from https://mcp.razorpay.com was not recorded because it belongs to an MCP server."
   },
   "blockers": [
     {

@@ -7,7 +7,7 @@
   "category": "OAuth 2.0 authorization code",
   "composio": {
     "slug": "PANDADOC",
-    "managedOAuth": null,
+    "managedOAuth": false,
     "authScheme": "API_KEY"
   },
   "summary": "Budget an estimated 15 to 30 minutes for a working PandaDoc client ID and an internal test, but there is no reliable day estimate for warning-free external authorization. The main gate is obtaining a separate developer agreement and a PandaDoc-issued application ID for access to accounts or assets you do not control.",
@@ -181,7 +181,7 @@
     "probedAt": "2026-12-10T19:26:27.855Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://developers.pandadoc.com/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

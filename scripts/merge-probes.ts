@@ -11,19 +11,20 @@
  *
  * Usage: npx tsx scripts/merge-probes.ts [--dry-run] [slug ...]
  * Writes only the oauthProbe block of each file, leaving the rest of the text as is. */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { probeOAuth, type DiscoveryHint } from "../src/lib/generate/attempt";
 import { providerDomains, registrableDomain } from "../src/lib/generate/provider-hosts";
 import { validateGuide } from "../src/lib/generate/validate";
 import { Guide, OAuthProbe } from "../src/lib/guide-schema";
 
-type BatchRecord = { slug: string; issuer?: unknown; probedAt?: unknown };
+type BatchRecord = { issuer?: unknown };
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const only = new Set(args.filter((arg) => !arg.startsWith("--")));
-const batch = JSON.parse(readFileSync("docs/oauth-probes.json", "utf8")) as Record<string, BatchRecord>;
+const batchPath = "docs/oauth-probes.json";
+const batch = (existsSync(batchPath) ? JSON.parse(readFileSync(batchPath, "utf8")) : {}) as Record<string, BatchRecord>;
 const files = ["data/guides", "data/generated"].flatMap((directory) =>
   readdirSync(directory).filter((file) => file.endsWith(".json")).map((file) => join(directory, file)));
 
@@ -85,8 +86,7 @@ async function probeFile(file: string): Promise<string> {
   const text = readFileSync(file, "utf8");
   const guide = Guide.parse(JSON.parse(text));
   const record = batch[slug];
-  if (!record) return `skip ${slug}: no batch record`;
-  const seeded = issuerHint(guide, record);
+  const seeded = record && issuerHint(guide, record);
   const { probe } = await probeOAuth({
     website: guide.website,
     developerPortal: guide.developerPortal,
@@ -97,8 +97,7 @@ async function probeFile(file: string): Promise<string> {
     verifiedAuthHosts: seeded ? [seeded.host] : [],
   });
   if (!probe) return `skip ${slug}: no fresh observation`;
-  const batchDate = typeof record.probedAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(record.probedAt) ? record.probedAt : null;
-  const notes = [`Public metadata re-probed.${batchDate ? ` The batch record dated ${batchDate} only seeded issuer hints.` : ""} It is a protocol observation, not an OAuth client test.`];
+  const notes = ["Observed public OAuth metadata. An OAuth client connection was not tested."];
   const other = probe.authorizationEndpoint && otherService(slug, probe.authorizationEndpoint);
   if (other) {
     notes.push(`Discovery metadata from ${probe.issuer} was not recorded because it ${other}.`);

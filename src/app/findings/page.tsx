@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 const POLICY: Record<AiPolicyStatus, { label: string; tone: string; meaning: string }> = {
   prohibited: { label: "Prohibited", tone: "wall", meaning: "The terms bar sending this data to a model at all." },
-  restricted: { label: "Restricted", tone: "wall", meaning: "Model use is allowed only under named conditions, and training is barred or limited." },
+  restricted: { label: "Restricted", tone: "wait", meaning: "Model use is allowed only under named conditions, and training is barred or limited." },
   "check-terms": { label: "Check terms", tone: "unknown", meaning: "The terms do not settle it. Read them before any model use." },
   allowed: { label: "Allowed", tone: "instant", meaning: "The provider's terms permit model use of this data." },
 };
@@ -72,7 +72,7 @@ export default function FindingsPage() {
       <ul className={styles.tiles}>
         <StatTile value={f.setup.immediate} label={`can start setup today, ${f.setup.conditional + f.setup.unbounded} need a prerequisite first`} />
         <StatTile value={noReview} label="need no provider review" href={directory("none")} />
-        <StatTile value={f.timing.unknown} label="publish no review time at all" />
+        <StatTile value={f.timing.unknown} label="publish no estimate for any review stage" />
         <StatTile value={restricted} label="restrict or question AI use of their data" />
       </ul>
 
@@ -125,7 +125,7 @@ export default function FindingsPage() {
         <div className={styles.three}>
           <Card title="Same day or a published end-to-end range" figure={f.timing.sameDay + f.timing.published} unit="apps">
             <p>
-              {f.timing.sameDay} have no review wait. {f.timing.published} publish an end-to-end estimate
+              {f.timing.sameDay} have no review wait on the default route. {f.timing.published} publish an end-to-end estimate
               {f.longestPublished && (
                 <>
                   , the longest being <Link className="link" href={`/g/${f.longestPublished.slug}`}>{f.longestPublished.name}</Link> at{" "}
@@ -229,7 +229,7 @@ export default function FindingsPage() {
             <p>The same provider can be instant or a six-week audit depending on scopes and audience. Route and auth toggles rewrite the verdict, checklist and files in place.</p>
           </Card>
           <Card title="Unknown is an answer, not a bar">
-            <p>{f.timing.unknown} providers publish no review time. A guessed range would look like data, so the wait is a sentence, a date when one exists, and a follow-up email when it does not.</p>
+            <p>{f.timing.unknown} providers publish no estimate for any review stage. A guessed range would look like data, so the wait is a sentence, a date when one exists, and a follow-up email when it does not.</p>
           </Card>
           <Card title="Files, not prompts">
             <p>Manifests, auth configs, privacy clauses and review emails are generated from the developer&apos;s own app name, domain and redirect URI, ready to copy or download.</p>

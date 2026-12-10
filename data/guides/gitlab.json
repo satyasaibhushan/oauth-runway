@@ -153,7 +153,7 @@
     "scopesSupportedCount": 26,
     "portalHttpStatus": 403,
     "portalFinalUrl": "https://gitlab.com/users/sign_in",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

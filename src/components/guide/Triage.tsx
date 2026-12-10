@@ -9,7 +9,7 @@ import { DEFAULT_REDIRECT_URI } from "@/lib/config-state";
 import type { AuthMode } from "@/lib/plan-state";
 import { storedPlanHref } from "@/lib/use-plan";
 import { Citations, CopyControl, SourceLinks, Tag } from "./GuideUI";
-import { GATE, RENEWAL, workbenchDifficulty } from "./workbench-data";
+import { GATE, RENEWAL } from "./workbench-data";
 import { useWorkbench } from "./WorkbenchState";
 import styles from "./workbench.module.css";
 
@@ -45,7 +45,7 @@ function VerdictTile({ label, value, children }: { label: string; value: string;
 function Verdicts() {
   const { guide, active, auth, known, submitted, app, plan, today, files, openArtifact } = useWorkbench();
   const managed = auth.mode === "managed";
-  const difficulty = managed ? "instant" : workbenchDifficulty(active);
+  const difficulty = managed ? "instant" : active.difficulty;
   const gate = GATE[difficulty];
   const level = DIFFICULTIES.indexOf(difficulty) + 1;
   const counts = actorCounts([{ steps: active.steps.map(({ step }) => step) }]);
@@ -133,7 +133,7 @@ function moveToEndOption(event: KeyboardEvent<HTMLFieldSetElement>) {
 
 export function Triage({ icon }: { icon?: string | null }) {
   const { guide, active, plan, auth, submitted, act, addToStack, share } = useWorkbench();
-  const [switching, setSwitching] = useState<{ type: "selectRoute"; route: string } | { type: "selectAuth"; auth: AuthMode } | null>(null);
+  const [switching, setSwitching] = useState<{ type: "selectRoute"; route: string } | null>(null);
   const [stackHref, setStackHref] = useState("/plan");
   const menu = useRef<HTMLDetailsElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
@@ -143,12 +143,12 @@ export function Triage({ icon }: { icon?: string | null }) {
   const managed = auth.mode === "managed";
   const eligible = managedAvailable(active);
   const bridge = active.route?.managedBridgeNote;
-  const difficulty = managed ? "instant" : workbenchDifficulty(active);
+  const difficulty = managed ? "instant" : active.difficulty;
   const inStack = plan.hasStoredGuide && !plan.shared;
   const routeOptions = guide.routes ?? [];
 
-  function choose(action: NonNullable<typeof switching>) {
-    if (submitted) setSwitching(action);
+  function choose(action: NonNullable<typeof switching> | { type: "selectAuth"; auth: AuthMode }) {
+    if (submitted && action.type === "selectRoute") setSwitching(action);
     else act(action);
   }
 
@@ -214,7 +214,9 @@ export function Triage({ icon }: { icon?: string | null }) {
             </div>
             {!eligible && <p className={styles.small}>{auth.reason ?? bridge ?? "This route requires your own credentials. Choose a route that supports managed auth to use Composio’s app."}</p>}
           </fieldset>
-        ) : <p className={styles.small}>{guide.composio.managedOAuth === false
+        ) : <p className={styles.small}>{guide.composio.authScheme === "API_KEY" && guide.composio.slug
+          ? "Composio’s toolkit uses an API key. This guide covers direct OAuth."
+          : guide.composio.managedOAuth === false
           ? `Composio has no managed OAuth app for ${guide.name}.` : "Managed OAuth availability is unknown."}</p>}
 
         {!managed && routeOptions.length > 0 && (
@@ -225,7 +227,7 @@ export function Triage({ icon }: { icon?: string | null }) {
                 const value = resolveRoute(guide, route.id);
                 const scope = route.scopes?.[0]?.replace(/^https?:\/\/.*\//, "");
                 return (
-                  <label key={route.id} className={styles.option} data-tone={GATE[workbenchDifficulty(value)].tone}>
+                  <label key={route.id} className={styles.option} data-tone={GATE[value.difficulty].tone}>
                     <input type="radio" name="guide-route" checked={active.routeId === route.id} onChange={() => choose({ type: "selectRoute", route: route.id })} />
                     <span><strong><i className={styles.dot} aria-hidden="true" />{route.label}</strong>
                       {scope && <small className={styles.scopeHint}>{scope}</small>}
@@ -239,10 +241,10 @@ export function Triage({ icon }: { icon?: string | null }) {
           </fieldset>
         )}
         {switching && <div className={styles.notice} data-tone="wait">
-          <p>Switching to {switching.type === "selectRoute" ? routeOptions.find(({ id }) => id === switching.route)?.label : AUTH_LABEL[switching.auth]} clears the submitted date and review status.</p>
+          <p>Switching to {routeOptions.find(({ id }) => id === switching.route)?.label} clears the submitted date and review status.</p>
           <div className={styles.actions}>
-            <button ref={keep} type="button" className={styles.secondary} onClick={() => setSwitching(null)}>Keep {switching.type === "selectAuth" ? AUTH_LABEL[auth.mode] : active.route?.label ?? "current route"}</button>
-            <button type="button" className={styles.primary} onClick={() => { act(switching); setSwitching(null); }}>Switch {switching.type === "selectRoute" ? "route" : "auth mode"}</button>
+            <button ref={keep} type="button" className={styles.secondary} onClick={() => setSwitching(null)}>Keep {active.route?.label ?? "current route"}</button>
+            <button type="button" className={styles.primary} onClick={() => { act(switching); setSwitching(null); }}>Switch route</button>
           </div>
         </div>}
         <p className={styles.routeLead}>{managed ? bridge ?? "Connect through Composio’s OAuth app." : active.summary}</p>

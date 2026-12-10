@@ -165,6 +165,7 @@
     },
     {
       "id": "casa",
+      "lifecycle": "cutover",
       "title": "Complete CASA if your servers handle restricted data",
       "actor": "both",
       "detail": "For gmail.send alone, continue without an assessment. If your servers store or transmit restricted Gmail data, follow Google's CASA instructions. Get the Letter of Validation from an authorized lab when Google requires one.",
@@ -182,6 +183,7 @@
     },
     {
       "id": "recertify",
+      "lifecycle": "renewal",
       "title": "Renew CASA if your restricted app requires it",
       "actor": "human",
       "detail": "The 12-month clock runs from the effective date of the previous Letter of Validation. Google emails project owners and editors when reassessment is due, and the required assurance level can rise as your user base grows.",
@@ -582,10 +584,16 @@
     }
   ],
   "oauthProbe": {
-    "probedAt": "2026-12-10T19:26:09.218Z",
+    "probedAt": "2026-12-10T21:25:05.123Z",
+    "discoveryUrl": "https://accounts.google.com/.well-known/openid-configuration",
+    "issuer": "https://accounts.google.com",
+    "authorizationEndpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenEndpoint": "https://oauth2.googleapis.com/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 3,
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://accounts.google.com/v3/signin/identifier",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Observed public OAuth metadata. An OAuth client connection was not tested."
   },
   "reviewContact": {
     "label": "Google OAuth verification team (reply to the verification email thread)",
@@ -593,7 +601,7 @@
   },
   "blockers": [
     {
-      "title": "Test-mode authorizations expire after 7 days",
+      "title": "Token stops working after 7 days",
       "detail": "With an External app in Testing, any scope beyond name, email and profile gets a refresh token that expires in 7 days, so every test user must reconnect weekly. Background sync built on a Testing app silently stops.",
       "evidence": {
         "status": "sourced",
@@ -606,7 +614,7 @@
       "whatToDoFrom": "/nuances/2"
     },
     {
-      "title": "100 test users in Testing",
+      "title": "Test user list is full",
       "detail": "Testing is limited to 100 test users listed on the consent screen, and a test user counts against the quota once added.",
       "evidence": {
         "status": "sourced",
@@ -618,7 +626,7 @@
       "whatToDoFrom": "/nuances/2"
     },
     {
-      "title": "Unverified production apps stop at 100 new users",
+      "title": "Stuck at 100 users",
       "detail": "Publishing without verification shows the unverified-app screen and caps the app at 100 new users in total until it is verified. Google's page gives no reset for this cap.",
       "evidence": {
         "status": "sourced",
@@ -630,7 +638,7 @@
       "whatToDoFrom": "/steps/5"
     },
     {
-      "title": "Scope changes can restart review",
+      "title": "Scope change restarts review",
       "detail": "Changing an approved app or adding scopes may require re-verification before users see the change. Adding a restricted scope that was not in the last assessment can mean another CASA pass.",
       "evidence": {
         "status": "sourced",
@@ -643,7 +651,7 @@
       "whatToDoFrom": "/steps/0"
     },
     {
-      "title": "Yearly CASA renewal",
+      "title": "CASA clearance needs yearly renewal",
       "detail": "A lapsed Letter of Validation puts restricted-scope access at risk, so the lab fee and a few weeks of work recur every year.",
       "evidence": {
         "status": "sourced",
@@ -655,7 +663,7 @@
       "whatToDoFrom": "/steps/7"
     },
     {
-      "title": "Confirm Google data use before choosing a model",
+      "title": "Model use needs a policy check",
       "detail": "Map which messages, headers or attachments the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies.",
       "evidence": {
         "status": "sourced",

@@ -99,7 +99,7 @@ test("merging a shared guide link replaces that app only, and adds it when missi
   const shared = decodeGuide(new URLSearchParams("p=7&k=1&s=2026-12-01"), "slack");
   const merged = mergeGuide(plan, shared, "slack");
   assert.deepEqual(merged.apps.map((app) => encodeApp(app)), ["gmail.1f.7", "slack.7", "hubspot"]);
-  assert.equal(merged.kit, 1);
+  assert.equal(merged.kit, 5);
   assert.equal(merged.start, "2026-12-01");
   assert.deepEqual(mergeGuide({ start: null, kit: 0, apps: [] }, shared, "slack").apps, [{ ...emptyApp("slack"), done: 7 }]);
 });

@@ -194,7 +194,7 @@
     "scopesSupportedCount": 63,
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://developer.monday.com/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

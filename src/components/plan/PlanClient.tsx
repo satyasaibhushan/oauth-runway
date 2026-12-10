@@ -6,11 +6,11 @@ import { AppPicker } from "@/components/home/AppPicker";
 import { downloadFile } from "@/components/guide/GuideUI";
 import { CopyButton } from "@/components/runway/Button";
 import { Notice } from "@/components/runway/Notice";
-import { CONFIG_KEY, parseConfig, validateConfig } from "@/lib/config-state";
+import { CONFIG_KEY, configForGuide, parseConfig, validateConfig } from "@/lib/config-state";
 import { joinNames, planEffortSentence, planKit, planMath, planPrompt, planSentenceOne, type PlanDates } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
 import { CALENDAR_MIME, planCalendarEvents, serializeCalendar, type CalendarAppInput } from "@/lib/ics";
-import { emptyApp, planRoute, reducePlan, removeApp, submittedDate, updateApp, type PlanAction, type PlanApp, type PlanState } from "@/lib/plan-state";
+import { emptyApp, planRoute, reducePlan, removeApp, stackApps, submittedDate, updateApp, type PlanAction, type PlanApp, type PlanState } from "@/lib/plan-state";
 import { sharePlanHref, usePlan } from "@/lib/use-plan";
 import { AppRow, ShipAndSubmit } from "./AppRows";
 import { PrepareOnce } from "./PrepareOnce";
@@ -105,7 +105,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   // Until the browser state is read, show the link's own plan so a shared link renders on the server.
   const state = plan.ready ? plan.state : initialState;
   const today = plan.today ?? initialToday;
-  const slugs = state.apps.map((app) => app.slug);
+  const slugs = stackApps(state).map((app) => app.slug);
   const cache = usePlanGuides(initialGuides, slugs, known);
   const guides = slugs.map((slug) => cache.get(slug)).filter((guide): guide is Guide => Boolean(guide));
   const { ready, reconcileGuides } = plan;
@@ -144,7 +144,13 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
     return { guide, active, app, view, icon: bySlug.get(guide.slug)?.icon ?? null, href: guideHref(guide.slug) };
   });
 
-  const add = (slug: string) => plan.update((current) => updateApp(current, slug, (entry) => entry));
+  const verdicts = new Map(entries.map(({ app, view }) => [app.slug, view.shipToday]));
+  const summary = planSentenceOne(guides, {
+    ...dated,
+    canShipToday: (slug) => Boolean(verdicts.get(slug)),
+    isLive: (slug) => verdicts.get(slug) === "approved",
+  });
+  const add = (slug: string) => plan.update((current) => updateApp(current, slug, (entry) => ({ ...entry, inStack: undefined })));
   const remove = (slug: string) => plan.update((current) => removeApp(current, slug));
   const act = (guide: Guide, action: PlanAction) => {
     if (!plan.ready) return;
@@ -156,12 +162,12 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
     try {
       stored = parseConfig(window.localStorage.getItem(CONFIG_KEY));
     } catch {
-      // Without storage the calendar uses each guide's own name.
+      // Without storage the calendar uses default settings.
     }
     const inputs: CalendarAppInput[] = entries.map(({ guide, active, app, href }) => ({
       active,
       app,
-      config: validateConfig(stored[guide.slug] ?? {}, guide).config,
+      config: validateConfig(configForGuide(stored, guide.slug)).config,
       submittedDate: submittedDate(state.start, app),
       guideUrl: new URL(href, window.location.origin).href,
     }));
@@ -215,7 +221,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
             <h1 className="t-h1 m-0">{names.length > 4 ? "Your stack" : `Your stack: ${joinNames(names)}`}</h1>
             <span className={styles.count}>{names.length} {names.length === 1 ? "app" : "apps"}</span>
           </div>
-          {guides.length > 0 && <p className={styles.summary} aria-live="polite">{planSentenceOne(guides, dated)}</p>}
+          {guides.length > 0 && <p className={styles.summary} aria-live="polite">{summary}</p>}
           {loading && <p className="t-small muted m-0 mt-2">Loading the rest of the stack.</p>}
         </div>
         <div className={styles.actions}>

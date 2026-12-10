@@ -37,6 +37,7 @@ export const Step = z.object({
   agentCan: z.string().optional(),
   /** what only the developer can do (sign in, pay, verify domain, record video) */
   humanMust: z.string().optional(),
+  lifecycle: z.enum(["cutover", "renewal"]).optional(),
   duration: z.string().optional(),
   url: z.string().url().optional(),
   evidence: Evidence,

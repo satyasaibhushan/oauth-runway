@@ -126,3 +126,28 @@ test("refresh carries forward each previous observation only when it was not rep
   assert.equal(mergeOAuthProbe(prior, undefined)?.probedAt, prior.probedAt);
   assert.equal(mergeOAuthProbe(prior, { probedAt: stamp, discoveryUrl: lookup, issuer })?.pkceSupported, undefined);
 });
+
+test("Gmail and Drive use Google's published discovery and token hosts", async () => {
+  const discovery = "https://accounts.google.com/.well-known/openid-configuration";
+  const token = "https://oauth2.googleapis.com/token";
+  for (const host of ["mail.google.com", "drive.google.com", "drive.google.com.example.com"]) {
+    const seen: string[] = [];
+    const { probe } = await probeOAuth({ website: `https://${host}`, setupLinks: [], issuerHints: [] }, signal(), {
+      read: async (url) => {
+        seen.push(url);
+        return { status: 200, body: metadata({
+          issuer: "https://accounts.google.com", authorization_endpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+          token_endpoint: token,
+        }) };
+      },
+    });
+    if (host.endsWith(".example.com")) {
+      assert.ok(!seen.includes(discovery));
+      assert.equal(probe, undefined);
+    } else {
+      assert.deepEqual(seen, [discovery]);
+      assert.equal(probe?.tokenEndpoint, token);
+      assert.equal(probe?.pkceSupported, true);
+    }
+  }
+});

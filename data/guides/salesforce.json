@@ -469,7 +469,7 @@
     "scopesSupportedCount": 39,
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://login.salesforce.com/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "reviewContact": {
     "label": "Salesforce Partner Community support case"

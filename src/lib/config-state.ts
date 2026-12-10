@@ -7,9 +7,12 @@ export type AppConfig = { appName: string; appDomain: string; redirectUri: strin
 export type LocalReviewDetails = { ownerInbox: string; caseId: string };
 type ConfigFields = Partial<AppConfig & LocalReviewDetails>;
 type ConfigField = keyof ConfigFields;
-const appFields = ["appName", "appDomain", "redirectUri"] as const;
+const identityFields = ["appName", "appDomain"] as const;
+const appFields = [...identityFields, "redirectUri"] as const;
+const identityKey = "$app";
 const reviewFields = ["ownerInbox", "caseId"] as const;
 
+export const APP_NAME_PLACEHOLDER = "[your app name]";
 export const CONFIG_KEY = "runway.config.v1";
 export const DEFAULT_REDIRECT_URI = "https://backend.composio.dev/api/v1/auth-apps/add";
 
@@ -42,7 +45,7 @@ export function validRedirectUri(value: string): boolean {
   }
 }
 
-export function validateConfig(fields: ConfigFields, guide: Pick<Guide, "name">):
+export function validateConfig(fields: ConfigFields):
   { config: AppConfig; errors: Partial<Record<keyof AppConfig, string>> } {
   const errors: Partial<Record<keyof AppConfig, string>> = {};
   const name = fields.appName?.trim() || "";
@@ -54,7 +57,7 @@ export function validateConfig(fields: ConfigFields, guide: Pick<Guide, "name">)
   if ((redirect && !validRedirectUri(redirect)) || unsafe.test(fields.redirectUri ?? "")) errors.redirectUri = "Enter an HTTPS callback, or an HTTP loopback callback for local testing.";
   return {
     config: {
-      appName: errors.appName ? guide.name : name || guide.name,
+      appName: errors.appName ? "" : name,
       appDomain: errors.appDomain ? "" : appDomain || "",
       redirectUri: errors.redirectUri ? DEFAULT_REDIRECT_URI : redirect || DEFAULT_REDIRECT_URI,
     },
@@ -74,8 +77,8 @@ function validateReviewDetails(fields: ConfigFields) {
   return { details: { ownerInbox: errors.ownerInbox ? "" : ownerInbox, caseId: errors.caseId ? "" : caseId }, errors };
 }
 
-function validatedFields(fields: ConfigFields, guide: Pick<Guide, "name">) {
-  const app = validateConfig(fields, guide);
+function validatedFields(fields: ConfigFields) {
+  const app = validateConfig(fields);
   const review = validateReviewDetails(fields);
   return { config: app.config, details: review.details, errors: { ...app.errors, ...review.errors } };
 }
@@ -85,16 +88,24 @@ export function parseConfig(raw: string | null): Record<string, ConfigFields> {
   try {
     const data: unknown = raw ? JSON.parse(raw) : null;
     if (!data || typeof data !== "object" || Array.isArray(data)) return result;
+    result[identityKey] = {};
+    const hasIdentity = Object.hasOwn(data, identityKey);
     for (const [slug, fields] of Object.entries(data)) {
-      if (!/^[a-z0-9-]+$/.test(slug) || !fields || typeof fields !== "object") continue;
+      if ((slug !== identityKey && !/^[a-z0-9-]+$/.test(slug)) || !fields || typeof fields !== "object") continue;
       const values: ConfigFields = {};
       for (const key of [...appFields, ...reviewFields]) {
         if (typeof fields[key] === "string") values[key] = fields[key];
       }
-      const { config, details, errors } = validatedFields(values, { name: "" });
-      const clean = Object.fromEntries([...appFields, ...reviewFields].filter((key) =>
+      const { config, details, errors } = validatedFields(values);
+      const identity = result[identityKey];
+      // Legacy storage has one identity per guide. Keep the first valid value for each field.
+      if (slug === identityKey || !hasIdentity) {
+        for (const key of identityFields) if (!identity[key] && !errors[key] && config[key]) identity[key] = config[key];
+      }
+      if (slug === identityKey) continue;
+      const local = Object.fromEntries((["redirectUri", ...reviewFields] as const).filter((key) =>
         !errors[key] && values[key]?.trim()).map((key) => [key, { ...config, ...details }[key]]));
-      if (Object.keys(clean).length) result[slug] = clean;
+      if (Object.keys(local).length) result[slug] = local;
     }
   } catch {
     // Invalid storage starts with defaults.
@@ -110,24 +121,29 @@ function readConfig() {
   catch { return parseConfig(null); }
 }
 
-export function useAppConfig(guide: Pick<Guide, "name" | "slug">) {
+export function configForGuide(store: ReturnType<typeof parseConfig>, slug: string): ConfigFields {
+  return { ...store[identityKey], ...store[slug] };
+}
+
+export function useAppConfig(guide: Pick<Guide, "slug">) {
   const [draft, setDraft] = useState<ConfigFields>({});
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    setDraft(readConfig()[guide.slug] ?? {});
+    setDraft(configForGuide(readConfig(), guide.slug));
     setReady(true);
   }, [guide.slug]);
-  const { config, details, errors } = validatedFields(draft, guide);
+  const { config, details, errors } = validatedFields(draft);
   const setField = (key: ConfigField, value: string) => {
     setDraft((current) => ({ ...current, [key]: value }));
-    const next = validatedFields({ [key]: value }, guide);
+    const next = validatedFields({ [key]: value });
     if (next.errors[key]) return;
     const store = readConfig();
-    const fields = { ...store[guide.slug] };
+    const scope = key === "appName" || key === "appDomain" ? identityKey : guide.slug;
+    const fields = { ...store[scope] };
     if (value.trim()) fields[key] = { ...next.config, ...next.details }[key];
     else delete fields[key];
-    if (Object.keys(fields).length) store[guide.slug] = fields;
-    else delete store[guide.slug];
+    if (scope === identityKey || Object.keys(fields).length) store[scope] = fields;
+    else delete store[scope];
     try {
       window.localStorage.setItem(CONFIG_KEY, JSON.stringify(store));
       memoryConfig = undefined;

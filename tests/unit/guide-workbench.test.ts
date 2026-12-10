@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildArtifact } from "../../src/lib/artifacts";
-import { DEFAULT_REDIRECT_URI, parseConfig } from "../../src/lib/config-state";
+import { DEFAULT_REDIRECT_URI, configForGuide, parseConfig } from "../../src/lib/config-state";
 import { requirementOwner, resolveRoute } from "../../src/lib/derive";
 import { highlight, placeholderCount } from "../../src/lib/highlight";
-import { workbenchDifficulty } from "../../src/components/guide/workbench-data";
 import {
   decodeGuide, encodeGuide, encodePlan, EMPTY_PLAN, planRoute, previewGuideRoute, requestedGuideRoute, submittedDate,
 } from "../../src/lib/plan-state";
@@ -41,16 +40,19 @@ test("both shared formats take precedence over route permalinks", () => {
   assert.equal(shared.apps[0].review.status, "changes_requested");
 });
 
-test("local owner and case details persist per app and enter only the review draft", () => {
+test("app identity is shared and provider-specific settings stay local", () => {
   const guide = savedGuide("gmail");
   const stored = parseConfig(JSON.stringify({
-    gmail: { appName: "Example app", ownerInbox: " reviews@example.org ", caseId: " 4-8812000031 " },
-    slack: { ownerInbox: "x@example.org\r\nBcc: y@example.org", caseId: "z".repeat(121) },
+    gmail: { appName: "Example app", redirectUri: "https://example.org/gmail/callback", ownerInbox: " reviews@example.org ", caseId: " 4-8812000031 " },
+    slack: { redirectUri: "https://example.org/slack/callback", ownerInbox: "x@example.org\r\nBcc: y@example.org", caseId: "z".repeat(121) },
     github: { appDomain: "https://example.net" },
   }));
-  assert.deepEqual(stored.gmail, { appName: "Example app", ownerInbox: "reviews@example.org", caseId: "4-8812000031" });
-  assert.equal(stored.slack, undefined);
-  assert.deepEqual(stored.github, { appDomain: "example.net" });
+  assert.deepEqual(stored.gmail, { redirectUri: "https://example.org/gmail/callback", ownerInbox: "reviews@example.org", caseId: "4-8812000031" });
+  assert.deepEqual(configForGuide(stored, "slack"), {
+    appName: "Example app", appDomain: "example.net", redirectUri: "https://example.org/slack/callback",
+  });
+  assert.deepEqual(configForGuide(stored, "github"), { appName: "Example app", appDomain: "example.net" });
+  assert.deepEqual(configForGuide(parseConfig('{"$app":{},"gmail":{"appName":"Old name"}}'), "gmail"), {});
   assert.deepEqual(parseConfig(JSON.stringify(stored)), stored);
 
   const state = decodeGuide(new URLSearchParams("p=20.0&s=2026-12-02&v=%5B%7B%22slug%22%3A%22gmail%22%2C%22route%22%3A%22send-only%22%7D%5D"), "gmail");
@@ -90,10 +92,10 @@ test("route-specific gates reflect authored steps even without a difficulty over
   const gmail = savedGuide("gmail");
   const slack = savedGuide("slack");
   const neon = savedGuide("neon");
-  assert.equal(workbenchDifficulty(resolveRoute(gmail, "send-only")), "reviewed");
-  assert.equal(workbenchDifficulty(resolveRoute(gmail, "restricted-server")), "audited");
-  assert.equal(workbenchDifficulty(resolveRoute(gmail, "internal-org")), "self-serve");
-  assert.equal(workbenchDifficulty(resolveRoute(slack, "internal-bot")), "self-serve");
-  assert.equal(workbenchDifficulty(resolveRoute(neon, "partner-oauth")), "partner-gated");
-  assert.equal(workbenchDifficulty(resolveRoute(neon, "api-key")), "self-serve");
+  assert.equal(resolveRoute(gmail, "send-only").difficulty, "reviewed");
+  assert.equal(resolveRoute(gmail, "restricted-server").difficulty, "audited");
+  assert.equal(resolveRoute(gmail, "internal-org").difficulty, "self-serve");
+  assert.equal(resolveRoute(slack, "internal-bot").difficulty, "self-serve");
+  assert.equal(resolveRoute(neon, "partner-oauth").difficulty, "partner-gated");
+  assert.equal(resolveRoute(neon, "api-key").difficulty, "self-serve");
 });

@@ -1,3 +1,4 @@
+import { resolveRoute } from "@/lib/derive";
 import type { GenerationRun } from "@/lib/generate-client";
 import type { DiscoveredSource, GenerateEvent } from "@/lib/generate/events";
 import type { Guide } from "@/lib/guide-schema";
@@ -24,7 +25,8 @@ function hostOf(url: string): string | undefined {
 
 /** The host and path the browser landed on, as the pipeline writes it into a screenshot caption. */
 function landedWhere(entry: Guide["attempt"]["steps"][number]): string {
-  const url = entry.url;
+  const observedHost = /^Opened ([a-z0-9.-]+\.[a-z]+)\.$/i.exec(entry.result)?.[1];
+  const url = entry.url ?? (observedHost ? `https://${observedHost}` : null);
   if (!url) return "";
   try {
     const parsed = new URL(url);
@@ -42,11 +44,15 @@ export function buildReplay(guide: Guide): ReplayScript {
 
   const { slug, name, website, provider, developerPortal, composio, sources, attempt } = guide;
 
+  const active = resolveRoute(guide);
+
   step(0, "resolve", "Identify the app", "running");
   push(1.1, { type: "resolved", slug, name, website, provider, inLibrary: false });
   step(1.2, "resolve", "Identify the app", "ok");
 
-  const research = "Show saved research sources";
+  push(1.3, { type: "partial", guide: { slug, name, provider, website, developerPortal, composio, difficulty: active.difficulty } });
+
+  const research = "Sources cited in the saved guide";
   step(RESEARCH_START, "research", research, "running");
   const discovered: DiscoveredSource[] = [];
   const gap = sources.length > 1 ? (LAST_SOURCE - FIRST_SOURCE) / (sources.length - 1) : 0;
@@ -55,11 +61,11 @@ export function buildReplay(guide: Guide): ReplayScript {
     discovered.push({ url: source.url, domain: hostOf(source.url) ?? source.url, title: source.title });
     push(time, { type: "partial", guide: {}, discoveredSources: [...discovered] });
   });
-  step(RESEARCH_DONE, "research", research, "ok", "Sources cited in the saved guide.", "sourced");
-  push(RESEARCH_DONE + 0.1, { type: "partial", guide: { slug, name, provider, website, developerPortal, composio, sources } });
+  step(RESEARCH_DONE, "research", research, "ok", research, "sourced");
+  push(RESEARCH_DONE + 0.1, { type: "partial", guide: { sources, devReady: active.devReady, cost: active.cost } });
 
   let time = RESEARCH_DONE + 1;
-  const attemptLabel = "Try the developer setup";
+  const attemptLabel = "Read the saved setup attempt";
   if (attempt.performed) {
     step(time, "attempt", attemptLabel, "running", "Showing saved browser observations.", "tested");
     attempt.steps.forEach((entry) => {
@@ -78,12 +84,12 @@ export function buildReplay(guide: Guide): ReplayScript {
   }
   time += 1;
   step(time, "attempt", attemptLabel, "stop", attempt.stoppedAt ?? attempt.summary, "handoff");
-  push(time + 0.2, { type: "partial", guide: { attempt, oauthProbe: guide.oauthProbe } });
+  push(time + 0.2, { type: "partial", guide: { attempt, oauthProbe: guide.oauthProbe, production: active.production, phases: active.phases } });
 
   const write = time + 0.5;
-  step(write, "synthesis", "Show the saved guide", "running");
+  step(write, "synthesis", "Load the saved guide", "running");
   const written = write + WRITE_SECONDS;
-  step(written, "synthesis", "Show the saved guide", "ok");
+  step(written, "synthesis", "Load the saved guide", "ok", "Guide loaded from the saved run");
   push(written + 0.05, { type: "partial", guide });
   push(written + 1, { type: "done", slug, url: `/g/${slug}`, replay: true, model: guide.meta.model });
 

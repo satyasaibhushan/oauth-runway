@@ -246,10 +246,10 @@ test("D9 plan math: unknown first, then longest wait, then same day; range and d
   assert.equal(math.setsDate?.slug, "gmail");
   assert.equal(math.counts.total, 12);
 
-  assert.equal(planSentenceOne([gmail, slack, hubspot]), "Estimated launch window: 2 to 13 weeks. Gmail sets the date.");
-  assert.equal(planSentenceOne([gmail, hubspot, brex]), "Latest known estimate: 2 to 13 weeks (Gmail). Still missing a launch bound for Brex. Start Brex and ask about the remaining timing.");
-  assert.equal(planSentenceOne([slack]), "None of these apps has a review. Your users can connect the day you finish setup.");
-  assert.equal(planSentenceOne([brex]), "Still missing a launch bound for Brex. Start Brex and ask about the remaining timing.");
+  assert.equal(planSentenceOne([gmail, slack, hubspot]), "Submit Gmail first. Gmail sets the estimated launch date, 2 to 13 weeks. Slack can ship once setup is done.");
+  assert.equal(planSentenceOne([gmail, hubspot, brex]), "Brex sets your launch date and it publishes no end date. Submit it today. Gmail has the latest published estimate, 2 to 13 weeks.");
+  assert.equal(planSentenceOne([slack]), "Slack can ship once setup is done.");
+  assert.equal(planSentenceOne([brex]), "Brex sets your launch date and it publishes no end date. Submit it today.");
   assert.equal(planSentenceTwo([gmail, slack, hubspot]), "Ship today on Composio's managed OAuth for all three while your own apps clear review. Composio's name appears on the consent screen.");
   assert.equal(planSentenceTwo([gmail, brex]), "Ship today on Composio's managed OAuth for Gmail while your own app clears review. Composio's name appears on the consent screen.");
   assert.equal(planSentenceTwo([brex]), null);
@@ -271,7 +271,7 @@ test("one dated calculation: a submitted app that ends sooner does not set the d
   assert.equal(math.dates.get("quickbooks")!.latest, "2026-12-20");
   assert.deepEqual(math.order.map((g) => g.slug), ["quickbooks", "zendesk"]);
   assert.equal(math.setsDate?.slug, "quickbooks");
-  assert.equal(planSentenceOne([zendesk, quickbooks], dated), "Estimated launch window: 13 Dec to 20 Dec. QuickBooks sets the date.");
+  assert.equal(planSentenceOne([zendesk, quickbooks], dated), "Submit QuickBooks first. QuickBooks sets the estimated launch date, 13 Dec to 20 Dec.");
   // Stateless, Zendesk's longer range would win.
   assert.equal(planMath([zendesk, quickbooks]).setsDate?.slug, "zendesk");
 });
@@ -286,12 +286,12 @@ test("dated plan sentences: approved apps sit out, and past dates are not quoted
     submittedDay: (slug: string) => submitted[slug] ?? null,
     approved: (slug: string) => approved.includes(slug),
   });
-  assert.equal(planSentenceOne([intercom, calendar], at("2026-12-06")), "Follow up with Google and Intercom about the overdue reviews. Still missing a launch bound for Intercom and Google Calendar.");
-  assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10")), "Estimated launch window: 8 Nov to 18 Nov. Google Calendar sets the date.");
+  assert.equal(planSentenceOne([intercom, calendar], at("2026-12-06")), "Follow up with Google and Intercom about the overdue reviews.");
+  assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10")), "Google Calendar sets the estimated launch date, 8 Nov to 18 Nov.");
   const approvedOne = planMath([intercom, calendar], at("2026-11-10", ["intercom"]));
   assert.deepEqual(approvedOne.order.map((g) => g.slug), ["google-calendar", "intercom"]);
   assert.equal(approvedOne.setsDate?.slug, "google-calendar");
-  assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10", ["intercom", "google-calendar"])), "Intercom and Google Calendar are approved, and nothing else waits on a review.");
+  assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10", ["intercom", "google-calendar"])), "Finish the go-live checks for Intercom and Google Calendar.");
 });
 
 test("a published stage never makes an app's launch forecastable", () => {
@@ -302,7 +302,7 @@ test("a published stage never makes an app's launch forecastable", () => {
   const math = planMath([zendesk, gmail]);
   assert.deepEqual(math.order.map((entry) => entry.slug), ["gmail", "zendesk"]);
   assert.equal(math.setsDateTag, "latest known estimate");
-  assert.match(planSentenceOne([gmail, zendesk]), /Still missing a launch bound for Gmail/);
+  assert.match(planSentenceOne([gmail, zendesk]), /Gmail sets your launch date and Google publishes no total review time/);
   assert.match(verdictSentence(gmail), /Google publishes no total/);
   assert.equal(previewSummary([guide({ days: { min: 0, max: 1 } })]), "No reviews. Your users can connect the day you finish setup.");
 });

@@ -36,7 +36,7 @@ export type Findings = {
   probes: { observed: number; discovery: number; portal: number };
   /** The slowest published upper bound across all apps, or null when none publish one. */
   longestPublished: (AppRef & { maxDays: number }) | null;
-  /** apps with no published timeline, grouped by the gate that applies */
+  /** Apps without an estimate for any review stage, grouped by their default route’s gate. */
   noTimeline: Array<{ difficulty: Difficulty; gate: string; apps: AppRef[] }>;
   /** apps whose requirements include each kind of prep, most to fewest */
   kit: Array<{ kind: KitKind; label: string; apps: AppRef[] }>;

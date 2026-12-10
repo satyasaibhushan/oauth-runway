@@ -6,7 +6,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import type { Guide } from "../guide-schema";
 import type { GenerateEvent } from "./events";
 import { publicUrl } from "./input";
-import { isProviderUrl, providerDomains, registrableDomain } from "./provider-hosts";
+import { googleOAuthDiscovery, isProviderUrl, providerDomains, registrableDomain } from "./provider-hosts";
 import { readPublicProbe, startBrowserProxy, type PublicProbeReader, type PublicProbeResponse } from "./public-network";
 
 type Emit = (event: GenerateEvent) => void;
@@ -308,7 +308,8 @@ export async function probeOAuth(input: ProbeInput, parent: AbortSignal, options
   const read = options.read ?? readPublicProbe;
   const website = secureUrl(input.website);
   const domains = new Set(website ? [registrableDomain(website.hostname)] : []);
-  const aliases = new Set(options.verifiedAuthHosts);
+  const google = googleOAuthDiscovery(website);
+  const aliases = new Set([...(options.verifiedAuthHosts ?? []), ...(google?.hosts ?? [])]);
   const sharedHosting = /(?:^|\.)(?:amazonaws\.com|azurewebsites\.net|cloudfront\.net|github\.io|gitlab\.io|netlify\.app|pages\.dev|vercel\.app|web\.app)$/i;
   const allow = (value: string) => {
     const url = secureUrl(value);
@@ -319,6 +320,7 @@ export async function probeOAuth(input: ProbeInput, parent: AbortSignal, options
   const declaredPortal = input.developerPortal ? publicUrl(input.developerPortal)?.href : undefined;
   const allowedPortal = declaredPortal && allow(declaredPortal) ? declaredPortal : undefined;
   const candidates = new Map<string, string[]>();
+  if (google) candidates.set(google.issuer, [google.url]);
   for (const hint of input.issuerHints) {
     const checked = options.verifiedHints?.find((entry) => entry.issuer === hint.issuer && entry.sourceId === hint.sourceId);
     if (!checked || !secureUrl(hint.issuer, true) || !allow(hint.issuer) || candidates.has(hint.issuer)) continue;

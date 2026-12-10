@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AppIcon } from "@/components/runway/AppIcon";
 import { GatePill } from "@/components/ui/GatePill";
-import { actionableRequirement, submitStepIndex, type ActiveGuide } from "@/lib/derive";
+import { actionableRequirement, reviewSteps, submitStepIndex, type ActiveGuide } from "@/lib/derive";
 import { stepChecked, type PlanApp } from "@/lib/plan-state";
 import styles from "./plan.module.css";
 import { SHIP_TODAY_LABEL, type AppStatus, type AppView } from "./plan-view";
@@ -40,14 +40,14 @@ export function ShipAndSubmit({ entries }: { entries: Entry[] }) {
                 <AppIcon name={view.name} path={icon} size={24} />
                 <span className="min-w-0">
                   <span className={styles.miniName}>{view.name}</span>
-                  <span className={styles.miniLine}>{SHIP_TODAY_LABEL[view.shipToday!]}</span>
+                  <span className={styles.miniLine}>{SHIP_TODAY_LABEL[view.shipToday!]}{view.shipCondition && ` · ${view.shipCondition}`}</span>
                 </span>
                 <Link className={styles.link} href={href} aria-label={`Open the ${view.name} guide`}>Open guide</Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className={styles.empty}>Nothing ships today. Every app here waits on a provider review and none has a managed app to bridge it.</p>
+          <p className={styles.empty}>No route is ready to ship today. Check each app for its next step.</p>
         )}
       </section>
       <section className={`panel gate-edge tone-wait ${styles.column}`} aria-labelledby="submit-first">
@@ -92,6 +92,8 @@ type RowProps = Entry & {
 /** One app: gate edge, route, review status, the next action, and its checklist behind a disclosure. */
 export function AppRow({ view, icon, href, active, app, ready, onStep, onRequirement, onRemove }: RowProps) {
   const submit = submitStepIndex(active);
+  const { prep, cutover } = reviewSteps(active);
+  const steps = app.submitted === null ? prep : [...prep, ...cutover];
   const requirements = active.requirements.filter(({ requirement }) => actionableRequirement(requirement));
   const readyCount = requirements.filter(({ index }) => app.readyRequirements?.includes(index)).length;
   const slug = view.slug;
@@ -106,6 +108,7 @@ export function AppRow({ view, icon, href, active, app, ready, onStep, onRequire
             {view.routeLabel && <span className={styles.rowRoute}>{view.routeLabel}</span>}
           </div>
           <p className={styles.action}>{view.action}</p>
+          {view.shipCondition && <p className={styles.action}>{view.shipCondition}</p>}
         </div>
       </div>
       <div className={styles.rowFoot}>
@@ -117,11 +120,11 @@ export function AppRow({ view, icon, href, active, app, ready, onStep, onRequire
       </div>
       <details className={styles.disclose}>
         <summary>
-          Checklist · {view.stepsDone} of {view.stepsTotal} steps
+          {view.managed ? "Custom OAuth checklist" : "Checklist"} · {view.stepsDone} of {view.stepsTotal} steps
           {requirements.length > 0 && ` · ${readyCount} of ${requirements.length} ready`}
         </summary>
         <ul className={styles.checks}>
-          {active.steps.map(({ step, index }) => {
+          {steps.map(({ step, index }) => {
             const id = `${slug}-step-${index}`;
             return (
               <li key={id}>

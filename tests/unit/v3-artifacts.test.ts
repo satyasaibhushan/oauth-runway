@@ -4,9 +4,22 @@ import { test } from "node:test";
 import { buildArtifact, type ArtifactContext, type ArtifactId } from "../../src/lib/artifacts";
 import { DEFAULT_REDIRECT_URI } from "../../src/lib/config-state";
 import { resolveRoute } from "../../src/lib/derive";
+import { highlight, placeholderCount } from "../../src/lib/highlight";
 import { listGuides } from "../../src/lib/guides";
 import { emptyApp } from "../../src/lib/plan-state";
 import { readScope, routedGuide, savedGuide, sendScope } from "./v3-guide-fixture";
+
+// Credential placeholders and callback follow the documented v3.1 REST request.
+const documentedOAuthRequest = {
+  toolkit: { slug: "notion" },
+  auth_config: {
+    type: "use_custom_auth", authScheme: "OAUTH2", name: "Notion",
+    credentials: {
+      client_id: "YOUR_CLIENT_ID", client_secret: "YOUR_CLIENT_SECRET",
+      oauth_redirect_uri: "https://backend.composio.dev/api/v3/toolkits/auth/callback",
+    },
+  },
+};
 
 const yaml = createRequire(import.meta.url)("js-yaml") as { load(text: string): unknown };
 
@@ -73,7 +86,7 @@ test("Composio requests scope exactly and serialize complete custom and managed 
     requestBody: {
       toolkit: { slug: "GMAIL" },
       auth_config: {
-        type: "use_custom_auth", auth_scheme: "OAUTH2", name: "Example app", credentials: {
+        type: "use_custom_auth", authScheme: "OAUTH2", name: "Example app", credentials: {
           client_id: "YOUR_CLIENT_ID", client_secret: "YOUR_CLIENT_SECRET", oauth_redirect_uri: DEFAULT_REDIRECT_URI, scopes: sendScope,
         },
       },
@@ -92,6 +105,29 @@ test("Composio requests scope exactly and serialize complete custom and managed 
   assert.equal(JSON.parse(available("composio-auth-config", ctx).text).requestBody, null);
 });
 
+test("custom OAuth body matches the documented Composio v3.1 REST example", () => {
+  const notion = savedGuide("notion");
+  notion.composio.slug = documentedOAuthRequest.toolkit.slug;
+  const ctx = context(resolveRoute(notion, "default"));
+  ctx.config.appName = "Notion";
+  ctx.config.redirectUri = documentedOAuthRequest.auth_config.credentials.oauth_redirect_uri;
+  ctx.legacyScopeChoice = { kind: "toolkit-defaults" };
+  const artifact = available("composio-auth-config", ctx);
+  assert.ok(artifact.requestBody);
+  assert.deepEqual(JSON.parse(artifact.requestBody), documentedOAuthRequest);
+});
+
+test("blank app names stay visible as placeholders", () => {
+  const ctx = context(resolveRoute(savedGuide("slack")));
+  ctx.config.appName = " ";
+  const manifest = available("slack-manifest", ctx);
+  assert.deepEqual((yaml.load(manifest.text) as { display_information: { name: string } }).display_information.name, "[your app name]");
+  assert.equal(placeholderCount(manifest.text), 1);
+  assert.ok(highlight(manifest.text, manifest.mime, []).flat().some(({ kind, text }) => kind === "empty" && text === "[your app name]"));
+  ctx.active = resolveRoute(savedGuide("gmail"), "send-only");
+  assert.match(available("demo-video-shotlist", ctx).text, /^# Demo for \[your app name\]/);
+});
+
 test("Composio handoffs exist for all saved guides and preserve PandaDoc's toolkit scheme", () => {
   const guides = listGuides();
   assert.equal(guides.length, 107);
@@ -100,10 +136,10 @@ test("Composio handoffs exist for all saved guides and preserve PandaDoc's toolk
     assert.equal(result.toolkitSlug, guide.composio.slug ?? null);
     if (guide.slug === "pandadoc") {
       assert.deepEqual(result.requestBody, { toolkit: { slug: "PANDADOC" }, auth_config: {
-        type: "use_custom_auth", auth_scheme: "API_KEY", name: "Example app", credentials: {},
+        type: "use_custom_auth", authScheme: "API_KEY", name: "Example app", credentials: {},
       } });
       assert.deepEqual(result.scopeSelection, { kind: "not-applicable", scopes: [] });
-      assert.equal(guide.composio.managedOAuth, null);
+      assert.equal(guide.composio.managedOAuth, false);
     }
   }
 });
@@ -150,6 +186,8 @@ test("Limited Use clause, shot list and scope justification follow the active Gm
     "Example \\[Mail\\]'s use and transfer of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements.\n");
   const demo = available("demo-video-shotlist", ctx);
   assert.equal(demo.text.match(/^\d\./gm)!.length, 5);
+  assert.match(demo.text, /consent screen language to English and demonstrate every distinct consent workflow/);
+  assert.match(demo.text, /https:\/\/support.google.com\/cloud\/answer\/13804565/);
   assert.ok(demo.text.includes(sendScope));
   assert.ok(!demo.text.includes(readScope));
   const justification = available("scope-justifications", ctx);

@@ -47,3 +47,13 @@ export function isProviderUrl(value: string, domains: Set<string>): boolean {
   const url = publicUrl(value);
   return Boolean(url && url.protocol === "https:" && domains.has(registrableDomain(url.hostname)));
 }
+
+/** Google's documented OAuth service is shared by Gmail and Drive. */
+export function googleOAuthDiscovery(website: URL | undefined) {
+  if (website?.hostname !== "mail.google.com" && website?.hostname !== "drive.google.com") return;
+  return {
+    issuer: "https://accounts.google.com",
+    url: "https://accounts.google.com/.well-known/openid-configuration",
+    hosts: ["accounts.google.com", "oauth2.googleapis.com"],
+  };
+}

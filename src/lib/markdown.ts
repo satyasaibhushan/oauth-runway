@@ -1,6 +1,6 @@
 import { COST_LABEL, COST_MEANING, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL, composioDocsUrl, formatDays, formatMinutes } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
-import { knownWait, managedAvailable, requirementOwner, resolveRoute, waitWords } from "@/lib/derive";
+import { GATE_LABEL, knownWait, managedAvailable, requirementOwner, resolveRoute, waitWords } from "@/lib/derive";
 
 type Evidence = Guide["steps"][number]["evidence"];
 
@@ -27,7 +27,7 @@ export function guideToMarkdown(guide: Guide, permalink?: string, requested?: st
 
   push(`# ${guide.name}: OAuth path to production`, "", active.summary, "");
   push(`- **Route:** ${active.route?.label ?? "Base guide"} (${active.routeId})`);
-  push(`- **Difficulty:** ${DIFFICULTY_META[active.difficulty].label}. ${DIFFICULTY_META[active.difficulty].meaning}`);
+  push(`- **Difficulty:** ${GATE_LABEL[active.difficulty]}. ${DIFFICULTY_META[active.difficulty].meaning}`);
   push(`- **Dev-ready:** ${formatMinutes(active.devReady.minutes)}. ${active.devReady.note}`);
   push(`- **Production:** ${waitWords(knownWait(active))}. ${active.production.gate}`);
   if (active.devReady.prerequisite) push(`  - Before setup: ${active.devReady.prerequisite}`);
@@ -41,7 +41,7 @@ export function guideToMarkdown(guide: Guide, permalink?: string, requested?: st
   if (active.production.submitStepId) push(`  - Submission step: \`${active.production.submitStepId}\`.`);
   if (active.route?.testModeWarning) push(`  - ${active.route.testModeWarning.label}: ${active.route.testModeWarning.detail}`);
   if (active.production.note) push(`  - ${active.production.note}`);
-  push(`- **Cost:** ${COST_LABEL[active.cost.level]} (${COST_MEANING[active.cost.level].toLowerCase()}). ${active.cost.note}`);
+  push(`- **Cost:** ${active.cost.level === "free" ? "$0" : COST_LABEL[active.cost.level]} (${COST_MEANING[active.cost.level].toLowerCase()}). ${active.cost.note}`);
   if (managedAvailable(active)) push(`- **On Composio:** managed OAuth is available. ${active.route?.managedBridgeNote ?? "Confirm which scopes and account types it supports."}`);
   if (guide.composio.managedOAuth !== null && !managedAvailable(active)) push("- **On Composio:** this route uses a custom OAuth app.");
   if (guide.composio.slug) push(`- **Composio toolkit docs:** ${composioDocsUrl(guide.composio.slug)}`);
@@ -65,7 +65,7 @@ export function guideToMarkdown(guide: Guide, permalink?: string, requested?: st
 
   push("## Steps", "");
   active.steps.forEach(({ step, index }) => {
-    push(`${index + 1}. **[${ACTOR_LABEL[step.actor]}] ${step.title}** (\`${step.id}\`, \`/steps/${index}\`)${step.duration ? ` (${step.duration})` : ""} ${cite(step.evidence)}`);
+    push(`${index + 1}. **[${ACTOR_LABEL[step.actor]}] ${step.title}** (\`${step.id}\`, \`/steps/${index}\`)${step.duration ? ` (${step.duration})` : ""}${step.lifecycle === "renewal" ? " (renewal)" : ""} ${cite(step.evidence)}`);
     push(`   ${step.detail}`);
     if (step.agentCan) push(`   - Agent can: ${step.agentCan}`);
     if (step.humanMust) push(`   - You must: ${step.humanMust}`);
@@ -92,7 +92,13 @@ export function guideToMarkdown(guide: Guide, permalink?: string, requested?: st
   };
 
   items("Shortcuts", guide.shortcuts);
-  items("Blockers", guide.blockers, true);
+  const blockers = guide.blockers.filter(({ whatToDoFrom }) => {
+    const pointer = /^\/steps\/(\d+)$/.exec(whatToDoFrom ?? "");
+    if (!pointer) return true;
+    const index = Number(pointer[1]);
+    return guide.steps[index]?.lifecycle !== "renewal" || active.steps.some((step) => step.index === index);
+  });
+  items("Blockers", blockers, true);
 
   if (active.requirements.length) {
     push("## Requirements", "");
@@ -125,10 +131,13 @@ export function guideToMarkdown(guide: Guide, permalink?: string, requested?: st
     push("");
   }
 
-  push("## Who does what", "", "The agent can:");
-  for (const line of guide.handoff.agentCan) push(`- ${line}`);
-  push("", "Only you can:");
-  for (const line of guide.handoff.humanMust) push(`- ${line}`);
+  const handoff = active.route ? {
+    agentCan: active.steps.flatMap(({ step }) => step.actor === "human" ? [] : [step.agentCan ?? step.title]),
+    humanMust: active.steps.flatMap(({ step }) => step.actor === "agent" ? [] : [step.humanMust ?? step.title]),
+  } : guide.handoff;
+  push("## Who does what", "");
+  if (handoff.agentCan.length) push("The agent can:", ...[...new Set(handoff.agentCan)].map((line) => `- ${line}`), "");
+  if (handoff.humanMust.length) push("Only you can:", ...[...new Set(handoff.humanMust)].map((line) => `- ${line}`));
   push("");
 
   if (guide.attempt.performed) {

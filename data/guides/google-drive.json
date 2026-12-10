@@ -115,6 +115,7 @@
     },
     {
       "id": "audit",
+      "lifecycle": "cutover",
       "title": "Complete the assessment if your servers handle restricted data",
       "detail": "Skip this step for drive.file. If your backend stores or transmits data from a restricted scope, follow Google's assessment instructions.",
       "actor": "human",
@@ -122,6 +123,21 @@
         "status": "sourced",
         "sourceIds": [
           "drive",
+          "assessment"
+        ]
+      }
+    },
+    {
+      "id": "recertify",
+      "lifecycle": "renewal",
+      "title": "Renew verification and CASA as required",
+      "detail": "Use the renewal instructions in your approval. Apps that store or transmit restricted Drive data on a server may need an annual security reassessment.",
+      "actor": "human",
+      "humanMust": "Keep owner contacts current and complete the reassessment when Google requires it.",
+      "url": "https://support.google.com/cloud/answer/13465431",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
           "assessment"
         ]
       }
@@ -228,7 +244,8 @@
         }
       ],
       "excludeStepIds": [
-        "audit"
+        "audit",
+        "recertify"
       ],
       "excludeRequirementIndices": [
         1,
@@ -383,10 +400,16 @@
     }
   ],
   "oauthProbe": {
-    "probedAt": "2026-12-10T19:26:09.697Z",
+    "probedAt": "2026-12-10T21:25:05.095Z",
+    "discoveryUrl": "https://accounts.google.com/.well-known/openid-configuration",
+    "issuer": "https://accounts.google.com",
+    "authorizationEndpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenEndpoint": "https://oauth2.googleapis.com/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 3,
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://accounts.google.com/v3/signin/identifier",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Observed public OAuth metadata. An OAuth client connection was not tested."
   },
   "reviewContact": {
     "label": "Google OAuth verification team (reply to the verification email thread)",

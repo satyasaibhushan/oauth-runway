@@ -112,7 +112,7 @@
     "probedAt": "2026-12-10T19:26:00.983Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://dev.bitly.com/docs/getting-started/authentication/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

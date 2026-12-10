@@ -58,9 +58,10 @@ function hostPath(url: string | undefined): string | null {
 
 function composioLine(composio: Partial<Guide>["composio"]): string | null {
   if (!composio) return null;
+  if (composio.authScheme === "API_KEY" && composio.slug) return "Composio’s toolkit uses an API key. The guide covers direct OAuth.";
   if (composio.managedOAuth === true) return "In the Composio catalog, with a managed OAuth app.";
   if (composio.managedOAuth === false) return "In the Composio catalog, no managed app. Bring your own.";
-  return "Not in the Composio catalog.";
+  return composio.slug ? "Managed OAuth availability is unknown." : "Not in the Composio catalog.";
 }
 
 /** Public OAuth metadata as two Mono lines, or the plain statement that none was found. */
@@ -107,10 +108,10 @@ function PhaseBody({ phase, run }: { phase: Phase; run: RunState }) {
       if (text && !lines.includes(text)) lines.push(text);
     }
   }
-  if (phase.id === "build" && run.phase === "done" && run.guide.sources) {
+  if (phase.id === "build" && run.phase === "done" && !run.replay && run.guide.sources) {
     const sources = run.guide.sources.length;
     const seconds = run.done?.seconds;
-    lines.push(run.replay || !seconds
+    lines.push(!seconds
       ? `Saved guide validated against the schema, with ${sources} ${sources === 1 ? "source" : "sources"}.`
       : `Guide ready in ${seconds} seconds from ${sources} ${sources === 1 ? "source" : "sources"}.`);
   }

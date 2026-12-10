@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { Artifact, ArtifactId } from "@/lib/artifacts";
 import { highlight, placeholderCount } from "@/lib/highlight";
 import { requirementReadiness, stepChecked } from "@/lib/plan-state";
-import { daysBetween } from "@/lib/derive";
+import { daysBetween, managedSetup, remainingCutover, reviewSteps } from "@/lib/derive";
 import { CopyControl, downloadFile, nextChoice, Sheet, Tag } from "./GuideUI";
 import { ARTIFACT_LABELS } from "./workbench-data";
 import { useWorkbench } from "./WorkbenchState";
@@ -141,18 +141,20 @@ function ArtifactContent() {
 
 function ArtifactsBar() {
   const { active, auth, app, wait, openArtifact, setOutcomesOpen, submitIndex, today, known, submitted } = useWorkbench();
-  const next = active.steps.find(({ index }) => !stepChecked(app.done, index));
+  const next = reviewSteps(active).prep.find(({ index }) => !stepChecked(app.done, index));
   const room = wait.kind !== "not-submitted";
-  const counter = wait.kind === "approved" ? "Approved" : wait.kind === "changes_requested" ? "Changes requested"
+  const live = wait.kind === "approved" && remainingCutover(active, (index) => stepChecked(app.done, index), app.cutoverDone).length === 0;
+  const counter = wait.kind === "approved" ? live ? "Live" : "Go-live cutover" : wait.kind === "changes_requested" ? "Changes requested"
     : wait.kind === "scheduled" ? "Submission scheduled" : room && submitted && today ? `Day ${daysBetween(submitted, today)}${known.kind === "bounded" ? ` of ${Math.ceil(known.days.max)}` : ""}` : "";
   const readiness = requirementReadiness(active, app);
-  const readyToSubmit = !room && next?.index === submitIndex;
-  const summary = auth.mode === "managed" ? "Connect in about 2 min" : room ? counter : readyToSubmit
+  const managed = auth.mode === "managed";
+  const readyToSubmit = !managed && !room && next?.index === submitIndex;
+  const summary = room ? counter : managed ? managedSetup(active).action : readyToSubmit
     ? `${readiness.ready} of ${readiness.total} ready` : next ? `Next: ${next.step.title}` : "Setup complete";
-  const target = room ? "#waiting-room" : next ? `#step-${next.step.id}` : "#checklist";
+  const target = room ? "#waiting-room" : managed ? "#managed-setup" : next ? `#step-${next.step.id}` : "#checklist";
   return (
     <div className={styles.actionBar}>
-      <a className={styles.barSummary} href={auth.mode === "managed" ? "#checklist" : target} title={summary} data-counter={room}>{summary}</a>
+      <a className={styles.barSummary} href={target} title={summary} data-counter={room}>{summary}</a>
       <button type="button" className={styles.secondary} aria-haspopup="dialog" onClick={() => openArtifact()}>Artifacts</button>
       {room && wait.kind !== "approved" && wait.kind !== "scheduled" && <button type="button" className={styles.primary}
         aria-haspopup="dialog" onClick={() => setOutcomesOpen(true)}>Heard back?</button>}

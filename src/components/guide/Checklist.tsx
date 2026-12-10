@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { buildArtifact } from "@/lib/artifacts";
-import { actionableRequirement, isIsoDate, providerShort, requirementOwner } from "@/lib/derive";
+import { actionableRequirement, isIsoDate, managedSetup, providerShort, remainingCutover, requirementOwner, reviewSteps } from "@/lib/derive";
 import { composioDocsUrl } from "@/lib/format";
 import type { RequirementOwner } from "@/lib/guide-schema";
 import { requirementReadiness, stepChecked } from "@/lib/plan-state";
@@ -22,7 +22,7 @@ function Readiness() {
     return items.length ? [{ owner, items }] : [];
   });
   const granted = active.requirements.filter(({ requirement }) => !actionableRequirement(requirement));
-  const tone = pending.unresolvedHighRisk.length ? "wait" : "instant";
+  const tone = pending.ready === pending.total ? "instant" : pending.unresolvedHighRisk.length ? "wait" : "unknown";
 
   function handoff(indices: number[]) {
     const drafts = indices.map((index) => buildArtifact("teammate-handoff", { ...artifactContext, requirementIndex: index }));
@@ -124,8 +124,9 @@ function SubmitControl() {
 function ManagedSetup() {
   const { guide, active, act, openArtifact } = useWorkbench();
   return (
-    <section id="checklist" className={styles.card}>
-      <h2>Connect your first user</h2>
+    <section id="managed-setup" className={styles.card}>
+      <h2>Managed setup</h2>
+      <p>{managedSetup(active).action}</p>
       <ol className={styles.managedSteps}>
         <li>Create an auth config with Composio&apos;s managed app. <button type="button" className={styles.textButton}
           onClick={() => openArtifact("composio-auth-config")}>Open Composio Auth Config</button></li>
@@ -170,19 +171,20 @@ function StepList({ steps, submitIndex }: { steps: IndexedStep[]; submitIndex?: 
 
 export function Checklist() {
   const { guide, active, app, auth, submitIndex, wait, submitted } = useWorkbench();
-  const [live, setLive] = useState(false);
-  if (auth.mode === "managed") return <ManagedSetup />;
+  const managed = auth.mode === "managed";
+  if (managed && !submitted) return <div id="checklist"><ManagedSetup /></div>;
   const review = active.production.reviewRequired ?? submitIndex !== null;
   const approved = wait.kind === "approved";
-  const phase = live && approved ? 4 : approved ? 3 : submitted ? 2 : 1;
-  const title = active.production.decisionOwner ?? providerShort(guide);
-  const prep = submitIndex === null ? active.steps : active.steps.filter(({ index }) => index <= submitIndex);
+  const live = approved && remainingCutover(active, (index) => stepChecked(app.done, index), app.cutoverDone).length === 0;
+  const phase = live ? 4 : approved ? 3 : submitted ? 2 : 1;
+  const title = providerShort(guide);
+  const { prep, cutover, renewal } = reviewSteps(active);
   const complete = prep.filter(({ index }) => stepChecked(app.done, index)).length;
-  const stepsDone = active.steps.length > 0 && active.steps.every(({ index }) => stepChecked(app.done, index));
-  const followOn = approved && submitIndex !== null ? active.steps.filter(({ index }) => index > submitIndex) : [];
+  const stepsDone = prep.length > 0 && complete === prep.length;
 
   return (
     <section id="checklist" className={styles.lifecycle} aria-label="Setup and approval">
+      {managed && <ManagedSetup />}
       {review ? <ol className={styles.phases}>
         {["Prepare", `Waiting on ${title}`, "Go live"].map((label, index) => (
           <li key={label} aria-current={phase === index + 1 ? "step" : undefined} data-complete={phase > index + 1}>
@@ -195,13 +197,13 @@ export function Checklist() {
         <>
           <details className={styles.prepared}>
             <summary>Prepared {complete} of {prep.length} steps <span>Show steps</span></summary>
-            <StepList key={active.routeId} steps={approved ? prep : active.steps} submitIndex={submitIndex} />
+            <StepList key={active.routeId} steps={approved ? prep : [...prep, ...cutover]} submitIndex={submitIndex} />
           </details>
-          {wait.kind !== "not-submitted" && <WaitingRoom key={active.routeId} onLiveChange={setLive}
-            followOn={<StepList steps={followOn} />} followOnComplete={followOn.every(({ index }) => stepChecked(app.done, index))} />}
+          {wait.kind !== "not-submitted" && <WaitingRoom key={active.routeId}
+            followOn={<StepList steps={cutover} />} recurring={renewal.length ? <StepList steps={renewal} /> : null} />}
         </>
       ) : (
-        <StepList key={active.routeId} steps={active.steps} submitIndex={submitIndex} />
+        <StepList key={active.routeId} steps={prep} submitIndex={submitIndex} />
       )}
     </section>
   );

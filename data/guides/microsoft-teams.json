@@ -180,7 +180,7 @@
     "probedAt": "2026-12-10T19:26:12.831Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://entra.microsoft.com/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

@@ -1,4 +1,4 @@
-import type { AppConfig } from "@/lib/config-state";
+import { APP_NAME_PLACEHOLDER, type AppConfig } from "@/lib/config-state";
 import { calendarDay, deadlineRange, isIsoDate, knownWait, submitStepIndex, type ActiveGuide, type KnownWait, type PlanMath } from "@/lib/derive";
 import { Instant } from "@/lib/guide-schema";
 import { planAuth, type PlanApp } from "@/lib/plan-state";
@@ -26,7 +26,7 @@ export type CalendarAppInput = {
 export const CALENDAR_MIME = "text/calendar;charset=utf-8";
 
 function identity(input: CalendarAppInput): string {
-  return `${input.active.base.slug}.${input.active.routeId}.${planAuth(input.active, input.app).mode}`;
+  return `${input.active.base.slug}.${input.active.routeId}.custom`;
 }
 
 function marker(
@@ -44,7 +44,7 @@ export function appCalendarEvents(input: CalendarAppInput, today: string): Calen
   if (!isIsoDate(today)) return [];
   const { active, app, config, submittedDate, guideUrl, testConsent } = input;
   const id = identity(input);
-  const appName = `${config.appName} / ${active.base.name}`;
+  const appName = `${config.appName || APP_NAME_PLACEHOLDER} / ${active.base.name}`;
   const warning = active.route?.testModeWarning;
   const expires = warning?.expiresAfterDays;
   const renewal = active.route?.renewal;
@@ -65,7 +65,7 @@ export function appCalendarEvents(input: CalendarAppInput, today: string): Calen
       testConsent.repeat ? expires : undefined));
   }
   const hasReview = active.production.reviewRequired ?? submitStepIndex(active) !== null;
-  if (auth === "custom" && hasReview && app.review.status === "waiting" && isIsoDate(submittedDate)) {
+  if (hasReview && app.review.status === "waiting" && isIsoDate(submittedDate)) {
     const wait = knownWait(active);
     const date = reviewFollowUpDate(wait, submittedDate);
     const detail = deadlineRange(wait)
@@ -96,7 +96,7 @@ export function planCalendarEvents(inputs: CalendarAppInput[], math: PlanMath, t
     if (math.unresolved.some((guide) => guide.slug === slug) || !dates?.earliest || !dates.latest || dates.latest < today || !wait || wait.kind !== "bounded" ||
         dates.approved || dates.status === "changes_requested") continue;
     const id = `${identity(input)}.launch-window`;
-    const summary = `${input.config.appName} / ${input.active.base.name}: review estimate`;
+    const summary = `${input.config.appName || APP_NAME_PLACEHOLDER} / ${input.active.base.name}: review estimate`;
     const description = dates.submitted ? "Estimate based on the recorded submission." : "Estimate assumes setup and review start today.";
     if (dates.earliest !== dates.latest) events.push(...marker(`${id}.earliest`, "launch-window", dates.earliest, `${summary} begins`, description, planUrl));
     events.push(...marker(`${id}.latest`, "launch-window", dates.latest, summary, description, planUrl));
@@ -105,7 +105,7 @@ export function planCalendarEvents(inputs: CalendarAppInput[], math: PlanMath, t
   if (forecast && forecast.latest >= today && math.setsDate) {
     const id = `plan.${fnv64(inputs.map(identity).sort().join(","))}.launch-window`;
     const summary = unresolved.length ? "Latest known estimate" : "Estimated launch window";
-    const description = unresolved.length ? `Still missing a launch bound for ${unresolved.map(({ name }) => name).join(", ")}.`
+    const description = unresolved.length ? `No end-to-end estimate for ${unresolved.map(({ name }) => name).join(", ")}.`
       : "Based on the available end-to-end estimates and recorded submissions.";
     if (forecast.earliest !== forecast.latest) events.push(...marker(`${id}.earliest`, "launch-window", forecast.earliest, `${summary} begins`, description, planUrl));
     events.push(...marker(`${id}.latest`, "launch-window", forecast.latest, summary, description, planUrl));

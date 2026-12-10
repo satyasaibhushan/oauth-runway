@@ -137,7 +137,7 @@
     "tokenEndpoint": "https://oauth.pipedrive.com/oauth/token",
     "pkceSupported": true,
     "scopesSupportedCount": 16,
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

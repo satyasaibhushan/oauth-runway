@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { calendarDay, daysBetween, isIsoDate, managedAvailable, orderedShortcuts, providerShort, resolvePointer, shortDate } from "@/lib/derive";
+import { calendarDay, cutoverChecks, daysBetween, isIsoDate, managedAvailable, orderedShortcuts, providerShort, remainingCutover, resolvePointer, shortDate } from "@/lib/derive";
 import { appCalendarEvents, CALENDAR_MIME, reviewFollowUpDate, serializeCalendar, type CalendarEvent } from "@/lib/ics";
-import { requirementReadiness } from "@/lib/plan-state";
+import { requirementReadiness, stepChecked } from "@/lib/plan-state";
 import { Citations, CopyControl, downloadFile, Sheet, SourceLinks, Tag } from "./GuideUI";
 import { RequirementCheck } from "./RequirementCheck";
 import { ReviewFields, StageFacts } from "./Triage";
@@ -76,7 +76,7 @@ function CalendarButton({ events, renewal }: { events: CalendarEvent[]; renewal?
 function Bridge({ consent, setConsent, repeat, setRepeat }: {
   consent: string; setConsent: (value: string) => void; repeat: boolean; setRepeat: (value: boolean) => void;
 }) {
-  const { guide, active, today } = useWorkbench();
+  const { guide, active, today, auth, act } = useWorkbench();
   const eligible = managedAvailable(active);
   const shortcuts = orderedShortcuts(guide).filter(({ shortcut }) => !/managed.*(?:app|oauth)|composio.*managed/i.test(shortcut.title)).slice(0, 2);
   const warning = active.route?.testModeWarning;
@@ -90,7 +90,8 @@ function Bridge({ consent, setConsent, repeat, setRepeat }: {
       {eligible ? (
         <>
           <p>{active.route?.managedBridgeNote ?? `Connect through Composio’s ${guide.name} app while your own app is under review.`}</p>
-          <button type="button" className={styles.secondary} onClick={() => document.getElementById("guide-auth-managed")?.focus()}>Use managed auth now</button>
+          {auth.mode === "managed" ? <a className={styles.link} href="#managed-setup">Open managed setup</a>
+            : <button type="button" className={styles.secondary} onClick={() => act({ type: "selectAuth", auth: "managed" })}>Use managed auth now</button>}
         </>
       ) : shortcuts.map(({ index, shortcut }) => (
         <p key={index}><strong>{shortcut.title}.</strong> {shortcut.detail}<Citations sources={guide.sources} ids={shortcut.evidence.sourceIds} /></p>
@@ -176,68 +177,68 @@ function Recovery({ options, selected, onSelect, onSave, onCancel }: {
   );
 }
 
-function Cutover({ events, followOn, followOnComplete, onLiveChange }: {
-  events: CalendarEvent[]; followOn: ReactNode; followOnComplete: boolean; onLiveChange: (live: boolean) => void;
+function Cutover({ events, followOn, recurring }: {
+  events: CalendarEvent[]; followOn: ReactNode; recurring: ReactNode;
 }) {
-  const { active, app, guide, today, submitted, act, openArtifact } = useWorkbench();
+  const { active, app, guide, today, submitted, act, auth, openArtifact } = useWorkbench();
   const approval = app.review.status === "approved" ? app.review : null;
-  const [checked, setChecked] = useLocalValue(`runway.cutover.${guide.slug}.${active.routeId}.${approval?.date ?? submitted}`);
   const [editing, setEditing] = useState(false);
-  const cutover = [
-    ...(managedAvailable(active) ? [{ id: "switch", label: "Switch the Composio auth config to your verified OAuth client." }] : []),
-    { id: "production", label: guide.provider.startsWith("Google") ? "Move the consent screen from Testing to In production." : "Enable the approved app for production in the provider console." },
-    { id: "credentials", label: "Configure your verified production client ID and store its secret in your production secret store." },
-    { id: "connect", label: "Connect an eligible external account and run the first production connection test." },
-  ];
-  const selected = checked.split(",");
-  const live = followOnComplete && cutover.every(({ id }) => selected.includes(id));
+  const cutover = cutoverChecks(active);
+  const live = remainingCutover(active, (index) => stepChecked(app.done, index), app.cutoverDone).length === 0;
+  const firstSubmitted = app.firstSubmitted ?? submitted;
   const renewal = active.route?.renewal;
   const event = events.find(({ kind }) => kind === "renewal");
   const owner = active.production.decisionOwner ?? providerShort(guide);
-  useEffect(() => onLiveChange(live), [live, onLiveChange]);
 
   return (
     <section id="waiting-room" className={styles.waitRoom} data-tone="instant" data-approved>
       <div className={styles.split}>
         <h2 id="review-status-title" tabIndex={-1}><span aria-hidden="true">✓</span> Approved by {owner}</h2>
-        {approval?.date && submitted && <Tag tone="instant">{daysBetween(submitted, approval.date)} days in review</Tag>}
+        {approval?.date && firstSubmitted && <Tag tone="instant">{daysBetween(firstSubmitted, approval.date)} days in review</Tag>}
       </div>
       {approval?.date && <p>Approved on <Day date={approval.date} />.</p>}
+      {firstSubmitted && firstSubmitted !== submitted && <p>First submitted on <Day date={firstSubmitted} />.</p>}
       <h3>{live ? "Live" : "Go-live cutover"}</h3>
       {live && <p>Your users connect through your own app.</p>}
       {followOn}
       <ul className={styles.cutover}>
         {cutover.map(({ id, label }) => (
           <li key={id}>
-            <label className={styles.checkLine}><input type="checkbox" checked={selected.includes(id)} onChange={(e) => setChecked(
-              (e.target.checked ? [...selected, id] : selected.filter((value) => value !== id)).filter(Boolean).join(","),
-            )} />{label}</label>
+            <label className={styles.checkLine}><input type="checkbox" checked={app.cutoverDone?.includes(id) ?? false}
+              onChange={(event) => act({ type: "toggleCutover", id, checked: event.target.checked })} />{label}</label>
           </li>
         ))}
       </ul>
-      {managedAvailable(active) && <button type="button" className={styles.textButton} onClick={() => openArtifact("composio-auth-config")}>Open Composio Auth Config</button>}
-      {renewal && <div className={styles.renewal}>
-        <h3>{RENEWAL[renewal]}</h3>
+      {managedAvailable(active) && <button type="button" className={styles.textButton} onClick={() => {
+        if (auth.mode === "managed") act({ type: "selectAuth", auth: "custom" });
+        openArtifact("composio-auth-config");
+      }}>{auth.mode === "managed" ? "Switch to your own OAuth app and open auth config" : "Open custom auth config"}</button>}
+      {(renewal || recurring) && <div className={styles.renewal}>
+        <h3>{renewal ? RENEWAL[renewal] : "Renewal"}</h3>
         {event ? (
           <><p>Prepare by <Day date={event.start.value} />. Check the renewal schedule for your approval.</p><CalendarButton events={[event]} renewal /></>
-        ) : <p>Enter the approval date to set a renewal reminder.</p>}
+        ) : renewal && <p>Enter the approval date to set a renewal reminder.</p>}
+        {recurring}
       </div>}
-      {editing || (renewal && !approval?.date) ? (
+      {(editing || (renewal && !approval?.date)) && (
         <DateForm label={approval?.date ? "Approved on" : "When was it approved?"} button="Save approval" initial={approval?.date ?? today}
           min={submitted ?? undefined} max={today} note={approval?.note ?? ""} onCancel={approval?.date ? () => setEditing(false) : undefined}
           onSave={(date, note) => { act({ type: "markApproved", date, note }); setEditing(false); }} />
-      ) : <button type="button" className={styles.textButton} onClick={() => setEditing(true)}>Edit approval</button>}
-      <button type="button" className={styles.textButton} onClick={() => act({ type: "clearDecision" })}>Clear approval</button>
+      )}
+      <div className={styles.actions}>
+        {!editing && (!renewal || approval?.date) && <button type="button" className={styles.textButton} onClick={() => setEditing(true)}>Edit approval</button>}
+        <button type="button" className={styles.textButton} onClick={() => act({ type: "clearDecision" })}>Clear approval</button>
+      </div>
     </section>
   );
 }
 
-export function WaitingRoom({ followOn, followOnComplete, onLiveChange }: {
-  followOn: ReactNode; followOnComplete: boolean; onLiveChange: (live: boolean) => void;
+export function WaitingRoom({ followOn, recurring }: {
+  followOn: ReactNode; recurring: ReactNode;
 }) {
   const { active, guide, app, today, submitted, known, wait, settings, origin, submitIndex, act, share, openArtifact, files, outcomesOpen, setOutcomesOpen } = useWorkbench();
   const [form, setForm] = useState<"changes" | "resubmit" | "approved" | null>(null);
-  const [reason, setReason] = useLocalValue(`runway.feedback.${guide.slug}.${active.routeId}.${submitted}`);
+  const reason = app.rejectionReasonId ?? "";
   const routeKey = `${guide.slug}.${active.routeId}`;
   const [consent, setConsent] = useLocalValue(`runway.test-consent.${routeKey}`);
   const [repeat, setRepeat] = useLocalValue(`runway.test-repeat.${routeKey}`);
@@ -250,7 +251,7 @@ export function WaitingRoom({ followOn, followOnComplete, onLiveChange }: {
     guideUrl: `${origin}/g/${guide.slug}?route=${active.routeId}`,
     testConsent: isIsoDate(consent) ? { date: consent, repeat: repeat === "yes" } : undefined,
   }, today);
-  if (wait.kind === "approved") return <Cutover events={events} followOn={followOn} followOnComplete={followOnComplete} onLiveChange={onLiveChange} />;
+  if (wait.kind === "approved") return <Cutover events={events} followOn={followOn} recurring={recurring} />;
 
   const scheduled = wait.kind === "scheduled";
   const changes = wait.kind === "changes_requested";
@@ -286,11 +287,11 @@ export function WaitingRoom({ followOn, followOnComplete, onLiveChange }: {
     <button type="button" className={styles.primary} disabled={submitIndex === null} onClick={() => chooseForm("resubmit")}>Log resubmission</button>
     <button type="button" className={styles.secondary} onClick={() => chooseForm("changes")}>Edit reply</button>
     <button type="button" className={styles.textButton} onClick={() => {
-      setOutcomesOpen(false); act({ type: "clearDecision" }); setReason(""); finishReply();
+      setOutcomesOpen(false); act({ type: "clearDecision" }); finishReply();
     }}>Clear this decision</button>
   </div> : <div className={styles.replyActions}>
     <button type="button" className={styles.secondary} onClick={() => chooseForm("changes")}>Reviewer asked for changes</button>
-    <button type="button" className={overdue ? styles.primary : styles.secondary} disabled={!hasEmail}
+    <button type="button" className={overdue || (followUp && followUp <= today) ? styles.primary : styles.secondary} disabled={!hasEmail}
       onClick={() => { setOutcomesOpen(false); openArtifact("provider-eta-email"); }}>No reply / ask for ETA</button>
     <button type="button" className={styles.instantButton} onClick={() => chooseForm("approved")}>Mark approved</button>
   </div>;
@@ -311,6 +312,7 @@ export function WaitingRoom({ followOn, followOnComplete, onLiveChange }: {
         {wait.kind === "waiting" && <> {providerShort(guide)}’s estimate ends <Day date={wait.latest} />.{today > wait.earliest && " A reply could arrive any day."}</>}
         {!scheduled && !changes && followUp && <> {personalCheckIn ? "Personal check-in" : "Follow up"} {followUp < today ? "was due on" : "on"} <Day date={followUp} />.</>}
       </p>
+      {app.firstSubmitted && app.firstSubmitted !== submitted && <p>First submitted on <Day date={app.firstSubmitted} />.</p>}
       {!changes && !scheduled && <StageFacts />}
       {changes && (
         <div className={styles.causeFix}>
@@ -357,13 +359,12 @@ export function WaitingRoom({ followOn, followOnComplete, onLiveChange }: {
           </Sheet>}
           {form === "changes" && <Recovery options={options} selected={draftReason} onSelect={setDraftReason}
             onSave={(date, note) => {
-              act({ type: "recordChangesRequested", date, note });
-              setReason(draftReason);
+              act({ type: "recordChangesRequested", date, note, rejectionReasonId: draftReason });
               finishReply();
             }} onCancel={() => setForm(null)} />}
           {form === "resubmit" && changes && <DateForm label="Resubmitted on" button="Confirm resubmission" initial={today}
             min={wait.date} max={today} onCancel={() => setForm(null)} onSave={(date) => {
-              act({ type: "resubmit", date }); setReason(""); finishReply();
+              act({ type: "resubmit", date }); finishReply();
             }} />}
           {form === "approved" && !changes && <DateForm label="Approved on" button="Confirm approval" note="" initial={today} min={submitted}
             max={today} onCancel={() => setForm(null)} onSave={(date, note) => {

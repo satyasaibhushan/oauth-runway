@@ -1,4 +1,4 @@
-import { deadlineRange, knownWait, managedAvailable, resolveRoute, type KnownWait } from "@/lib/derive";
+import { GATE_LABEL, deadlineRange, knownWait, managedAvailable, resolveRoute, type KnownWait } from "@/lib/derive";
 import type { Findings } from "@/lib/findings";
 import { DIFFICULTIES, formatDays, formatMinutes } from "@/lib/format";
 import type { Difficulty, Guide } from "@/lib/guide-schema";
@@ -25,11 +25,11 @@ export type GateFilter = "all" | "none" | "reviewed" | "audited" | "partner";
  * covers instant.
  */
 export const GATE: Record<Difficulty, { label: string; tone: Tone; glyph: GateGlyph; filter: Exclude<GateFilter, "all"> }> = {
-  instant: { label: "Instant", tone: "instant", glyph: "bolt", filter: "none" },
-  "self-serve": { label: "Self-serve", tone: "instant", glyph: "check", filter: "none" },
-  reviewed: { label: "Reviewed", tone: "wait", glyph: "clock", filter: "reviewed" },
-  audited: { label: "Audited", tone: "wall", glyph: "shield", filter: "audited" },
-  "partner-gated": { label: "Partner", tone: "wall", glyph: "key", filter: "partner" },
+  instant: { label: GATE_LABEL["instant"], tone: "instant", glyph: "bolt", filter: "none" },
+  "self-serve": { label: GATE_LABEL["self-serve"], tone: "instant", glyph: "check", filter: "none" },
+  reviewed: { label: GATE_LABEL["reviewed"], tone: "wait", glyph: "clock", filter: "reviewed" },
+  audited: { label: GATE_LABEL["audited"], tone: "wall", glyph: "shield", filter: "audited" },
+  "partner-gated": { label: GATE_LABEL["partner-gated"], tone: "wall", glyph: "key", filter: "partner" },
 };
 
 /** Filter pills in display order. "No review" covers instant and self-serve. */
@@ -147,7 +147,7 @@ export function homeStats(findings: Findings): HomeStats {
     { value: findings.total, label: noun(findings.total, "app", "apps") },
     { value: byFilter.none, label: noun(byFilter.none, "needs no review", "need no review") },
     { value: findings.managed.all, label: noun(findings.managed.all, "has Composio managed auth", "have Composio managed auth") },
-    { value: noEndDate, label: noun(noEndDate, "publishes no end date", "publish no end date") },
+    { value: noEndDate, label: noun(noEndDate, "publishes no end-to-end review estimate", "publish no end-to-end review estimate") },
   ].filter((line) => line.value > 0);
   return { total: findings.total, lines, gates, byFilter, managed: findings.managed.all };
 }

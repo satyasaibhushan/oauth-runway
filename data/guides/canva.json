@@ -133,7 +133,7 @@
     "authorizationEndpoint": "https://www.canva.com/api/oauth/authorize",
     "tokenEndpoint": "https://api.canva.com/auth/v1/oauth/token",
     "scopesSupportedCount": 3,
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

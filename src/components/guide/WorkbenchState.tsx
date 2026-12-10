@@ -54,7 +54,7 @@ function useWorkbenchState({ guide, origin, route }: Props) {
 
   function addToStack() {
     if (plan.shared) plan.adopt();
-    else plan.update((state) => updateApp(state, guide.slug, (entry) => ({ ...entry, route: active.routeId })));
+    else plan.update((state) => updateApp(state, guide.slug, (entry) => ({ ...entry, route: active.routeId, inStack: undefined })));
   }
 
   function share() {

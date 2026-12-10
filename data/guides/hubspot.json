@@ -355,14 +355,14 @@
     "probedAt": "2026-12-10T19:26:10.060Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://developers.hubspot.com/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "reviewContact": {
     "label": "HubSpot Ecosystem Quality team (reply to listing feedback)"
   },
   "blockers": [
     {
-      "title": "Unreviewed third-party apps can show an installation confirmation",
+      "title": "Users see an install warning",
       "detail": "HubSpot asks users to confirm installation of unreviewed third-party apps. Its changelog says approved Marketplace apps and private apps for your own portals are unaffected. Check the install screen for the app you plan to ship.",
       "evidence": {
         "status": "sourced",
@@ -374,7 +374,7 @@
       "whatToDoFrom": "/blockers/0"
     },
     {
-      "title": "Install needs a privileged HubSpot user",
+      "title": "Installer lacks permission",
       "detail": "Only a Super Admin or a user with Marketplace Access permission can install an app in a HubSpot account.",
       "evidence": {
         "status": "sourced",
@@ -386,7 +386,7 @@
       "whatToDoFrom": "/blockers/1"
     },
     {
-      "title": "Classic CRM cards are not allowed",
+      "title": "Classic CRM cards are rejected",
       "detail": "Apps that use classic CRM cards cannot be listed or certified, since they were retired on 2025-06-16.",
       "evidence": {
         "status": "sourced",
@@ -398,7 +398,7 @@
       "whatToDoFrom": null
     },
     {
-      "title": "Legacy private app webhook subscriptions require manual setup",
+      "title": "Private app webhooks need manual setup",
       "detail": "Existing legacy private apps support webhooks, but their subscriptions must be edited in the private app settings. HubSpot stopped allowing creation of legacy private apps on October 26, 2026.",
       "evidence": {
         "status": "sourced",
@@ -410,7 +410,7 @@
       "whatToDoFrom": "/blockers/3"
     },
     {
-      "title": "Marketplace distribution is capped before listing",
+      "title": "Installs hit the unlisted app limit",
       "detail": "Current Marketplace-distributed apps are limited to 25 installations before listing. HubSpot removes the cap when the listing is approved.",
       "evidence": {
         "status": "sourced",

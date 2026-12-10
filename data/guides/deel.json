@@ -192,7 +192,7 @@
     "probedAt": "2026-12-10T19:26:05.017Z",
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://developer.deel.com/home",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://developer.deel.com was not recorded because it belongs to an MCP server."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test. Discovery metadata from https://developer.deel.com was not recorded because it belongs to an MCP server."
   },
   "blockers": [
     {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { actionableRequirement, calendarDay, daysBetween, isIsoDate, managedAvailable, resolveRoute, submitStepIndex, type ActiveGuide } from "@/lib/derive";
+import { CUTOVER_IDS, actionableRequirement, calendarDay, cutoverChecks, daysBetween, isIsoDate, managedAvailable, resolveRoute, submitStepIndex, type ActiveGuide, type CutoverId } from "@/lib/derive";
 import { Id, type Guide } from "@/lib/guide-schema";
 
 export type AuthMode = "managed" | "custom";
@@ -16,6 +16,11 @@ export type PlanApp = {
   route?: string;
   auth?: AuthMode;
   review: Review;
+  firstSubmitted?: string;
+  rejectionReasonId?: string;
+  cutoverDone?: CutoverId[];
+  /** Locally saved route/auth preference for an app outside the stack. */
+  inStack?: false;
   readyRequirements?: number[];
   acceptedRequirements?: number[];
   /** Compatibility for the current checklist and review status. */
@@ -41,7 +46,7 @@ const TerminalReview = z.discriminatedUnion("status", [
   z.object({ status: z.literal("changes_requested"), date: Day, note: Note.optional() }),
 ]);
 type TerminalReview = z.infer<typeof TerminalReview>;
-type Extras = Pick<PlanApp, "slug" | "route" | "auth" | "readyRequirements" | "acceptedRequirements"> & {
+type Extras = Pick<PlanApp, "slug" | "route" | "auth" | "readyRequirements" | "acceptedRequirements" | "firstSubmitted" | "rejectionReasonId" | "cutoverDone"> & {
   review?: TerminalReview;
 };
 type Progress = Pick<PlanApp, "done" | "submitted" | "approved"> & { review?: Review };
@@ -62,6 +67,8 @@ function withReview(app: PlanApp, review: Review): PlanApp {
   const next = { ...app, review };
   delete next.approved;
   if (review.status === "approved") next.approved = true;
+  else delete next.cutoverDone;
+  if (review.status !== "changes_requested") delete next.rejectionReasonId;
   return next;
 }
 
@@ -112,9 +119,15 @@ function terminal(value: unknown): TerminalReview | undefined {
   return { ...parsed.data, ...(validNote.success && validNote.data ? { note: validNote.data } : {}) };
 }
 
+function cutoverIds(value: unknown): CutoverId[] | undefined {
+  if (!Array.isArray(value)) return;
+  const selected = CUTOVER_IDS.filter((id) => value.includes(id));
+  return selected.length ? selected : undefined;
+}
+
 function extras(raw: unknown): Extras | undefined {
   if (!raw || typeof raw !== "object") return;
-  const { slug, route, auth, review, readyRequirements, acceptedRequirements } = raw as Record<string, unknown>;
+  const { slug, route, auth, review, readyRequirements, acceptedRequirements, firstSubmitted, rejectionReasonId, cutoverDone } = raw as Record<string, unknown>;
   if (typeof slug !== "string" || !SLUG.test(slug)) return;
   return {
     slug,
@@ -123,6 +136,9 @@ function extras(raw: unknown): Extras | undefined {
     review: terminal(review),
     readyRequirements: indices(readyRequirements),
     acceptedRequirements: indices(acceptedRequirements),
+    firstSubmitted: Day.safeParse(firstSubmitted).data,
+    rejectionReasonId: Id.safeParse(rejectionReasonId).data,
+    cutoverDone: cutoverIds(cutoverDone),
   };
 }
 
@@ -176,6 +192,9 @@ function normalize(app: Progress & { slug: string }, start: string | null, exten
     ...(extension?.auth ? { auth: extension.auth } : {}),
     ...(ready ? { readyRequirements: ready } : {}),
     ...(accepted ? { acceptedRequirements: accepted } : {}),
+    ...(date && extension?.firstSubmitted && extension.firstSubmitted <= date ? { firstSubmitted: extension.firstSubmitted } : {}),
+    ...(review.status === "changes_requested" && extension?.rejectionReasonId ? { rejectionReasonId: extension.rejectionReasonId } : {}),
+    ...(review.status === "approved" && extension?.cutoverDone ? { cutoverDone: extension.cutoverDone } : {}),
     review,
   }, review);
 }
@@ -206,10 +225,15 @@ function writeSharedParams(params: URLSearchParams, state: PlanState, apps: Plan
   return params;
 }
 
+export function stackApps(state: PlanState): PlanApp[] {
+  return state.apps.filter((app) => app.inStack !== false);
+}
+
 export function encodePlan(state: PlanState): URLSearchParams {
   const params = new URLSearchParams();
-  if (state.apps.length) params.set("a", state.apps.map(encodeApp).join(","));
-  return writeSharedParams(params, state, state.apps);
+  const apps = stackApps(state);
+  if (apps.length) params.set("a", apps.map(encodeApp).join(","));
+  return writeSharedParams(params, state, apps);
 }
 
 export function decodePlan(params: URLSearchParams): PlanState {
@@ -265,7 +289,7 @@ export function previewGuideRoute(state: PlanState, guide: Guide, route?: string
   const app = state.apps.find(({ slug }) => slug === guide.slug);
   const active = planRoute(guide, app);
   if (app && active.routeId === route) return state;
-  if (!app && active.routeId === route) return updateApp(state, guide.slug, (entry) => ({ ...entry, route }));
+  if (!app && active.routeId === route) return updateApp(state, guide.slug, (entry) => ({ ...entry, route, inStack: false }));
   return reducePlan(state, active, { type: "selectRoute", route }, "");
 }
 
@@ -316,9 +340,10 @@ export function mergeGuide(into: PlanState, from: PlanState, slug: string): Plan
     return date && start ? { ...app, submitted: daysBetween(start, date) } : clearSubmission(app);
   };
   const app = rebase(incoming, from.start);
+  delete app.inStack;
   const apps = into.apps.map((entry) => entry.slug === slug ? app : rebase(entry, into.start));
   if (!into.apps.some((entry) => entry.slug === slug)) apps.push(app);
-  return { start, kit: from.kit, apps };
+  return { start, kit: into.kit | from.kit, apps };
 }
 
 export function updateApp(state: PlanState, slug: string, change: (app: PlanApp) => PlanApp): PlanState {
@@ -342,7 +367,12 @@ export function setSubmitDate(state: PlanState, slug: string, date: string): Pla
   const app = state.apps.find((entry) => entry.slug === slug);
   const decision = terminal(app?.review);
   if (decision?.date && decision.date < date) return state;
-  return placeSubmission(state, slug, date, (entry, offset) => withReview({ ...entry, submitted: offset }, decision ?? { status: "waiting", date }));
+  const previous = app && submittedDate(state.start, app);
+  const original = app?.firstSubmitted;
+  return placeSubmission(state, slug, date, (entry, offset) => withReview({
+    ...entry, submitted: offset,
+    ...(original && { firstSubmitted: original === previous || original > date ? date : original }),
+  }, decision ?? { status: "waiting", date }));
 }
 
 export function setApproved(state: PlanState, slug: string, approved: boolean): PlanState {
@@ -360,6 +390,7 @@ export function removeApp(state: PlanState, slug: string): PlanState {
 function clearSubmission(app: PlanApp): PlanApp {
   const next = withReview({ ...app, submitted: null }, { status: "none" });
   delete next.acceptedRequirements;
+  delete next.firstSubmitted;
   return next;
 }
 
@@ -367,23 +398,26 @@ export type PlanAction =
   | { type: "selectRoute"; route: string }
   | { type: "selectAuth"; auth: AuthMode }
   | { type: "toggleStep"; index: number; checked: boolean }
+  | { type: "toggleCutover"; id: CutoverId; checked: boolean }
   | { type: "recordSubmission" | "editSubmissionDate" | "resubmit"; date: string }
-  | { type: "recordChangesRequested" | "markApproved"; date: string; note?: string; requirementIndex?: number; reopenStepIndex?: number; reopenRequirementIndex?: number }
+  | { type: "recordChangesRequested" | "markApproved"; date: string; note?: string; rejectionReasonId?: string; requirementIndex?: number; reopenStepIndex?: number; reopenRequirementIndex?: number }
   | { type: "undoSubmission" | "clearDecision" }
   | { type: "toggleReadyRequirement" | "toggleAcceptedRequirement"; index: number; checked: boolean };
 
 export function reducePlan(state: PlanState, active: ActiveGuide, action: PlanAction, today: string): PlanState {
   const slug = active.base.slug;
-  const app = state.apps.find((entry) => entry.slug === slug) ?? emptyApp(slug);
+  const app: PlanApp = state.apps.find((entry) => entry.slug === slug) ?? { ...emptyApp(slug), inStack: false };
   const date = submittedDate(state.start, app);
   const submit = submitStepIndex(active);
-  const put = (next: PlanApp, route = active.routeId, start = state.start) =>
-    updateApp({ ...state, start }, slug, () => ({ ...next, route }));
+  const put = (next: PlanApp, route = active.routeId, start = state.start) => {
+    const entry = { ...next, route };
+    if (entry.done || entry.submitted !== null || entry.readyRequirements?.length) delete entry.inStack;
+    return updateApp({ ...state, start }, slug, () => entry);
+  };
   const validDay = (value: string) => isIsoDate(today) && isIsoDate(value) && value <= today;
   const isStep = (index: number) => index >= 0 && index < 32 && active.steps.some((item) => item.index === index);
   const listToggle = (values: number[] | undefined, index: number, checked: boolean) =>
     indices(checked ? [...(values ?? []), index] : values?.filter((item) => item !== index));
-  const managed = planAuth(active, app).mode === "managed";
 
   switch (action.type) {
     case "selectRoute": {
@@ -399,27 +433,37 @@ export function reducePlan(state: PlanState, active: ActiveGuide, action: PlanAc
     }
     case "selectAuth": {
       if (action.auth === planAuth(active, app).mode || (action.auth === "managed" && !managedAvailable(active))) return state;
-      return put({ ...clearSubmission(app), auth: action.auth, done: 0, readyRequirements: undefined });
+      return put({ ...app, auth: action.auth });
     }
     case "toggleStep":
       if (!isStep(action.index) || action.index === submit || stepChecked(app.done, action.index) === action.checked) return state;
       return put({ ...app, done: setBit(app.done, action.index, action.checked) }, active.routeId,
         state.start ?? (action.checked && isIsoDate(today) ? today : null));
+    case "toggleCutover": {
+      if (app.review.status !== "approved" || !cutoverChecks(active).some(({ id }) => id === action.id)) return state;
+      const cutoverDone = CUTOVER_IDS.filter((id) => id === action.id ? action.checked : app.cutoverDone?.includes(id));
+      return put({ ...app, cutoverDone: cutoverDone.length ? cutoverDone : undefined });
+    }
     case "recordSubmission":
     case "resubmit":
     case "editSubmissionDate": {
-      if (managed || submit === null || !validDay(action.date)) return state;
+      if (submit === null || !validDay(action.date)) return state;
       const decision = terminal(app.review);
       if (action.type === "recordSubmission" && date) return state;
       if (action.type === "resubmit" && (!date || app.review.status !== "changes_requested" || action.date < app.review.date)) return state;
       if (action.type === "editSubmissionDate" && (!date || (decision?.date && action.date > decision.date))) return state;
       const keep = action.type === "editSubmissionDate";
+      const original = app.firstSubmitted ?? date;
+      const firstSubmitted = keep && (!original || original === date || action.date < original)
+        ? action.date : original ?? action.date;
       return placeSubmission(state, slug, action.date, (entry, offset) =>
         withReview({
           ...(keep ? entry : clearSubmission(entry)),
           route: active.routeId,
+          inStack: undefined,
           done: setBit(entry.done, submit, true),
           submitted: offset,
+          firstSubmitted,
         }, (keep && decision) || { status: "waiting", date: action.date }));
     }
     case "undoSubmission":
@@ -434,6 +478,9 @@ export function reducePlan(state: PlanState, active: ActiveGuide, action: PlanAc
       const status = action.type === "markApproved" ? "approved" : "changes_requested";
       const next = withReview(app, { status, date: action.date, ...(note.data ? { note: note.data } : {}) });
       if (status === "changes_requested") {
+        const reason = Id.safeParse(action.rejectionReasonId).data;
+        if (reason) next.rejectionReasonId = reason;
+        else delete next.rejectionReasonId;
         if (action.requirementIndex !== undefined) {
           next.acceptedRequirements = listToggle(app.acceptedRequirements, action.requirementIndex, false);
         }
@@ -480,7 +527,7 @@ export function requirementReadiness(active: ActiveGuide, app: PlanApp) {
   };
 }
 
-export function parseStored(raw: string | null): PlanState | null {
+export function parseStored(raw: string | null, legacyValue?: (key: string) => string | null): PlanState | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as { start?: string; kit?: number; apps?: unknown[] } | null;
@@ -493,9 +540,21 @@ export function parseStored(raw: string | null): PlanState | null {
       const app = entry as Partial<PlanApp>;
       if (!Number.isSafeInteger(app.done) || app.done! < 0) continue;
       const offset = Number.isSafeInteger(app.submitted) ? app.submitted! : null;
-      apps.set(extension.slug, normalize({
+      const date = submittedDate(start, { submitted: offset });
+      if (legacyValue && date) {
+        const key = `${extension.slug}.${extension.route ?? "default"}`;
+        if (extension.review?.status === "changes_requested" && !extension.rejectionReasonId) {
+          extension.rejectionReasonId = Id.safeParse(legacyValue(`runway.feedback.${key}.${date}`)).data;
+        }
+        if ((extension.review?.status === "approved" || app.approved) && !extension.cutoverDone) {
+          extension.cutoverDone = cutoverIds(legacyValue(`runway.cutover.${key}.${extension.review?.date ?? date}`)?.split(","));
+        }
+      }
+      const normalized = normalize({
         slug: extension.slug, done: app.done!, submitted: offset, approved: app.approved === true,
-      }, start, extension));
+      }, start, extension);
+      if (app.inStack === false && !normalized.done && normalized.submitted === null && !normalized.readyRequirements?.length) normalized.inStack = false;
+      apps.set(extension.slug, normalized);
     }
     return { start, kit: Number.isInteger(value.kit) ? value.kit! & 0xff : 0, apps: [...apps.values()] };
   } catch {

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_REDIRECT_URI, parseConfig, validateConfig, validRedirectUri } from "../../src/lib/config-state";
+import { DEFAULT_REDIRECT_URI, configForGuide, parseConfig, validateConfig, validRedirectUri } from "../../src/lib/config-state";
 import { knownWait, planMath, planSentenceOne, resolveRoute } from "../../src/lib/derive";
 import {
   decodeGuide, decodePlan, emptyApp, encodeGuide, encodePlan, mergeGuide, parseStored, planAuth, planRoute,
-  reconcile, reducePlan, requirementReadiness, samePlan, shareExtensionFits, stepChecked, submittedDate, type PlanApp, type PlanState,
+  reconcile, reducePlan, requirementReadiness, samePlan, shareExtensionFits, stackApps, stepChecked, submittedDate, type PlanApp, type PlanState,
 } from "../../src/lib/plan-state";
 import { estimate, routedGuide, savedGuide } from "./v3-guide-fixture";
 
@@ -69,7 +69,55 @@ test("adoption rebases both plans and normalizes legacy storage without inventin
   assert.equal(merged.start, "2026-12-01");
   assert.deepEqual(merged.apps.map((app) => submittedDate(merged.start, app)), ["2026-12-06", "2026-12-03"]);
   assert.deepEqual(merged.apps[0].review, { status: "approved", date: null });
-  assert.equal(mergeGuide(shared, own, "gmail").start, "2026-12-01");
+  const adopted = mergeGuide(shared, own, "gmail");
+  assert.equal(adopted.start, "2026-12-01");
+  assert.equal(adopted.kit, 3);
+});
+
+test("route and auth preferences stay out of the stack until actual progress", () => {
+  const guide = routedGuide();
+  const defaultRoute = resolveRoute(guide);
+  const preview = reducePlan(initial, defaultRoute, { type: "selectRoute", route: "restricted-server" }, today);
+  const saved = parseStored(JSON.stringify(preview))!;
+  assert.equal(saved.apps[0].route, "restricted-server");
+  assert.deepEqual(stackApps(saved), []);
+  assert.equal(encodePlan(saved).has("a"), false);
+  assert.equal(decodeGuide(encodeGuide(saved, guide.slug), guide.slug).apps[0].route, "restricted-server");
+
+  const authOnly = reducePlan(initial, defaultRoute, { type: "selectAuth", auth: "managed" }, today);
+  assert.equal(authOnly.apps[0].auth, "managed");
+  assert.deepEqual(stackApps(authOnly), []);
+
+  const next = reducePlan(saved, planRoute(guide, saved.apps[0]), { type: "toggleStep", index: 0, checked: true }, today);
+  assert.deepEqual(stackApps(next), next.apps);
+  assert.ok(encodePlan(next).has("a"));
+});
+
+test("local and shared review history retains rejection, cutover and first submission", () => {
+  const active = resolveRoute(routedGuide());
+  const apply = (state: PlanState, action: Parameters<typeof reducePlan>[2]) => reducePlan(state, active, action, today);
+  let state = apply(initial, { type: "recordSubmission", date: "2026-12-01" });
+  state = apply(state, { type: "recordChangesRequested", date: "2026-12-02", rejectionReasonId: "missing-video" });
+  for (const shared of [decodeGuide(encodeGuide(state, "gmail"), "gmail"), decodePlan(encodePlan(state)), parseStored(JSON.stringify(state))!]) {
+    assert.equal(shared.apps[0].rejectionReasonId, "missing-video");
+    assert.equal(shared.apps[0].firstSubmitted, "2026-12-01");
+  }
+  state = apply(state, { type: "selectAuth", auth: "managed" });
+  state = apply(state, { type: "resubmit", date: "2026-12-03" });
+  assert.equal(state.apps[0].rejectionReasonId, undefined);
+  assert.equal(submittedDate(state.start, state.apps[0]), "2026-12-03");
+  state = apply(state, { type: "editSubmissionDate", date: "2026-12-04" });
+  state = apply(state, { type: "markApproved", date: "2026-12-05" });
+  state = apply(state, { type: "toggleCutover", id: "connect", checked: true });
+  const recipient = decodePlan(encodePlan(state)).apps[0];
+  assert.equal(recipient.auth, "managed");
+  assert.equal(recipient.firstSubmitted, "2026-12-01");
+  assert.deepEqual(recipient.cutoverDone, ["connect"]);
+  assert.equal(apply(state, { type: "clearDecision" }).apps[0].cutoverDone, undefined);
+
+  const legacy = parseStored('{"start":"2026-12-04","apps":[{"slug":"gmail","done":32,"submitted":0,"approved":true}]}',
+    (key) => key === "runway.cutover.gmail.default.2026-12-04" ? "connect,invalid,credentials" : null);
+  assert.deepEqual(legacy?.apps[0].cutoverDone, ["credentials", "connect"]);
 });
 
 test("legacy progress pins the base and reports a removed route or invalid step mask", () => {
@@ -106,7 +154,7 @@ test("legacy Jira and Neon dates survive only when the real submit step is check
   }
 });
 
-test("route and auth changes reset variant state and preserve shared step positions", () => {
+test("switching routes resets the review but switching auth preserves all custom progress", () => {
   const guide = routedGuide();
   const route = resolveRoute(guide);
   const app = { ...emptyApp(guide.slug), route: route.routeId, done: 0b111111, submitted: 0,
@@ -121,8 +169,8 @@ test("route and auth changes reset variant state and preserve shared step positi
   assert.equal(reducePlan(restricted, read, { type: "selectAuth", auth: "managed" }, today), restricted);
   assert.match(planAuth(read, { auth: "managed" }).reason!, /unavailable/);
   const managed = reducePlan(state, route, { type: "selectAuth", auth: "managed" }, today);
-  assert.equal(managed.apps[0].done, 0);
-  assert.equal(managed.apps[0].readyRequirements, undefined);
+  assert.deepEqual(managed.apps[0], { ...app, auth: "managed" });
+  assert.deepEqual(reducePlan(managed, route, { type: "selectAuth", auth: "custom" }, today).apps[0], { ...app, auth: "custom" });
   assert.equal(reducePlan(managed, route, { type: "selectAuth", auth: "managed" }, today), managed);
 });
 
@@ -189,17 +237,17 @@ test("active review status controls the dated forecast and Do next ordering", ()
   const pending = planMath([unknown, guide], { ...args, submittedDay: () => null });
   assert.equal(pending.setsDateTag, "latest known estimate");
   assert.deepEqual(pending.forecast, { earliest: "2026-12-08", latest: "2026-12-16" });
-  assert.match(planSentenceOne([unknown, guide], { ...args, submittedDay: () => null }), /Latest known estimate.*Unknown work/);
+  assert.match(planSentenceOne([unknown, guide], { ...args, submittedDay: () => null }), /Unknown work.*has the latest published estimate/);
   active.production = { ...active.production, days: { min: 0, max: 1 }, timing: estimate() };
   assert.equal(knownWait(active).kind, "bounded");
 });
 
 test("config normalizes domains and preserves exact valid OAuth callback strings", () => {
   const redirectUri = "https://EXAMPLE.com/OAuth/Callback?Next=%2FApp";
-  const result = validateConfig({ appName: "  My app 🪁  ", appDomain: "https://EXAMPLE.com/", redirectUri }, { name: "Gmail" });
+  const result = validateConfig({ appName: "  My app 🪁  ", appDomain: "https://EXAMPLE.com/", redirectUri });
   assert.deepEqual(result, { config: { appName: "My app 🪁", appDomain: "example.com", redirectUri }, errors: {} });
   for (const appDomain of ["localhost", "127.0.0.1", "foo.com:443", "foo.com/path", "foo.com-", "https://u@foo.com", "https://foo.com#"]) {
-    assert.ok(validateConfig({ appDomain }, { name: "Gmail" }).errors.appDomain, appDomain);
+    assert.ok(validateConfig({ appDomain }).errors.appDomain, appDomain);
   }
   for (const uri of ["http://example.com", "https://user@host.com/x", "https://host.com/x#", "https://host.com/has a space", "http://0x7f000001/callback"]) {
     assert.equal(validRedirectUri(uri), false, uri);
@@ -207,9 +255,9 @@ test("config normalizes domains and preserves exact valid OAuth callback strings
   for (const uri of ["http://localhost:3000/OAuth", "http://127.0.0.1/callback", "http://[::1]:8080/callback"]) {
     assert.equal(validRedirectUri(uri), true, uri);
   }
-  assert.ok(validateConfig({ appName: "🎉".repeat(81) }, { name: "Gmail" }).errors.appName);
-  assert.ok(validateConfig({ appName: " hi\n" }, { name: "Gmail" }).errors.appName);
-  assert.equal(validateConfig({ redirectUri: "" }, { name: "Gmail" }).config.redirectUri, DEFAULT_REDIRECT_URI);
+  assert.ok(validateConfig({ appName: "🎉".repeat(81) }).errors.appName);
+  assert.ok(validateConfig({ appName: " hi\n" }).errors.appName);
+  assert.equal(validateConfig({ redirectUri: "" }).config.redirectUri, DEFAULT_REDIRECT_URI);
   const store = parseConfig(JSON.stringify({ gmail: { appDomain: "EXAMPLE.com", redirectUri: "bad" } }));
-  assert.deepEqual(store.gmail, { appDomain: "example.com" });
+  assert.deepEqual(configForGuide(store, "slack"), { appDomain: "example.com" });
 });

@@ -52,8 +52,8 @@ test("a setup that cannot start today keeps its minutes and names the prerequisi
 test("rows read the default route: gate, timing words and managed auth", () => {
   const guide = routedGuide();
   const app = toHomeApp(guide);
-  assert.equal(app.difficulty, "audited");
-  assert.equal(GATE[app.difficulty].label, "Audited");
+  assert.equal(app.difficulty, "reviewed");
+  assert.equal(GATE[app.difficulty].label, "Reviewed");
   assert.deepEqual(app.timing, { kind: "bounded", text: guide.routes![0].production!.label, maxDays: 10 });
   assert.equal(app.managed, true);
   assert.equal(app.moreRoutes, 1);

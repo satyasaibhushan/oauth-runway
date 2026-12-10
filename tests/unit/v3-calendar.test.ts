@@ -25,6 +25,9 @@ test("calendar date vectors for test consent, pending review and dated approval"
   assert.deepEqual(bounded.map(({ kind, start }) => [kind, start.value]), [["test-expiry", "2026-12-08"], ["review-follow-up", "2026-12-13"]]);
   assert.equal(bounded[0].repeatDays, 7);
   assert.equal(bounded[1].repeatDays, undefined);
+  send.app.auth = "managed";
+  assert.deepEqual(appCalendarEvents(send, "2026-12-06"), [bounded[1]]);
+  send.app.auth = "custom";
   const unknown = input("restricted-server");
   unknown.submittedDate = send.submittedDate;
   unknown.app.review = send.app.review;

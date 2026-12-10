@@ -3,8 +3,7 @@
 import type { CSSProperties } from "react";
 import { AppIcon } from "@/components/runway/AppIcon";
 import { GatePill } from "@/components/ui/GatePill";
-import { REPLAY_LABEL } from "@/lib/generate-replay";
-import { knownWait, verdictSentence } from "@/lib/derive";
+import { knownWait, resolveRoute, verdictSentence } from "@/lib/derive";
 import { COST_LABEL, formatMinutes } from "@/lib/format";
 import { waitFigure } from "@/lib/home";
 import styles from "./generate.module.css";
@@ -21,12 +20,13 @@ export function GuideDraft({ run, iconPath }: { run: RunState; iconPath: string 
   const { guide } = run;
   const name = run.resolved?.name ?? guide.name;
   const whole = isWholeGuide(guide) ? guide : null;
-  const wait = guide.production && guide.phases ? waitFigure(knownWait({ production: guide.production, phases: guide.phases, difficulty: guide.difficulty, devReady: guide.devReady })) : null;
+  const active = whole ? resolveRoute(whole) : guide;
+  const wait = active.production && active.phases ? waitFigure(knownWait({ production: active.production, phases: active.phases, difficulty: active.difficulty, devReady: active.devReady })) : null;
   const tiles: Array<{ label: string; value: React.ReactNode | null }> = [
-    { label: "Gate", value: guide.difficulty ? <GatePill difficulty={guide.difficulty} /> : null },
-    { label: "Your setup", value: guide.devReady ? formatMinutes(guide.devReady.minutes) : null },
+    { label: "Gate", value: active.difficulty ? <GatePill difficulty={active.difficulty} /> : null },
+    { label: "Your setup", value: active.devReady ? formatMinutes(active.devReady.minutes) : null },
     { label: "Approval wait", value: wait },
-    { label: "Cost", value: guide.cost ? COST_LABEL[guide.cost.level] : null },
+    { label: "Cost", value: active.cost ? COST_LABEL[active.cost.level] : null },
   ];
   const ended = run.phase === "error" || run.phase === "stopped";
 
@@ -35,7 +35,7 @@ export function GuideDraft({ run, iconPath }: { run: RunState; iconPath: string 
       <div className={styles.draftHead}>
         {name ? <AppIcon name={name} path={iconPath} size={32} /> : <Bone width="32px" style={{ height: 32 }} />}
         <h2 id="draft-title" className="t-h2">{name ?? <Bone width="160px" style={{ height: 20 }} />}</h2>
-        <span className="tag tone-unknown">{run.replay ? REPLAY_LABEL : "Researched live, not hand reviewed"}</span>
+        {!run.replay && <span className="tag tone-unknown">Researched live, not hand reviewed</span>}
       </div>
       <dl className={styles.tiles}>
         {tiles.map((tile) => (
@@ -70,7 +70,7 @@ export function GuideDraft({ run, iconPath }: { run: RunState; iconPath: string 
           <div className="mt-3 grid gap-3" aria-hidden="true">
             {["82%", "64%", "74%", "52%"].map((width) => <Bone key={width} width={width} />)}
           </div>
-          <p className={styles.writing}>Writing the guide once research finishes.</p>
+          <p className={styles.writing}>{run.replay ? "Loading the saved guide." : "Writing the guide once research finishes."}</p>
         </>
       )}
     </section>

@@ -137,7 +137,7 @@
     "scopesSupportedCount": 3,
     "portalHttpStatus": 200,
     "portalFinalUrl": "https://developers.figma.com/docs/rest-api/oauth-apps/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

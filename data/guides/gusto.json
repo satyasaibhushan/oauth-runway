@@ -208,7 +208,7 @@
     "probedAt": "2026-12-10T19:26:09.967Z",
     "portalHttpStatus": 403,
     "portalFinalUrl": "https://dev.gusto.com/",
-    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+    "notes": "Public metadata re-probed. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

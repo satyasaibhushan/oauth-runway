@@ -16,9 +16,16 @@ test("a replay follows the pipeline's event order and ends with the saved guide"
   const index = (match: (event: GenerateEvent) => boolean) => list.findIndex(match);
   const resolved = index((event) => event.type === "resolved");
   const researchDone = index((event) => event.type === "step" && event.id === "research" && event.status === "ok");
+  const gate = index((event) => event.type === "partial" && event.guide.difficulty !== undefined);
+  const setup = index((event) => event.type === "partial" && Boolean(event.guide.devReady && event.guide.cost));
+  const wait = index((event) => event.type === "partial" && Boolean(event.guide.production && event.guide.phases));
   const handoff = index((event) => event.type === "step" && event.tag === "handoff");
   const whole = index((event) => event.type === "partial" && Boolean(event.guide.steps));
   assert.ok(resolved > 0 && resolved < researchDone && researchDone < handoff && handoff < whole);
+
+  assert.ok(resolved < gate && gate < researchDone && researchDone < setup && setup < handoff && handoff < wait && wait < whole);
+  assert.ok(list.some((event) => event.type === "step" && event.detail === "Sources cited in the saved guide"));
+  assert.ok(list.some((event) => event.type === "step" && event.detail === "Guide loaded from the saved run"));
 
   const discovered = list.flatMap((event) => (event.type === "partial" && event.discoveredSources ? [event.discoveredSources.length] : []));
   assert.deepEqual(discovered, guide.sources.map((_, n) => n + 1), "sources arrive one at a time before research finishes");

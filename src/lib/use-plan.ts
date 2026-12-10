@@ -17,6 +17,7 @@ import {
   reconcile,
   requestedGuideRoute,
   samePlan,
+  stackApps,
   todayFrom,
   withStateParams,
   SHARE_EXTENSION_ERROR,
@@ -37,7 +38,20 @@ let memoryPlan: PlanState | undefined;
 export function readStoredPlan(): PlanState {
   if (memoryPlan) return memoryPlan;
   try {
-    return parseStored(window.localStorage.getItem(STORAGE_KEY)) ?? EMPTY_PLAN;
+    const storage = window.localStorage;
+    const legacyKeys: string[] = [];
+    const plan = parseStored(storage.getItem(STORAGE_KEY), (key) => {
+      const value = storage.getItem(key);
+      if (value !== null) legacyKeys.push(key);
+      return value;
+    }) ?? EMPTY_PLAN;
+    if (legacyKeys.length) {
+      try {
+        storage.setItem(STORAGE_KEY, JSON.stringify(plan));
+        for (const key of legacyKeys) storage.removeItem(key);
+      } catch { /* Use the migrated progress for this visit. */ }
+    }
+    return plan;
   } catch {
     return EMPTY_PLAN;
   }
@@ -253,7 +267,7 @@ export function usePlan(mode: PlanMode): UsePlan {
   const dismissReset = useCallback(() => setReset([]), []);
 
   const view = mode.kind === "guide" && mode.guide ? previewGuideRoute(own, mode.guide, landingRoute) : own;
-  const hasStoredGuide = mode.kind === "guide" && own.apps.some(({ slug }) => slug === mode.slug);
+  const hasStoredGuide = mode.kind === "guide" && stackApps(own).some(({ slug }) => slug === mode.slug);
   return { ready, state: sharedState ?? view, shared: sharedState !== null, routePreview, hasStoredGuide, reset, verifySubmission, today, update, adopt, dismissReset, reconcileGuides };
 }
 
@@ -261,7 +275,7 @@ export function usePlan(mode: PlanMode): UsePlan {
 export function useStoredPlanCount(): number {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    const sync = () => setCount(readStoredPlan().apps.length);
+    const sync = () => setCount(stackApps(readStoredPlan()).length);
     sync();
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) sync();

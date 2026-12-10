@@ -3,11 +3,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { appView, planGuideHref, shortWhen } from "../../src/components/plan/plan-view";
 import { IDLE, phaseOf, phases, reduceRun, type RunState } from "../../src/components/generate/run-state";
-import { knownWait, planKit, planMath } from "../../src/lib/derive";
+import { GATE_LABEL, cutoverChecks, knownWait, managedSetup, planKit, planMath, remainingCutover, resolveRoute, reviewSteps } from "../../src/lib/derive";
 import { computeFindings } from "../../src/lib/findings";
 import { Guide } from "../../src/lib/guide-schema";
 import { buildReplay } from "../../src/lib/generate-replay";
-import { decodePlan, planRoute, type PlanState } from "../../src/lib/plan-state";
+import { decodePlan, emptyApp, encodeGuide, decodeGuide, planRoute, reducePlan, stepChecked, type PlanState } from "../../src/lib/plan-state";
+import { toHomeApp } from "../../src/lib/home";
+import { guideToMarkdown } from "../../src/lib/markdown";
 import { listGuides } from "../../src/lib/guides";
 
 const load = (path: string) => Guide.parse(JSON.parse(readFileSync(path, "utf8")));
@@ -47,8 +49,8 @@ test("terminal decisions read as such, whatever the checklist says", () => {
     ["v", JSON.stringify([{ slug: "gmail", route: "send-only", review: { status: "approved", date: "2026-12-04" } }])],
   ]));
   const done = view(approved, gmail, "2026-12-06");
-  assert.equal(done.status.label, "Approved");
-  assert.equal(done.shipToday, "approved");
+  assert.equal(done.status.label, "Go-live cutover");
+  assert.equal(done.shipToday, null);
   assert.equal(done.submitFirst, false);
 });
 
@@ -61,13 +63,83 @@ test("an unsubmitted app is ready to start, and a no-review app ships today", ()
   if (knownWait(planRoute(github)).kind === "same-day") assert.equal(row.shipToday, "no-review");
 });
 
-test("managed eligibility decides the bridge, route by route", () => {
+test("managed setup checks scopes before promising a bridge and keeps custom review visible", () => {
   const drive = library("google-drive");
+  const today = "2026-12-06";
   const state = decodePlan(new URLSearchParams("a=google-drive"));
-  const row = view(state, drive, "2026-12-06");
   const active = planRoute(drive, state.apps[0]);
-  const eligible = drive.composio.managedOAuth === true && (!active.route || active.route.managedEligible === true);
-  assert.equal(row.shipToday === "bridge", eligible && row.submitFirst);
+  assert.equal(view(state, drive, today).shipToday, null);
+
+  const submitted = reducePlan(state, active, { type: "recordSubmission", date: today }, today);
+  const managed = reducePlan(submitted, active, { type: "selectAuth", auth: "managed" }, today);
+  const row = view(managed, drive, today);
+  assert.equal(row.shipToday, null);
+  assert.equal(row.status.label, "Waiting · Day 0");
+  assert.ok(row.action.startsWith(managedSetup(active).action));
+  assert.equal(row.submitFirst, true);
+
+  drive.composio.managedScopes = active.route!.scopes;
+  assert.equal(view(managed, drive, today).shipToday, "managed");
+  assert.equal(view(state, drive, today).shipToday, "bridge");
+});
+
+test("Gmail and Drive go live after initial clearance and the production checks", () => {
+  const today = "2026-12-10";
+  for (const slug of ["gmail", "google-drive"]) {
+    const guide = library(slug);
+    const active = resolveRoute(guide, "restricted-server");
+    const { cutover, renewal } = reviewSteps(active);
+    assert.equal(cutover.length, 1, slug);
+    assert.equal(renewal.length, 1, slug);
+    assert.equal(renewal[0].step.id, "recertify");
+    const apply = (state: PlanState, action: Parameters<typeof reducePlan>[2]) => reducePlan(state, active, action, today);
+    let state = apply({ start: null, kit: 0, apps: [] }, { type: "recordSubmission", date: "2026-12-01" });
+    state = apply(state, { type: "markApproved", date: "2026-12-07" });
+    assert.equal(view(state, guide, today).shipToday, null);
+    assert.match(view(state, guide, today).action, new RegExp(cutover[0].step.title));
+    state = apply(state, { type: "toggleStep", index: cutover[0].index, checked: true });
+    for (const { id } of cutoverChecks(active).filter(({ id }) => id !== "connect")) {
+      state = apply(state, { type: "toggleCutover", id, checked: true });
+    }
+    assert.equal(view(state, guide, today).shipToday, null);
+    state = apply(state, { type: "toggleCutover", id: "connect", checked: true });
+    const restored = decodeGuide(encodeGuide(state, slug), slug);
+    const app = restored.apps[0];
+    assert.deepEqual(remainingCutover(active, (index) => stepChecked(app.done, index), app.cutoverDone), []);
+    assert.equal(view(restored, guide, today).status.label, "Live");
+    assert.equal(view(restored, guide, today).shipToday, "approved");
+    assert.equal(stepChecked(app.done, renewal[0].index), false);
+  }
+});
+
+test("Spotify's shipping verdict keeps the allowlist and model-use conditions", () => {
+  const spotify = library("spotify");
+  const row = view(decodePlan(new URLSearchParams("a=spotify")), spotify, "2026-12-06");
+  assert.equal(row.shipToday, "no-review");
+  assert.match(row.shipCondition ?? "", /Only allowlisted test users/);
+  assert.match(row.shipCondition ?? "", /Keep Spotify content out of AI models/);
+});
+
+test("default gates agree across the directory and findings, and every flagship route exports its own gate", () => {
+  const today = "2026-12-06";
+  for (const slug of ["gmail", "google-drive", "slack", "github", "hubspot", "neon", "spotify"]) {
+    const guide = library(slug);
+    const defaultGate = resolveRoute(guide).difficulty;
+    assert.equal(toHomeApp(guide).difficulty, defaultGate);
+    assert.equal(computeFindings([guide]).gates[defaultGate], 1);
+    for (const route of guide.routes ?? []) {
+      const active = resolveRoute(guide, route.id);
+      const state = { start: null, kit: 0, apps: [{ ...emptyApp(slug), route: route.id }] };
+      assert.equal(view(state, guide, today).difficulty, active.difficulty);
+      assert.ok(guideToMarkdown(guide, undefined, route.id).includes(`**Difficulty:** ${GATE_LABEL[active.difficulty]}.`));
+    }
+  }
+  const gmail = library("gmail");
+  const send = guideToMarkdown(gmail, undefined, "send-only");
+  assert.match(send, /\*\*Cost:\*\* \$0/);
+  assert.doesNotMatch(send.split("## Who does what")[1].split("\n## ")[0], /CASA|lab fee|reassessment/i);
+  assert.doesNotMatch(send, /Arrange reassessment before the current Letter of Validation expires/);
+  assert.match(guideToMarkdown(gmail, undefined, "restricted-server"), /Coordinate the assigned assessment/);
 });
 
 test("every guide link on the plan carries the displayed progress and the demo date", () => {

@@ -1,24 +1,14 @@
 import type { ArtifactId } from "@/lib/artifacts";
-import { kitKinds, type ActiveGuide } from "@/lib/derive";
+import { GATE_LABEL, kitKinds } from "@/lib/derive";
 import type { Difficulty, Guide, RequirementOwner } from "@/lib/guide-schema";
 
 export const GATE = {
-  instant: { label: "Instant", glyph: "ϟ", tone: "instant", value: "No review" },
-  "self-serve": { label: "No review", glyph: "✓", tone: "instant", value: "Self-serve" },
-  reviewed: { label: "Reviewed", glyph: "◷", tone: "wait", value: "Provider review" },
-  audited: { label: "Audited", glyph: "◇", tone: "wall", value: "Review and audit" },
-  "partner-gated": { label: "Partner", glyph: "⚿", tone: "wall", value: "Partner program" },
+  instant: { label: GATE_LABEL['instant'], glyph: "ϟ", tone: "instant", value: "No review" },
+  "self-serve": { label: GATE_LABEL["self-serve"], glyph: "✓", tone: "instant", value: "Self-serve" },
+  reviewed: { label: GATE_LABEL['reviewed'], glyph: "◷", tone: "wait", value: "Provider review" },
+  audited: { label: GATE_LABEL['audited'], glyph: "◇", tone: "wall", value: "Review and audit" },
+  "partner-gated": { label: GATE_LABEL["partner-gated"], glyph: "⚿", tone: "wall", value: "Partner program" },
 } as const satisfies Record<Difficulty, { label: string; glyph: string; tone: string; value: string }>;
-
-/** Some routes author their decision and stages without overriding the base difficulty. */
-export function workbenchDifficulty(active: ActiveGuide): Difficulty {
-  const { route, difficulty, production, phases } = active;
-  if (!route || route.difficulty || production.reviewRequired === undefined) return difficulty;
-  if (!production.reviewRequired) return difficulty === "instant" ? "instant" : "self-serve";
-  if (phases.some(({ kind }) => kind === "partner")) return "partner-gated";
-  if (phases.some(({ kind }) => kind === "audit")) return "audited";
-  return "reviewed";
-}
 
 export const OWNERS: Record<RequirementOwner, string> = { dev: "Dev", devops: "DevOps", "legal-pm": "Legal/PM", founder: "Founder" };
 

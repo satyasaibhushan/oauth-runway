@@ -25,17 +25,26 @@ export function resolveRoute(base: Guide, requested?: string): ActiveGuide {
     routes.find((item) => item.id === requested) ?? routes.find((item) => item.default) ?? routes[0] ?? null;
   const included = <T,>(value: T, include?: T[], exclude?: T[]) =>
     (!include || include.includes(value)) && !exclude?.includes(value);
+  const production = route?.production ?? base.production;
+  const phases = route?.phases ?? base.phases;
+  let difficulty = route?.difficulty ?? base.difficulty;
+  if (route && !route.difficulty && production.reviewRequired !== undefined) {
+    if (!production.reviewRequired) difficulty = difficulty === "instant" ? "instant" : "self-serve";
+    else if (phases.some(({ kind }) => kind === "partner")) difficulty = "partner-gated";
+    else if (phases.some(({ kind }) => kind === "audit")) difficulty = "audited";
+    else difficulty = "reviewed";
+  }
   const scopes = new Map(base.scopes.map((scope) => [scope.name, scope]));
   return {
     base,
     route,
     routeId: route?.id ?? "default",
     summary: route?.summary ?? base.summary,
-    difficulty: route?.difficulty ?? base.difficulty,
+    difficulty,
     devReady: route?.devReady ?? base.devReady,
-    production: route?.production ?? base.production,
+    production,
     cost: route?.cost ?? base.cost,
-    phases: route?.phases ?? base.phases,
+    phases,
     steps: base.steps.map((step, index) => ({ index, step }))
       .filter(({ step }) => included(step.id, route?.includeStepIds, route?.excludeStepIds)),
     requirements: base.requirements.map((requirement, index) => ({ index, requirement }))
@@ -165,11 +174,11 @@ export function providerShort(guide: Pick<Guide, "provider" | "name">): string {
 /* ---------- D2. Gate label ---------- */
 
 export const GATE_LABEL: Record<Difficulty, string> = {
-  instant: "No review",
-  "self-serve": "Forms only",
-  reviewed: "Provider review",
-  audited: "Review and security audit",
-  "partner-gated": "Partner program",
+  instant: "Instant",
+  "self-serve": "Self-serve",
+  reviewed: "Reviewed",
+  audited: "Audited",
+  "partner-gated": "Partner",
 };
 
 /* ---------- D3. Fee words ---------- */
@@ -239,6 +248,52 @@ export function submitStepIndex(guide: ActiveGuide | (Pick<Guide, "steps" | "pro
     if (steps[index].actor !== "agent" && GATE_WORDS.test(steps[index].title)) return index;
   }
   return null;
+}
+
+export function reviewSteps(active: ActiveGuide) {
+  const submitted = submitStepIndex(active);
+  const prep = active.steps.filter(({ index, step }) =>
+    !step.lifecycle && (submitted === null || index <= submitted));
+  const cutover = active.steps.filter(({ index, step }) =>
+    step.lifecycle === "cutover" || (!step.lifecycle && submitted !== null && index > submitted));
+  const renewal = active.steps.filter(({ step }) => step.lifecycle === "renewal");
+  return { prep, cutover, renewal };
+}
+
+export const CUTOVER_IDS = ["switch", "production", "credentials", "connect"] as const;
+export type CutoverId = typeof CUTOVER_IDS[number];
+
+export function cutoverChecks(active: ActiveGuide): { id: CutoverId; label: string }[] {
+  return [
+    ...(managedAvailable(active) ? [{ id: "switch" as const, label: "Switch the Composio auth config to your verified OAuth client." }] : []),
+    { id: "production", label: active.base.provider.startsWith("Google")
+      ? "Set the consent screen to In production in Google Auth Platform."
+      : `Enable the approved app for production in the ${providerShort(active.base)} developer console.` },
+    { id: "credentials", label: "Configure your verified production client ID and store its secret in your production secret store." },
+    { id: "connect", label: "Connect an eligible external account and run the first production connection test." },
+  ];
+}
+
+export function remainingCutover(active: ActiveGuide, stepDone: (index: number) => boolean, completed: readonly CutoverId[] = []): string[] {
+  const steps = reviewSteps(active).cutover.filter(({ index }) => !stepDone(index)).map(({ step }) => step.title);
+  return [...steps, ...cutoverChecks(active).filter(({ id }) => !completed.includes(id)).map(({ label }) => label)];
+}
+
+export function managedSetup(active: ActiveGuide) {
+  const documented = active.base.composio.managedScopes;
+  const scopesConfirmed = Boolean(active.route?.scopes?.length &&
+    active.route.scopes.every((scope) => documented?.includes(scope)));
+  return {
+    scopesConfirmed,
+    action: scopesConfirmed ? "Connect your first user through Composio."
+      : "Confirm the scopes and account types on Composio’s consent screen with a test account.",
+  };
+}
+
+export function shipCondition(active: ActiveGuide): string | null {
+  return active.base.slug === "spotify" && active.routeId === "dev-mode"
+    ? "Only allowlisted test users can connect. Keep Spotify content out of AI models."
+    : null;
 }
 
 /* ---------- D4b. Step durations ---------- */
@@ -385,6 +440,8 @@ export type PlanDates = {
   review?: (slug: string) => Review | undefined;
   approved?: (slug: string) => boolean;
   active?: (slug: string) => ActiveGuide | undefined;
+  canShipToday?: (slug: string) => boolean;
+  isLive?: (slug: string) => boolean;
 };
 
 export type AppDates = {
@@ -716,6 +773,25 @@ export function planSentenceOne(guides: PlanGuide[], dated?: PlanDates): string 
   if (changes.length) parts.push(`Address the requested changes for ${joinNames(changes.map((guide) => guide.name))} before resubmitting.`);
   const overdue = math.order.filter((guide) => math.dates.get(guide.slug)?.status === "overdue");
   if (overdue.length) parts.push(`Follow up with ${joinNames(overdue.map(providerShort))} about the overdue review${overdue.length === 1 ? "" : "s"}.`);
+  const unknown = [...math.unknown, ...math.partly].filter((guide) =>
+    !changes.includes(guide) && !overdue.includes(guide));
+  if (unknown.length) {
+    const first = math.order.find((guide) => unknown.includes(guide))!;
+    const wait = math.wait.get(first.slug);
+    const owner = providerShort(first);
+    const provider = owner === first.name ? "it" : owner;
+    const prerequisite = dated?.active?.(first.slug)?.devReady;
+    parts.push(unknown.length === 1
+      ? `${first.name} sets your launch date and ${provider} publishes no ${wait?.kind === "partly" ? "total review time" : "end date"}.`
+      : `Ask about review timing for ${joinNames(unknown.map((guide) => guide.name))}.`);
+    if (unknown.length === 1 && !math.dates.get(first.slug)?.submitted) {
+      parts.push(prerequisite?.start && prerequisite.start !== "immediate"
+        ? `Start with ${first.name}’s access requirement.` : "Submit it today.");
+    }
+  }
+  const access = math.unresolved.filter((guide) => !unknown.includes(guide) && !changes.includes(guide) && !overdue.includes(guide) &&
+    !math.dates.get(guide.slug)?.submitted && dated?.active?.(guide.slug)?.devReady.start !== "immediate");
+  if (access.length) parts.push(`Check the access requirements for ${joinNames(access.map((guide) => guide.name))}.`);
   if (math.setsDate) {
     const { forecast, setsDate } = math;
     const when = forecast && dated
@@ -723,20 +799,20 @@ export function planSentenceOne(guides: PlanGuide[], dated?: PlanDates): string 
         ? shortDate(forecast.latest, dated.today)
         : `${shortDate(forecast.earliest, dated.today)} to ${shortDate(forecast.latest, dated.today)}`
       : formatDays(math.range).toLowerCase();
-    parts.push(math.unresolved.length ? `Latest known estimate: ${when} (${setsDate.name}).`
-      : `Estimated launch window: ${when}. ${setsDate.name} sets the date.`);
+    if (!math.unresolved.length && !math.dates.get(setsDate.slug)?.submitted) parts.push(`Submit ${setsDate.name} first.`);
+    parts.push(math.unresolved.length ? `${setsDate.name} has the latest published estimate, ${when}.`
+      : `${setsDate.name} sets the estimated launch date, ${when}.`);
   }
-  if (math.unresolved.length) {
-    const names = joinNames(math.unresolved.map((guide) => guide.name));
-    parts.push(`Still missing a launch bound for ${names}.`);
-    const next = math.order.find((guide) => math.unresolved.includes(guide) && !math.dates.get(guide.slug)?.submitted);
-    if (next) parts.push(`Start ${next.name} and ask about the remaining timing.`);
-  }
-  if (parts.length) return parts.join(" ");
+  const today = math.sameDay.filter((guide) => !math.unresolved.includes(guide) &&
+    (!dated?.canShipToday || dated.canShipToday(guide.slug)));
+  if (today.length) parts.push(`${joinNames(today.map((guide) => guide.name))} can ship once setup is done.`);
   if (math.approved.length) {
-    return `${joinNames(math.approved.map((guide) => guide.name))} ${math.approved.length === 1 ? "is" : "are"} approved, and nothing else waits on a review.`;
+    const cutover = math.approved.filter((guide) => !dated?.isLive?.(guide.slug));
+    if (cutover.length) parts.push(`Finish the go-live checks for ${joinNames(cutover.map((guide) => guide.name))}.`);
+    const live = math.approved.filter((guide) => !cutover.includes(guide));
+    if (live.length) parts.push(`${joinNames(live.map((guide) => guide.name))} ${live.length === 1 ? "is" : "are"} live.`);
   }
-  return "None of these apps has a review. Your users can connect the day you finish setup.";
+  return parts.join(" ") || "Check each app for its next setup step.";
 }
 
 const COUNT_WORDS = ["", "one", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine", "all ten"];

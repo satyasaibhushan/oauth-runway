@@ -1,6 +1,5 @@
-import { workbenchDifficulty } from "@/components/guide/workbench-data";
 import {
-  calendarDay, managedAvailable, shortDate, providerShort, submitStepIndex, waitStatus,
+  calendarDay, managedAvailable, managedSetup, remainingCutover, reviewSteps, shipCondition, shortDate, providerShort, submitStepIndex, waitStatus,
   type ActiveGuide, type AppDates, type KnownWait, type WaitStatus,
 } from "@/lib/derive";
 import { formatDays } from "@/lib/format";
@@ -35,6 +34,7 @@ export type AppView = {
   stepsTotal: number;
   /** Why this app can serve users today, or null when it cannot yet. */
   shipToday: ShipToday | null;
+  shipCondition: string | null;
   /** True while a provider review still stands between this app and launch. */
   submitFirst: boolean;
 };
@@ -99,20 +99,25 @@ function waitingAction(wait: WaitStatus, provider: string, today: string): strin
 export function appView({ active, app, wait, dates, start, today }: ViewInput): AppView {
   const { base } = active;
   const provider = providerShort(base);
-  const difficulty = workbenchDifficulty(active);
+  const managed = planAuth(active, app).mode === "managed";
+  const difficulty = managed ? "instant" : active.difficulty;
   const status = waitStatus(wait, start, app.submitted, today, app.approved === true, app.review);
   const submit = submitStepIndex(active);
   const hasReview = wait.kind !== "same-day";
-  const steps = active.steps;
+  const approved = status.kind === "approved";
+  const { prep, cutover } = reviewSteps(active);
+  const steps = app.submitted === null ? prep : [...prep, ...cutover];
   const stepsDone = steps.filter(({ index }) => stepChecked(app.done, index)).length;
   const next = steps.find(({ index }) => !stepChecked(app.done, index));
-  const managed = planAuth(active, app).mode === "managed";
+  const setup = managedSetup(active);
+  const left = approved ? remainingCutover(active, (index) => stepChecked(app.done, index), app.cutoverDone) : [];
+  const live = approved && !left.length;
 
   let action = waitingAction(status, provider, today);
   if (status.kind === "approved") {
     const date = app.review.status === "approved" ? app.review.date : null;
-    const left = steps.length - stepsDone;
-    action = `Approved${date ? ` ${shortDate(date, today)}` : ""}.${left ? ` ${plural(left, "follow-on step")} left.` : " Nothing left to wait on."}`;
+    action = left.length ? left[0] : "Live. Your users can connect through your own app.";
+    if (date && left.length) action = `Approved ${shortDate(date, today)}. ${action}`;
   } else if (status.kind === "scheduled") {
     action = `Submission recorded for ${shortDate(status.submitted, today)}.`;
   } else if (!action) {
@@ -128,11 +133,13 @@ export function appView({ active, app, wait, dates, start, today }: ViewInput): 
       action = hasReview ? `All steps done. Ask ${provider} for a date.` : "Set up. Your users can connect today.";
     }
   }
-  if (managed && status.kind !== "approved" && hasReview) action = `On Composio managed auth today. ${action}`;
+  if (managed && !live) action = app.submitted === null ? setup.action : `${setup.action} ${action}`;
 
-  const approved = status.kind === "approved";
-  const shipToday: ShipToday | null = !hasReview ? "no-review" : approved ? "approved"
-    : managed ? "managed" : managedAvailable(active) ? "bridge" : null;
+  const waitsForAccess = active.devReady.start === "unbounded";
+  const shipToday: ShipToday | null = live ? "approved"
+    : managed ? setup.scopesConfirmed ? "managed" : null
+    : !hasReview && !waitsForAccess ? "no-review"
+    : !approved && managedAvailable(active) && setup.scopesConfirmed ? "bridge" : null;
 
   return {
     slug: base.slug,
@@ -142,11 +149,15 @@ export function appView({ active, app, wait, dates, start, today }: ViewInput): 
     tone: GATE[difficulty].tone,
     routeLabel: active.route?.label ?? null,
     managed,
-    status: appStatus(status, stepsDone, steps.length, hasReview),
+    status: live ? { kind: "done", label: "Live", tone: "instant" }
+      : approved ? { kind: "approved", label: "Go-live cutover", tone: "instant" }
+      : managed && app.submitted === null ? { kind: "ready", label: "Managed setup", tone: "instant" }
+      : appStatus(status, stepsDone, steps.length, hasReview),
     action,
     stepsDone,
     stepsTotal: steps.length,
     shipToday,
+    shipCondition: shipCondition(active),
     submitFirst: hasReview && !approved,
   };
 }
