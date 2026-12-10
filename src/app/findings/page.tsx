@@ -1,262 +1,280 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChartPanel, Finding } from "@/components/findings/Finding";
-import { NoTimelineList } from "@/components/findings/NoTimelineList";
-import { CountBars, type CountBar } from "@/components/runway/CountBars";
-import { StackBar } from "@/components/runway/StackBar";
-import { formatDays, formatMinutes, DIFFICULTY_META } from "@/lib/format";
-import { actorHeading, methodSentence, percent, type AppRef } from "@/lib/findings";
+import { AppList, Bars, Card, StatTile } from "@/components/findings/Finding";
+import styles from "@/components/findings/findings.module.css";
+import { GATE_LABEL } from "@/lib/derive";
+import { DIFFICULTIES, formatDate, formatDays } from "@/lib/format";
+import { methodSentence, percent, type AiPolicyStatus } from "@/lib/findings";
 import { composioCatalog, getFindings } from "@/lib/guides";
+import { GATE } from "@/lib/home";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "What we learned",
   description:
-    "What the researched OAuth approval paths have in common: how long providers make you wait, how many publish no timeline, what reviewers ask for, and who does the steps.",
+    "What the researched OAuth approval paths have in common: which setups start today, how many providers publish no review time, which restrict AI use of their data, what reviewers ask for, and who does the steps.",
 };
 
-const FILL = { "same-day": "ink", "two-weeks": "wait", "six-weeks": "wait", longer: "wait", none: "open" } as const;
+const POLICY: Record<AiPolicyStatus, { label: string; tone: string; meaning: string }> = {
+  prohibited: { label: "Prohibited", tone: "wall", meaning: "The terms bar sending this data to a model at all." },
+  restricted: { label: "Restricted", tone: "wall", meaning: "Model use is allowed only under named conditions, and training is barred or limited." },
+  "check-terms": { label: "Check terms", tone: "unknown", meaning: "The terms do not settle it. Read them before any model use." },
+  allowed: { label: "Allowed", tone: "instant", meaning: "The provider's terms permit model use of this data." },
+};
 
-/** Hover text for a bar: the first few names, then a count of the rest. */
-function names(apps: AppRef[], limit = 10): string {
-  if (!apps.length) return "None";
-  const shown = apps.slice(0, limit).map((app) => app.name);
-  return apps.length > limit ? `${shown.join(", ")} and ${apps.length - limit} more` : shown.join(", ");
-}
+const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const directory = (gate: string) => `/?gate=${gate}#guides`;
 
-function list(items: string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-}
-
-function Decision({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <li className="px-4 py-3.5 sm:px-5">
-      <h3 className="t-row m-0">{title}</h3>
-      <p className="t-body measure m-0 mt-1">{children}</p>
-    </li>
+    <section className={styles.section} aria-labelledby={id}>
+      <h2 id={id} className="t-h2">{title}</h2>
+      {children}
+    </section>
   );
 }
 
 export default function FindingsPage() {
   const f = getFindings();
+  const today = formatDate(new Date().toISOString().slice(0, 10));
 
   if (f.total === 0) {
     return (
-      <div className="wrap py-16">
+      <div className={`wrap ${styles.page}`}>
         <h1 className="t-h1 m-0">What we learned</h1>
-        <p className="t-verdict muted measure mt-4">There are no guides to count yet. Every number on this page is computed from the guide files when the page loads, so they appear once guides do.</p>
+        <p className={styles.lead}>There are no guides to count yet. Every number on this page is computed from the guide files when the page loads.</p>
       </div>
     );
   }
 
-  const bucket = (key: string) => f.waits.find((entry) => entry.bucket === key)!.apps;
-  const sameDay = bucket("same-day");
-  const none = bucket("none");
-  const bounded = f.total - sameDay.length - none.length;
-  const gatedGroups = f.noTimeline.map((group) => ({ ...group, meaning: DIFFICULTY_META[group.difficulty].meaning }));
-  const topKit = f.kit.filter((entry) => entry.apps.length > 0).slice(0, 3);
-  const claimsCited = f.evidence.sourced;
-  const reasoning = f.evidence.inferred + f.evidence.uncertain;
-
-  const waitBars: CountBar[] = f.waits.map((entry) => ({
-    label: entry.label,
-    value: entry.apps.length,
-    fill: FILL[entry.bucket],
-    detail: names(entry.apps),
-  }));
-  const kitBars: CountBar[] = f.kit.map((entry) => ({ label: entry.label, value: entry.apps.length, fill: "ink", detail: names(entry.apps) }));
+  const noReview = f.gates.instant + f.gates["self-serve"];
+  const gates = DIFFICULTIES.filter((difficulty) => f.gates[difficulty] > 0);
+  const kit = f.kit.filter((entry) => entry.apps.length > 0);
+  const kitMax = Math.max(...kit.map((entry) => entry.apps.length), 1);
+  const restricted = f.aiPolicy.filter(({ status }) => status !== "allowed").reduce((sum, group) => sum + group.apps.length, 0);
+  const unpublished = f.noTimeline.flatMap((group) => group.apps);
+  const actorMax = Math.max(f.actors.agent, f.actors.both, f.actors.human, 1);
 
   return (
-    <div className="wrap pb-6 pt-10">
-      <h1 className="t-h1 m-0">What {f.total} approval paths have in common</h1>
-      <p className="t-verdict measure m-0 mt-4">
-        Composio&apos;s docs list {composioCatalog.byo} toolkits where a developer must bring their own OAuth app, and {composioCatalog.managed} where
-        Composio supplies one. The toolkit pages explain how to create an app. They do not say how long approval takes or what blocks it. These are
-        the patterns in the {f.total} apps we researched.
+    <div className={`wrap ${styles.page}`}>
+      <h1 className="t-h1 m-0">What {f.total} OAuth setups taught us</h1>
+      <p className={styles.lead}>
+        Composio&apos;s docs list {composioCatalog.byo} toolkits where a developer brings their own OAuth app and {composioCatalog.managed} where Composio
+        supplies one. The toolkit pages explain how to create the app. They do not say how long approval takes, what blocks it, or what you may do with
+        the data afterwards. These are the patterns across the {f.total} apps researched here.
       </p>
-      <p className="t-small muted measure m-0 mt-3">
-        Every number here is counted from the guide files when the page loads. {methodSentence(f.tiers)}
+      <p className={styles.method}>
+        Computed from the guides on {today}. Every number is counted from the guide files when this page loads, on each app&apos;s default route.
       </p>
 
-      <div className="mt-10 divide-y divide-line">
-        <Finding n={1} title="Setup is rarely the slow part.">
-          <p className="m-0">
-            {f.setup.withinHour} of {f.total} apps put the top of the setup estimate at an hour or less: a client ID that you and your test users can
-            authorize.
-            {f.setup.longer.length > 0 && (
-              <>
-                {" "}
-                The {f.setup.longer.length === 1 ? "one" : f.setup.longer.length} that {f.setup.longer.length === 1 ? "takes" : "take"} longer:{" "}
-                {list(f.setup.longer.map((app) => `${app.name} (up to ${formatMinutes({ min: app.maxMinutes, max: app.maxMinutes })})`))}.
-              </>
-            )}
-          </p>
-          <p className="muted m-0">Charting setup time was a mistake in the first version of this site, because it hardly varies.</p>
-        </Finding>
+      <ul className={styles.tiles}>
+        <StatTile value={f.setup.immediate} label={`can start setup today, ${f.setup.conditional + f.setup.unbounded} need a prerequisite first`} />
+        <StatTile value={noReview} label="need no provider review" href={directory("none")} />
+        <StatTile value={f.timing.unknown} label="publish no review time at all" />
+        <StatTile value={restricted} label="restrict or question AI use of their data" />
+      </ul>
 
-        <Finding
-          n={2}
-          title="The wait splits apps into three kinds."
-          chart={
-            <ChartPanel
-              title="Apps by how long the provider keeps you waiting"
-              note={
+      <Section id="setup-starts" title="Setup is rarely the slow part. Starting can be.">
+        <p>
+          {f.setup.withinHour} of {f.setup.immediate} apps that can start today put the top of the setup estimate at an hour or less. The other{" "}
+          {plural(f.setup.conditional + f.setup.unbounded, "app")} cannot start on day one: {f.setup.conditional} wait on a condition the developer can
+          meet, and {f.setup.unbounded} on access someone else grants, with no published date.
+        </p>
+        <div className={styles.two}>
+          <Card title="Conditional start" figure={f.setup.conditional} unit="apps">
+            <p className={styles.note}>A prerequisite the developer can meet, such as a paid plan or an admin role.</p>
+            <AppList apps={f.setup.gated.filter((app) => app.start === "conditional")} />
+          </Card>
+          <Card title="Unbounded start" figure={f.setup.unbounded} unit="apps">
+            <p className={styles.note}>Credentials arrive only after a partner agreement or sales contact, so no setup clock can start.</p>
+            <AppList apps={f.setup.gated.filter((app) => app.start === "unbounded")} />
+          </Card>
+        </div>
+      </Section>
+
+      <Section id="gates" title="Where the gates are">
+        <p>Each segment links to the apps behind it in the directory.</p>
+        <div className="gatebar mt-6" style={{ height: 16 }} role="group" aria-label="Apps by gate">
+          {gates.map((difficulty) => (
+            <Link
+              key={difficulty}
+              href={directory(GATE[difficulty].filter)}
+              className={`gatebar-seg tone-${GATE[difficulty].tone} ${difficulty === "self-serve" || difficulty === "partner-gated" ? "soft" : ""}`}
+              style={{ flex: `${f.gates[difficulty]} 1 0`, height: 16 }}
+              aria-label={`${GATE[difficulty].label}, ${plural(f.gates[difficulty], "app")}`}
+            />
+          ))}
+        </div>
+        <ul className="gate-legend t-micro mt-3">
+          {gates.map((difficulty) => (
+            <li key={difficulty} className={`tone-${GATE[difficulty].tone}`}>
+              <span className={`gate-swatch ${difficulty === "self-serve" || difficulty === "partner-gated" ? "soft" : ""}`} />
+              {GATE_LABEL[difficulty]} <span className="tnum text-faint">{f.gates[difficulty]}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="wait" title="The wait, in three honest counts">
+        <p>
+          A published range, a stage estimate and nothing at all are different facts, so they are never added together. Unknown means no source we could
+          cite gives a number. It does not mean the review is slow.
+        </p>
+        <div className={styles.three}>
+          <Card title="Same day or a published end-to-end range" figure={f.timing.sameDay + f.timing.published} unit="apps">
+            <p>
+              {f.timing.sameDay} have no review wait. {f.timing.published} publish an end-to-end estimate
+              {f.longestPublished && (
                 <>
-                  Each app counts once, by the top of its published range. The count is apps, not days.
-                  {f.longestPublished && (
-                    <>
-                      {" "}
-                      The longest published top end is{" "}
-                      <Link href={`/g/${f.longestPublished.slug}`} className="link">
-                        {f.longestPublished.name}
-                      </Link>{" "}
-                      at {formatDays({ min: f.longestPublished.maxDays, max: f.longestPublished.maxDays }).toLowerCase()}.
-                    </>
-                  )}
+                  , the longest being <Link className="link" href={`/g/${f.longestPublished.slug}`}>{f.longestPublished.name}</Link> at{" "}
+                  {formatDays({ min: f.longestPublished.maxDays, max: f.longestPublished.maxDays }).toLowerCase()}
                 </>
-              }
-            >
-              <CountBars bars={waitBars} labelWidth={150} />
-            </ChartPanel>
-          }
-        >
-          <p className="m-0">
-            {sameDay.length} apps put no review between you and your users. {bounded} publish a range. {none.length} publish nothing.
-          </p>
-          <p className="muted m-0">
-            You cannot shorten a provider&apos;s queue. You choose the day you join it, and whether your submission is complete the first time.
-          </p>
-        </Finding>
+              )}
+              .
+            </p>
+          </Card>
+          <Card title="A stage estimate, no total" figure={f.timing.partial} unit="apps">
+            <p className={styles.note}>One review stage has a cited estimate from its own start event. The end-to-end wait is still unpublished.</p>
+            <AppList apps={f.partialApps} />
+          </Card>
+          <Card title="No published timeline" figure={f.timing.unknown} unit="apps">
+            <p className={styles.note}>Each guide drafts the email that asks the provider for a date, with its open questions in it.</p>
+            <AppList apps={unpublished} limit={14} />
+          </Card>
+        </div>
+      </Section>
 
-        <Finding n={3} title={`${none.length} of ${f.total} apps publish no timeline.`} chart={<NoTimelineList groups={gatedGroups} />}>
-          <p className="m-0">
-            That means no source we could cite gives a number. It does not mean the review is slow. Plan for it as unknown, and ask the provider.
+      {f.aiPolicy.length > 0 && (
+        <Section id="ai-policy" title="Where AI use of the data is restricted">
+          <p>
+            Approval is not the only gate for an AI product. These providers publish terms on sending their data to a model or training on it, and each
+            guide shows the condition before you register.
           </p>
-          <p className="muted m-0">Each guide drafts the email that asks, with the provider&apos;s open questions already in it.</p>
-        </Finding>
+          <ul className={`panel ${styles.policies}`}>
+            {f.aiPolicy.map(({ status, apps }) => (
+              <li key={status} className={styles.policy}>
+                <div>
+                  <span className={`tag tone-${POLICY[status].tone}`}>{POLICY[status].label}</span>
+                  <p className={`${styles.note} m-0 mt-2`}>{POLICY[status].meaning}</p>
+                </div>
+                <ul className={styles.policyApps}>
+                  {apps.map((app) => (
+                    <li key={app.slug}>
+                      <Link className="link" href={`/g/${app.slug}`}>{app.name}</Link>: {app.summary}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
-        <Finding
-          n={4}
-          title="Reviewers ask for the same things."
-          chart={
-            <ChartPanel
-              title="Apps whose requirements include each item"
-              note={
-                <>
-                  Counted by matching the wording of each app&apos;s requirements, so read the counts as a floor. The{" "}
-                  <Link href="/plan" className="link">
-                    launch plan
-                  </Link>{" "}
-                  turns this into a Prepare once list.
-                </>
-              }
-            >
-              <CountBars bars={kitBars} labelWidth={170} />
-            </ChartPanel>
-          }
-        >
-          <p className="m-0">
-            {topKit.length > 0 &&
-              `${topKit.map((entry, index) => `${index === 0 ? entry.label : entry.label.toLowerCase()} in ${entry.apps.length}`).slice(0, 3).join(", ")}.`}{" "}
-            Prepare them once, before the first submission, and every later one starts further along.
-          </p>
-        </Finding>
+      <div className={styles.two}>
+        <Section id="prepare-once" title="Reviewers ask for the same things">
+          <p className={styles.note}>Matched on each app&apos;s requirement wording, so read these as a floor. The stack planner turns them into one Prepare once list.</p>
+          <div className={`panel ${styles.card} mt-4`}>
+            <Bars rows={kit.map((entry) => ({ label: entry.label, value: entry.apps.length, max: kitMax, unit: "apps" }))} />
+          </div>
+        </Section>
 
-        <Finding
-          n={5}
-          title={actorHeading(f.actors)}
-          chart={
-            <ChartPanel
-              title={`Who does the ${f.actors.total} steps`}
-              note={
-                f.attempts.performed > 0 ? (
-                  <>
-                    {f.attempts.performed} guides record a browser attempt, and {f.attempts.atSignIn} of them stopped at a sign-in or account screen.
-                    The agent does not sign in, pay or solve a CAPTCHA, so nothing past the front door has been tried.
-                  </>
-                ) : undefined
-              }
-            >
-              <StackBar
-                title="Who does the steps"
-                segments={[
-                  { label: "Agent can do this", value: f.actors.agent, fill: "agent" },
-                  { label: "Agent prepares, you finish", value: f.actors.both, fill: "agent-wash" },
-                  { label: "Only you", value: f.actors.human, fill: "ink" },
-                ]}
-              />
-            </ChartPanel>
-          }
-        >
-          <p className="m-0">
-            An agent can do {percent(f.actors.agent, f.actors.total)}% of steps alone and prepare {percent(f.actors.both, f.actors.total)}% for you to
-            finish. {percent(f.actors.human, f.actors.total)}% only you can do.
+        <Section id="who-works" title="Who does the work">
+          <p className={styles.note}>
+            An agent can do {percent(f.actors.agent, f.actors.total)}% of {f.actors.total} steps alone and prepare {percent(f.actors.both, f.actors.total)}%
+            for you to finish. {percent(f.actors.human, f.actors.total)}% only you can do.
           </p>
-          <p className="m-0">
-            Of {f.evidence.total.toLocaleString("en-US")} claims, {percent(claimsCited, f.evidence.total)}% cite a page we read, {f.evidence.tested} were
-            tried in a real browser, and {reasoning} are our reasoning or unconfirmed and are marked that way.
-          </p>
-        </Finding>
+          <div className={`panel ${styles.card} mt-4`}>
+            <Bars
+              rows={[
+                { label: "Agent", value: f.actors.agent, max: actorMax, unit: "steps", fill: "agent" },
+                { label: "Agent + You", value: f.actors.both, max: actorMax, unit: "steps", fill: "both" },
+                { label: "You", value: f.actors.human, max: actorMax, unit: "steps", fill: "you" },
+              ]}
+            />
+          </div>
+        </Section>
       </div>
 
-      <section className="section" aria-labelledby="decisions">
-        <h2 id="decisions" className="t-h2 m-0">
-          Product decisions
-        </h2>
-        <ul className="panel hairlines m-0 mt-4 list-none overflow-hidden p-0">
-          <Decision title="A plan, not a library.">
-            The first version of this site was a reference to {f.total} providers. A developer does not need to compare providers. They need to know what
-            to submit this week, so the launch plan puts the next step first and the wait on a day scale.
-          </Decision>
-          <Decision title="Managed app first.">
-            Composio runs its own OAuth app for {f.managed.all} of the {f.total}, including {f.managed.ofWaiting} of the {f.managed.waiting} where you
-            wait or cannot be told how long. A guide says so before it lists a step: your users can connect today on Composio&apos;s app, and you
-            register your own when you need your brand, your scopes or higher limits.
-          </Decision>
-          <Decision title="Unknown is an answer.">
-            When no cited source gives a review time, the guide says there is no published timeline and draws an open bar. A guessed range would look
-            like data, and people schedule launches from data.
-          </Decision>
-          <Decision title="Effort is written, the wait is drawn.">
-            Hands-on work is counted in steps and who does them. Only the provider&apos;s wait goes on a time axis, because it is the one number you
-            cannot shorten.
-          </Decision>
-          <Decision title="Agents stop at sign-in, payment and CAPTCHA, and the stop becomes your step.">
-            The sandbox browser never signs in, pays, accepts terms or solves a CAPTCHA. The page it reached is written down, and the next action is
-            marked as yours.
-          </Decision>
-          <Decision title="Evidence on every claim, markers only where it is not a cited page.">
-            {percent(claimsCited, f.evidence.total)}% of claims cite a page, so a label on each would bury the few that matter. Cited claims show a
-            source number. Our reasoning, an unconfirmed claim and a browser attempt carry a marker, and the browser marker says exactly what was
-            seen.
-          </Decision>
-        </ul>
-      </section>
+      <Section id="evidence" title="What each claim rests on">
+        <p>
+          Three kinds of evidence, each labeled as what it is. None of them is an authenticated OAuth connection: no run signed in as a user, and no
+          connection test is claimed or faked.
+        </p>
+        <div className={styles.three}>
+          <Card title="Cited documentation" figure={`${percent(f.evidence.sourced, f.evidence.total)}%`} unit={`of ${f.evidence.total.toLocaleString("en-US")} claims`}>
+            <p className={styles.note}>
+              Cite a provider page that was read. {f.evidence.inferred + f.evidence.uncertain} are reasoning or unconfirmed and are marked that way.
+            </p>
+          </Card>
+          <Card title="Live OAuth and OIDC discovery" figure={f.probes.discovery} unit={`of ${plural(f.probes.observed, "probed guide")}`}>
+            <p className={styles.note}>
+              Have a validated public discovery document with a matching issuer. {f.probes.portal} also record the developer portal&apos;s HTTP status.
+              This is public metadata, not a client test.
+            </p>
+          </Card>
+          <Card title="Headless browser attempts" figure={f.attempts.performed} unit="guides">
+            <p className={styles.note}>
+              Opened the developer portal in a fresh browser. {f.attempts.atSignIn} stopped at a sign-in or account screen, where the agent hands over:
+              it never signs in, pays, accepts terms or solves a CAPTCHA.
+            </p>
+          </Card>
+        </div>
+      </Section>
 
-      <section className="section" aria-labelledby="shipped">
-        <h2 id="shipped" className="t-h2 m-0">
-          If this shipped inside Composio
-        </h2>
-        <ul className="panel hairlines m-0 mt-4 list-none overflow-hidden p-0">
-          <Decision title="Show the guide where the choice is made.">
-            When a developer picks their own OAuth app in an auth config, show the wait and what blocks it next to that choice, with the managed app
-            offered first.
-          </Decision>
-          <Decision title="Fill in what Composio already knows.">
-            The redirect URI and the scopes are in the auth config, so the checklist and the submission text can start with them filled in.
-          </Decision>
-          <Decision title="Count the wait with the developer.">
-            Once a submission is marked as sent, count days against the provider&apos;s range and say when to chase.
-          </Decision>
-          <Decision title="Turn unknown into observed.">
-            Ask developers who finish an approval how long it took. Over time that replaces &quot;no published timeline&quot; with ranges people
-            actually saw.
-          </Decision>
-        </ul>
-      </section>
+      <Section id="decisions" title="Product decisions">
+        <div className={styles.three}>
+          <Card title="Triage the route before the steps">
+            <p>The same provider can be instant or a six-week audit depending on scopes and audience. Route and auth toggles rewrite the verdict, checklist and files in place.</p>
+          </Card>
+          <Card title="Unknown is an answer, not a bar">
+            <p>{f.timing.unknown} providers publish no review time. A guessed range would look like data, so the wait is a sentence, a date when one exists, and a follow-up email when it does not.</p>
+          </Card>
+          <Card title="Files, not prompts">
+            <p>Manifests, auth configs, privacy clauses and review emails are generated from the developer&apos;s own app name, domain and redirect URI, ready to copy or download.</p>
+          </Card>
+          <Card title="The wait is a state machine">
+            <p>Prepare, waiting, then a reply: changes requested, approved, or overdue. The review status stays visible whatever the checklist says.</p>
+          </Card>
+          <Card title="Managed auth as a bridge">
+            <p>Composio runs its own OAuth app for {f.managed.ofWaiting} of the {f.managed.waiting} apps with a wait, so users can connect today while your own app is reviewed.</p>
+          </Card>
+          <Card title="Agents stop at the front door">
+            <p>The browser agent stops at sign-in, payment and CAPTCHA, and that stop becomes your step, with the page it reached as evidence.</p>
+          </Card>
+        </div>
+      </Section>
+
+      <Section id="composio" title="If this shipped inside Composio">
+        <ol className={styles.flow} aria-label="Where it fits">
+          {["Toolkit page", "Runway guide", "Auth config", "Review tracker", "Cutover"].map((step, index) => (
+            <li key={step}>
+              <span className={styles.flowBox} data-new={index === 1 || index === 3}>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <div className={`${styles.two} mt-4`}>
+          <Card title="Route triage on every toolkit page">
+            <p>Show the gate and the route choice where the developer picks managed or bring-your-own, with the managed app offered first where the route allows it.</p>
+            <p className={styles.needs}>Needs: route definitions and managed eligibility per toolkit.</p>
+          </Card>
+          <Card title="Generated artifacts in the auth config">
+            <p>The redirect URI and scopes already live in the auth config, so the manifest, authorization URL and scope justifications can start filled in.</p>
+            <p className={styles.needs}>Needs: the auth config&apos;s callback, scopes and app branding.</p>
+          </Card>
+          <Card title="A Waiting Room state on the auth config">
+            <p>Record the submission date, count days against the provider&apos;s estimate, raise the follow-up, and switch from managed to custom on approval.</p>
+            <p className={styles.needs}>Needs: review status none, waiting, changes requested or approved, with dates.</p>
+          </Card>
+          <Card title="Crowdsourced review times">
+            <p>Developers who mark an approval report how long it took. Across customers that turns {f.timing.unknown} unpublished timelines into observed ranges.</p>
+            <p className={styles.needs}>Needs: opt-in submission and decision dates per toolkit and route.</p>
+          </Card>
+        </div>
+      </Section>
+
+      <p className={`${styles.method} mt-12`}>{methodSentence(f.tiers)}</p>
     </div>
   );
 }

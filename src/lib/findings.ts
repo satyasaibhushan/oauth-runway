@@ -20,10 +20,19 @@ export type Findings = {
   /** guides by how they were made (meta.generatedBy) */
   tiers: Record<Guide["meta"]["generatedBy"], number>;
   /** apps whose upper setup estimate is an hour or less, and the apps that need longer */
-  setup: { withinHour: number; immediate: number; conditional: number; unbounded: number; longer: Array<AppRef & { maxMinutes: number }> };
+  setup: {
+    withinHour: number; immediate: number; conditional: number; unbounded: number;
+    longer: Array<AppRef & { maxMinutes: number }>;
+    /** Apps whose setup cannot start today, with the prerequisite the guide names. */
+    gated: Array<AppRef & { start: "conditional" | "unbounded"; prerequisite: string | null }>;
+  };
   /** apps per wait bucket, in WAIT_BUCKET_ORDER */
   waits: Array<{ bucket: WaitBucket; label: string; apps: AppRef[] }>;
   timing: { sameDay: number; published: number; partial: number; unknown: number };
+  /** Apps that publish an estimate for one review stage but no end-to-end total. */
+  partialApps: AppRef[];
+  /** Published AI and model data-use policies, strictest first. */
+  aiPolicy: Array<{ status: AiPolicyStatus; apps: Array<AppRef & { summary: string }> }>;
   probes: { observed: number; discovery: number; portal: number };
   /** The slowest published upper bound across all apps, or null when none publish one. */
   longestPublished: (AppRef & { maxDays: number }) | null;
@@ -45,6 +54,9 @@ const byName = (a: AppRef, b: AppRef) => a.name.localeCompare(b.name);
 
 const SIGN_IN_WORDS = /sign-?in|log-?in|account|registration/i;
 
+export type AiPolicyStatus = NonNullable<Guide["aiPolicy"]>["status"];
+const POLICY_ORDER: AiPolicyStatus[] = ["prohibited", "restricted", "check-terms", "allowed"];
+
 export function computeFindings(guides: Guide[]): Findings {
   const tiers: Findings["tiers"] = { "hand-reviewed": 0, "agent-batch": 0, "agent-live": 0 };
   const gates: Findings["gates"] = { instant: 0, "self-serve": 0, reviewed: 0, audited: 0, "partner-gated": 0 };
@@ -55,7 +67,10 @@ export function computeFindings(guides: Guide[]): Findings {
   const evidence = { tested: 0, sourced: 0, inferred: 0, uncertain: 0, total: 0 };
   const longer: Findings["setup"]["longer"] = [];
   const managed = { all: 0, ofWaiting: 0, waiting: 0 };
-  const setup = { withinHour: 0, immediate: 0, conditional: 0, unbounded: 0, longer };
+  const gated: Findings["setup"]["gated"] = [];
+  const setup = { withinHour: 0, immediate: 0, conditional: 0, unbounded: 0, longer, gated };
+  const partialApps: AppRef[] = [];
+  const policies = new Map<AiPolicyStatus, Array<AppRef & { summary: string }>>();
   const timing = { sameDay: 0, published: 0, partial: 0, unknown: 0 };
   const probes = { observed: 0, discovery: 0, portal: 0 };
   let performed = 0;
@@ -73,12 +88,16 @@ export function computeFindings(guides: Guide[]): Findings {
     if (start === "immediate") {
       if (active.devReady.minutes.max <= 60) setup.withinHour++;
       else longer.push({ ...ref(guide), maxMinutes: active.devReady.minutes.max });
+    } else {
+      gated.push({ ...ref(guide), start, prerequisite: active.devReady.prerequisite ?? null });
     }
+    if (guide.aiPolicy) policies.set(guide.aiPolicy.status, [...(policies.get(guide.aiPolicy.status) ?? []), { ...ref(guide), summary: guide.aiPolicy.summary }]);
     const wait = knownWait(active);
     const published = deadlineRange(wait);
     const bucket = wait.kind === "bounded" && wait.days.max <= 1 ? "two-weeks" : waitBucket(published);
     const timingKey = { "same-day": "sameDay", bounded: "published", partly: "partial", unknown: "unknown" } as const;
     timing[timingKey[wait.kind]]++;
+    if (wait.kind === "partly") partialApps.push(ref(guide));
     buckets.get(bucket)!.push(ref(guide));
     if (wait.kind === "unknown") noTimeline.set(active.difficulty, [...(noTimeline.get(active.difficulty) ?? []), ref(guide)]);
     if (wait.kind === "bounded" && (!longest || wait.days.max > longest.maxDays)) longest = { ...ref(guide), maxDays: wait.days.max };
@@ -122,8 +141,10 @@ export function computeFindings(guides: Guide[]): Findings {
     total: unique.length,
     gates,
     tiers,
-    setup: { ...setup, longer: longer.sort((a, b) => a.maxMinutes - b.maxMinutes) },
+    setup: { ...setup, longer: longer.sort((a, b) => a.maxMinutes - b.maxMinutes), gated: gated.sort(byName) },
     timing,
+    partialApps: partialApps.sort(byName),
+    aiPolicy: POLICY_ORDER.filter((status) => policies.has(status)).map((status) => ({ status, apps: policies.get(status)!.sort(byName) })),
     probes,
     waits: WAIT_BUCKET_ORDER.map((bucket) => ({ bucket, label: WAIT_BUCKET_LABEL[bucket], apps: buckets.get(bucket)!.sort(byName) })),
     longestPublished: longest,

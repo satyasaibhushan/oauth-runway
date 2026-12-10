@@ -1,0 +1,341 @@
+/* /findings on the v3 system. Counts are text first; bars only compare counts of the same thing. */
+
+.page {
+  padding-block: 48px 72px;
+}
+
+.lead {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.method {
+  margin: 8px 0 0;
+  max-width: 68ch;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.tile:hover {
+  background: var(--raised);
+}
+
+.tileValue {
+  display: block;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 650;
+  font-stretch: 82%;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileLabel {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.section {
+  margin-top: 48px;
+}
+
+.section > h2 {
+  margin: 0;
+}
+
+.section > p {
+  margin: 8px 0 0;
+  max-width: 68ch;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.two {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (min-width: 900px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.three {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (min-width: 900px) {
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: 20px;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 650;
+}
+
+.card p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.figure b {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 650;
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--line);
+  color: var(--ink);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.app:hover {
+  background: var(--raised);
+}
+
+/* ---------- Ranked bars ---------- */
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.bar a {
+  color: inherit;
+}
+
+.barValue {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--line-strong);
+}
+
+.fill[data-fill="agent"] {
+  background: var(--agent-solid);
+}
+
+.fill[data-fill="both"] {
+  background: linear-gradient(90deg, var(--agent-solid) 50%, color-mix(in oklab, var(--ink) 60%, transparent) 50%);
+}
+
+.fill[data-fill="you"] {
+  background: color-mix(in oklab, var(--ink) 60%, transparent);
+}
+
+/* ---------- Policy ---------- */
+
+.policies {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.policy {
+  display: grid;
+  gap: 8px 16px;
+  padding: 16px 20px;
+}
+
+.policy + .policy {
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .policy {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+.policyApps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.policyApps li {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.policyApps a {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------- Composio flow ---------- */
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 0;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow li {
+  display: flex;
+  align-items: center;
+}
+
+.flow li + li::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.flowBox {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.flowBox[data-new="true"] {
+  background: var(--agent-wash);
+  color: var(--agent-fg);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--agent-line);
+}
+
+.needs {
+  margin-top: 10px !important;
+  font-size: 13px !important;
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding-block: 32px 48px;
+  }
+
+  .section {
+    margin-top: 32px;
+  }
+
+  .tile,
+  .card {
+    padding: 16px;
+  }
+
+  .tileValue {
+    font-size: 26px;
+    line-height: 30px;
+  }
+
+  .policy {
+    padding: 16px;
+  }
+}

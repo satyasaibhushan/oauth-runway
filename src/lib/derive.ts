@@ -795,10 +795,10 @@ const PROMPT_RULES = [
   "Never sign in, pay, or accept terms for me.",
 ];
 
-function guidePromptHead(guide: Pick<Guide, "name" | "slug" | "steps">, done: number, origin: string): string[] {
+function guidePromptHead(guide: Pick<Guide, "name" | "slug" | "steps">, done: number, origin: string, route?: string): string[] {
   const finished = doneSteps(done, guide.steps.length);
   return [
-    `Follow this OAuth setup guide for ${guide.name}: ${guideMarkdownUrl(origin, guide.slug)}`,
+    `Follow this OAuth setup guide for ${guide.name}: ${guideMarkdownUrl(origin, guide.slug, route)}`,
     `Steps already done: ${finished.length ? finished.join(", ") : "none"}.`,
   ];
 }
@@ -807,9 +807,9 @@ export function guidePrompt(guide: Pick<Guide, "name" | "slug" | "steps">, done:
   return [...guidePromptHead(guide, done, origin), ...PROMPT_RULES].join("\n");
 }
 
-/** One head per app, in the order given (pass start order), then the rules once. */
-export function planPrompt(entries: Array<{ guide: Pick<Guide, "name" | "slug" | "steps">; done: number }>, origin: string): string {
-  return [...entries.flatMap(({ guide, done }) => guidePromptHead(guide, done, origin)), ...PROMPT_RULES].join("\n");
+/** One head per app, in the order given (pass start order), then the rules once. A route makes each Markdown link route-aware. */
+export function planPrompt(entries: Array<{ guide: Pick<Guide, "name" | "slug" | "steps">; done: number; route?: string }>, origin: string): string {
+  return [...entries.flatMap(({ guide, done, route }) => guidePromptHead(guide, done, origin, route)), ...PROMPT_RULES].join("\n");
 }
 
 /** A prompt that hands one blocker to an agent. */

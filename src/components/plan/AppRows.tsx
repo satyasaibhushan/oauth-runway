@@ -1,188 +1,178 @@
 "use client";
 
 import Link from "next/link";
-import { ActorChip } from "@/components/runway/ActorChip";
 import { AppIcon } from "@/components/runway/AppIcon";
-import { ButtonLink, CopyButton } from "@/components/runway/Button";
-import { Checklist } from "@/components/runway/Checklist";
-import { useGuide } from "@/components/runway/GuideProvider";
-import { isWaiting, providerEmail, providerShort, shortDate, stepDuration, stepPrompt, waits } from "@/lib/derive";
-import { formatDays } from "@/lib/format";
+import { GatePill } from "@/components/ui/GatePill";
+import { actionableRequirement, submitStepIndex, type ActiveGuide } from "@/lib/derive";
+import { stepChecked, type PlanApp } from "@/lib/plan-state";
+import styles from "./plan.module.css";
+import { SHIP_TODAY_LABEL, type AppStatus, type AppView } from "./plan-view";
 
-/** Citations link to a guide's own source list, which the plan page does not show. */
-const NO_CITATIONS = new Map<string, number>();
+const ACTOR = { agent: "Agent", both: "Agent + You", human: "You" } as const;
 
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
-function useDoneCount(): number {
-  const { guide, app } = useGuide();
-  return guide.steps.filter((_, index) => app.done & (1 << index)).length;
+export function StatusTag({ status }: { status: AppStatus }) {
+  const tone = status.tone === "plain" ? "tag-plain" : `tone-${status.tone}`;
+  return (
+    <span className={`tag ${tone} ${styles.status}`}>
+      {status.kind === "waiting" && <span aria-hidden="true" className={`tone-dot ${styles.waitDot}`} />}
+      {status.label}
+    </span>
+  );
 }
 
-/**
- * One line on where an app stands. Provider state comes first, whatever the
- * checklist says: past the longest estimate, then waiting, then approved or
- * done. "Done" for an app with a review means the developer marked it approved.
- */
-export function useWaitStatus(): { text: string; tone: "done" | "wait" | "stop" | "plain" } {
-  const { guide, wait, nextIndex, known, submitIndex } = useGuide();
-  const provider = providerShort(guide);
-  switch (wait.kind) {
-    case "scheduled":
-      return { text: `Submission scheduled for ${shortDate(wait.submitted)}.`, tone: "plain" };
-    case "changes_requested":
-      return { text: `Changes requested by ${provider}. Review the feedback before submitting again.`, tone: "stop" };
-    case "overdue":
-      return { text: `Past ${provider}'s longest estimate by ${plural(wait.overBy, "day")}. Ask for an update.`, tone: "stop" };
-    case "waiting":
-      if (wait.day === 0) return { text: `Submitted today. Earliest ${shortDate(wait.earliest)}, latest ${shortDate(wait.latest, wait.earliest)}.`, tone: "wait" };
-      return { text: `Waiting on ${provider}. Day ${wait.day}. ${provider}'s range is ${formatDays(known.kind === "bounded" ? known.days : null).toLowerCase()}.`, tone: "wait" };
-    case "partly":
-      if (wait.past) return { text: `Waiting on ${provider}. Day ${wait.day}. The published reviews were due by ${shortDate(wait.latest, wait.submitted)}.`, tone: "wait" };
-      return { text: `Waiting on ${provider}. Day ${wait.day}. Published reviews end between ${shortDate(wait.earliest)} and ${shortDate(wait.latest, wait.earliest)}.`, tone: "wait" };
-    case "unknown":
-      return { text: `Waiting on ${provider}. Day ${wait.day}, no published timeline.`, tone: "wait" };
-    case "approved":
-      return { text: `Approved by ${provider}`, tone: "done" };
-    default:
-      if (!waits(known)) return nextIndex === null ? { text: "Done", tone: "done" } : { text: "No review", tone: "plain" };
-      // With no step that starts the clock there is nothing to count, and nothing to call done.
-      if (nextIndex === null && submitIndex === null) return { text: `All steps done. Ask ${provider} for a date.`, tone: "plain" };
-      if (known.kind === "partly") return { text: `Not submitted yet. Published reviews take ${formatDays(known.days).toLowerCase()}.`, tone: "plain" };
-      if (known.kind === "bounded") return { text: `Not submitted yet. Then ${formatDays(known.days).toLowerCase()}.`, tone: "plain" };
-      return { text: "Not submitted yet. No published timeline.", tone: "plain" };
-  }
+type Entry = { view: AppView; icon: string | null; href: string };
+
+/** The two questions the plan answers first: what ships today, and which review to start first. */
+export function ShipAndSubmit({ entries }: { entries: Entry[] }) {
+  const ship = entries.filter(({ view }) => view.shipToday);
+  const submit = entries.filter(({ view }) => view.submitFirst);
+  return (
+    <div className={styles.split}>
+      <section className={`panel gate-edge tone-instant ${styles.column}`} aria-labelledby="ship-today">
+        <h2 id="ship-today" className="t-h2">
+          Ship today <span className="num">{ship.length}</span>
+        </h2>
+        <p className={styles.columnNote}>No review stands between these and your users.</p>
+        {ship.length ? (
+          <ul className={`${styles.mini} ${styles.unranked}`}>
+            {ship.map(({ view, icon, href }) => (
+              <li key={view.slug}>
+                <AppIcon name={view.name} path={icon} size={24} />
+                <span className="min-w-0">
+                  <span className={styles.miniName}>{view.name}</span>
+                  <span className={styles.miniLine}>{SHIP_TODAY_LABEL[view.shipToday!]}</span>
+                </span>
+                <Link className={styles.link} href={href} aria-label={`Open the ${view.name} guide`}>Open guide</Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>Nothing ships today. Every app here waits on a provider review and none has a managed app to bridge it.</p>
+        )}
+      </section>
+      <section className={`panel gate-edge tone-wait ${styles.column}`} aria-labelledby="submit-first">
+        <h2 id="submit-first" className="t-h2">
+          Submit first <span className="num">{submit.length}</span>
+        </h2>
+        <p className={styles.columnNote}>Reviews in the order to start them. The number is the real order.</p>
+        {submit.length ? (
+          <ol className={styles.mini}>
+            {submit.map(({ view, icon, href }, index) => (
+              <li key={view.slug}>
+                <span className={styles.rank}>{index + 1}</span>
+                <AppIcon name={view.name} path={icon} size={24} />
+                <span className="min-w-0">
+                  <span className={styles.miniName}>
+                    {view.name}
+                    {view.routeLabel && <span className={styles.route}> · {view.routeLabel}</span>}
+                  </span>
+                  <span className={styles.miniLine}><StatusTag status={view.status} /></span>
+                </span>
+                <Link className={styles.link} href={href} aria-label={`Open the ${view.name} guide`}>Open guide</Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={styles.empty}>No reviews left to submit. Everything here is approved or needs none.</p>
+        )}
+      </section>
+    </div>
+  );
 }
 
-const TONE: Record<ReturnType<typeof useWaitStatus>["tone"], string> = {
-  done: "text-done font-semibold",
-  wait: "text-wait-ink font-semibold",
-  stop: "text-stop font-semibold",
-  plain: "muted",
+type RowProps = Entry & {
+  active: ActiveGuide;
+  app: PlanApp;
+  ready: boolean;
+  onStep: (index: number, checked: boolean, submit: boolean) => void;
+  onRequirement: (index: number, checked: boolean) => void;
+  onRemove: () => void;
 };
 
-function DoneCheck() {
+/** One app: gate edge, route, review status, the next action, and its checklist behind a disclosure. */
+export function AppRow({ view, icon, href, active, app, ready, onStep, onRequirement, onRemove }: RowProps) {
+  const submit = submitStepIndex(active);
+  const requirements = active.requirements.filter(({ requirement }) => actionableRequirement(requirement));
+  const readyCount = requirements.filter(({ index }) => app.readyRequirements?.includes(index)).length;
+  const slug = view.slug;
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="flex-none text-done">
-      <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <path d="M4.8 8.2 7 10.3l4.2-4.6" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** "Do next": an app's first unchecked step with the same actions as the guide's "Next up" card. */
-export function DoNextRow({ icon, guideHref, primary = false }: { icon: string | null; guideHref: string; primary?: boolean }) {
-  const { guide, origin, nextIndex, setStep, wait, submitIndex, setApproval } = useGuide();
-  const status = useWaitStatus();
-  const step = nextIndex === null ? null : guide.steps[nextIndex];
-  const waiting = isWaiting(wait);
-  const duringWait = waiting && submitIndex !== null && nextIndex !== null && nextIndex > submitIndex;
-  const consoleUrl = step?.url ?? guide.developerPortal ?? null;
-  const provider = providerShort(guide);
-  const duration = step ? stepDuration(step.duration, nextIndex === submitIndex).row : null;
-  // One primary button on the page: the first action on the first row.
-  const lead = !step ? null : step.actor !== "human" ? "prompt" : consoleUrl ? "console" : "done";
-  const variant = (action: "prompt" | "console" | "done") => (primary && lead === action ? "primary" : "secondary");
-
-  return (
-    <li className="grid gap-x-5 gap-y-3 px-4 py-4 sm:px-5 md:grid-cols-[168px_minmax(0,1fr)_auto] md:items-center">
-      <Link href={guideHref} className="flex min-w-0 items-center gap-2.5 self-start text-[15px] font-semibold no-underline hover:underline md:self-center">
-        <AppIcon name={guide.name} path={icon} size={24} />
-        <span className="truncate">{guide.name}</span>
-      </Link>
-      <div className="min-w-0">
-        {(waiting || wait.kind === "approved" || (step && (wait.kind === "changes_requested" || wait.kind === "scheduled"))) && <p className={`t-small m-0 ${TONE[status.tone]}`}>{status.text}</p>}
-        {step ? (
-          <>
-            {duringWait && <p className="t-small muted m-0">You can do this during the wait:</p>}
-            <p className="t-row m-0">
-              <span className="muted tnum mr-2 font-medium">{nextIndex! + 1}</span>
-              {step.title}
-            </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <ActorChip actor={step.actor} />
-              {duration && <span className="t-small muted">{duration}</span>}
-            </div>
-          </>
-        ) : (
-          !waiting &&
-          wait.kind !== "approved" && (
-            <p className={`t-row m-0 flex items-center gap-2 ${status.tone === "done" ? "" : "font-medium"}`}>
-              {status.tone === "done" && <DoneCheck />}
-              {status.text}
-            </p>
-          )
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 md:justify-end">
-        {step && step.actor !== "human" && <CopyButton label="Copy prompt" copiedLabel="Copied" getText={() => stepPrompt(guide, step, origin)} size="sm" variant={variant("prompt")} />}
-        {step && step.actor !== "agent" && consoleUrl && (
-          <ButtonLink href={consoleUrl} size="sm" variant={variant("console")}>
-            Open console
-          </ButtonLink>
-        )}
-        {step && (
-          <button type="button" className={`btn btn-sm ${variant("done") === "primary" ? "" : "btn-secondary"}`} onClick={() => setStep(nextIndex!, true)}>
-            Mark done
-          </button>
-        )}
-        {!step && (wait.kind === "overdue" || wait.kind === "unknown" || (wait.kind === "partly" && wait.past)) && (
-          <CopyButton
-            label={wait.kind === "unknown" ? "Copy email asking for a date" : `Copy email to ${provider}`}
-            getText={() => providerEmail(guide, wait.submitted).text}
-            size="sm"
-            variant={primary ? "primary" : "secondary"}
-          />
-        )}
-        {!step && waiting && (
-          <button type="button" className="btn btn-text t-small" onClick={() => setApproval(true)}>
-            Mark approved
-          </button>
-        )}
-      </div>
-    </li>
-  );
-}
-
-/** One app in "Each app": closed, its progress and wait status; open, the guide's checklist. */
-export function AppAccordion({ icon, guideHref, defaultOpen, onRemove }: { icon: string | null; guideHref: string; defaultOpen: boolean; onRemove: () => void }) {
-  const { guide } = useGuide();
-  const done = useDoneCount();
-  const status = useWaitStatus();
-  const total = guide.steps.length;
-
-  return (
-    <details className="acc panel group overflow-hidden" open={defaultOpen}>
-      <summary className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-sunken/50 sm:px-5">
-        <span className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="chev muted flex-none">
-            <path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <AppIcon name={guide.name} path={icon} size={24} />
-          <span className="t-row truncate">{guide.name}</span>
-          <span className="t-small muted tnum flex-none">
-            {done} of {total} done
-          </span>
-        </span>
-        <span className={`t-small flex items-center gap-1.5 pl-[60px] sm:pl-0 ${TONE[status.tone]}`}>
-          {status.tone === "done" && <DoneCheck />}
-          {status.text}
-        </span>
-        <span aria-hidden="true" className="hidden h-1 w-24 flex-none overflow-hidden rounded-full bg-sunken sm:block">
-          <span className="block h-full rounded-full bg-done transition-[width] duration-200" style={{ width: `${(done / total) * 100}%` }} />
-        </span>
-      </summary>
-      <div className="border-t border-line bg-page/60 p-3 sm:p-4">
-        <Checklist numbers={NO_CITATIONS} />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
-          <Link href={guideHref} className="link t-small font-semibold">
-            Open the full {guide.name} guide
-          </Link>
-          <button type="button" className="btn btn-text t-small !text-muted hover:!text-stop" onClick={onRemove}>
-            Remove from plan
-          </button>
+    <article className={`panel gate-edge tone-${view.tone} ${styles.row}`} aria-labelledby={`${slug}-name`}>
+      <div className={styles.rowTop}>
+        <AppIcon name={view.name} path={icon} size={32} />
+        <div className="min-w-0">
+          <div className={styles.rowName}>
+            <h3 id={`${slug}-name`}>{view.name}</h3>
+            <GatePill difficulty={view.difficulty} />
+            {view.routeLabel && <span className={styles.rowRoute}>{view.routeLabel}</span>}
+          </div>
+          <p className={styles.action}>{view.action}</p>
         </div>
       </div>
-    </details>
+      <div className={styles.rowFoot}>
+        <StatusTag status={view.status} />
+        <Link className={styles.link} href={href}>Open guide</Link>
+        <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Remove ${view.name} from the stack`}>
+          Remove
+        </button>
+      </div>
+      <details className={styles.disclose}>
+        <summary>
+          Checklist · {view.stepsDone} of {view.stepsTotal} steps
+          {requirements.length > 0 && ` · ${readyCount} of ${requirements.length} ready`}
+        </summary>
+        <ul className={styles.checks}>
+          {active.steps.map(({ step, index }) => {
+            const id = `${slug}-step-${index}`;
+            return (
+              <li key={id}>
+                <input
+                  id={id}
+                  type="checkbox"
+                  className="check"
+                  disabled={!ready}
+                  checked={stepChecked(app.done, index)}
+                  onChange={(event) => onStep(index, event.target.checked, index === submit)}
+                />
+                <label htmlFor={id}>
+                  {step.title}
+                  {index === submit && <span className={styles.sub}>Checking this records today as the submission date.</span>}
+                </label>
+                <span className={styles.actor} data-actor={step.actor}>
+                  {step.actor !== "human" && <span aria-hidden="true">&gt;_</span>}
+                  {ACTOR[step.actor]}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {requirements.length > 0 && (
+          <>
+            <p className={styles.checksTitle}>Have these ready for {view.provider}</p>
+            <ul className={styles.checks}>
+              {requirements.map(({ requirement, index }) => {
+                const id = `${slug}-req-${index}`;
+                return (
+                  <li key={id}>
+                    <input
+                      id={id}
+                      type="checkbox"
+                      className="check"
+                      disabled={!ready}
+                      checked={app.readyRequirements?.includes(index) ?? false}
+                      onChange={(event) => onRequirement(index, event.target.checked)}
+                    />
+                    <label htmlFor={id}>
+                      {requirement.label}
+                      {!/^always\.?$/i.test(requirement.when.trim()) && <span className={styles.sub}>{requirement.when}</span>}
+                    </label>
+                    <span />
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </details>
+    </article>
   );
 }

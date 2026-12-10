@@ -2,7 +2,8 @@ import type { DiscoveredSource, GenerateEvent, StepStatus } from "@/lib/generate
 import type { Guide } from "@/lib/guide-schema";
 
 export type Shot = { url: string; caption: string };
-export type RunStep = { id: string; label: string; status: StepStatus; detail?: string; tag?: string; shots: Shot[] };
+/** `startedAt` and `updatedAt` are wall clock ms from the browser, used for live phase timings only. */
+export type RunStep = { id: string; label: string; status: StepStatus; detail?: string; tag?: string; shots: Shot[]; startedAt: number; updatedAt: number };
 export type Resolved = Extract<GenerateEvent, { type: "resolved" }>;
 export type Done = Extract<GenerateEvent, { type: "done" }>;
 
@@ -65,7 +66,10 @@ export function reduceRun(run: RunState, action: RunAction): RunState {
       return { ...run, resolved: event };
     case "step": {
       const existing = run.steps.find((step) => step.id === event.id);
-      const next: RunStep = { id: event.id, label: event.label, status: event.status, detail: event.detail, tag: event.tag, shots: existing?.shots ?? [] };
+      const next: RunStep = {
+        id: event.id, label: event.label, status: event.status, detail: event.detail, tag: event.tag, shots: existing?.shots ?? [],
+        startedAt: existing?.startedAt ?? action.at, updatedAt: action.at,
+      };
       return { ...run, steps: existing ? run.steps.map((step) => (step.id === event.id ? next : step)) : [...run.steps, next] };
     }
     case "screenshot": {
@@ -73,7 +77,7 @@ export function reduceRun(run: RunState, action: RunAction): RunState {
       if (run.steps.some((step) => step.id === event.stepId)) {
         return { ...run, steps: run.steps.map((step) => (step.id === event.stepId ? { ...step, shots: [...step.shots, shot] } : step)) };
       }
-      return { ...run, steps: [...run.steps, { id: event.stepId, label: event.caption, status: "running", shots: [shot] }] };
+      return { ...run, steps: [...run.steps, { id: event.stepId, label: event.caption, status: "running", shots: [shot], startedAt: action.at, updatedAt: action.at }] };
     }
     case "partial": {
       const guide = { ...run.guide, ...event.guide };
@@ -138,4 +142,53 @@ export function uniqueDomains(sources: Array<{ url: string; domain?: string }>):
     counts.set(domain, (counts.get(domain) ?? 0) + 1);
   }
   return [...counts].map(([domain, count]) => ({ domain, count }));
+}
+
+/* ---------- The four phases the timeline shows ---------- */
+
+export const PHASES = [
+  { id: "identify", label: "Identify the app and check Composio" },
+  { id: "read", label: "Read docs and policies" },
+  { id: "probe", label: "Probe OAuth endpoints and open the developer portal" },
+  { id: "build", label: "Validate and build the guide" },
+] as const;
+
+export type PhaseId = (typeof PHASES)[number]["id"];
+export type PhaseState = "pending" | "running" | "done" | "stopped" | "failed";
+export type Phase = { id: PhaseId; label: string; state: PhaseState; steps: RunStep[]; seconds: number | null };
+
+const PHASE_OF: Record<string, PhaseId> = {
+  queued: "identify", resolve: "identify",
+  attempt: "probe", probe: "probe", sandbox: "probe", wall: "probe",
+  synthesis: "build", save: "build", write: "build", validate: "build",
+};
+
+/** Every pipeline step id maps to one phase here, and only here. Unknown ids are research. */
+export function phaseOf(stepId: string): PhaseId {
+  return PHASE_OF[stepId] ?? "read";
+}
+
+/**
+ * The four phases with their state. A phase is done once a later phase has
+ * started or the run finished; the browser attempt reports "ok" after each
+ * page, so only a later phase or the end of the run closes it. Seconds are
+ * measured in this browser for live runs only, since a replay recorded none.
+ */
+export function phases(run: RunState): Phase[] {
+  const grouped = PHASES.map((phase) => ({ ...phase, steps: run.steps.filter((step) => phaseOf(step.id) === phase.id) }));
+  const lastStarted = grouped.reduce((last, phase, index) => (phase.steps.length ? index : last), -1);
+  return grouped.map((phase, index) => {
+    const { steps } = phase;
+    let state: PhaseState = "pending";
+    if (steps.some((step) => step.status === "error")) state = "failed";
+    else if (steps.length && index < lastStarted) state = "done";
+    else if (steps.length) {
+      state = run.phase === "done" ? "done" : run.phase === "error" ? "failed" : run.phase === "stopped" ? "stopped" : "running";
+    }
+    const start = steps.length ? Math.min(...steps.map((step) => step.startedAt)) : null;
+    const nextStart = grouped.slice(index + 1).find((later) => later.steps.length)?.steps.map((step) => step.startedAt);
+    const end = nextStart ? Math.min(...nextStart) : run.endedAt;
+    const seconds = !run.replay && state === "done" && start !== null && end !== null ? Math.max(0, Math.round((end - start) / 1000)) : null;
+    return { ...phase, state, seconds };
+  });
 }

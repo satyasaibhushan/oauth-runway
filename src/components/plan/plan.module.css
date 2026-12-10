@@ -1,0 +1,566 @@
+/* /plan on the v3 system: surfaces step page, panel, raised; color only names a gate, a wait or an agent. */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.headText {
+  min-width: 0;
+  flex: 1 1 520px;
+  max-width: 760px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.count {
+  color: var(--faint);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: none;
+}
+
+.feedback {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.section {
+  margin-top: 48px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.sectionHead h2 {
+  margin: 0;
+}
+
+.sectionHead p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/* ---------- Ship today vs Submit first ---------- */
+
+.split {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.column {
+  padding: 20px 20px 8px;
+}
+
+.column h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.column h2 .num {
+  font-size: 15px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.columnNote {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.mini {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mini > li {
+  display: grid;
+  grid-template-columns: auto 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 52px;
+  padding-block: 10px;
+}
+
+.mini > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.mini.unranked > li {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.rank {
+  width: 20px;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.miniName {
+  display: block;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.miniName .route {
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.miniLine {
+  display: block;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 0 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- Each app ---------- */
+
+.rows {
+  display: grid;
+  gap: 12px;
+}
+
+.row {
+  padding: 20px;
+}
+
+.rowTop {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.rowName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.rowName h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 650;
+}
+
+.rowRoute {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.action {
+  margin: 6px 0 0;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink);
+}
+
+.rowFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding-left: 44px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: var(--ink);
+}
+
+.remove {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--wall-fg);
+}
+
+.disclose {
+  margin-top: 12px;
+  margin-left: 44px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.disclose > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.disclose > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclose > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.disclose[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.checks {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.checks > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding-block: 6px;
+}
+
+.checks label {
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.checks .sub {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.checksTitle {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--line);
+}
+
+.actor[data-actor="agent"],
+.actor[data-actor="both"] {
+  background: var(--agent-wash);
+  color: var(--agent-fg);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--agent-line);
+}
+
+/* ---------- Prepare once and who does the work ---------- */
+
+.lower {
+  display: grid;
+  gap: 48px;
+}
+
+@media (min-width: 1024px) {
+  .lower {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px;
+  }
+}
+
+.kit {
+  list-style: none;
+  margin: 0;
+  padding: 0 20px;
+}
+
+.kit > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-block: 14px;
+}
+
+.kit > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.kit label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.needs {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.need {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--line);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.need b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.need span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.work {
+  padding: 20px;
+}
+
+.work p {
+  margin: 0;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.figure {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--sunken);
+}
+
+.figure dt {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.figure dd {
+  margin: 4px 0 0;
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 650;
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure[data-actor="agent"] dt {
+  color: var(--agent-fg);
+}
+
+.workFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.workFoot span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.notices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.picker {
+  margin-top: 24px;
+  padding: 20px;
+}
+
+.emptyState {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-block: 40px;
+  text-align: center;
+}
+
+.emptyState p {
+  margin: 12px auto 0;
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.emptyPicker {
+  margin-top: 24px;
+  text-align: left;
+}
+
+@media (max-width: 767px) {
+  .section {
+    margin-top: 32px;
+  }
+
+  .column,
+  .row,
+  .work,
+  .picker {
+    padding: 16px;
+  }
+
+  .kit {
+    padding: 0 16px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .actions > :global(.btn) {
+    min-height: 44px;
+    white-space: normal;
+    text-align: center;
+    line-height: 18px;
+  }
+
+  .rowFoot,
+  .disclose {
+    padding-left: 0;
+    margin-left: 0;
+  }
+
+  .figures dd {
+    font-size: 21px;
+    line-height: 26px;
+  }
+}
+
+/* The one looping animation in v3: a waiting dot breathing between full and 45% opacity. */
+.waitDot {
+  animation: wait-breath 2s ease-in-out infinite alternate;
+}
+
+@keyframes wait-breath {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitDot {
+    animation: none;
+  }
+}

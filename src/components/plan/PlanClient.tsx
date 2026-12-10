@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PickerApp } from "@/components/home/apps";
 import { AppPicker } from "@/components/home/AppPicker";
+import { downloadFile } from "@/components/guide/GuideUI";
 import { CopyButton } from "@/components/runway/Button";
-import { AppProgressProvider } from "@/components/runway/GuideProvider";
-import { KitList } from "@/components/runway/KitList";
 import { Notice } from "@/components/runway/Notice";
-import { StackBar } from "@/components/runway/StackBar";
-import { WaitChart } from "@/components/runway/WaitChart";
-import { actorCounts, joinNames, planEffortSentence, planKit, planMath, planPrompt, planSentenceOne, planSentenceTwo } from "@/lib/derive";
+import { CONFIG_KEY, parseConfig, validateConfig } from "@/lib/config-state";
+import { joinNames, planEffortSentence, planKit, planMath, planPrompt, planSentenceOne, type PlanDates } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
-import { encodeGuide, planRoute, removeApp, updateApp, type PlanState } from "@/lib/plan-state";
+import { CALENDAR_MIME, planCalendarEvents, serializeCalendar, type CalendarAppInput } from "@/lib/ics";
+import { emptyApp, planRoute, reducePlan, removeApp, submittedDate, updateApp, type PlanAction, type PlanApp, type PlanState } from "@/lib/plan-state";
 import { sharePlanHref, usePlan } from "@/lib/use-plan";
-import { AppAccordion, DoNextRow } from "./AppRows";
+import { AppRow, ShipAndSubmit } from "./AppRows";
+import { PrepareOnce } from "./PrepareOnce";
+import { appView, planGuideHref } from "./plan-view";
+import styles from "./plan.module.css";
 
 type Props = {
   apps: PickerApp[];
@@ -32,8 +34,7 @@ type Props = {
  */
 function usePlanGuides(initial: Guide[], slugs: string[], known: Set<string>): Map<string, Guide> {
   const [cache, setCache] = useState(() => new Map(initial.map((guide) => [guide.slug, guide])));
-  const missing = slugs.filter((slug) => known.has(slug) && !cache.has(slug));
-  const missingKey = missing.join(",");
+  const missingKey = slugs.filter((slug) => known.has(slug) && !cache.has(slug)).join(",");
   useEffect(() => {
     if (!missingKey) return;
     let cancelled = false;
@@ -58,40 +59,37 @@ function usePlanGuides(initial: Guide[], slugs: string[], known: Set<string>): M
   return cache;
 }
 
-function Section({ id, title, intro, children, className = "" }: { id: string; title: string; intro?: string; children: React.ReactNode; className?: string }) {
+function useFeedback(): [string, (text: string) => void] {
+  const [text, setText] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+  return [text, (next: string) => {
+    setText(next);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setText(""), 3200);
+  }];
+}
+
+function EmptyPlan({ apps, onAdd }: { apps: PickerApp[]; onAdd: (slug: string) => void }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-20 ${className}`}>
-      <h2 id={`${id}-title`} className="t-h2 m-0">
-        {title}
-      </h2>
-      {intro && <p className="t-small muted measure m-0 mt-1">{intro}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
+    <div className={styles.emptyState}>
+      <h1 className="t-h1 m-0">Your stack is empty</h1>
+      <p>Add the apps your users need to connect. The stack shows what can ship today, which review to submit first, and what to prepare once for all of them.</p>
+      <div className={styles.emptyPicker}>
+        <AppPicker apps={apps} selected={[]} onAdd={onAdd} onRemove={() => undefined} autoFocus />
+      </div>
+    </div>
   );
 }
 
 function Skeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading your plan" className="animate-pulse">
+    <div aria-busy="true" aria-label="Loading your stack" className="animate-pulse">
       <div className="h-9 w-2/3 max-w-[520px] rounded-md bg-sunken" />
       <div className="mt-4 h-5 w-full max-w-[640px] rounded bg-sunken" />
-      <div className="mt-2 h-5 w-1/2 max-w-[420px] rounded bg-sunken" />
-      <div className="panel mt-8 h-48" />
-      <div className="panel mt-10 h-40" />
-    </div>
-  );
-}
-
-function EmptyPlan({ apps, onAdd }: { apps: PickerApp[]; onAdd: (slug: string) => void }) {
-  return (
-    <div className="mx-auto max-w-[620px] py-10 text-center sm:py-16">
-      <h1 className="t-h1 m-0">Start a launch plan</h1>
-      <p className="measure mx-auto m-0 mt-3 text-[17px] leading-[27px]">
-        Pick the apps your users need to connect. The plan shows which provider sets your launch date, what to do next for each app, and what an agent can do for you.
-      </p>
-      <div className="mt-6 text-left">
-        <AppPicker apps={apps} selected={[]} onAdd={onAdd} onRemove={() => undefined} autoFocus />
-      </div>
+      <div className="panel mt-10 h-48" />
     </div>
   );
 }
@@ -100,9 +98,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const stepCounts = useMemo(() => Object.fromEntries(apps.map((app) => [app.slug, app.steps])), [apps]);
   const plan = usePlan({ kind: "plan", stepCounts });
   const [picking, setPicking] = useState(false);
-
-  // A bare list of apps carries nobody's progress. When the visitor has no plan of their own, take it as theirs instead of showing the shared-link notice.
-  const { ready } = plan;
+  const [calendarNote, setCalendarNote] = useFeedback();
 
   const bySlug = useMemo(() => new Map(apps.map((app) => [app.slug, app])), [apps]);
   const known = useMemo(() => new Set(apps.map((app) => app.slug)), [apps]);
@@ -111,211 +107,210 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const today = plan.today ?? initialToday;
   const slugs = state.apps.map((app) => app.slug);
   const cache = usePlanGuides(initialGuides, slugs, known);
-
   const guides = slugs.map((slug) => cache.get(slug)).filter((guide): guide is Guide => Boolean(guide));
+  const { ready, reconcileGuides } = plan;
   useEffect(() => {
-    if (ready) plan.reconcileGuides(guides);
-  }, [guides, plan, ready]);
-  const loading = slugs.some((slug) => known.has(slug) && !cache.has(slug));
+    if (ready) reconcileGuides(guides);
+  }, [guides, reconcileGuides, ready]);
+
+  const appOf = (current: PlanState, slug: string): PlanApp => current.apps.find((app) => app.slug === slug) ?? emptyApp(slug);
   const unknown = slugs.filter((slug) => !known.has(slug));
-  const appState = (slug: string) => state.apps.find((app) => app.slug === slug)!;
-  // One calculation of each app's dates drives the chart, the sentences, the date tag and the Do next order.
-  const dated = {
+  const loading = slugs.some((slug) => known.has(slug) && !cache.has(slug));
+
+  // One dated calculation drives the summary, both columns, each row and the calendar.
+  const dated: PlanDates = {
     start: state.start,
     today,
-    submittedDay: (slug: string) => appState(slug)?.submitted ?? null,
-    review: (slug: string) => appState(slug)?.review,
-    active: (slug: string) => {
+    submittedDay: (slug) => appOf(state, slug).submitted,
+    review: (slug) => appOf(state, slug).review,
+    approved: (slug) => appOf(state, slug).approved === true,
+    active: (slug) => {
       const guide = cache.get(slug);
-      return guide && planRoute(guide, appState(slug));
+      return guide && planRoute(guide, appOf(state, slug));
     },
   };
   const math = planMath(guides, dated);
-  const kit = planKit(guides);
-  const counts = actorCounts(guides);
+  const actives = new Map(guides.map((guide) => [guide.slug, planRoute(guide, appOf(state, guide.slug))]));
+  const kit = planKit([...actives.values()]);
+  const kitReady = kit.filter((line) => state.kit & (1 << line.bit)).length;
+
+  // Every link on the page carries the displayed plan's progress, including a shared link's, and the demo date.
+  const guideHref = (slug: string) => planGuideHref(state, slug, demoDate);
+
+  const entries = math.order.map((guide) => {
+    const active = actives.get(guide.slug)!;
+    const app = appOf(state, guide.slug);
+    const view = appView({ active, app, wait: math.wait.get(guide.slug)!, dates: math.dates.get(guide.slug), start: state.start, today });
+    return { guide, active, app, view, icon: bySlug.get(guide.slug)?.icon ?? null, href: guideHref(guide.slug) };
+  });
 
   const add = (slug: string) => plan.update((current) => updateApp(current, slug, (entry) => entry));
   const remove = (slug: string) => plan.update((current) => removeApp(current, slug));
-
-  const guideHref = (slug: string) => {
-    const params = encodeGuide(state, slug);
-    if (demoDate) params.set("demoDate", demoDate);
-    const query = params.toString();
-    return `/g/${slug}${query ? `?${query}` : ""}`;
+  const act = (guide: Guide, action: PlanAction) => {
+    if (!plan.ready) return;
+    plan.update((current) => reducePlan(current, planRoute(guide, appOf(current, guide.slug)), action, today));
   };
 
-  if (!plan.ready && !initialState.apps.length) {
-    return <Skeleton />;
-  }
+  const downloadCalendar = () => {
+    let stored: ReturnType<typeof parseConfig> = {};
+    try {
+      stored = parseConfig(window.localStorage.getItem(CONFIG_KEY));
+    } catch {
+      // Without storage the calendar uses each guide's own name.
+    }
+    const inputs: CalendarAppInput[] = entries.map(({ guide, active, app, href }) => ({
+      active,
+      app,
+      config: validateConfig(stored[guide.slug] ?? {}, guide).config,
+      submittedDate: submittedDate(state.start, app),
+      guideUrl: new URL(href, window.location.origin).href,
+    }));
+    const events = planCalendarEvents(inputs, math, today, window.location.href);
+    if (!events.length) {
+      setCalendarNote("No dated reminders yet. Record a submission or approval to schedule follow-ups.");
+      return;
+    }
+    downloadFile("oauth-runway-plan.ics", CALENDAR_MIME, serializeCalendar(events, new Date().toISOString()));
+    setCalendarNote(`Saved ${events.length} ${events.length === 1 ? "reminder" : "reminders"} to oauth-runway-plan.ics.`);
+  };
 
-  if (!slugs.length) {
-    return <EmptyPlan apps={apps} onAdd={add} />;
-  }
+  if (!plan.ready && !initialState.apps.length) return <Skeleton />;
+  if (!slugs.length) return <EmptyPlan apps={apps} onAdd={add} />;
 
   const names = slugs.map((slug) => bySlug.get(slug)?.name ?? slug);
-  const title = names.length > 4 ? `Launch plan for ${names.length} apps` : `Launch plan for ${joinNames(names)}`;
-  const sentenceTwo = guides.length ? planSentenceTwo(guides) : null;
-  // The app that sets the date opens first; with no bounded wait, the first app in start order.
-  const firstOpen = math.order[0]?.slug;
-  // A bare list of apps carries nobody's progress, so the notice says so instead of claiming progress.
   const carriesProgress = Boolean(state.start || state.kit || state.apps.some((app) => app.done || app.submitted !== null));
   const started = Boolean(state.start || state.apps.some((app) => app.done));
 
   return (
     <div>
       {(plan.shared || plan.reset.length > 0 || plan.verifySubmission.length > 0 || unknown.length > 0) && (
-        <div className="mb-6 grid gap-2">
+        <div className={styles.notices}>
           {plan.shared && (
             <Notice
               tone="info"
               action={
                 <button type="button" className="btn btn-secondary btn-sm" onClick={plan.adopt}>
-                  Use this as my plan
+                  Use this as my stack
                 </button>
               }
             >
-              {carriesProgress ? "This link carries someone's progress. Your own plan is unchanged." : "This is a shared plan. Your own plan is unchanged."}
+              {carriesProgress ? "This link carries someone's progress. Your own stack is unchanged." : "This is a shared stack. Your own stack is unchanged."}
             </Notice>
           )}
           {plan.reset.length > 0 && (
-            <Notice
-              action={
-                <button type="button" className="btn btn-text t-small" onClick={plan.dismissReset}>
-                  Dismiss
-                </button>
-              }
-            >
+            <Notice action={<button type="button" className="btn btn-ghost btn-sm" onClick={plan.dismissReset}>Dismiss</button>}>
               Check the saved route and progress for {joinNames(plan.reset.map((slug) => bySlug.get(slug)?.name ?? slug))}. The guide has changed.
             </Notice>
           )}
           {plan.verifySubmission.length > 0 && (
             <Notice>Check the saved provider submission dates for {joinNames(plan.verifySubmission.map((slug) => bySlug.get(slug)?.name ?? slug))}.</Notice>
           )}
-          {unknown.length > 0 && <Notice>{joinNames(unknown)} {unknown.length === 1 ? "is" : "are"} not in the library, so the plan leaves it out.</Notice>}
+          {unknown.length > 0 && <Notice>{joinNames(unknown)} {unknown.length === 1 ? "is" : "are"} not in the library, so the stack leaves it out.</Notice>}
         </div>
       )}
 
-      {/* Header */}
-      <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-        <div className="min-w-0 max-w-[760px]">
-          <h1 className="t-h1 m-0">{title}</h1>
-          {guides.length > 0 && (
-            <>
-              <p className="t-verdict m-0 mt-4">{planSentenceOne(guides, dated)}</p>
-              {sentenceTwo && (
-                <p className="measure m-0 mt-3 flex items-start gap-2.5 font-medium">
-                  <span aria-hidden className="mt-[9px] h-2 w-2 flex-none rounded-full bg-[var(--done)]" />
-                  {sentenceTwo}
-                </p>
-              )}
-            </>
-          )}
+      <header className={styles.head}>
+        <div className={styles.headText}>
+          <div className={styles.titleRow}>
+            <h1 className="t-h1 m-0">{names.length > 4 ? "Your stack" : `Your stack: ${joinNames(names)}`}</h1>
+            <span className={styles.count}>{names.length} {names.length === 1 ? "app" : "apps"}</span>
+          </div>
+          {guides.length > 0 && <p className={styles.summary} aria-live="polite">{planSentenceOne(guides, dated)}</p>}
+          {loading && <p className="t-small muted m-0 mt-2">Loading the rest of the stack.</p>}
         </div>
-        <div className="flex flex-none flex-wrap items-center gap-2">
+        <div className={styles.actions}>
           <button type="button" className="btn btn-secondary" aria-expanded={picking} aria-controls="add-app" onClick={() => setPicking((value) => !value)}>
             Add an app
           </button>
-          <CopyButton label="Copy link with progress" copiedLabel="Link copied" getText={() => sharePlanHref(window.location.href)} variant={started ? "primary" : "secondary"} />
+          <button type="button" className="btn btn-secondary" onClick={downloadCalendar} disabled={!guides.length}>
+            Download schedule (.ics)
+          </button>
+          <CopyButton
+            label="Copy link with progress"
+            copiedLabel="Link copied"
+            getText={() => sharePlanHref(window.location.href)}
+            variant={started ? "primary" : "secondary"}
+          />
+          {calendarNote && <p className={styles.feedback} role="status">{calendarNote}</p>}
         </div>
       </header>
 
       {picking && (
-        <div id="add-app" className="panel mt-6 p-4 sm:p-5">
-          <AppPicker apps={apps} selected={slugs} onAdd={add} onRemove={remove} label="Add an app to this plan" autoFocus />
+        <div id="add-app" className={`panel ${styles.picker}`}>
+          <AppPicker apps={apps} selected={slugs} onAdd={add} onRemove={remove} label="Add an app to this stack" autoFocus />
         </div>
       )}
 
-      {/* Timeline */}
-      <section aria-labelledby="timeline-title" className="panel mt-6 p-4 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 id="timeline-title" className="t-row m-0">
-            When each app can go live
-          </h2>
-          <p className="t-small muted m-0">Each bar starts on the day you submit that app.</p>
-        </div>
-        {guides.length ? (
-          <WaitChart
-            form="dated"
-            start={state.start}
-            today={today}
-            rows={math.order.map((guide) => ({
-              slug: guide.slug,
-              name: guide.name,
-              icon: bySlug.get(guide.slug)?.icon ?? null,
-              wait: math.wait.get(guide.slug)!,
-              dates: math.dates.get(guide.slug),
-              tag: math.setsDate?.slug === guide.slug ? math.setsDateTag : null,
-              gate: guide.production.gate,
-              note: guide.production.note,
-              href: guideHref(guide.slug),
-            }))}
-          />
-        ) : (
-          <div className="h-32 animate-pulse rounded-md bg-sunken" />
-        )}
-        {loading && guides.length > 0 && <p className="t-small muted m-0 mt-3">Loading the rest of the plan.</p>}
-      </section>
-
-      {guides.length > 0 && (
+      {entries.length > 0 && (
         <>
-          <Section id="do-next" title="Do next" intro="The next step for each app, in the order to start them." className="mt-12">
-            <ol className="panel hairlines m-0 list-none overflow-hidden p-0">
-              {math.order.map((guide, index) => (
-                <AppProgressProvider key={guide.slug} guide={guide} origin={origin} plan={plan}>
-                  <DoNextRow icon={bySlug.get(guide.slug)?.icon ?? null} guideHref={guideHref(guide.slug)} primary={index === 0} />
-                </AppProgressProvider>
-              ))}
-            </ol>
-          </Section>
-
-          <div className={`mt-12 grid gap-12 ${kit.length ? "lg:grid-cols-2 lg:gap-8" : ""}`}>
-            {kit.length > 0 && (
-              <Section id="prepare" title="Prepare once" intro="Reviewers at different providers ask for the same things. Make each one once.">
-                <KitList
-                  lines={kit}
-                  kit={state.kit}
-                  onToggle={(bit, on) => plan.update((current) => ({ ...current, kit: on ? current.kit | (1 << bit) : current.kit & ~(1 << bit) }))}
-                />
-              </Section>
-            )}
-            <Section id="who" title="Who does the work">
-              <div className="panel p-4 sm:p-5">
-                <p className="m-0 font-medium">{planEffortSentence(counts)}</p>
-                <div className="mt-4">
-                  <StackBar
-                    title="Who does each step"
-                    segments={[
-                      { label: "Agent can do this", value: counts.agent, fill: "agent" },
-                      { label: "Agent prepares, you finish", value: counts.both, fill: "agent-wash" },
-                      { label: "Only you", value: counts.human, fill: "ink" },
-                    ]}
-                  />
-                </div>
-                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
-                  <CopyButton
-                    variant="secondary"
-                    label="Hand the plan to your agent"
-                    copiedLabel="Prompt copied"
-                    getText={() => planPrompt(math.order.map((guide) => ({ guide, done: appState(guide.slug).done })), origin)}
-                  />
-                  <span className="t-small muted">Copies one prompt with each guide&apos;s Markdown link and the steps already done.</span>
-                </div>
-              </div>
-            </Section>
+          <div className={styles.section}>
+            <ShipAndSubmit entries={entries} />
           </div>
 
-          <Section id="each-app" title="Each app" className="mt-12">
-            <div className="grid gap-3">
-              {math.order.map((guide) => (
-                <AppProgressProvider key={guide.slug} guide={guide} origin={origin} plan={plan}>
-                  <AppAccordion icon={bySlug.get(guide.slug)?.icon ?? null} guideHref={guideHref(guide.slug)} defaultOpen={guide.slug === firstOpen} onRemove={() => remove(guide.slug)} />
-                </AppProgressProvider>
+          <section className={styles.section} aria-labelledby="each-app">
+            <div className={styles.sectionHead}>
+              <h2 id="each-app" className="t-h2">Each app</h2>
+              <p>In the order to work on them. Review status comes from the provider, not from the checklist.</p>
+            </div>
+            <div className={styles.rows}>
+              {entries.map(({ guide, active, app, view, icon, href }) => (
+                <AppRow
+                  key={guide.slug}
+                  view={view}
+                  icon={icon}
+                  href={href}
+                  active={active}
+                  app={app}
+                  ready={plan.ready}
+                  onStep={(index, checked, submit) =>
+                    act(guide, submit ? (checked ? { type: "recordSubmission", date: today } : { type: "undoSubmission" }) : { type: "toggleStep", index, checked })}
+                  onRequirement={(index, checked) => act(guide, { type: "toggleReadyRequirement", index, checked })}
+                  onRemove={() => remove(guide.slug)}
+                />
               ))}
             </div>
-          </Section>
+          </section>
+
+          <div className={`${styles.section} ${styles.lower}`}>
+            {kit.length > 0 && (
+              <section aria-labelledby="prepare-once">
+                <div className={styles.sectionHead}>
+                  <h2 id="prepare-once" className="t-h2">Prepare once</h2>
+                  <p className="tnum">{kitReady} of {kit.length} ready</p>
+                </div>
+                <PrepareOnce
+                  lines={kit}
+                  kit={state.kit}
+                  ready={plan.ready}
+                  onToggle={(bit, on) => plan.update((current) => ({ ...current, kit: on ? current.kit | (1 << bit) : current.kit & ~(1 << bit) }))}
+                />
+              </section>
+            )}
+            <section aria-labelledby="who-works">
+              <div className={styles.sectionHead}>
+                <h2 id="who-works" className="t-h2">Who does the work</h2>
+              </div>
+              <div className={`panel ${styles.work}`}>
+                <p>{planEffortSentence(math.counts)}</p>
+                <dl className={styles.figures}>
+                  <div className={styles.figure} data-actor="agent"><dt>Agent</dt><dd>{math.counts.agent}</dd></div>
+                  <div className={styles.figure} data-actor="agent"><dt>Agent + You</dt><dd>{math.counts.both}</dd></div>
+                  <div className={styles.figure}><dt>You</dt><dd>{math.counts.human}</dd></div>
+                </dl>
+                <div className={styles.workFoot}>
+                  <CopyButton
+                    variant="secondary"
+                    label="Hand the stack to your agent"
+                    copiedLabel="Prompt copied"
+                    getText={() => planPrompt(entries.map(({ guide, app, active }) => ({ guide, done: app.done, route: active.route ? active.routeId : undefined })), origin)}
+                  />
+                  <span>One prompt with each guide&apos;s route-aware Markdown link and the steps already done.</span>
+                </div>
+              </div>
+            </section>
+          </div>
         </>
       )}
     </div>
   );
 }
-

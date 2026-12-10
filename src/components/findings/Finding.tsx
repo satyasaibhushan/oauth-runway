@@ -1,34 +1,65 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import type { AppRef } from "@/lib/findings";
+import styles from "./findings.module.css";
 
-/**
- * One numbered finding: a heading and a sentence or two on the left, the chart
- * on the right. Stacked on phones. A finding with no chart runs the text full width.
- */
-export function Finding({ n, title, children, chart }: { n: number; title: string; children: ReactNode; chart?: ReactNode }) {
-  const id = `finding-${n}`;
+/** One computed figure with what it counts. Linked when a filtered directory shows the apps behind it. */
+export function StatTile({ value, label, href }: { value: number; label: string; href?: string }) {
+  const body = (
+    <>
+      <span className={styles.tileValue}>{value}</span>
+      <span className={styles.tileLabel}>{label}</span>
+    </>
+  );
+  return <li>{href ? <Link href={href} className={`panel ${styles.tile}`}>{body}</Link> : <div className={`panel ${styles.tile}`}>{body}</div>}</li>;
+}
+
+export function Card({ title, figure, unit, children }: { title: string; figure?: number | string; unit?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-x-12 gap-y-5 py-8 first:pt-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="min-w-0">
-        <h2 id={id} className="t-h2 m-0 flex gap-3">
-          <span className="tnum muted w-5 flex-none" aria-hidden="true">
-            {n}
-          </span>
-          <span>{title}</span>
-        </h2>
-        <div className="t-body measure m-0 mt-2 grid gap-2 lg:pl-8">{children}</div>
-      </div>
-      {chart && <div className="min-w-0">{chart}</div>}
-    </section>
+    <article className={`panel ${styles.card}`}>
+      <h3>{title}</h3>
+      {figure !== undefined && (
+        <p className={styles.figure}>
+          <b>{figure}</b>
+          {unit && <span>{unit}</span>}
+        </p>
+      )}
+      {children}
+    </article>
   );
 }
 
-/** A chart's own title and the unit it counts, so a bar is never read without its question. */
-export function ChartPanel({ title, children, note }: { title: string; children: ReactNode; note?: ReactNode }) {
+/** Every name opens its guide. Past `limit`, the rest are counted, not hidden without a trace. */
+export function AppList({ apps, limit = 24 }: { apps: AppRef[]; limit?: number }) {
+  if (!apps.length) return null;
+  const shown = apps.slice(0, limit);
   return (
-    <figure className="panel m-0 p-4 sm:p-5">
-      <figcaption className="t-row m-0 mb-4">{title}</figcaption>
-      {children}
-      {note && <div className="t-small muted mt-4 border-t border-line pt-3">{note}</div>}
-    </figure>
+    <ul className={styles.apps}>
+      {shown.map((app) => (
+        <li key={app.slug}>
+          <Link className={styles.app} href={`/g/${app.slug}`}>{app.name}</Link>
+        </li>
+      ))}
+      {apps.length > limit && <li className={styles.app}>+{apps.length - limit} more</li>}
+    </ul>
+  );
+}
+
+type Bar = { label: string; value: number; max: number; unit: string; fill?: "agent" | "both" | "you" };
+
+/** Ranked counts of the same thing: a 6px bar with the value written beside it. */
+export function Bars({ rows }: { rows: Bar[] }) {
+  return (
+    <ul className={styles.bars}>
+      {rows.map((row) => (
+        <li key={row.label} className={styles.bar}>
+          <span>{row.label}</span>
+          <span className={styles.barValue}>{row.value} {row.unit}</span>
+          <span className={styles.track} aria-hidden="true">
+            <span className={styles.fill} data-fill={row.fill} style={{ width: `${(row.value / row.max) * 100}%` }} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

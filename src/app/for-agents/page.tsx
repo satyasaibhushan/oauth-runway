@@ -1,384 +1,243 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { PromptBlock } from "@/components/runway/PromptBlock";
-import { GATE_LABEL, KIT, guidePrompt, kitBit, knownWait, submitStepIndex, waitWords } from "@/lib/derive";
+import type { ReactNode } from "react";
+import { CodeBlock } from "@/components/agents/CodeBlock";
+import styles from "@/components/agents/agents.module.css";
+import { GATE_LABEL, KIT, guidePrompt, kitBit, knownWait, resolveRoute, submitStepIndex, waitWords } from "@/lib/derive";
 import { DIFFICULTIES, EVIDENCE_META, TIER_LABEL, formatMinutes } from "@/lib/format";
-import { listGuides, requestOrigin } from "@/lib/guides";
-import { encodeApp, encodeProgress } from "@/lib/plan-state";
+import { getGuide, listGuides, requestOrigin } from "@/lib/guides";
+import { guideToMarkdown } from "@/lib/markdown";
+import { encodeGuide, encodePlan, type PlanApp, type PlanState } from "@/lib/plan-state";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "API",
   description:
-    "Every guide as JSON and Markdown at stable URLs, an llms.txt index, and a documented link format for progress, so a coding agent can follow an OAuth path and tick off steps.",
+    "Every guide as JSON and route-aware Markdown at stable URLs, an llms.txt index, and a documented URL format for plan progress, so a coding agent can follow an OAuth path and tick off steps.",
 };
 
-function Code({ children }: { children: string }) {
+const SECTIONS = [
+  ["list", "List guides"],
+  ["guide", "One guide as JSON"],
+  ["markdown", "Markdown with a route"],
+  ["llms", "llms.txt"],
+  ["state", "URL state"],
+  ["fields", "How to read a guide"],
+  ["limits", "What guides do not do"],
+] as const;
+
+function Section({ id, title, children }: { id: (typeof SECTIONS)[number][0]; title?: ReactNode; children: ReactNode }) {
   return (
-    <div className="code-scroll max-w-full">
-      <pre className="codeblock max-w-full">{children}</pre>
-    </div>
+    <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+      {title && <h2 id={`${id}-title`} className="t-h2 m-0">{title}</h2>}
+      {children}
+    </section>
   );
+}
+
+function Endpoint({ id, path }: { id: string; path: string }) {
+  return (
+    <h2 id={`${id}-title`} className={styles.endpoint}>
+      <span className={styles.method}>GET</span>
+      <span className={styles.path}>{path}</span>
+    </h2>
+  );
+}
+
+function Sample({ label, lang, title, code }: { label: string; lang: string; title: string; code: string }) {
+  return (
+    <details className={styles.sample}>
+      <summary>{label}</summary>
+      <CodeBlock lang={lang} title={title} code={code} />
+    </details>
+  );
+}
+
+const trimLines = (text: string, count: number) => {
+  const lines = text.split("\n");
+  return lines.length > count ? `${lines.slice(0, count).join("\n")}\n...` : text;
+};
+
+/** A worked share link from the real encoder: Gmail on its send-only route with a review decision, and Slack with one step done. */
+function exampleState() {
+  const gmail = getGuide("gmail")?.guide;
+  const slack = getGuide("slack")?.guide;
+  if (!gmail || !slack) return null;
+  const route = gmail.routes?.find(({ id }) => id === "send-only") ? "send-only" : undefined;
+  const active = resolveRoute(gmail, route);
+  const submit = submitStepIndex(active);
+  const done = active.steps.filter(({ index }) => submit === null || index <= submit).reduce((mask, { index }) => (mask | (1 << index)) >>> 0, 0);
+  const apps: PlanApp[] = [
+    {
+      slug: "gmail", done, submitted: submit === null ? null : 1, route, auth: "custom",
+      review: submit === null ? { status: "none" } : { status: "changes_requested", date: "2026-12-05", note: "Show the send flow in the demo video" },
+      readyRequirements: [0, 3],
+    },
+    { slug: "slack", done: 1, submitted: null, review: { status: "none" } },
+  ];
+  const state: PlanState = { start: "2026-12-01", kit: (1 << kitBit("privacy")) | (1 << kitBit("domain")), apps };
+  const plan = encodePlan(state);
+  const guide = encodeGuide(state, "gmail");
+  const checked = active.steps.filter(({ index }) => (done >>> index) & 1).map(({ index }) => index);
+  return { gmail, active, state, plan, guide, submit, checked };
 }
 
 export default async function ForAgentsPage() {
   const origin = requestOrigin(await headers());
   const guides = listGuides();
-  // The example is an app with a wait, so the submitted day means something.
-  const waiting = guides.filter(({ guide }) => submitStepIndex(guide) !== null);
-  const pick = waiting.find(({ guide }) => guide.meta.generatedBy === "hand-reviewed") ?? waiting[0] ?? guides[0];
-  const example = pick?.guide;
-  const second = guides.find(({ guide }) => guide.slug !== example?.slug && guide.steps.length >= 3)?.guide;
-  const slug = example?.slug ?? "gmail";
-  const submitIndex = example ? submitStepIndex(example) : null;
+  const gmail = getGuide("gmail")?.guide ?? guides[0]?.guide;
+  const slug = gmail?.slug ?? "gmail";
+  const routeId = gmail?.routes?.find(({ id }) => id === "send-only")?.id ?? gmail?.routes?.[0]?.id ?? "default";
+  const routes = ["default", ...(gmail?.routes ?? []).map(({ id }) => id)];
+  const example = exampleState();
 
-  const today = new Date().toISOString().slice(0, 10);
-  const kitMask = (1 << kitBit("privacy")) | (1 << kitBit("domain"));
-  // Every step up to and including the submit step is checked, and the submit step was checked on day 2.
-  const checkedCount = submitIndex === null ? 3 : submitIndex + 1;
-  const exampleApp = { slug, done: 2 ** checkedCount - 1, submitted: submitIndex === null ? null : 2 };
-  const planApps = [exampleApp, ...(second ? [{ slug: second.slug, done: 0b1, submitted: null }] : [])];
-  const planLink = `/plan?a=${planApps.map(encodeApp).join(",")}&k=${kitMask}&s=${today}`;
-  const guideLink = `/g/${slug}?p=${encodeProgress(exampleApp)}&k=${kitMask}&s=${today}`;
-
-  const sample = example
-    ? JSON.stringify(
-        {
-          slug: example.slug,
-          name: example.name,
-          difficulty: example.difficulty,
-          composio: example.composio,
-          devReady: { minutes: example.devReady.minutes, label: example.devReady.label },
-          production: { days: example.production.days, label: example.production.label, gate: example.production.gate },
-          steps: [
-            {
-              id: example.steps[0].id,
-              title: example.steps[0].title,
-              actor: example.steps[0].actor,
-              evidence: { status: example.steps[0].evidence.status, sourceIds: example.steps[0].evidence.sourceIds },
-            },
-          ],
-          sources: [{ id: example.sources[0].id, title: example.sources[0].title, url: example.sources[0].url }],
-        },
-        null,
-        2,
-      )
+  const indexSample = JSON.stringify({
+    count: guides.length,
+    schema: `${origin}/for-agents#fields`,
+    guides: guides.slice(0, 1).map(({ guide }) => ({ slug: guide.slug, name: guide.name, difficulty: guide.difficulty, links: { json: `${origin}/api/guides/${guide.slug}`, markdown: `${origin}/api/guides/${guide.slug}.md` } })),
+  }, null, 2).replace(/\n  \]\n}$/, ",\n    ...\n  ]\n}");
+  const guideSample = gmail ? JSON.stringify({
+    slug: gmail.slug,
+    name: gmail.name,
+    difficulty: gmail.difficulty,
+    routes: (gmail.routes ?? []).map(({ id, label, default: isDefault }) => ({ id, label, ...(isDefault ? { default: true } : {}) })),
+    composio: { managedOAuth: gmail.composio.managedOAuth },
+    aiPolicy: gmail.aiPolicy ? { status: gmail.aiPolicy.status, summary: gmail.aiPolicy.summary } : undefined,
+    steps: [{ id: gmail.steps[0].id, title: gmail.steps[0].title, actor: gmail.steps[0].actor }],
+  }, null, 2) : "";
+  const markdownSample = gmail ? trimLines(guideToMarkdown(gmail, `${origin}/g/${slug}`, routeId === "default" ? undefined : routeId), 18) : "";
+  const errorSample = JSON.stringify({ error: "Unknown route.", availableRoutes: routes }, null, 2);
+  const llmsLine = gmail
+    ? (() => {
+        const active = resolveRoute(gmail);
+        return `- [${gmail.name}](${origin}/api/guides/${gmail.slug}.md): ${GATE_LABEL[active.difficulty].toLowerCase()}, setup ${formatMinutes(active.devReady.minutes).toLowerCase()}, wait: ${waitWords(knownWait(active)).toLowerCase()}`;
+      })()
     : "";
-
-  const agentPrompt = example
-    ? [`Before you write any OAuth code, find the app at ${origin}/api/guides, then read its .md guide. For example:`, "", guidePrompt(example, 0, origin)].join("\n")
-    : "";
+  const prompt = gmail ? [`Before you write any OAuth code, find the app at ${origin}/api/guides, then read its route-aware Markdown. For example:`, "", guidePrompt(gmail, 0, origin)].join("\n") : "";
 
   return (
-    <div className="wrap pb-6 pt-10">
-      <h1 className="t-h1 m-0">API for agents</h1>
-      <p className="t-verdict measure m-0 mt-4">
-        Every guide is served as JSON and as Markdown at a stable URL. Point your coding agent at one before it starts an OAuth integration. It learns
-        which steps it can do, where it has to hand over to you, and whether the provider keeps you waiting. It can also write a link that shows which
-        steps are done.
-      </p>
+    <div className={`wrap ${styles.page}`}>
+      <nav className={styles.toc} aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          {SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
+        </ol>
+      </nav>
 
-      <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-12">
-          <section aria-labelledby="endpoints">
-            <h2 id="endpoints" className="t-h2 m-0 mb-4">
-              Endpoints
-            </h2>
-            <div className="panel table-scroll px-4 py-1 sm:px-5">
-              <table className="kv">
-                <tbody>
-                  <tr>
-                    <th>
-                      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a JSON route handler, not a page */}
-                      <a className="link" href="/api/guides">
-                        <code>GET /api/guides</code>
-                      </a>
-                    </th>
-                    <td>Index of all {guides.length} guides: the wait, difficulty, and links to each format.</td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <a className="link" href={`/api/guides/${slug}`}>
-                        <code>GET /api/guides/{"{slug}"}</code>
-                      </a>
-                    </th>
-                    <td>One full guide as JSON. A trailing .json also works.</td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <a className="link" href={`/api/guides/${slug}.md`}>
-                        <code>GET /api/guides/{"{slug}"}.md</code>
-                      </a>
-                    </th>
-                    <td>The same guide as Markdown, with numbered source citations.</td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <a className="link" href="/llms.txt">
-                        <code>GET /llms.txt</code>
-                      </a>
-                    </th>
-                    <td>Plain-text index of every guide with its verdict on one line.</td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>GET /api/attempts/{"{slug}"}/{"{file}"}</code>
-                    </th>
-                    <td>Screenshots from the browser attempt, named in the guide&apos;s attempt steps.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="t-small muted m-0 mt-3">No key needed. Responses are not cached, so a guide generated a minute ago is already there.</p>
-          </section>
+      <div className={styles.main}>
+        <h1 className="t-h1 m-0">For agents</h1>
+        <p className={styles.lead}>
+          Every guide is available as JSON and as route-aware Markdown at a stable URL. Point a coding agent at one before it starts an OAuth integration:
+          it learns which steps it can do, where it hands over to you, and whether the provider keeps you waiting. No key. No rate limit beyond fair use.
+        </p>
+        <CodeBlock lang="txt" title="Prompt for your coding agent" code={prompt} />
 
-          <section aria-labelledby="try">
-            <h2 id="try" className="t-h2 m-0 mb-4">
-              Try it
-            </h2>
-            <Code>{`curl ${origin}/api/guides/${slug}`}</Code>
-            {sample && (
-              <>
-                <p className="t-small muted m-0 mb-2 mt-4">
-                  A trimmed response. The full guide also carries requirements, blockers with what to do about each, scopes, the browser attempt and open
-                  questions.
-                </p>
-                <div className="code-scroll max-w-full">
-                  <pre className="codeblock max-h-[420px] max-w-full overflow-y-auto">{sample}</pre>
-                </div>
-              </>
-            )}
-          </section>
+        <Section id="list">
+          <Endpoint id="list" path="/api/guides" />
+          <p>Every guide with its slug, name, gate, wait and links to each format. Responses are not cached, so a guide researched a minute ago is listed.</p>
+          <CodeBlock lang="sh" title="curl" code={`curl ${origin}/api/guides`} open="/api/guides" />
+          <Sample label="Response sample" lang="json" title="GET /api/guides" code={indexSample} />
+        </Section>
 
-          <section aria-labelledby="schema">
-            <h2 id="schema" className="t-h2 m-0 mb-4">
-              How to read a guide
-            </h2>
-            <div className="panel table-scroll px-4 py-1 sm:px-5">
-              <table className="kv">
-                <tbody>
-                  <tr>
-                    <th>
-                      <code>devReady.minutes</code>
-                    </th>
-                    <td>Hands-on minutes to a usable test client once prerequisite access is available. <code>devReady.start</code> identifies an immediate,
-                      conditional or unbounded start. <code>firstCallMinutes</code> includes setup and the first successful test operation.</td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>production.days</code>
-                    </th>
-                    <td>
-                      An end-to-end estimate for the stated route. Check <code>production.timing</code> for provenance and the start event.
-                      A partial stage, observation or proxy provides context for the wait. <code>submitStepId</code> names the event that starts the review clock.
-                    </td>
-                  </tr>
-                  <tr>
-                    <th><code>routes</code></th>
-                    <td>Whole-field overrides and filters over the original step and requirement positions. Use <code>?route=&lt;id&gt;</code>
-                      on Markdown endpoints. <code>?route=default</code> returns the base guide.</td>
-                  </tr>
-                  <tr>
-                    <th><code>aiPolicy, reviewContact, oauthProbe</code></th>
-                    <td>Cited model data-use guidance, provider contact details and public metadata observations. Portal or protocol metadata records a public observation.</td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>composio.managedOAuth</code>
-                    </th>
-                    <td>
-                      <code>true</code>: Composio runs its own OAuth app, so users can connect before you register yours. <code>false</code>: you bring your
-                      own. <code>null</code>: not in Composio&apos;s catalog.
-                    </td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>steps[].actor</code>
-                    </th>
-                    <td>
-                      <code>agent</code>: do it. <code>human</code>: stop and hand over. <code>both</code>: prepare what <code>agentCan</code> describes, then
-                      ask for what <code>humanMust</code> describes.
-                    </td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>blockers[].whatToDo</code>
-                    </th>
-                    <td>
-                      How to get past the blocker, from facts already in the same guide. <code>null</code> when the guide holds no way around it. Ask the
-                      provider instead.
-                    </td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>evidence.status</code>
-                    </th>
-                    <td>
-                      {(Object.keys(EVIDENCE_META) as Array<keyof typeof EVIDENCE_META>).map((status) => (
-                        <span key={status} className="block">
-                          <code>{status}</code>: {status === "tested" ? "The agent opened a real page in a browser and stopped before signing in." : EVIDENCE_META[status].meaning}
-                        </span>
-                      ))}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>difficulty</code>
-                    </th>
-                    <td>
-                      {DIFFICULTIES.map((level) => (
-                        <span key={level} className="block">
-                          <code>{level}</code>: {GATE_LABEL[level].toLowerCase()}
-                        </span>
-                      ))}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th>
-                      <code>meta.generatedBy</code>
-                    </th>
-                    <td>
-                      {(Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>).map((tier) => (
-                        <span key={tier} className="block">
-                          <code>{tier}</code>: {TIER_LABEL[tier]}
-                        </span>
-                      ))}
-                      <span className="block">
-                        <code>meta.reviewed</code> is <code>true</code> for the first tier.
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+        <Section id="guide">
+          <Endpoint id="guide" path={`/api/guides/<slug>`} />
+          <p>One full guide as JSON, validated against the guide schema: routes, steps, requirements, blockers, AI policy, OAuth probe and sources. A trailing <code>.json</code> also works.</p>
+          <CodeBlock lang="sh" title="curl" code={`curl ${origin}/api/guides/${slug}`} open={`/api/guides/${slug}`} />
+          <Sample label="Response sample, trimmed" lang="json" title={`GET /api/guides/${slug}`} code={guideSample} />
+        </Section>
 
-          <section aria-labelledby="progress">
-            <h2 id="progress" className="t-h2 m-0">
-              Progress links
-            </h2>
-            <p className="t-body measure m-0 mt-2">
-              A launch plan has no account behind it. The link is the whole state: which apps, which steps are checked, which prep is done, and the day
-              each submission went in. An agent can read a link a developer shares, and can write one to show the developer where things stand.
-            </p>
-            <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
-              <Code>{`${origin}/plan?a=<app>,<app>&k=<prep>&s=<start>\n${origin}/g/<slug>?p=<progress>&k=<prep>&s=<start>`}</Code>
-              <div className="panel table-scroll px-4 py-1 sm:px-5">
-                <table className="kv">
-                  <tbody>
-                    <tr>
-                      <th>
-                        <code>a</code>
-                      </th>
-                      <td>
-                        Plan page only. Comma-separated apps, each <code>slug</code>, <code>slug.done</code> or <code>slug.done.submitted</code>. Repeated
-                        slugs and malformed entries are ignored.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th>
-                        <code>p</code>
-                      </th>
-                      <td>
-                        Guide page only. The same as one app&apos;s part of <code>a</code>: <code>done</code> or <code>done.submitted</code>.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th>
-                        <code>done</code>
-                      </th>
-                      <td>
-                        Lowercase hex, at most 8 digits. Bit <code>i</code> set means <code>steps[i]</code> in that guide&apos;s JSON is checked, counting
-                        from 0. Checked steps: <code>steps.filter((_, i) =&gt; (done &gt;&gt; i) &amp; 1)</code>. A value with a bit past the guide&apos;s last
-                        step belongs to an older version of the guide and is dropped.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th>
-                        <code>submitted</code>
-                      </th>
-                      <td>
-                        Whole days from <code>s</code> to the day the submit step was checked. The submit step is the one that starts the provider&apos;s
-                        clock: the last step whose title says submit, apply, send or request. Failing that, the last step an agent cannot do alone whose
-                        title mentions review, approval, verification, publishing, partner, certification or go-live. Apps with no wait have none.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th>
-                        <code>k</code>
-                      </th>
-                      <td>
-                        A bitmask of prep items marked ready, shared by every app in the link. Bits:{" "}
-                        {KIT.map((entry, index) => (
-                          <span key={entry.kind}>
-                            {index > 0 && ", "}
-                            {entry.bit} {entry.label.toLowerCase()}
-                          </span>
-                        ))}
-                        . New items are only ever added at the end.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th>
-                        <code>s</code>
-                      </th>
-                      <td>
-                        <code>YYYY-MM-DD</code>, the day of the first checkmark. Wait dates are <code>s</code> plus <code>submitted</code> plus the
-                        provider&apos;s range.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              {example && (
-                <div>
-                  <p className="t-small muted m-0 mb-2">
-                    Example. Steps 1 to {checkedCount} of {example.name} are checked
-                    {submitIndex !== null ? `, and the submit step ("${example.steps[submitIndex].title}") was checked two days after the start` : ""}
-                    {second ? `. ${second.name} has its first step checked` : ""}. Privacy policy and verified domain are ready.
-                  </p>
-                  <Code>{`${planLink}\n${guideLink}`}</Code>
-                  <p className="t-small muted m-0 mt-2">
-                    In <code>p={encodeProgress(exampleApp)}</code>, <code>{exampleApp.done.toString(16)}</code> is binary{" "}
-                    <code>{exampleApp.done.toString(2)}</code>, one bit for each of the first {checkedCount} steps.
-                  </p>
-                </div>
-              )}
-            </div>
-            <p className="t-small muted measure m-0 mt-3">
-              Opening a link shows its progress on the page and offers to keep it. It changes nothing on the server and nothing at the provider.
-            </p>
-          </section>
-        </div>
+        <Section id="markdown">
+          <Endpoint id="markdown" path={`/api/guides/<slug>.md?route=<routeId>`} />
+          <p>The guide as Markdown for one route, with numbered citations and the original step positions so progress bits line up.</p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead><tr><th>Param</th><th>Behavior</th></tr></thead>
+              <tbody>
+                <tr>
+                  <th><code>route</code></th>
+                  <td>Optional. Missing uses the authored default route. <code>default</code> returns the base guide. An unknown id returns 400 with the valid ids. {gmail?.name} accepts {routes.map((id, index) => <span key={id}>{index ? ", " : ""}<code>{id}</code></span>)}.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <CodeBlock lang="sh" title="curl" code={`curl "${origin}/api/guides/${slug}.md?route=${routeId}"`} open={`/api/guides/${slug}.md?route=${routeId}`} />
+          <Sample label="Response sample" lang="md" title={`${slug}.md?route=${routeId}`} code={markdownSample} />
+          <Sample label="400 for an unknown route" lang="json" title={`${slug}.md?route=nope`} code={errorSample} />
+        </Section>
 
-        <aside className="min-w-0 space-y-6">
-          {agentPrompt && <PromptBlock title="A prompt to give your agent" text={agentPrompt} label="Copy the prompt" />}
+        <Section id="llms">
+          <Endpoint id="llms" path="/llms.txt" />
+          <p>The plain-text index for crawlers and agents: how to read a guide, the API, and one line per guide with its gate, setup and wait.</p>
+          <CodeBlock lang="sh" title="curl" code={`curl ${origin}/llms.txt`} open="/llms.txt" />
+          {llmsLine && <Sample label={`What it says about ${gmail?.name}`} lang="txt" title="llms.txt" code={llmsLine} />}
+        </Section>
 
+        <Section id="state" title="URL state">
+          <p>
+            A stack has no account behind it. The link is the whole state, so an agent can read a link a developer shares and write one to show where
+            things stand. Opening a link changes nothing on the server or at the provider.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead><tr><th>Param</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><th><code>a</code></th><td><code>/plan</code> only. Comma list of apps, each <code>slug</code>, <code>slug.doneHex</code>, <code>slug.doneHex.submittedDay</code> or with a trailing <code>.a</code> for a legacy approval.</td></tr>
+                <tr><th><code>p</code></th><td>Guide page only. One app&apos;s part of <code>a</code>: <code>doneHex.submittedDay.a</code>.</td></tr>
+                <tr><th><code>doneHex</code></th><td>Lowercase hex, up to 8 digits. Bit <code>i</code> set means <code>steps[i]</code> in the guide JSON is checked, counted from 0 on the original step positions whatever the route.</td></tr>
+                <tr><th><code>submittedDay</code></th><td>Whole days from <code>s</code> to the submission. The submission step is the route&apos;s authored <code>production.submitStepId</code>; routes with no review have none.</td></tr>
+                <tr><th><code>k</code></th><td>Decimal bitmask of shared prep marked ready. Bits: {KIT.map((entry, index) => <span key={entry.kind}>{index ? ", " : ""}{entry.bit} {entry.label.toLowerCase()}</span>)}. New items only append.</td></tr>
+                <tr><th><code>s</code></th><td><code>YYYY-MM-DD</code>, the plan start. Submission dates are <code>s</code> plus <code>submittedDay</code>.</td></tr>
+                <tr><th><code>v</code></th><td>Optional JSON array, one entry per app with extra state, keys in order <code>slug, route, auth, review, readyRequirements, acceptedRequirements</code>. <code>review</code> is only written for <code>changes_requested</code> or <code>approved</code>, with its date and an optional note of at most 160 characters. Omitted when no app has extras.</td></tr>
+              </tbody>
+            </table>
+          </div>
           {example && (
-            <section className="panel p-4 sm:p-5" aria-labelledby="oneline">
-              <h2 id="oneline" className="t-row m-0 mb-3">
-                What llms.txt says about {example.name}
-              </h2>
-              <div className="code-scroll">
-                <pre className="codeblock">
-                  {`- [${example.name}](${origin}/api/guides/${example.slug}.md): ${example.difficulty}, dev-ready in ${formatMinutes(example.devReady.minutes).toLowerCase()}, production: ${waitWords(knownWait(example)).toLowerCase()}`}
-                </pre>
-              </div>
-            </section>
+            <>
+              <p className="mt-6">
+                A worked example: {example.gmail.name} on the <code>{example.active.routeId}</code> route, submitted on day 1 with changes requested on 5
+                Dec, two requirements ready; Slack with its first step done; privacy policy and verified domain prepared.
+              </p>
+              <CodeBlock lang="url" title="Stack link" code={`${origin}/plan?${example.plan.toString()}`} open={`/plan?${example.plan.toString()}`} />
+              <ul className={styles.segments} aria-label="Each segment">
+                {example.plan.get("a")!.split(",").map((entry) => <li key={entry} className={styles.segment}><code>a={entry}</code><span>{entry.startsWith("gmail") ? `step bits ${example.checked.join(", ")} done, submitted on day ${entry.split(".")[2]}` : "step bit 0 done, not submitted"}</span></li>)}
+                <li className={styles.segment}><code>k={example.plan.get("k")}</code><span>privacy policy and verified domain ready</span></li>
+                <li className={styles.segment}><code>s={example.plan.get("s")}</code><span>plan start, so the submission was 2 Dec</span></li>
+                <li className={styles.segment}><code>v=[...]</code><span>route, auth, review decision and readiness</span></li>
+              </ul>
+              <CodeBlock lang="json" title="v, decoded" code={JSON.stringify(JSON.parse(example.plan.get("v")!), null, 2)} />
+              <CodeBlock lang="url" title="The same app as a guide link" code={`${origin}/g/gmail?${example.guide.toString()}`} open={`/g/gmail?${example.guide.toString()}`} />
+            </>
           )}
+        </Section>
 
-          <section className="panel p-4 sm:p-5" aria-labelledby="limits">
-            <h2 id="limits" className="t-row m-0 mb-2">
-              What the guides do not do
-            </h2>
-            <ul className="prose-list t-small">
-              <li>They do not create the OAuth app. Sign-in, payment, accepting terms and CAPTCHAs stay with the developer.</li>
-              <li>Review times are ranges from provider docs and public reports, not promises. Many providers publish none.</li>
-              <li>Agent-generated guides can be wrong. Follow the cited sources for anything a launch date depends on.</li>
-            </ul>
-          </section>
-        </aside>
+        <Section id="fields" title="How to read a guide">
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <tbody>
+                <tr><th><code>routes</code></th><td>Distinct OAuth paths with overrides for difficulty, setup, production, cost and scopes, and filters over the original steps and requirements. Markdown takes <code>?route=</code>.</td></tr>
+                <tr><th><code>devReady</code></th><td><code>minutes</code> of hands-on setup once access exists. <code>start</code> is <code>immediate</code>, <code>conditional</code> or <code>unbounded</code>, with the <code>prerequisite</code> named.</td></tr>
+                <tr><th><code>production</code></th><td><code>days</code> is an end-to-end estimate only when <code>timing.kind</code> is a cited provider estimate. Stage estimates, observations and proxies are context and never a deadline.</td></tr>
+                <tr><th><code>aiPolicy</code></th><td>Cited model data-use terms: <code>allowed</code>, <code>restricted</code>, <code>prohibited</code> or <code>check-terms</code>.</td></tr>
+                <tr><th><code>oauthProbe</code></th><td>Public OAuth or OIDC discovery metadata and developer portal status, observed without credentials. Not a client test.</td></tr>
+                <tr><th><code>composio.managedOAuth</code></th><td><code>true</code>: Composio runs its own OAuth app. <code>false</code>: bring your own. <code>null</code>: not in the catalog. A route can narrow it with <code>managedEligible</code>.</td></tr>
+                <tr><th><code>steps[].actor</code></th><td><code>agent</code>: do it. <code>human</code>: stop and hand over. <code>both</code>: prepare what <code>agentCan</code> says, then ask for what <code>humanMust</code> says.</td></tr>
+                <tr><th><code>evidence.status</code></th><td>{(Object.keys(EVIDENCE_META) as Array<keyof typeof EVIDENCE_META>).map((status) => <span key={status} className="block"><code>{status}</code>: {status === "tested" ? "a page was opened in a real browser and the run stopped before signing in." : EVIDENCE_META[status].meaning}</span>)}</td></tr>
+                <tr><th><code>difficulty</code></th><td>{DIFFICULTIES.map((level) => <span key={level} className="block"><code>{level}</code>: {GATE_LABEL[level].toLowerCase()}</span>)}</td></tr>
+                <tr><th><code>meta.generatedBy</code></th><td>{(Object.keys(TIER_LABEL) as Array<keyof typeof TIER_LABEL>).map((tier) => <span key={tier} className="block"><code>{tier}</code>: {TIER_LABEL[tier]}</span>)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </Section>
+
+        <Section id="limits" title="What guides do not do">
+          <ul className={styles.list}>
+            <li>They do not create the OAuth app. Sign-in, payment, accepting terms and CAPTCHAs stay with the developer.</li>
+            <li>Review times are cited provider estimates where they exist. Many providers publish none, and the guide says so instead of guessing.</li>
+            <li>No guide records an authenticated user connection. Discovery probes and browser visits are public observations.</li>
+            <li>Agent-researched guides can be wrong. Follow the cited sources for anything a launch date depends on.</li>
+          </ul>
+        </Section>
       </div>
     </div>
   );
