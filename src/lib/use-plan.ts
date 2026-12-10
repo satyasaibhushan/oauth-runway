@@ -13,7 +13,9 @@ import {
   hasPlanParams,
   mergeGuide,
   parseStored,
+  previewGuideRoute,
   reconcile,
+  requestedGuideRoute,
   samePlan,
   todayFrom,
   withStateParams,
@@ -25,7 +27,10 @@ import {
 /** Fired on window after this tab writes the plan, so the header count updates without a reload. */
 export const PLAN_EVENT = "runway:plan";
 
-export type PlanMode = { kind: "plan"; stepCounts: Record<string, number> } | { kind: "guide"; slug: string; stepCount: number; guide?: Guide };
+export type PlanMode = { kind: "plan"; stepCounts: Record<string, number> } | {
+  kind: "guide"; slug: string; stepCount: number; guide?: Guide;
+  workbench?: { route?: string };
+};
 
 let memoryPlan: PlanState | undefined;
 
@@ -57,6 +62,10 @@ export function sharePlanHref(href: string): string {
 function writeUrl(state: PlanState, mode: PlanMode) {
   const current = new URLSearchParams(window.location.search);
   const next = mode.kind === "plan" ? encodePlan(state) : encodeGuide(state, mode.slug);
+  if (mode.kind === "guide" && mode.workbench && next.has("v")) {
+    const route = state.apps.find(({ slug }) => slug === mode.slug)?.route;
+    if (route) current.set("route", route);
+  }
   const query = withStateParams(current, next, mode.kind);
   const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
   window.history.replaceState(window.history.state, "", url);
@@ -69,6 +78,8 @@ export type UsePlan = {
   state: PlanState;
   /** True while the page shows progress from a link that differs from the visitor's own plan. */
   shared: boolean;
+  routePreview: boolean;
+  hasStoredGuide: boolean;
   /** Slugs whose progress was dropped because the guide changed after the link was made. */
   reset: string[];
   verifySubmission: string[];
@@ -90,6 +101,8 @@ export type UsePlan = {
 export function usePlan(mode: PlanMode): UsePlan {
   const [own, setOwn] = useState<PlanState>(EMPTY_PLAN);
   const [sharedState, setSharedState] = useState<PlanState | null>(null);
+  const [landingRoute, setLandingRoute] = useState(mode.kind === "guide" ? mode.workbench?.route : undefined);
+  const [routePreview, setRoutePreview] = useState(false);
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState<string | null>(null);
   const guidesRef = useRef(new Map<string, Guide>());
@@ -109,7 +122,9 @@ export function usePlan(mode: PlanMode): UsePlan {
     const current = modeRef.current;
     if (current.kind === "guide" && current.guide) guidesRef.current.set(current.slug, current.guide);
     const params = new URLSearchParams(window.location.search);
-    setToday(todayFrom(params));
+    const syncToday = () => setToday(todayFrom(params));
+    syncToday();
+    const clock = current.kind === "guide" && current.workbench ? window.setInterval(syncToday, 30_000) : undefined;
 
     const cached = readStoredPlan();
     const stored = reconcile(cached, stepCounts, guidesRef.current);
@@ -118,6 +133,11 @@ export function usePlan(mode: PlanMode): UsePlan {
     const ownPlan = stored.state;
     if (ownPlan !== cached && dropped.length && !hasPlanParams(params, current.kind)) writeStoredPlan(ownPlan);
 
+    const route = current.kind === "guide" && current.workbench && current.guide ? requestedGuideRoute(current.guide, params) : undefined;
+    setLandingRoute(route);
+    setRoutePreview(false);
+    setSharedState(null);
+    showingShared.current = false;
     if (hasPlanParams(params, current.kind)) {
       const fromUrl = reconcile(current.kind === "plan" ? decodePlan(params) : decodeGuide(params, current.slug), stepCounts, guidesRef.current);
       dropped = [...new Set([...dropped, ...fromUrl.reset])];
@@ -129,6 +149,14 @@ export function usePlan(mode: PlanMode): UsePlan {
         if (fromUrl.reset.length) writeUrl(fromUrl.state, current);
       } else {
         writeUrl(ownPlan, current);
+      }
+    } else if (route && current.kind === "guide" && current.guide) {
+      const preview = previewGuideRoute(ownPlan, current.guide, route);
+      const saved = ownPlan.apps.find(({ slug }) => slug === current.slug);
+      if (preview !== ownPlan && saved?.submitted != null) {
+        showingShared.current = true;
+        setSharedState(preview);
+        setRoutePreview(true);
       }
     } else {
       writeUrl(ownPlan, current);
@@ -149,12 +177,13 @@ export function usePlan(mode: PlanMode): UsePlan {
       if (!showingShared.current) {
         setReset(result.reset);
         setVerifySubmission(result.verifySubmission);
-        writeUrl(result.state, modeRef.current);
+        if (!route || hasPlanParams(new URLSearchParams(window.location.search), current.kind)) writeUrl(result.state, modeRef.current);
       }
     };
     window.addEventListener("storage", onStorage);
     window.addEventListener(PLAN_EVENT, sync);
     return () => {
+      window.clearInterval(clock);
       window.removeEventListener("storage", onStorage);
       window.removeEventListener(PLAN_EVENT, sync);
     };
@@ -169,12 +198,23 @@ export function usePlan(mode: PlanMode): UsePlan {
         writeUrl(next, current);
         return;
       }
-      const next = change(reconcile(readStoredPlan(), stepCounts, guidesRef.current).state);
+      const stored = reconcile(readStoredPlan(), stepCounts, guidesRef.current).state;
+      const view = current.kind === "guide" && current.guide ? previewGuideRoute(stored, current.guide, landingRoute) : stored;
+      const next = change(view);
+      // Another tab may have recorded a submission since this route was opened.
+      if (current.kind === "guide" && view !== stored && stored.apps.some((app) => app.slug === current.slug && app.submitted !== null)) {
+        showingShared.current = true;
+        setRoutePreview(true);
+        setSharedState(next);
+        writeUrl(next, current);
+        return;
+      }
+      setLandingRoute(undefined);
       setOwn(next);
       writeStoredPlan(next);
       writeUrl(next, current);
     },
-    [sharedState, stepCounts],
+    [landingRoute, sharedState, stepCounts],
   );
 
   const adopt = useCallback(() => {
@@ -183,6 +223,8 @@ export function usePlan(mode: PlanMode): UsePlan {
     const next = current.kind === "plan" ? sharedState : mergeGuide(readStoredPlan(), sharedState, current.slug);
     showingShared.current = false;
     setSharedState(null);
+    setRoutePreview(false);
+    setLandingRoute(undefined);
     setOwn(next);
     writeStoredPlan(next);
     writeUrl(next, current);
@@ -210,7 +252,9 @@ export function usePlan(mode: PlanMode): UsePlan {
 
   const dismissReset = useCallback(() => setReset([]), []);
 
-  return { ready, state: sharedState ?? own, shared: sharedState !== null, reset, verifySubmission, today, update, adopt, dismissReset, reconcileGuides };
+  const view = mode.kind === "guide" && mode.guide ? previewGuideRoute(own, mode.guide, landingRoute) : own;
+  const hasStoredGuide = mode.kind === "guide" && own.apps.some(({ slug }) => slug === mode.slug);
+  return { ready, state: sharedState ?? view, shared: sharedState !== null, routePreview, hasStoredGuide, reset, verifySubmission, today, update, adopt, dismissReset, reconcileGuides };
 }
 
 /** Number of apps in the visitor's stored plan, live. For the header. */

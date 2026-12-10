@@ -1,4 +1,4 @@
-import { validRedirectUri, validateConfig, type AppConfig } from "@/lib/config-state";
+import { validRedirectUri, validateConfig, type AppConfig, type LocalReviewDetails } from "@/lib/config-state";
 import {
   actionableRequirement, calendarDay, daysBetween, deadlineRange, guideMarkdownUrl, isIsoDate, kitKinds,
   knownWait, requirementOwner, submitStepIndex, type ActiveGuide,
@@ -18,6 +18,7 @@ export type ArtifactContext = {
   today: string;
   submittedDate: string | null;
   requirementIndex?: number;
+  reviewDetails?: LocalReviewDetails;
   legacyScopeChoice?: { kind: "toolkit-defaults" } | { kind: "selected"; scopes: string[] };
 };
 
@@ -27,6 +28,7 @@ type Available = {
   text: string;
   notes?: string[];
   href?: string;
+  requestBody?: string;
 };
 export type Artifact = { id: ArtifactId } & ({ available: false; reason: string } | { available: true } & Available);
 type Draft = Available | string;
@@ -143,6 +145,7 @@ function composioAuthConfig(ctx: ArtifactContext): Draft {
   }
   return {
     filename: "composio-auth-config.json", mime: "application/json", notes,
+    ...(requestBody ? { requestBody: JSON.stringify(requestBody, null, 2) + "\n" } : {}),
     text: JSON.stringify({
       toolkitSlug, mode, appName: config.appName, appDomain: config.appDomain || null,
       providerRedirectUri: config.redirectUri, scopeSelection: scope, requestBody,
@@ -255,10 +258,15 @@ function reviewEmail(ctx: ArtifactContext): Draft {
   const subject = `${config.appName} / ${active.base.name} OAuth review: ${date ? "status update" : "timeline"}`;
   const upper = date && range && calendarDay(date, Math.ceil(range.max));
   const question = active.base.openQuestions.find((item) => item.endsWith("?"));
+  const reference = ctx.reviewDetails?.caseId || (date ? "[submission reference]" : "[submission reference, if available]");
+  const inbox = ctx.reviewDetails?.ownerInbox;
+  const recipient = contact?.label.split(" (")[0] ?? active.production.decisionOwner ?? `${active.base.provider} team`;
   const body = line([
-    `Hello ${contact?.label ?? active.base.provider} team,`, "",
-    `We are preparing ${config.appName} on the ${routeLabel(ctx)} route. The decision we need is ${active.production.gate}`,
-    ...(date ? [`We submitted on ${date}. Submission reference: [submission reference].`] : ["Submission reference: [submission reference, if available]."]),
+    `Hello ${recipient},`, "",
+    `Our ${config.appName} integration uses the "${routeLabel(ctx)}" route for ${active.base.name}.`,
+    active.production.gate,
+    `${date ? `We submitted on ${date}. ` : ""}Submission reference: ${reference}.`,
+    ...(inbox ? [`Project contact: ${inbox}.`] : []),
     ...(upper && upper < today && date ? [`${daysBetween(date, today)} days have elapsed. The upper estimate was ${upper}.`] : []),
     "Could you share the expected response date?", ...(question ? [question] : []), "", "Thank you.",
   ]).trimEnd();

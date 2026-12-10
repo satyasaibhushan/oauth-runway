@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import type { Guide } from "@/lib/guide-schema";
 
 export type AppConfig = { appName: string; appDomain: string; redirectUri: string };
-type ConfigFields = Partial<AppConfig>;
+export type LocalReviewDetails = { ownerInbox: string; caseId: string };
+type ConfigFields = Partial<AppConfig & LocalReviewDetails>;
+type ConfigField = keyof ConfigFields;
+const appFields = ["appName", "appDomain", "redirectUri"] as const;
+const reviewFields = ["ownerInbox", "caseId"] as const;
 
 export const CONFIG_KEY = "runway.config.v1";
 export const DEFAULT_REDIRECT_URI = "https://backend.composio.dev/api/v1/auth-apps/add";
@@ -58,6 +62,24 @@ export function validateConfig(fields: ConfigFields, guide: Pick<Guide, "name">)
   };
 }
 
+function validateReviewDetails(fields: ConfigFields) {
+  const ownerInbox = fields.ownerInbox?.trim() ?? "";
+  const caseId = fields.caseId?.trim() ?? "";
+  const errors: Partial<Record<keyof LocalReviewDetails, string>> = {};
+  if (unsafe.test(fields.ownerInbox ?? "") || ownerInbox.length > 254 ||
+      (ownerInbox && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(ownerInbox))) {
+    errors.ownerInbox = "Enter an email address.";
+  }
+  if (unsafe.test(fields.caseId ?? "") || [...caseId].length > 120) errors.caseId = "Use up to 120 characters on one line.";
+  return { details: { ownerInbox: errors.ownerInbox ? "" : ownerInbox, caseId: errors.caseId ? "" : caseId }, errors };
+}
+
+function validatedFields(fields: ConfigFields, guide: Pick<Guide, "name">) {
+  const app = validateConfig(fields, guide);
+  const review = validateReviewDetails(fields);
+  return { config: app.config, details: review.details, errors: { ...app.errors, ...review.errors } };
+}
+
 export function parseConfig(raw: string | null): Record<string, ConfigFields> {
   const result: Record<string, ConfigFields> = Object.create(null);
   try {
@@ -66,12 +88,12 @@ export function parseConfig(raw: string | null): Record<string, ConfigFields> {
     for (const [slug, fields] of Object.entries(data)) {
       if (!/^[a-z0-9-]+$/.test(slug) || !fields || typeof fields !== "object") continue;
       const values: ConfigFields = {};
-      for (const key of ["appName", "appDomain", "redirectUri"] as const) {
+      for (const key of [...appFields, ...reviewFields]) {
         if (typeof fields[key] === "string") values[key] = fields[key];
       }
-      const { config, errors } = validateConfig(values, { name: "" });
-      const clean = Object.fromEntries(Object.entries(config).filter(([key]) =>
-        !errors[key as keyof AppConfig] && Boolean(values[key as keyof AppConfig]?.trim())));
+      const { config, details, errors } = validatedFields(values, { name: "" });
+      const clean = Object.fromEntries([...appFields, ...reviewFields].filter((key) =>
+        !errors[key] && values[key]?.trim()).map((key) => [key, { ...config, ...details }[key]]));
       if (Object.keys(clean).length) result[slug] = clean;
     }
   } catch {
@@ -95,14 +117,14 @@ export function useAppConfig(guide: Pick<Guide, "name" | "slug">) {
     setDraft(readConfig()[guide.slug] ?? {});
     setReady(true);
   }, [guide.slug]);
-  const { config, errors } = validateConfig(draft, guide);
-  const setField = (key: keyof AppConfig, value: string) => {
+  const { config, details, errors } = validatedFields(draft, guide);
+  const setField = (key: ConfigField, value: string) => {
     setDraft((current) => ({ ...current, [key]: value }));
-    const next = validateConfig({ [key]: value }, guide);
+    const next = validatedFields({ [key]: value }, guide);
     if (next.errors[key]) return;
     const store = readConfig();
     const fields = { ...store[guide.slug] };
-    if (value.trim()) fields[key] = next.config[key];
+    if (value.trim()) fields[key] = { ...next.config, ...next.details }[key];
     else delete fields[key];
     if (Object.keys(fields).length) store[guide.slug] = fields;
     else delete store[guide.slug];
@@ -114,6 +136,6 @@ export function useAppConfig(guide: Pick<Guide, "name" | "slug">) {
     }
   };
   const artifactConfig = { ...config };
-  for (const key of Object.keys(errors) as (keyof AppConfig)[]) artifactConfig[key] = draft[key] ?? "";
-  return { ready, draft, config, artifactConfig, errors, setField };
+  for (const key of appFields) if (errors[key]) artifactConfig[key] = draft[key] ?? "";
+  return { ready, draft, config, artifactConfig, details, errors, setField };
 }

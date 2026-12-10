@@ -56,7 +56,7 @@ export function requirementOwner(requirement: Guide["requirements"][number]): No
   const kinds = kitKinds(requirement.label);
   if (kinds.includes("domain")) return "devops";
   if (kinds.includes("privacy") || kinds.includes("terms")) return "legal-pm";
-  if (/(?:contract|agreement)/i.test(requirement.label)) return "founder";
+  if (/\b(?:contract|agreement)\b/i.test(requirement.label)) return "founder";
   return "dev";
 }
 

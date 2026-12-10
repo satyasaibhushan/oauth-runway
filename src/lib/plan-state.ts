@@ -192,6 +192,13 @@ export function hasPlanParams(params: URLSearchParams, mode: "plan" | "guide"): 
   return params.has(mode === "plan" ? "a" : "p") || params.has("k") || params.has("s") || params.has("v");
 }
 
+/** A route permalink is a starting choice. A progress link owns its own route. */
+export function requestedGuideRoute(guide: Guide, params: URLSearchParams): string | undefined {
+  if (hasPlanParams(params, "guide")) return;
+  const route = params.get("route");
+  if (route === "default" || guide.routes?.some(({ id }) => id === route)) return route ?? undefined;
+}
+
 function writeSharedParams(params: URLSearchParams, state: PlanState, apps: PlanApp[]): URLSearchParams {
   if (state.kit) params.set("k", String(state.kit));
   if (state.start) params.set("s", state.start);
@@ -250,6 +257,16 @@ export function planAuth(active: ActiveGuide, app: Pick<PlanApp, "auth">): { mod
   if (app.auth !== "managed") return { mode: "custom" };
   return managedAvailable(active) ? { mode: "managed" }
     : { mode: "custom", reason: active.route?.managedBridgeNote ?? "Managed authorization is unavailable for this route." };
+}
+
+/** Project a route landing in memory until the visitor makes a change. */
+export function previewGuideRoute(state: PlanState, guide: Guide, route?: string): PlanState {
+  if (route === undefined) return state;
+  const app = state.apps.find(({ slug }) => slug === guide.slug);
+  const active = planRoute(guide, app);
+  if (app && active.routeId === route) return state;
+  if (!app && active.routeId === route) return updateApp(state, guide.slug, (entry) => ({ ...entry, route }));
+  return reducePlan(state, active, { type: "selectRoute", route }, "");
 }
 
 export function reconcile(state: PlanState, stepCounts: Record<string, number>, guides: ReadonlyMap<string, Guide> = new Map()):
