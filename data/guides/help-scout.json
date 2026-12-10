@@ -65,6 +65,12 @@
     { "label": "Redirect URL", "when": "Authorization code flow", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } },
     { "label": "Authorizing person is an active, invited user", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["hs-auth"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:10.235Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.helpscout.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Shared rate limit",

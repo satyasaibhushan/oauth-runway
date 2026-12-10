@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { actorHeading, computeFindings, percent } from "../../src/lib/findings";
-import { knownWait } from "../../src/lib/derive";
+import { knownWait, resolveRoute } from "../../src/lib/derive";
 import { listGuides } from "../../src/lib/guides";
 
 const guides = listGuides().map((entry) => entry.guide);
@@ -19,7 +19,8 @@ test("the no-timeline groups hold exactly the apps with nothing published, end t
 });
 
 test("step and claim totals match the guides", () => {
-  const steps = guides.reduce((sum, guide) => sum + guide.steps.length, 0);
+  // Findings count the steps on each guide's authored default route.
+  const steps = guides.reduce((sum, guide) => sum + resolveRoute(guide).steps.length, 0);
   assert.equal(findings.actors.total, steps);
   assert.equal(findings.actors.agent + findings.actors.both + findings.actors.human, steps);
   const { tested, sourced, inferred, uncertain, total } = findings.evidence;

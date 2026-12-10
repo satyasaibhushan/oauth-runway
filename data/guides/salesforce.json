@@ -148,6 +148,22 @@
           "preauth"
         ]
       }
+    },
+    {
+      "id": "security-review",
+      "title": "Submit the solution for AppExchange security review",
+      "detail": "For an optional AppExchange listing, submit the solution and its external systems for security review. Salesforce budgets one to two weeks for its readiness check and three to four weeks for the first security test. If the review finds issues, fix them and request a retest, which Salesforce budgets at two to three weeks.",
+      "actor": "both",
+      "agentCan": "Prepare the scan results, test credentials and documentation the review asks for.",
+      "humanMust": "Submit the review, pay any applicable fee and respond to Salesforce.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "review-scope",
+          "fees"
+        ]
+      }
     }
   ],
   "requirements": [
@@ -160,7 +176,9 @@
           "api-terms",
           "onboard"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Published user agreement and privacy policy",
@@ -170,7 +188,9 @@
         "sourceIds": [
           "api-terms"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "An org with API access and an API-enabled user",
@@ -180,7 +200,9 @@
         "sourceIds": [
           "edition"
         ]
-      }
+      },
+      "owner": "devops",
+      "highRejectionRisk": false
     },
     {
       "label": "A package and a subscriber admin",
@@ -192,7 +214,9 @@
           "install",
           "preauth"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Security review and a partner submission",
@@ -203,9 +227,253 @@
           "review",
           "review-scope"
         ]
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
+    }
+  ],
+  "routes": [
+    {
+      "id": "single-customer",
+      "label": "One customer’s org",
+      "default": true,
+      "summary": "Build for a single customer under the API Terms exception for a solution made solely for that customer. The customer’s admin installs the package and assigns users; no ISV enrollment or listing applies.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day with the customer admin available",
+        "gate": "The customer admin installs the package and assigns permitted users.",
+        "note": "The exception applies only to a solution built solely for one customer. Reusing substantially similar functionality for other customers can bring it back under the commercial terms.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "cost": {
+        "level": "free",
+        "note": "Developer Edition is free and this route needs no partner enrollment or security review fee."
+      },
+      "phases": [
+        {
+          "label": "Create the test client",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Package and install with an available admin",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "enroll",
+        "security-review"
+      ],
+      "excludeRequirementIndices": [
+        0,
+        4
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "isv-commercial",
+      "label": "Commercial ISV distribution",
+      "summary": "Offer the integration commercially to multiple customers. Salesforce requires ISV enrollment and applicable commercial terms first, and each customer admin still installs and assigns access. A listing is optional and separate.",
+      "production": {
+        "days": null,
+        "label": "ISV enrollment, no published timeline",
+        "gate": "Salesforce partner onboarding and due diligence",
+        "note": "Salesforce says partner due diligence can take several weeks and publishes no combined timeframe with customer installs.",
+        "submitStepId": "enroll",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "ISV business plan submission"
+        },
+        "decisionOwner": "Salesforce partner onboarding",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Create the test client",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "ISV enrollment when required",
+          "kind": "partner",
+          "days": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "Package and install with an available admin",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "security-review"
+      ],
+      "excludeRequirementIndices": [
+        4
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "appexchange-listing",
+      "label": "Optional AppExchange listing",
+      "summary": "List a commercial integration on AppExchange. Enrollment comes first, then a security review with its own readiness check and first test, plus a retest if the review finds issues.",
+      "production": {
+        "days": null,
+        "label": "Security review stages, no published total",
+        "gate": "Salesforce security review for the listing",
+        "note": "Salesforce budgets one to two weeks for its readiness check and three to four weeks for the first security test. A retest, when required, is budgeted at two to three weeks. Enrollment has no published time.",
+        "submitStepId": "security-review",
+        "decisionOwner": "Salesforce security review team",
+        "reviewRequired": true
+      },
+      "cost": {
+        "level": "$$",
+        "note": "Paid and freemium listings generally pay US$999 per security review attempt. Salesforce publishes waivers for qualifying free listings and certain retests. Commercial terms can add revenue share or a Connector Program fee."
+      },
+      "phases": [
+        {
+          "label": "Create the test client",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "ISV enrollment when required",
+          "kind": "partner",
+          "days": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "Readiness check (one to two weeks)",
+          "kind": "review",
+          "days": {
+            "min": 7,
+            "max": 14
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "review"
+            ],
+            "startEvent": "security review submission"
+          }
+        },
+        {
+          "label": "First security test (three to four weeks)",
+          "kind": "audit",
+          "days": {
+            "min": 21,
+            "max": 28
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "review"
+            ],
+            "startEvent": "readiness check passes"
+          }
+        },
+        {
+          "label": "Retest when required (two to three weeks)",
+          "kind": "audit",
+          "days": {
+            "min": 14,
+            "max": 21
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "review"
+            ],
+            "startEvent": "retest request after fixes"
+          }
+        }
+      ],
+      "managedEligible": false
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "security-findings",
+      "symptom": "The security review fails with findings.",
+      "cause": "Scans or manual testing found vulnerabilities in the package or its external systems.",
+      "fix": "Fix every finding, document false positives and request a retest.",
+      "stepId": "security-review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "review-scope"
+        ]
+      }
+    },
+    {
+      "id": "missing-assignment",
+      "symptom": "Ordinary users cannot connect although an admin can.",
+      "cause": "Admin preauthorization is on and the users lack the profile or permission set the app requires.",
+      "fix": "Have the customer admin assign the right profiles or permission sets, then retest with a non-admin user.",
+      "stepId": "approve",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "preauth"
+        ]
+      }
+    },
+    {
+      "id": "commercial-without-enrollment",
+      "symptom": "Salesforce flags commercial API use without a partner agreement.",
+      "cause": "The integration is offered commercially to multiple customers without ISV enrollment and applicable terms.",
+      "fix": "Enroll as an ISV and accept the applicable terms before commercial distribution.",
+      "stepId": "enroll",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "api-terms",
+          "onboard"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:17.765Z",
+    "discoveryUrl": "https://login.salesforce.com/.well-known/openid-configuration",
+    "issuer": "https://login.salesforce.com",
+    "authorizationEndpoint": "https://login.salesforce.com/services/oauth2/authorize",
+    "tokenEndpoint": "https://login.salesforce.com/services/oauth2/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 39,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://login.salesforce.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
+  "reviewContact": {
+    "label": "Salesforce Partner Community support case"
+  },
   "blockers": [
     {
       "title": "A local app stays in its home org",

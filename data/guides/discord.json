@@ -128,7 +128,9 @@
         "sourceIds": [
           "dc-oauth2"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Privileged intent review with use-case write-up",
@@ -138,7 +140,9 @@
         "sourceIds": [
           "dc-intents"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Approval from a Discord account representative",
@@ -148,9 +152,22 @@
         "sourceIds": [
           "dc-oauth2"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:04.454Z",
+    "discoveryUrl": "https://discord.com/.well-known/openid-configuration",
+    "issuer": "https://discord.com",
+    "authorizationEndpoint": "https://discord.com/api/oauth2/authorize",
+    "tokenEndpoint": "https://discord.com/api/oauth2/token",
+    "pkceSupported": true,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://discord.com/developers/applications",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Partner-only scopes",

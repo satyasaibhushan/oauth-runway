@@ -118,6 +118,15 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:02.194Z",
+    "discoveryUrl": "https://api.box.com/.well-known/oauth-authorization-server",
+    "issuer": "https://api.box.com",
+    "authorizationEndpoint": "https://account.box.com/api/oauth2/authorize",
+    "tokenEndpoint": "https://api.box.com/oauth2/token",
+    "pkceSupported": true,
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Enablement is per enterprise",

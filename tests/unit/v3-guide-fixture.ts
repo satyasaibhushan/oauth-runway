@@ -12,6 +12,8 @@ export function savedGuide(slug: string): Guide {
 
 export function routedGuide(): Guide {
   const guide = savedGuide("gmail");
+  // Model the eight legacy requirement slots; the fixture authors its own routes below.
+  guide.requirements = guide.requirements.slice(0, 8);
   guide.composio = {
     slug: "GMAIL", managedOAuth: true, authScheme: "OAUTH2", managedScopes: [sendScope], customScopes: [sendScope, readScope],
   };

@@ -77,6 +77,12 @@
     { "label": "Public demo video under one minute", "when": "Review", "evidence": { "status": "sourced", "sourceIds": ["rbx-register"] } },
     { "label": "Users aged 13 or older", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["rbx-overview"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:16.786Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://create.roblox.com/dashboard/credentials",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "10-user cap in private mode",

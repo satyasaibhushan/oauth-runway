@@ -104,7 +104,7 @@ test("guide Markdown boundary accepts the legacy base route and gives a 400 for 
   assert.match(await base.text(), /Base guide \(default\)/);
   const invalid = await guideApi(new Request("https://runway.com/api/guides/gmail.md?route=absent"), { params });
   assert.equal(invalid.status, 400);
-  assert.deepEqual((await invalid.json()).availableRoutes, ["default"]);
+  assert.deepEqual((await invalid.json()).availableRoutes, ["default", "send-only", "restricted-server", "internal-org"]);
 });
 
 test("published timing and setup totals use the same default-route population as the Markdown index", async () => {

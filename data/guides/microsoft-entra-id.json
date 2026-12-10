@@ -143,7 +143,9 @@
           "publisher",
           "mark"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Customer tenant administrator consent",
@@ -153,6 +155,162 @@
         "sourceIds": [
           "tenant",
           "graph"
+        ]
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "publisher-verified",
+      "label": "Publisher verified multitenant app",
+      "default": true,
+      "summary": "Register a multitenant app and mark it publisher verified with your organization’s verified Partner Center account. Microsoft checks the partner identity, but publisher verification starts no app review and does not grant consent in customer tenants.",
+      "production": {
+        "days": null,
+        "label": "Partner check in 3 to 5 business days, no app review",
+        "gate": "Microsoft verifies the Partner Center identity; customer tenants still control consent.",
+        "note": "Microsoft says Partner Center account checks usually take 3 to 5 business days. Marking the app as verified is a developer action with no Microsoft review clock. Each customer tenant’s consent is a separate decision.",
+        "submitStepId": null,
+        "decisionOwner": "Microsoft Partner Center verification",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Developer registers and tests the app",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Partner Center identity check (3 to 5 business days, planned as 7 calendar days)",
+          "kind": "review",
+          "days": {
+            "min": 3,
+            "max": 7
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "partner"
+            ],
+            "startEvent": "Partner Center verification request"
+          }
+        },
+        {
+          "label": "Developer marks the app as publisher verified",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "includeStepIds": [
+        "register",
+        "permissions",
+        "dev",
+        "publisher"
+      ],
+      "includeRequirementIndices": [
+        0
+      ]
+    },
+    {
+      "id": "tenant-admin-consent",
+      "label": "Customer tenant admin consent",
+      "summary": "Get a customer tenant administrator to approve permissions that need admin consent or that the tenant’s user consent policy blocks. The customer decides, and Microsoft publishes no timing.",
+      "production": {
+        "days": null,
+        "label": "Customer admin decides, no published timing",
+        "gate": "The customer tenant administrator grants consent.",
+        "note": "Each customer tenant controls user consent. Admin approval can take an unknown amount of time and is separate from publisher verification.",
+        "submitStepId": "tenant",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "admin consent request"
+        },
+        "decisionOwner": "Customer tenant administrator",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Developer registers and tests the app",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Customer tenant admin consent",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "admin consent request"
+          }
+        }
+      ],
+      "includeStepIds": [
+        "register",
+        "permissions",
+        "dev",
+        "tenant"
+      ],
+      "includeRequirementIndices": [
+        1
+      ]
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "admin-approval-needed",
+      "symptom": "Users see a Need admin approval screen.",
+      "cause": "A requested permission requires admin consent, or the tenant’s user consent policy blocks consent to this app.",
+      "fix": "Request only the permissions the feature needs and ask the customer tenant administrator to grant consent.",
+      "stepId": "tenant",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "tenant",
+          "consent-policy",
+          "graph"
+        ]
+      }
+    },
+    {
+      "id": "unverified-publisher",
+      "symptom": "Customer users are blocked from consenting to the app.",
+      "cause": "The tenant restricts user consent to apps from verified publishers and the app is not publisher verified.",
+      "fix": "Complete publisher verification, or ask the customer administrator to consent for the tenant.",
+      "stepId": "publisher",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "publisher",
+          "consent-policy"
+        ]
+      }
+    },
+    {
+      "id": "publisher-domain-mismatch",
+      "symptom": "Marking the app as publisher verified fails.",
+      "cause": "The app’s publisher domain does not match a domain on the verified partner account, or the account roles are missing.",
+      "fix": "Configure a matching publisher domain and use an account with the required Partner Center roles.",
+      "stepId": "publisher",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "mark"
         ]
       }
     }
@@ -268,6 +426,12 @@
     "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-06",
     "reviewed": false
+  },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:12.700Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://entra.microsoft.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

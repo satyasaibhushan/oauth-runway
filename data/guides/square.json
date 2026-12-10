@@ -3,7 +3,7 @@
   "name": "Square",
   "provider": "Block",
   "website": "https://squareup.com",
-  "developerPortal": "https://developer.squareup.com/console",
+  "developerPortal": "https://developer.squareup.com/apps",
   "category": "Payments",
   "composio": {
     "slug": "SQUARE",
@@ -133,6 +133,11 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:22.059Z",
+    "portalHttpStatus": 301,
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://connect.squareup.com was not recorded because it advertises a users/authorize endpoint rather than the documented seller OAuth endpoint, connect.squareup.com/oauth2/authorize."
+  },
   "blockers": [
     {
       "title": "Sandbox credentials in production",

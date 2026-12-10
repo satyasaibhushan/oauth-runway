@@ -241,6 +241,12 @@
     "lastChecked": "2026-12-05",
     "reviewed": false
   },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:24.864Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.vimeo.com/apps",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Upload requires Vimeo's approval",

@@ -41,7 +41,12 @@
     {
       "label": "Atlassian 3LO review to remove the warning",
       "kind": "review",
-      "days": { "min": 0, "max": 0 }
+      "days": { "min": 0, "max": 0 },
+      "timing": {
+        "kind": "unknown",
+        "sourceIds": [],
+        "startEvent": "request-approval request"
+      }
     }
   ],
   "steps": [
@@ -133,7 +138,9 @@
           "atl-3lo",
           "composio-jira"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Privacy policy URL, vendor name and personal data declaration",
@@ -144,7 +151,9 @@
           "composio-jira"
         ],
         "note": "Described in Composio's guide; Atlassian's own page only mentions the sharing toggle."
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "Test instance of your software for Atlassian reviewers",
@@ -154,7 +163,9 @@
         "sourceIds": [
           "atl-listing"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Scopes added on the Permissions tab for every scope requested",
@@ -164,7 +175,9 @@
         "sourceIds": [
           "composio-jira"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Confirm permission to send Jira Marketplace data to a model",
@@ -175,9 +188,155 @@
           "atlassian-developer-terms"
         ],
         "note": "The Atlassian Developer Terms require “all necessary rights, permissions, and consents” for processing and sharing Marketplace app End User Data. Where the app retrieves End User Data directly through optional Atlassian APIs, limit processing to what users authorize or what the app needs to function. Apply your End User Terms and Privacy Policy to model processing and storage."
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "warning-free",
+      "label": "Approved, without the warning",
+      "default": true,
+      "summary": "Ask Atlassian to review the integration so users stop seeing the unreviewed-app warning. Atlassian publishes no turnaround for 3LO approval, so the total is unknown.",
+      "production": {
+        "days": null,
+        "label": "Review timing unpublished",
+        "gate": "Atlassian review of the OAuth 2.0 integration to remove the unreviewed-app warning",
+        "note": "Atlassian publishes no turnaround for 3LO approval. Its 10 to 15 business day guidance covers a different process, publicly listed Marketplace apps, so it is not used as a date here.",
+        "submitStepId": "request-approval",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "request-approval request"
+        },
+        "decisionOwner": "Atlassian Marketplace team",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Create integration, callback URL and scopes",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Atlassian 3LO review to remove the warning",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "request-approval request"
+          }
+        }
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "shared-with-warning",
+      "label": "Shared with the unreviewed warning",
+      "summary": "Turn on sharing so any Atlassian user can authorize the same day. Users see a warning that Atlassian has not reviewed the app, and no review request is made.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day with the unreviewed-app warning",
+        "gate": "Enable sharing; no Atlassian review.",
+        "note": "The warning stays until Atlassian approves the integration through the separate review route.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Create integration, callback URL and scopes",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "request-approval"
+      ],
+      "excludeRequirementIndices": [
+        2
+      ],
+      "managedEligible": true
+    }
+  ],
+  "aiPolicy": {
+    "status": "check-terms",
+    "summary": "Check Atlassian’s Developer Terms and data security policy before sending Jira content to a model.",
+    "detail": "For Marketplace data, section 9 of the Atlassian Developer Terms requires the rights, permissions and consents for your processing and applies your End User Terms and Privacy Policy. Check the authorized purpose, disclose any external model processor and follow the tenant’s app-access rules before sending Jira content to a model.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "atlassian-developer-terms",
+        "jira-data-security"
+      ]
+    }
+  },
+  "rejectionReasons": [
+    {
+      "id": "no-test-instance",
+      "symptom": "Atlassian cannot complete the review.",
+      "cause": "Reviewers have no test instance of your software to exercise the integration.",
+      "fix": "Provide a test instance and access instructions, then reply to the review.",
+      "stepId": "request-approval",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-listing"
+        ]
+      }
+    },
+    {
+      "id": "scope-mismatch",
+      "symptom": "Consent fails or the API returns a scope error.",
+      "cause": "A requested scope is missing from the Permissions tab.",
+      "fix": "Add every requested scope on the Permissions tab and have users reauthorize.",
+      "stepId": "callback-and-scopes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira"
+        ]
+      }
+    },
+    {
+      "id": "sharing-form",
+      "symptom": "Sharing cannot be enabled.",
+      "cause": "The distribution form lacks a vendor name, privacy policy URL or personal data declaration.",
+      "fix": "Complete the distribution form with a public privacy policy and the personal data declaration.",
+      "stepId": "enable-sharing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio-jira"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:10.620Z",
+    "discoveryUrl": "https://auth.atlassian.com/.well-known/openid-configuration",
+    "issuer": "https://auth.atlassian.com",
+    "authorizationEndpoint": "https://auth.atlassian.com/authorize",
+    "tokenEndpoint": "https://auth.atlassian.com/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 14,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.atlassian.com/console/myapps",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Unreviewed-app warning",
@@ -408,6 +567,13 @@
       "title": "Atlassian Developer Terms",
       "url": "https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/",
       "retrieved": "2026-12-06",
+      "kind": "policy"
+    },
+    {
+      "id": "jira-data-security",
+      "title": "Jira data security policy for developers",
+      "url": "https://developer.atlassian.com/cloud/jira/platform/data-security-policy-developer-guide/",
+      "retrieved": "2026-12-11",
       "kind": "policy"
     }
   ],

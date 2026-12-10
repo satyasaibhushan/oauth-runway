@@ -157,6 +157,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:27.764Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developers.webflow.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://developers.webflow.com was not recorded because it belongs to an MCP server."
+  },
   "blockers": [
     {
       "title": "External installs are blocked by default",

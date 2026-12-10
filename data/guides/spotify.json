@@ -130,7 +130,9 @@
         "sourceIds": [
           "quota"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Eligible registered organization with at least 250,000 monthly active users",
@@ -140,7 +142,9 @@
         "sourceIds": [
           "quota"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Confirm Spotify content stays out of models",
@@ -151,9 +155,146 @@
           "policy"
         ],
         "note": "Spotify says developers must not “otherwise ingest Spotify Content into a machine learning or AI model.” The policy also bars model training using the Spotify Platform or Spotify Content. Use only the data needed for the app. Keep personal data only while needed and delete it when the user disconnects or withdraws access."
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
+    }
+  ],
+  "routes": [
+    {
+      "id": "dev-mode",
+      "label": "Development Mode",
+      "default": true,
+      "summary": "Test with allowlisted users in Development Mode. The app owner needs Spotify Premium, and only the users you add can authorize.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day for allowlisted users",
+        "gate": "Development Mode: only allowlisted test users can authorize.",
+        "note": "Development Mode is for building and testing. Reaching other users requires a partner application and extended quota review.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Configure and test OAuth",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "includeStepIds": [
+        "step-1",
+        "step-2"
+      ],
+      "includeRequirementIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "extended-quota",
+      "label": "Extended quota",
+      "summary": "Apply as a Spotify partner, then request extended quota. Spotify decides the partner application with no published time and then reviews the app for up to six weeks.",
+      "production": {
+        "days": null,
+        "label": "Partner approval, then up to six weeks for review",
+        "gate": "Extended quota mode",
+        "note": "Spotify gives up to six weeks for app review after partner approval. It gives no bound for the preceding partner decision.",
+        "submitStepId": "step-5",
+        "decisionOwner": "Spotify",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Configure and test OAuth",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Partner application decision",
+          "kind": "partner",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "partner application sent"
+          }
+        },
+        {
+          "label": "Extended quota app review (up to six weeks)",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 42
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "quota"
+            ],
+            "startEvent": "quota extension submission after partner approval"
+          }
+        }
+      ]
+    }
+  ],
+  "aiPolicy": {
+    "status": "prohibited",
+    "summary": "Spotify bars ingesting Spotify Content into a model or using it to train one.",
+    "detail": "The Spotify Developer Policy prohibits using the Spotify Platform or any Spotify Content to train a machine learning or AI model or otherwise ingest Spotify Content into one. Development Mode, quota approval or a granted scope does not authorize either use. Keep Spotify Content out of model inputs and training, and build only features that work without it.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "policy"
+      ]
+    }
+  },
+  "rejectionReasons": [
+    {
+      "id": "below-threshold",
+      "symptom": "Spotify declines the partner application.",
+      "cause": "The organization does not meet the eligibility bar, such as at least 250,000 monthly active users, a launched service or availability in key markets.",
+      "fix": "Stay in Development Mode until the service meets the published criteria, then reapply.",
+      "stepId": "step-3",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "quota"
+        ]
+      }
+    },
+    {
+      "id": "policy-violation",
+      "symptom": "Quota review finds a Developer Policy violation.",
+      "cause": "The app uses Spotify Content in a prohibited way, such as feeding it to a model.",
+      "fix": "Remove the prohibited use, including any model ingestion, and resubmit the questionnaire.",
+      "stepId": "step-5",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "policy",
+          "quota"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:19.459Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.spotify.com/dashboard",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://accounts.spotify.com was not recorded because it advertises a different endpoint from the documented Web API authorize endpoint."
+  },
   "blockers": [
     {
       "title": "Five authorized users in Development Mode",

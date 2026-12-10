@@ -133,6 +133,17 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:02.525Z",
+    "discoveryUrl": "https://app.asana.com/.well-known/oauth-authorization-server",
+    "issuer": "https://app.asana.com",
+    "authorizationEndpoint": "https://app.asana.com/-/oauth_authorize",
+    "tokenEndpoint": "https://app.asana.com/-/oauth_token",
+    "pkceSupported": true,
+    "portalHttpStatus": 403,
+    "portalFinalUrl": "https://app.asana.com/-/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Workspace missing from distribution",

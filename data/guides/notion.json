@@ -118,7 +118,9 @@
         "sourceIds": [
           "create"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Any workspace distribution",
@@ -128,9 +130,106 @@
         "sourceIds": [
           "create"
         ]
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "public-direct",
+      "label": "Public OAuth for any workspace",
+      "default": true,
+      "summary": "Create the OAuth integration with Any workspace and ship the direct authorization URL. Users install it the same day and grant only the pages they share. The installation scope is fixed when the integration is created; changing it means creating a new integration.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day for Any workspace via direct link",
+        "gate": "Create the public integration with Any workspace. The installing user grants access to the pages they can share.",
+        "note": "Set Any workspace when you create the OAuth integration, since its installation scope is fixed. Direct OAuth works after configuring the callback and credentials. The connection can access only pages shared with it, including their child pages. Marketplace listing is optional.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "managedEligible": true
+    },
+    {
+      "id": "internal-workspace",
+      "label": "Selected workspaces only",
+      "summary": "Create the integration for specific workspaces, such as your own, and Notion rejects installs from any other workspace. The installation scope is fixed when the integration is created; changing it means creating a new integration.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day in the selected workspaces",
+        "gate": "Only the workspaces chosen at creation can install.",
+        "note": "Notion enforces the selected-workspace list on each install. Page access still depends on what each user shares with the connection.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Client configuration",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "Distribute the public OAuth link",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "production"
+      ],
+      "excludeRequirementIndices": [
+        1
+      ],
+      "managedEligible": false
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "page-not-shared",
+      "symptom": "API calls return not found for a page the user can see.",
+      "cause": "The user did not share that page, or a parent page, with the connection during authorization.",
+      "fix": "Ask the user to share the page with the connection, then retry.",
+      "stepId": "test",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "workspace-not-allowed",
+      "symptom": "An install from another workspace fails.",
+      "cause": "The integration was created for specific workspaces, and Notion enforces that list on each install.",
+      "fix": "Create a new integration with Any workspace if outside workspaces must install it.",
+      "stepId": "register",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "create"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:13.726Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://app.notion.com/developers/connections",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "The selected-workspace list is enforced on each install",

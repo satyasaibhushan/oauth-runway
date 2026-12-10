@@ -122,6 +122,17 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:06.593Z",
+    "discoveryUrl": "https://cloud.digitalocean.com/.well-known/oauth-authorization-server",
+    "issuer": "https://cloud.digitalocean.com",
+    "authorizationEndpoint": "https://cloud.digitalocean.com/v1/oauth/authorize",
+    "tokenEndpoint": "https://cloud.digitalocean.com/v1/oauth/token",
+    "pkceSupported": true,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://cloud.digitalocean.com/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Single-use refresh tokens",

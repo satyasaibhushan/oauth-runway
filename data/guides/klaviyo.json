@@ -223,6 +223,12 @@
     "lastChecked": "2026-12-05",
     "reviewed": false
   },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:10.605Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developers.klaviyo.com/en",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Draft installs display a warning",

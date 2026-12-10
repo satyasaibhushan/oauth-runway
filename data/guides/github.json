@@ -96,7 +96,7 @@
       "id": "scopes",
       "title": "Request the narrowest scopes",
       "actor": "agent",
-      "detail": "Map each operation to its minimum permission. With no scopes, a token can read public information. public_repo allows writes on public repositories within the user's permissions. For read-only access on selected repositories, use a GitHub App with Contents: read-only.",
+      "detail": "Map each operation to its minimum permission. With no scopes, a token can read public information, so request none for public reads. public_repo is not read-only: it grants read and write access to public repositories the user can change, including code, commit statuses, projects, collaborators and hooks. For read-only access to selected repositories, use a GitHub App with Contents set to read-only.",
       "agentCan": "Map features to scopes and trim the default list.",
       "duration": "10 minutes",
       "evidence": {
@@ -136,6 +136,37 @@
           "gh-org-restrictions"
         ]
       }
+    },
+    {
+      "id": "app-permissions",
+      "title": "Register a GitHub App with read-only Contents",
+      "detail": "Register a GitHub App instead of an OAuth App. Set the Contents repository permission to read-only and leave every other permission off unless an operation needs it. The installer chooses which repositories the app can reach.",
+      "actor": "both",
+      "agentCan": "Map each repository operation to the minimum GitHub App permission.",
+      "humanMust": "Register the GitHub App under the owning account and save its permissions.",
+      "url": "https://github.com/settings/apps/new",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-registering",
+          "gh-app-permissions"
+        ]
+      }
+    },
+    {
+      "id": "install-app",
+      "title": "Install the app on selected repositories",
+      "detail": "Install the GitHub App on the account or organization that holds the repositories and select only the repositories it needs. In an organization, an owner installs it or approves a member’s request.",
+      "actor": "human",
+      "humanMust": "Have the repository owner or an organization owner install the app on the selected repositories.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "gh-differences",
+          "gh-registering"
+        ],
+        "note": "GitHub documents per-repository access chosen by the installer. Who may approve an organization install depends on the organization’s settings."
+      }
     }
   ],
   "requirements": [
@@ -147,7 +178,9 @@
         "sourceIds": [
           "gh-creating"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Org owner approval",
@@ -157,7 +190,9 @@
         "sourceIds": [
           "gh-org-restrictions"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Verified publisher organization",
@@ -167,9 +202,204 @@
         "sourceIds": [
           "gh-marketplace-reqs"
         ]
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "personal-oauth",
+      "label": "Personal OAuth authorization",
+      "default": true,
+      "summary": "Users authorize your OAuth App for their own account and public data. It works the same day once your callback is live and the user can authorize OAuth apps, and GitHub runs no review.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 0
+        },
+        "label": "Same day for personal authorization",
+        "gate": "No GitHub review once the callback works and the user can authorize OAuth apps.",
+        "note": "Organization data is outside this route: an organization with OAuth app access restrictions blocks access to its private resources until an owner approves.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Register the app and test the callback",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "org-approval",
+        "app-permissions",
+        "install-app"
+      ],
+      "excludeRequirementIndices": [
+        1,
+        2
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "org-restricted",
+      "label": "Organization with OAuth restrictions",
+      "summary": "Reach a customer organization’s private resources through your OAuth App. The organization owner decides whether to approve it, and GitHub publishes no timing for that decision.",
+      "production": {
+        "days": null,
+        "label": "Organization owner decides, no published timing",
+        "gate": "The customer organization owner approves the OAuth app.",
+        "note": "A member requests approval when authorizing and the organization owner is notified. Until approval, the token reaches only the member’s personal resources.",
+        "submitStepId": "org-approval",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "member requests organization approval"
+        },
+        "decisionOwner": "Customer organization owner",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Register the app and test the callback",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Organization owner approval",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "member requests organization approval"
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "app-permissions",
+        "install-app"
+      ],
+      "includeRequirementIndices": [
+        0,
+        1
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "repo-read-app",
+      "label": "GitHub App reading selected repositories",
+      "summary": "Read selected repositories through a GitHub App with Contents set to read-only. This uses repository permissions, not OAuth scopes, and the installer picks the repositories.",
+      "production": {
+        "days": null,
+        "label": "Same day on your own repositories, owner approval in an organization",
+        "gate": "The repository owner or organization owner installs the app.",
+        "note": "Repository permissions replace OAuth scopes on this route, so the OAuth scope request is empty. GitHub Apps are not subject to OAuth app access restrictions, but an organization install still needs an owner.",
+        "submitStepId": "install-app",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "installation request"
+        },
+        "decisionOwner": "Repository or organization owner",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Register the app and test the callback",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Installation on selected repositories",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "installation request"
+          }
+        }
+      ],
+      "includeStepIds": [
+        "choose-type",
+        "sign-in",
+        "app-permissions",
+        "flow",
+        "install-app"
+      ],
+      "includeRequirementIndices": [
+        0
+      ],
+      "scopes": [],
+      "managedEligible": false
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "org-not-approved",
+      "symptom": "Organization repositories return 404 or are missing after authorization.",
+      "cause": "The organization restricts OAuth app access and its owner has not approved the app.",
+      "fix": "Ask the organization owner to approve the app, or use a GitHub App installed on the needed repositories.",
+      "stepId": "org-approval",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-org-restrictions"
+        ]
+      }
+    },
+    {
+      "id": "redirect-mismatch",
+      "symptom": "Authorization fails with a redirect URI mismatch.",
+      "cause": "The callback in the request does not match a callback registered on the app.",
+      "fix": "Register the exact callback URL on the app and send the same value in the authorization request.",
+      "stepId": "register",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-authorizing",
+          "gh-creating"
+        ]
+      }
+    },
+    {
+      "id": "missing-scope",
+      "symptom": "The API returns 404 or 403 for a resource the user can see.",
+      "cause": "The token lacks the scope or GitHub App permission for that operation.",
+      "fix": "Request the narrowest scope or permission that covers the operation and have the user reauthorize.",
+      "stepId": "scopes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gh-scopes",
+          "gh-app-permissions"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:09.180Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://github.com/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Org OAuth app access restrictions",
@@ -297,8 +527,8 @@
     },
     {
       "name": "public_repo",
-      "tier": "basic",
-      "note": "Grants read and write access to public repository code, commit and deployment statuses, projects, collaborators and hooks, within the user's permissions. Also lets the user star public repositories."
+      "tier": "sensitive",
+      "note": "Write access, not read-only: grants read and write access to public repository code, commit and deployment statuses, projects, collaborators and hooks within the user’s permissions. Also lets the user star public repositories."
     },
     {
       "name": "read:user",

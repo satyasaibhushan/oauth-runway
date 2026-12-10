@@ -7,7 +7,11 @@
   "category": "email",
   "composio": {
     "slug": "GMAIL",
-    "managedOAuth": true
+    "managedOAuth": true,
+    "customScopes": [
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/gmail.readonly"
+    ]
   },
   "summary": "Allow 15 to 45 minutes to set up a Gmail test client with an existing account and callback. Public send-only apps need sensitive-scope review, while mailbox access needs restricted-scope review and a CASA assessment if your servers handle restricted data.",
   "difficulty": "audited",
@@ -200,7 +204,9 @@
         "sourceIds": [
           "google-requirements"
         ]
-      }
+      },
+      "owner": "devops",
+      "highRejectionRisk": true
     },
     {
       "label": "Privacy policy on the homepage domain covering Google user data",
@@ -210,7 +216,9 @@
         "sourceIds": [
           "google-requirements"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "App logo, name and homepage that match the brand",
@@ -220,7 +228,9 @@
         "sourceIds": [
           "google-faq"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Per-scope justification",
@@ -230,7 +240,9 @@
         "sourceIds": [
           "google-requirements"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Demo video of the end-to-end flow",
@@ -240,7 +252,9 @@
         "sourceIds": [
           "google-requirements"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Compliance with the Limited Use rules of the API Services User Data Policy",
@@ -250,7 +264,9 @@
         "sourceIds": [
           "google-userdata-policy"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "Restricted Gmail server data handling",
@@ -263,7 +279,9 @@
           "google-annual"
         ],
         "note": "Follow Google's CASA instructions and obtain the required Letter of Validation. Budget for reassessment every 12 months when required. gmail.send on its own is sensitive and does not trigger this requirement."
-      }
+      },
+      "owner": "devops",
+      "highRejectionRisk": false
     },
     {
       "label": "Confirm Google data use before choosing a model",
@@ -275,9 +293,304 @@
           "google-userdata-policy"
         ],
         "note": "Map which messages, headers or attachments the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies."
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
+    },
+    {
+      "label": "Google Workspace or Cloud Identity organization that owns the project",
+      "when": "Internal audience only",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "google-not-needed",
+          "google-audience"
+        ]
+      },
+      "owner": "devops"
+    }
+  ],
+  "routes": [
+    {
+      "id": "send-only",
+      "label": "Send mail the user composed",
+      "default": true,
+      "summary": "Send messages the user composed with gmail.send alone. Google reviews the sensitive scope and your branding, and no CASA assessment applies because the app reads no mailbox data.",
+      "production": {
+        "days": null,
+        "label": "Sensitive-scope review, no published total",
+        "gate": "Google verifies your brand and the sensitive gmail.send scope before users outside your test list connect without a warning.",
+        "note": "Google estimates two to three business days for brand verification and 10 business days for sensitive-scope verification. It does not say whether the two overlap, so the plan shows each stage on its own and no combined date. No CASA assessment or annual reassessment applies to gmail.send alone.",
+        "submitStepId": "submit",
+        "decisionOwner": "Google OAuth verification team",
+        "reviewRequired": true
+      },
+      "cost": {
+        "level": "free",
+        "note": "Google charges no verification fee, and gmail.send alone needs no CASA lab assessment."
+      },
+      "phases": [
+        {
+          "label": "Set up the project, consent screen and test users",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Sensitive-scope verification estimate (10 business days, planned as 14 calendar days)",
+          "kind": "review",
+          "days": {
+            "min": 10,
+            "max": 14
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "google-faq"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        },
+        {
+          "label": "Brand verification estimate (2 to 3 business days, planned as 5 calendar days)",
+          "kind": "review",
+          "days": {
+            "min": 2,
+            "max": 5
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "google-faq"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "casa",
+        "recertify"
+      ],
+      "excludeRequirementIndices": [
+        6,
+        8
+      ],
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "managedEligible": true,
+      "managedBridgeNote": "Composio’s managed Google app connects without your own verification, but the consent screen shows Composio’s app. Its default Gmail request is broader than gmail.send, and Composio does not document which scopes the managed app is approved for.",
+      "testModeWarning": {
+        "label": "External Testing authorizations expire after 7 days",
+        "expiresAfterDays": 7,
+        "detail": "While the External app is in Testing, a test user’s authorization for scopes beyond name, email and profile expires seven days after consent. Each test user must reconnect weekly until the app is In production."
+      }
+    },
+    {
+      "id": "restricted-server",
+      "label": "Read mail on your servers",
+      "summary": "Read messages with gmail.readonly, the narrowest restricted read scope, for a feature the user asked for. Google runs restricted-scope verification, and CASA applies when your servers store or transmit the data.",
+      "production": {
+        "days": null,
+        "label": "Restricted-scope review plus CASA, no published total",
+        "gate": "Google verifies the restricted scope, and an authorized lab validates your servers when they store or transmit restricted Gmail data.",
+        "note": "Google estimates six weeks for restricted-scope verification and two to three business days for brand verification. It publishes no time for CASA and does not say how the stages overlap, so the end-to-end wait is unknown. Developer reports of CASA timelines vary widely.",
+        "submitStepId": "submit",
+        "decisionOwner": "Google OAuth verification team",
+        "reviewRequired": true
+      },
+      "cost": {
+        "level": "unknown",
+        "note": "Google charges no verification fee. CASA lab fees are set by the lab, vary with the assurance level and recur with each reassessment."
+      },
+      "phases": [
+        {
+          "label": "Set up the project, consent screen and test users",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Restricted-scope verification estimate (six weeks)",
+          "kind": "review",
+          "days": {
+            "min": 42,
+            "max": 42
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "google-faq"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        },
+        {
+          "label": "Brand verification estimate (2 to 3 business days, planned as 5 calendar days)",
+          "kind": "review",
+          "days": {
+            "min": 2,
+            "max": 5
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "google-faq"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        },
+        {
+          "label": "CASA assessment when servers handle restricted data",
+          "kind": "audit",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "Google assigns the assessment"
+          }
+        }
+      ],
+      "excludeRequirementIndices": [
+        8
+      ],
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "managedEligible": true,
+      "managedBridgeNote": "Composio’s managed Google app already requests restricted Gmail access, so users can connect without your own verification. The consent screen shows Composio’s app, and Composio does not document which scopes the managed app is approved for.",
+      "testModeWarning": {
+        "label": "External Testing authorizations expire after 7 days",
+        "expiresAfterDays": 7,
+        "detail": "While the External app is in Testing, a test user’s authorization for scopes beyond name, email and profile expires seven days after consent. Each test user must reconnect weekly until the app is In production."
+      },
+      "renewal": "both"
+    },
+    {
+      "id": "internal-org",
+      "label": "Internal to your Workspace org",
+      "summary": "Set the audience to Internal when only accounts in your own Google Workspace or Cloud Identity organization connect. Google requires no verification, and outside accounts get an org_internal error.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day for your own organization",
+        "gate": "No Google verification for an Internal app.",
+        "note": "Internal apps skip brand and scope verification and the 100-user cap. Only accounts in the owning organization can authorize, and the Testing expiry does not apply.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Set up the project, consent screen and test users",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "prepare-verification",
+        "submit",
+        "casa",
+        "recertify"
+      ],
+      "includeRequirementIndices": [
+        7,
+        8
+      ],
+      "managedEligible": false
+    }
+  ],
+  "aiPolicy": {
+    "status": "restricted",
+    "summary": "Google limits Gmail data to user-directed features and bars model training beyond the user’s own personalized model.",
+    "detail": "Google limits sensitive and restricted Workspace data to a user-facing feature the user can see and asked for. Get consent before transferring that data to another party for the feature, follow retention and deletion limits, and do not use it to create, train or improve a model beyond that user’s personalized model for the approved purpose. A third-party model processor or a personalized feature needs its own check against the Workspace policy and the current Limited Use FAQ. Choosing a narrower scope changes what data the app can reach. It does not grant any data-use permission.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "workspace-user-data",
+        "google-userdata-policy",
+        "google-faq"
+      ]
+    }
+  },
+  "rejectionReasons": [
+    {
+      "id": "demo-video",
+      "symptom": "Google says the demo video does not show the OAuth consent workflow or how each scope is used.",
+      "cause": "The video skips the consent screen, shows a different app or set of scopes than the submission, or does not demonstrate each requested scope.",
+      "fix": "Record the complete consent flow for the submitted app with the consent screen in English and every requested scope visible, then show each scope in use. Reply to the verification email with the new link.",
+      "stepId": "prepare-verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "google-video",
+          "google-requirements"
+        ]
+      }
+    },
+    {
+      "id": "scope-too-broad",
+      "symptom": "Google asks you to justify or narrow the requested scopes.",
+      "cause": "The app requests a restricted or broader scope when a narrower one covers the feature, such as full mailbox access for sending.",
+      "fix": "Map each feature to the narrowest scope, use gmail.send when the app only sends, update the consent screen and resubmit.",
+      "stepId": "pick-scopes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "gmail-scopes",
+          "google-requirements"
+        ]
+      }
+    },
+    {
+      "id": "domain-mismatch",
+      "symptom": "Verification stops on the homepage or privacy policy.",
+      "cause": "The homepage or privacy policy is not on a domain the project owners verified, or the policy is hosted elsewhere.",
+      "fix": "Verify domain ownership, host the homepage and privacy policy on that domain and update the branding page before resubmitting.",
+      "stepId": "prepare-verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "google-requirements"
+        ]
+      }
+    },
+    {
+      "id": "limited-use",
+      "symptom": "Google flags the privacy policy or data use under the Limited Use rules.",
+      "cause": "The privacy policy does not disclose Google user data use, or the described use goes beyond the user-facing feature, such as model training or transfers without consent.",
+      "fix": "Disclose the Limited Use commitment and actual data handling in the privacy policy, remove the disallowed use and resubmit.",
+      "stepId": "prepare-verification",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "google-userdata-policy",
+          "workspace-user-data"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:09.218Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://accounts.google.com/v3/signin/identifier",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
+  "reviewContact": {
+    "label": "Google OAuth verification team (reply to the verification email thread)",
+    "url": "https://support.google.com/cloud/answer/13463073"
+  },
   "blockers": [
     {
       "title": "Test-mode authorizations expire after 7 days",
@@ -669,6 +982,13 @@
       "url": "https://developers.google.com/workspace/workspace-api-user-data-developer-policy",
       "retrieved": "2026-12-06",
       "kind": "policy"
+    },
+    {
+      "id": "google-video",
+      "title": "Demo video requirements",
+      "url": "https://support.google.com/cloud/answer/13804565",
+      "retrieved": "2026-12-11",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [

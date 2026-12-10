@@ -128,6 +128,17 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:09.266Z",
+    "discoveryUrl": "https://www.figma.com/.well-known/openid-configuration",
+    "issuer": "https://www.figma.com",
+    "authorizationEndpoint": "https://www.figma.com/oauth",
+    "tokenEndpoint": "https://api.figma.com/v1/oauth/token",
+    "scopesSupportedCount": 3,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Draft access excludes ordinary team members",

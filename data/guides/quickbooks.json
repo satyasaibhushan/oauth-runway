@@ -24,7 +24,15 @@
     "label": "No published end-to-end production timeline",
     "gate": "App assessment questionnaire approved before production keys are shown",
     "note": "Intuit Developer Support cited a typical three to five business days after submitting a Builder-tier questionnaire in a community reply. Apideck estimates one to two weeks for assessment review. Neither gives a bound for getting production credentials, configuring them and connecting the first customer. The optional App Store listing has its own review.",
-    "submitStepId": "submit-assessment"
+    "submitStepId": "submit-assessment",
+    "timing": {
+      "kind": "proxy",
+      "sourceIds": [
+        "intuit-builder-response",
+        "qb-sec"
+      ],
+      "startEvent": "assessment questionnaire submission"
+    }
   },
   "cost": {
     "level": "free",
@@ -150,7 +158,9 @@
         "sourceIds": [
           "qb-sec"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "HTTPS redirect URIs",
@@ -160,7 +170,9 @@
         "sourceIds": [
           "qb-key"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Annual external security review",
@@ -170,7 +182,9 @@
         "sourceIds": [
           "qb-sec"
         ]
-      }
+      },
+      "owner": "devops",
+      "highRejectionRisk": false
     },
     {
       "label": "Privacy policy and EULA URLs",
@@ -179,9 +193,22 @@
         "status": "uncertain",
         "sourceIds": [],
         "note": "Search snippets of Intuit's publishing page mention required URLs, but that page did not render and no read source confirms them."
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:20.342Z",
+    "discoveryUrl": "https://oauth.platform.intuit.com/op/v1/.well-known/openid-configuration",
+    "issuer": "https://oauth.platform.intuit.com/op/v1",
+    "authorizationEndpoint": "https://accounts.intuit.com/op/v1/ase",
+    "tokenEndpoint": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+    "scopesSupportedCount": 5,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.intuit.com/app/developer/homepage",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Production keys are gated",

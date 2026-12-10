@@ -11,7 +11,10 @@
   "devReady": {
     "minutes": { "min": 30, "max": 60 },
     "label": "Unknown until Neon issues credentials",
-    "note": "Neon gives no timing for securing the commercial agreement and receiving the OAuth client. The 30 to 60 minutes estimates hands-on wiring and the first test call after Neon issues credentials, assuming a working callback."
+    "note": "Neon gives no timing for securing the commercial agreement and receiving the OAuth client. The 30 to 60 minutes estimates hands-on wiring and the first test call after Neon issues credentials, assuming a working callback.",
+    "start": "unbounded",
+    "prerequisite": "An active commercial partnership with Neon, after which Neon registers your OAuth client",
+    "basis": "estimate"
   },
   "production": {
     "days": null,
@@ -71,9 +74,149 @@
     }
   ],
   "requirements": [
-    { "label": "Active commercial partnership with Neon", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } },
-    { "label": "Registered callback URLs", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] } }
+    { "label": "Active commercial partnership with Neon", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] }, "owner": "founder", "highRejectionRisk": true },
+    { "label": "Registered callback URLs", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["neon-oauth"] }, "owner": "dev", "highRejectionRisk": false },
+    {
+      "label": "A Neon account that can create the chosen API key type",
+      "when": "API key alternative",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "neon-keys"
+        ]
+      },
+      "owner": "dev"
+    }
   ],
+  "routes": [
+    {
+      "id": "partner-oauth",
+      "label": "OAuth as a Neon partner",
+      "default": true,
+      "summary": "Use OAuth after Neon agrees to a commercial partnership and registers your client. Neon publishes no process, timeline or price for the partnership, so access and cost are unknown.",
+      "devReady": {
+        "minutes": {
+          "min": 30,
+          "max": 60
+        },
+        "label": "Unknown until Neon issues credentials",
+        "note": "Neon gives no timing for securing the commercial agreement and receiving the OAuth client. The 30 to 60 minutes estimates hands-on wiring and the first test call after Neon issues credentials, assuming a working callback.",
+        "start": "unbounded",
+        "prerequisite": "An active commercial partnership with Neon, after which Neon registers your OAuth client",
+        "basis": "estimate"
+      },
+      "production": {
+        "days": null,
+        "label": "Depends on a commercial partnership",
+        "gate": "Active commercial partnership with Neon",
+        "note": "Record the partnership request only once you actually contact Neon. Neon publishes no review process or timeline.",
+        "submitStepId": "contact-neon",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "partnership request sent to Neon"
+        },
+        "decisionOwner": "Neon partnerships team",
+        "reviewRequired": true
+      },
+      "cost": {
+        "level": "unknown",
+        "note": "Neon does not publish the cost of an OAuth partnership."
+      },
+      "phases": [
+        {
+          "label": "Agree partnership terms and get OAuth credentials",
+          "kind": "partner",
+          "days": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "label": "Wire the flow after credentials arrive",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "api-key-fallback"
+      ],
+      "excludeRequirementIndices": [
+        2
+      ]
+    },
+    {
+      "id": "api-key",
+      "label": "User-created API key",
+      "summary": "Without a partnership, each user creates a personal, organization or project-scoped API key and pastes it into your app. No OAuth client, scopes or Neon review apply.",
+      "devReady": {
+        "minutes": {
+          "min": 5,
+          "max": 15
+        },
+        "label": "5 to 15 minutes",
+        "note": "Planning estimate for a user to create a key and paste it in, assuming the app already accepts Neon API keys.",
+        "start": "immediate",
+        "basis": "estimate"
+      },
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 0
+        },
+        "label": "Same day with a user-created key",
+        "gate": "No partnership or review; each user creates a key.",
+        "note": "Personal keys reach every organization the user belongs to, so prefer project-scoped keys. Keys last until revoked.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "cost": {
+        "level": "free",
+        "note": "API keys need no partnership. Neon plan usage charges apply as usual."
+      },
+      "phases": [
+        {
+          "label": "Create and store the API key",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "includeStepIds": [
+        "api-key-fallback"
+      ],
+      "includeRequirementIndices": [
+        2
+      ],
+      "scopes": []
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "invalid-scope",
+      "symptom": "Authorization fails with invalid_scope.",
+      "cause": "The request asks for a scope outside the set Neon registered for your client.",
+      "fix": "Request only the registered scopes, or ask Neon to update the registered set.",
+      "stepId": "build-flow",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "neon-oauth"
+        ]
+      }
+    }
+  ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:13.449Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://neon.com/docs/guides/oauth-integration",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "No self-serve OAuth",

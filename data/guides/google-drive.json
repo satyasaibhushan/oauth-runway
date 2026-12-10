@@ -136,7 +136,9 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "owner": "devops",
+      "highRejectionRisk": true
     },
     {
       "label": "Restricted Drive verification materials",
@@ -148,7 +150,9 @@
           "review"
         ],
         "note": "Provide scope justifications and a demo video showing how the app uses each restricted scope. The per-file route uses non-sensitive verification."
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Restricted Drive server data handling",
@@ -160,7 +164,9 @@
           "assessment"
         ],
         "note": "Follow Google's security assessment instructions for the restricted data path."
-      }
+      },
+      "owner": "devops",
+      "highRejectionRisk": false
     },
     {
       "label": "Confirm Google data use before choosing a model",
@@ -172,9 +178,220 @@
           "google-userdata-policy"
         ],
         "note": "Map which files or metadata the model receives. Google limits sensitive or restricted data to an appropriate, visible feature and requires user consent to transfer it for that feature. Model creation, training or improvement beyond “that specific user’s personalized model” for the approved purpose is prohibited. Follow retention and cache limits, provide a way to delete user data and avoid permanent copies."
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "file-picker",
+      "label": "Files the user picks",
+      "default": true,
+      "summary": "Use drive.file with Google Picker so the app reaches only files the user chooses or the app created. No restricted-scope review or security assessment applies, and Google may still verify your branding.",
+      "production": {
+        "days": null,
+        "label": "Brand verification when required, no published total",
+        "gate": "Google verifies the app’s branding when it shows your name and logo on the consent screen. No scope review applies to drive.file.",
+        "note": "Google estimates two to three business days for brand verification. drive.file is not a restricted scope, so this route has no restricted-scope review and no assessment.",
+        "submitStepId": "submit",
+        "decisionOwner": "Google OAuth verification team",
+        "reviewRequired": true
+      },
+      "cost": {
+        "level": "free",
+        "note": "Google lists no verification fee, and drive.file needs no security assessment."
+      },
+      "phases": [
+        {
+          "label": "Set up and test",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Brand verification estimate (2 to 3 business days, planned as 5 calendar days)",
+          "kind": "review",
+          "days": {
+            "min": 2,
+            "max": 5
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "timing"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "audit"
+      ],
+      "excludeRequirementIndices": [
+        1,
+        2
+      ],
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "managedEligible": true,
+      "managedBridgeNote": "Composio’s managed Google app connects without your own verification, but the consent screen shows Composio’s app and Composio does not document which Drive scopes it is approved for.",
+      "testModeWarning": {
+        "label": "External Testing authorizations expire after 7 days",
+        "expiresAfterDays": 7,
+        "detail": "While the External app is in Testing, a test user’s authorization for scopes beyond name, email and profile expires seven days after consent. Each test user must reconnect weekly until the app is In production."
+      }
+    },
+    {
+      "id": "restricted-server",
+      "label": "Read Drive on your servers",
+      "summary": "Read files with drive.readonly when the documented use case needs broad access. Google runs restricted-scope verification, and an assessment applies when your servers store or transmit the data.",
+      "production": {
+        "days": null,
+        "label": "About six weeks of restricted review, plus an assessment",
+        "gate": "Google verifies the restricted scope, and an assessor validates your servers when they store or transmit restricted Drive data.",
+        "note": "Google estimates six weeks for restricted-scope verification. Assessment scheduling and remediation add time, and Google publishes no end-to-end total.",
+        "submitStepId": "submit",
+        "decisionOwner": "Google OAuth verification team",
+        "reviewRequired": true
+      },
+      "cost": {
+        "level": "unknown",
+        "note": "Google lists no verification fee. Some assessments qualify for a free option; otherwise the assessor sets the price, and reassessment recurs."
+      },
+      "phases": [
+        {
+          "label": "Set up and test",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Restricted-scope verification estimate (six weeks)",
+          "kind": "review",
+          "days": {
+            "min": 42,
+            "max": 42
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "timing"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        },
+        {
+          "label": "Brand verification estimate (2 to 3 business days, planned as 5 calendar days)",
+          "kind": "review",
+          "days": {
+            "min": 2,
+            "max": 5
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "timing"
+            ],
+            "startEvent": "Verification Center submission"
+          }
+        },
+        {
+          "label": "Security assessment for restricted server-side data",
+          "kind": "audit",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "Google assigns the assessment"
+          }
+        }
+      ],
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "managedEligible": true,
+      "managedBridgeNote": "Composio’s managed Google app connects without your own verification. The consent screen shows Composio’s app, and Composio does not document which Drive scopes it is approved for.",
+      "testModeWarning": {
+        "label": "External Testing authorizations expire after 7 days",
+        "expiresAfterDays": 7,
+        "detail": "While the External app is in Testing, a test user’s authorization for scopes beyond name, email and profile expires seven days after consent. Each test user must reconnect weekly until the app is In production."
+      },
+      "renewal": "both"
+    }
+  ],
+  "aiPolicy": {
+    "status": "restricted",
+    "summary": "Google limits Drive data to user-directed features and bars model training beyond the user’s own personalized model.",
+    "detail": "Google limits sensitive and restricted Workspace data to a user-facing feature the user can see and asked for. Get consent before transferring that data to another party for the feature, follow retention and deletion limits, and do not use it to create, train or improve a model beyond that user’s personalized model for the approved purpose. A third-party model processor or a personalized feature needs its own check against the Workspace policy and the current Limited Use FAQ. Choosing a narrower scope changes what data the app can reach. It does not grant any data-use permission.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "workspace-user-data",
+        "google-userdata-policy"
+      ]
+    }
+  },
+  "rejectionReasons": [
+    {
+      "id": "scope-too-broad",
+      "symptom": "Google asks why the app needs a broad Drive scope.",
+      "cause": "The app requests drive or drive.readonly when the user could pick files with drive.file.",
+      "fix": "Switch to drive.file with Google Picker, or document why the use case needs broad access, then resubmit.",
+      "stepId": "scope",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "drive",
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "restricted-use-ineligible",
+      "symptom": "Google declines restricted access for the stated use case.",
+      "cause": "The feature is not one of the use cases Google allows for restricted Drive scopes.",
+      "fix": "Redesign the feature around drive.file or a qualifying use case before resubmitting.",
+      "stepId": "scope",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
+      }
+    },
+    {
+      "id": "domain-mismatch",
+      "symptom": "Verification stops on the homepage or privacy policy.",
+      "cause": "The homepage or privacy policy is not on a verified domain, or the policy does not explain Google user data use.",
+      "fix": "Verify the domain, host both pages on it and describe Drive data handling in the policy, then resubmit.",
+      "stepId": "submit",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:09.697Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://accounts.google.com/v3/signin/identifier",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
+  "reviewContact": {
+    "label": "Google OAuth verification team (reply to the verification email thread)",
+    "url": "https://support.google.com/cloud/answer/13463073"
+  },
   "blockers": [
     {
       "title": "Testing limits",
@@ -369,6 +586,13 @@
       "url": "https://developers.google.com/terms/api-services-user-data-policy",
       "retrieved": "2026-12-06",
       "kind": "policy"
+    },
+    {
+      "id": "google-verification",
+      "title": "OAuth App Verification Help Center",
+      "url": "https://support.google.com/cloud/answer/13463073",
+      "retrieved": "2026-12-11",
+      "kind": "official-docs"
     }
   ],
   "openQuestions": [

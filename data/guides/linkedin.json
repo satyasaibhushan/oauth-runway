@@ -139,7 +139,9 @@
           "composio",
           "terms"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Page super admin approval",
@@ -150,7 +152,9 @@
           "page",
           "community"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Registered legal organization, business email, website and privacy policy",
@@ -160,7 +164,9 @@
         "sourceIds": [
           "community"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "Test credentials and a recording of the integration",
@@ -170,7 +176,9 @@
         "sourceIds": [
           "community"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Check which LinkedIn Marketing data a model can use",
@@ -181,9 +189,34 @@
           "marketing-ai-policy"
         ],
         "note": "LinkedIn restricts model training and prompts on Marketing API data to its listed exceptions. Eligible content from consenting app users can be used for the listed Marketing features. Content from other members or Pages is “Input/prompt to AI functionality (no training use cases)” for permitted review, analysis or accessibility. A third-party model provider needs an agreement at least as protective as the policy. Follow the Marketing API terms for storage and deletion."
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
     }
   ],
+  "aiPolicy": {
+    "status": "restricted",
+    "summary": "LinkedIn generally bars Marketing API page and member data from AI prompts and training, with narrow exceptions.",
+    "detail": "For data from LinkedIn Marketing APIs such as Community Management, the Developer AI Policy bars using page and member data to train AI or as a prompt or input, except for listed use cases. Content created by consenting users of your app can support uses such as prioritizing, categorizing or drafting their own posts and messages. Content from other members or pages stays excluded even if public. A third-party AI provider needs a written agreement at least as protective, and the Marketing API Program Terms’ retention and deletion rules still apply. This finding covers Marketing API data, not Sign In with LinkedIn.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "marketing-ai-policy",
+        "marketing-api-terms"
+      ]
+    }
+  },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:12.314Z",
+    "discoveryUrl": "https://www.linkedin.com/oauth/.well-known/openid-configuration",
+    "issuer": "https://www.linkedin.com/oauth",
+    "authorizationEndpoint": "https://www.linkedin.com/oauth/v2/authorization",
+    "tokenEndpoint": "https://www.linkedin.com/oauth/v2/accessToken",
+    "scopesSupportedCount": 3,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://www.linkedin.com/developers/apps",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Personal sharing cannot publish a company post",
@@ -435,6 +468,13 @@
       "title": "LinkedIn Developer AI Policy for Marketing APIs",
       "url": "https://learn.microsoft.com/en-us/linkedin/marketing/developer-ai-policy?view=li-lms-2026-07",
       "retrieved": "2026-12-06",
+      "kind": "policy"
+    },
+    {
+      "id": "marketing-api-terms",
+      "title": "LinkedIn Marketing API Program Terms",
+      "url": "https://www.linkedin.com/legal/l/marketing-api-terms",
+      "retrieved": "2026-12-11",
       "kind": "policy"
     }
   ],

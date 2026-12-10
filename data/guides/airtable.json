@@ -194,6 +194,18 @@
     "lastChecked": "2026-12-05",
     "reviewed": false
   },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:02.314Z",
+    "discoveryUrl": "https://airtable.com/.well-known/oauth-authorization-server/oauth2/v1",
+    "issuer": "https://airtable.com/oauth2/v1",
+    "authorizationEndpoint": "https://airtable.com/oauth2/v1/authorize",
+    "tokenEndpoint": "https://airtable.com/oauth2/v1/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 7,
+    "portalHttpStatus": 403,
+    "portalFinalUrl": "https://airtable.com/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "A user can authorize an integration 20 times",

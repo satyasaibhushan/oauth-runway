@@ -121,6 +121,18 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:13.524Z",
+    "discoveryUrl": "https://app.launchdarkly.com/.well-known/oauth-authorization-server",
+    "issuer": "https://app.launchdarkly.com",
+    "authorizationEndpoint": "https://app.launchdarkly.com/trust/oauth/authorize",
+    "tokenEndpoint": "https://app.launchdarkly.com/trust/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 4,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://app.launchdarkly.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Unverified clients are organization-only",

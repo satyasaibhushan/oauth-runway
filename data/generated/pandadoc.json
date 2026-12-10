@@ -6,7 +6,9 @@
   "developerPortal": "https://developers.pandadoc.com/",
   "category": "OAuth 2.0 authorization code",
   "composio": {
-    "managedOAuth": null
+    "slug": "PANDADOC",
+    "managedOAuth": null,
+    "authScheme": "API_KEY"
   },
   "summary": "Budget an estimated 15 to 30 minutes for a working PandaDoc client ID and an internal test, but there is no reliable day estimate for warning-free external authorization. The main gate is obtaining a separate developer agreement and a PandaDoc-issued application ID for access to accounts or assets you do not control.",
   "difficulty": "partner-gated",
@@ -175,6 +177,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:27.855Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developers.pandadoc.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Free sandbox access does not include OAuth app registration",
@@ -367,6 +375,13 @@
       "url": "https://developers.pandadoc.com/reference/create-access-token",
       "retrieved": "2026-12-05",
       "kind": "official-docs"
+    },
+    {
+      "id": "composio-pandadoc-toolkit",
+      "title": "PandaDoc toolkit authentication",
+      "url": "https://docs.composio.dev/toolkits/pandadoc.md",
+      "retrieved": "2026-12-11",
+      "kind": "composio-docs"
     }
   ],
   "openQuestions": [

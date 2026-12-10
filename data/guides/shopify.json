@@ -129,7 +129,9 @@
         "sourceIds": [
           "fee"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Privacy policy, app listing and compliance webhooks",
@@ -141,7 +143,9 @@
           "listing",
           "visibility"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "Justification for protected data and individual fields",
@@ -151,7 +155,9 @@
         "sourceIds": [
           "data"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Review instructions, screencast and test access",
@@ -161,9 +167,60 @@
         "sourceIds": [
           "listing"
         ]
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "paused-core",
+      "symptom": "The submission moves to Paused with an email listing required changes.",
+      "cause": "The app does not meet core requirements that let a reviewer start, such as a working install or required listing and compliance items.",
+      "fix": "Fix every listed item, then choose Submit fixes in the status banner.",
+      "stepId": "submit",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "review",
+          "submit"
+        ]
+      }
+    },
+    {
+      "id": "reviewer-cannot-test",
+      "symptom": "The reviewer asks for access or a working demo.",
+      "cause": "The review instructions, screencast or test credentials for an external service are missing or do not work.",
+      "fix": "Provide working credentials, a screencast and step-by-step review instructions, then reply to the reviewer.",
+      "stepId": "submit",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "listing",
+          "submit"
+        ]
+      }
+    },
+    {
+      "id": "protected-data",
+      "symptom": "Customer fields are redacted or the data request is declined.",
+      "cause": "The app requests protected customer data or individual fields without a justification Shopify accepts.",
+      "fix": "Request only the fields the app uses and state the purpose for each, then resubmit the access request.",
+      "stepId": "customer-data",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "data"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:18.323Z",
+    "portalHttpStatus": 403,
+    "portalFinalUrl": "https://accounts.shopify.com/session-service/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Custom distribution cannot reach unrelated merchants",

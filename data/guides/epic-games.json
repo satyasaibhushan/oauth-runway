@@ -173,6 +173,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:07.206Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://dev.epicgames.com/portal",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Audience restricted until brand review passes",

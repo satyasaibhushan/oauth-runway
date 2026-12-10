@@ -17,7 +17,9 @@
       "max": 30
     },
     "label": "10 to 30 minutes",
-    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed."
+    "note": "Planning estimate for registration and a first authorization with an existing account and callback. The setup was documented, not timed.",
+    "start": "conditional",
+    "prerequisite": "An X developer account with a policy-compliant use case and funded pay-per-use credits"
   },
   "production": {
     "days": {
@@ -111,7 +113,9 @@
           "policy",
           "composio"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Available credits",
@@ -121,7 +125,9 @@
         "sourceIds": [
           "pricing"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Keep X data out of foundation or frontier model training",
@@ -132,9 +138,23 @@
           "x-developer-agreement"
         ],
         "note": "The X Developer Agreement prohibits using “the X API or X Content to fine-tune or train a foundation or frontier model.” Check separate restrictions on transferring X Content to a model provider and the license governing your API access."
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
     }
   ],
+  "aiPolicy": {
+    "status": "restricted",
+    "summary": "X bars using its data to train foundation or frontier models and limits other machine-learning use.",
+    "detail": "The X Developer Agreement bars using X content to train or fine-tune a foundation or frontier model. Check inference, transfer and storage against the agreement you actually sign, including the broader machine-learning restriction where the Master License Agreement applies.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "x-developer-agreement",
+        "x-mla"
+      ]
+    }
+  },
   "scopes": [
     {
       "name": "tweet.read",
@@ -210,6 +230,13 @@
       "url": "https://docs.x.com/developer-terms/agreement",
       "retrieved": "2026-12-06",
       "kind": "policy"
+    },
+    {
+      "id": "x-mla",
+      "title": "X Master License Agreement",
+      "url": "https://legal.x.com/data-terms/us/mla.html",
+      "retrieved": "2026-12-11",
+      "kind": "policy"
     }
   ],
   "openQuestions": [],
@@ -218,6 +245,12 @@
     "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
+  },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:23.895Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://console.x.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

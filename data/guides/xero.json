@@ -108,6 +108,17 @@
     { "label": "Initial and annual security assessment", "when": "Advanced or Enterprise", "evidence": { "status": "sourced", "sourceIds": ["pricing", "security-timing"] } },
     { "label": "Approved App Store listing with public integration support documentation", "when": "Required on Enterprise and optional on Plus or Advanced", "evidence": { "status": "sourced", "sourceIds": ["pricing", "partner-guide", "checkpoints"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:26.591Z",
+    "discoveryUrl": "https://identity.xero.com/.well-known/openid-configuration",
+    "issuer": "https://identity.xero.com",
+    "authorizationEndpoint": "https://login.xero.com/identity/connect/authorize",
+    "tokenEndpoint": "https://identity.xero.com/connect/token",
+    "pkceSupported": true,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.xero.com/app/manage",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Uncertified apps hit two connection caps",

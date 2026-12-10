@@ -78,6 +78,18 @@
     { "label": "Privacy policy and user agreement URLs", "when": "Live Log in with PayPal", "evidence": { "status": "sourced", "sourceIds": ["pp-lipp"] } },
     { "label": "Business evaluation by PayPal", "when": "Acting on behalf of other merchants", "evidence": { "status": "sourced", "sourceIds": ["pp-multiparty"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:15.175Z",
+    "discoveryUrl": "https://www.paypal.com/.well-known/openid-configuration",
+    "issuer": "https://www.paypal.com",
+    "authorizationEndpoint": "https://www.paypal.com/signin/authorize",
+    "tokenEndpoint": "https://api.paypal.com/v1/oauth2/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 8,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.paypal.com/dashboard/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Every scope needs approval",

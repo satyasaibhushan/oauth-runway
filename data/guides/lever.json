@@ -17,7 +17,9 @@
       "max": 30
     },
     "label": "15 to 30 minutes after sandbox credentials arrive",
-    "note": "Estimate for configuring the callback and testing authorization with the issued sandbox credentials. Lever must approve the partner and create the sandbox OAuth client first, with no published turnaround."
+    "note": "Estimate for configuring the callback and testing authorization with the issued sandbox credentials. Lever must approve the partner and create the sandbox OAuth client first, with no published turnaround.",
+    "start": "unbounded",
+    "prerequisite": "Lever partner acceptance and sandbox OAuth credentials, which Lever issues with no published turnaround"
   },
   "production": {
     "days": null,
@@ -147,6 +149,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:11.713Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://hire.lever.co/developer/partner",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Manual provisioning",

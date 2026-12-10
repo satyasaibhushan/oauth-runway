@@ -26,6 +26,12 @@ function available(id: ArtifactId, ctx: ArtifactContext) {
 
 test("Slack manifest serializes the exact bot and user shapes as YAML", () => {
   const guide = savedGuide("slack");
+  const internal = available("slack-manifest", context(resolveRoute(guide)));
+  assert.deepEqual((yaml.load(internal.text) as { oauth_config: unknown }).oauth_config, {
+    redirect_urls: [DEFAULT_REDIRECT_URI], scopes: { bot: guide.routes!.find((route) => route.default)!.scopes },
+  });
+  // The legacy guide without authored routes offers the minimal bot template.
+  delete guide.routes;
   const ctx = context(resolveRoute(guide));
   ctx.config.appName = "Example \"app\"";
   const bot = available("slack-manifest", ctx);

@@ -185,6 +185,18 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:24.531Z",
+    "discoveryUrl": "https://vercel.com/.well-known/openid-configuration",
+    "issuer": "https://vercel.com",
+    "authorizationEndpoint": "https://vercel.com/oauth/authorize",
+    "tokenEndpoint": "https://api.vercel.com/login/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 5,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://vercel.com/docs/sign-in-with-vercel",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Integrations need Vercel approval",

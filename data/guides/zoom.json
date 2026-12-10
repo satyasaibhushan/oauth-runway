@@ -15,7 +15,7 @@
   },
   "production": {
     "days": null,
-    "label": "First response within five US business days",
+    "label": "No published approval total; first response targeted within five US business days",
     "gate": "Zoom Marketplace review and activation",
     "note": "Zoom's Marketplace team announced a five-US-business-day target for its first response after submission. An earlier Zoom forum reply estimated two to four weeks for a complete submission. Public and unlisted apps undergo review, and remediation or security checks can extend the wait. Zoom publishes no overall approval turnaround.",
     "submitStepId": "submit-review"
@@ -103,11 +103,66 @@
     }
   ],
   "requirements": [
-    { "label": "Zoom account and developer permissions", "when": "Creating a General app", "evidence": { "status": "sourced", "sourceIds": ["general-app"] } },
-    { "label": "HTTPS production callback and domain ownership verification", "when": "External release, for the domains the Publish screen marks for verification", "evidence": { "status": "sourced", "sourceIds": ["publish", "security"] } },
-    { "label": "App icon, listing details, privacy policy, terms, support and self-serve documentation", "when": "Marketplace submission", "evidence": { "status": "sourced", "sourceIds": ["prod-prep", "distribution", "rejections"] } },
-    { "label": "Technical Design and reviewer instructions with test access as needed", "when": "Marketplace submission", "evidence": { "status": "sourced", "sourceIds": ["review", "publish", "rejections"] } },
-    { "label": "TLS 1.2 or later, privacy policy, development lifecycle documentation, SAST and DAST results, and three further security artifacts", "when": "Requesting an external beta authorization URL", "evidence": { "status": "sourced", "sourceIds": ["sharing", "security"] } }
+    { "label": "Zoom account and developer permissions", "when": "Creating a General app", "evidence": { "status": "sourced", "sourceIds": ["general-app"] }, "owner": "dev", "highRejectionRisk": false },
+    { "label": "HTTPS production callback and domain ownership verification", "when": "External release, for the domains the Publish screen marks for verification", "evidence": { "status": "sourced", "sourceIds": ["publish", "security"] }, "owner": "devops", "highRejectionRisk": true },
+    { "label": "App icon, listing details, privacy policy, terms, support and self-serve documentation", "when": "Marketplace submission", "evidence": { "status": "sourced", "sourceIds": ["prod-prep", "distribution", "rejections"] }, "owner": "legal-pm", "highRejectionRisk": true },
+    { "label": "Technical Design and reviewer instructions with test access as needed", "when": "Marketplace submission", "evidence": { "status": "sourced", "sourceIds": ["review", "publish", "rejections"] }, "owner": "dev", "highRejectionRisk": true },
+    { "label": "TLS 1.2 or later, privacy policy, development lifecycle documentation, SAST and DAST results, and three further security artifacts", "when": "Requesting an external beta authorization URL", "evidence": { "status": "sourced", "sourceIds": ["sharing", "security"] }, "owner": "devops", "highRejectionRisk": true }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "test-plan",
+      "symptom": "Zoom pauses the review and asks for a test plan.",
+      "cause": "The submission lacks a step-by-step test plan covering authorization, each requested scope and test credentials.",
+      "fix": "Link a test plan in Release Notes with credentials for each test role and resubmit.",
+      "stepId": "submit-review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rejections"
+        ]
+      }
+    },
+    {
+      "id": "wrong-client-id",
+      "symptom": "Reviewers cannot authorize the submitted app.",
+      "cause": "The submission used the development client ID for a new app, or the production ID for an update.",
+      "fix": "Submit a new app with the production client ID and updates with the development client ID.",
+      "stepId": "submit-review",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rejections"
+        ]
+      }
+    },
+    {
+      "id": "third-party-urls",
+      "symptom": "Review rejects the listing links.",
+      "cause": "Privacy, terms, support or documentation URLs are hosted on domains your company does not own, such as a shared drive.",
+      "fix": "Host every listing URL on a domain your company owns and update the App Listing links.",
+      "stepId": "prepare-external-release",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rejections",
+          "prod-prep"
+        ]
+      }
+    },
+    {
+      "id": "user-docs",
+      "symptom": "Review says the user documentation is insufficient.",
+      "cause": "The documentation does not explain adding, using and removing the app, including what happens to user data on removal.",
+      "fix": "Publish documentation for adding, using and removing the app, then resubmit.",
+      "stepId": "prepare-external-release",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "rejections"
+        ]
+      }
+    }
   ],
   "blockers": [
     {

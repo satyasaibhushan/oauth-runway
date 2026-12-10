@@ -184,6 +184,18 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:29.372Z",
+    "discoveryUrl": "https://auth.monday.com/.well-known/oauth-authorization-server",
+    "issuer": "https://auth.monday.com",
+    "authorizationEndpoint": "https://auth.monday.com/oauth2/authorize",
+    "tokenEndpoint": "https://auth.monday.com/oauth_ms/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 63,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.monday.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Unlisted publication does not remove the banner",

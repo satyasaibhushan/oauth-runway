@@ -64,6 +64,12 @@
     { "label": "Developer Terms of Service acceptance", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["bhr-start"] } },
     { "label": "100 customers, Marketplace Agreement, SOC 2 or similar audit", "when": "Marketplace listing", "evidence": { "status": "sourced", "sourceIds": ["bhr-marketplace"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:00.989Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developers.bamboohr.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "API keys no longer allowed for new apps",

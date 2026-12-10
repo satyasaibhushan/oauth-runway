@@ -23,7 +23,15 @@
     "label": "No published public app review timeline",
     "gate": "Public apps with REST API access require Canva developer verification and app review.",
     "note": "Canva staff announced a review backlog on October 27, 2026. In that thread, some developers reported still waiting roughly six weeks to two months after submission. These were ongoing waits. Canva gives no approval target in its submission documentation.",
-    "submitStepId": "release"
+    "submitStepId": "release",
+    "timing": {
+      "kind": "observed",
+      "sourceIds": [
+        "timing"
+      ],
+      "startEvent": "submission from the Release page",
+      "completed": false
+    }
   },
   "cost": {
     "level": "free",
@@ -113,9 +121,20 @@
         "sourceIds": [
           "review"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:02.371Z",
+    "discoveryUrl": "https://www.canva.com/.well-known/openid-configuration",
+    "issuer": "https://www.canva.com",
+    "authorizationEndpoint": "https://www.canva.com/api/oauth/authorize",
+    "tokenEndpoint": "https://api.canva.com/auth/v1/oauth/token",
+    "scopesSupportedCount": 3,
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Create new work under Apps",

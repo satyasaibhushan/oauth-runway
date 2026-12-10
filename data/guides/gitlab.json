@@ -143,6 +143,18 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:09.904Z",
+    "discoveryUrl": "https://gitlab.com/.well-known/openid-configuration",
+    "issuer": "https://gitlab.com",
+    "authorizationEndpoint": "https://gitlab.com/oauth/authorize",
+    "tokenEndpoint": "https://gitlab.com/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 26,
+    "portalHttpStatus": 403,
+    "portalFinalUrl": "https://gitlab.com/users/sign_in",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Access tokens expire after 2 hours",

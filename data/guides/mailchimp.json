@@ -63,6 +63,12 @@
     { "label": "Redirect URI reachable by the user's browser", "when": "always", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-guide"] } },
     { "label": "OAuth implementation", "when": "Listing in the Mailchimp Marketplace", "evidence": { "status": "sourced", "sourceIds": ["mc-oauth-concept"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:12.600Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://mailchimp.com/developer/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Plan-gated features",

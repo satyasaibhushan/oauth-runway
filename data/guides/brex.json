@@ -122,6 +122,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:01.231Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.brex.com/guides/partner_authentication",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Staging and production are issued separately",

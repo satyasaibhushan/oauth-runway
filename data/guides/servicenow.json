@@ -140,6 +140,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:18.574Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.servicenow.com/dev.do",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "A valid token can still be denied",

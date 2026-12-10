@@ -17,7 +17,9 @@
       "max": 35
     },
     "label": "Squarespace must issue credentials first",
-    "note": "Estimate for callback configuration and a first merchant consent once credentials arrive. Squarespace must review registration before any OAuth test and promises no issuance window."
+    "note": "Estimate for callback configuration and a first merchant consent once credentials arrive. Squarespace must review registration before any OAuth test and promises no issuance window.",
+    "start": "unbounded",
+    "prerequisite": "Squarespace review of the OAuth registration and issuance of the client ID and secret, with no published window"
   },
   "production": {
     "days": null,
@@ -120,6 +122,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:20.830Z",
+    "portalHttpStatus": 403,
+    "portalFinalUrl": "https://commerce-apis.squarespace.com/oauth",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Site API keys cannot onboard other merchants",

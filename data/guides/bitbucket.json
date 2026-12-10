@@ -141,6 +141,16 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:00.922Z",
+    "discoveryUrl": "https://auth.atlassian.com/.well-known/openid-configuration",
+    "issuer": "https://auth.atlassian.com",
+    "authorizationEndpoint": "https://auth.atlassian.com/authorize",
+    "tokenEndpoint": "https://auth.atlassian.com/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 14,
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Access tokens last one hour",

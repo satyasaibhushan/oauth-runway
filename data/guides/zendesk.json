@@ -45,14 +45,26 @@
       "days": {
         "min": 0,
         "max": 0
+      },
+      "timing": {
+        "kind": "unknown",
+        "sourceIds": [],
+        "startEvent": "request-global"
       }
     },
     {
-      "label": "Marketplace review",
+      "label": "Initial Marketplace review (one to three weeks)",
       "kind": "review",
       "days": {
         "min": 7,
         "max": 21
+      },
+      "timing": {
+        "kind": "provider-estimate",
+        "sourceIds": [
+          "zd-submit"
+        ],
+        "startEvent": "submit-app"
       }
     }
   ],
@@ -159,7 +171,9 @@
           "zd-global",
           "zd-market"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Marketplace review and approval",
@@ -169,7 +183,9 @@
         "sourceIds": [
           "zd-sec"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Refresh token support",
@@ -179,7 +195,9 @@
         "sourceIds": [
           "zd-sec"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Custom request headers (integration name, organization ID, Marketplace app ID)",
@@ -189,7 +207,9 @@
         "sourceIds": [
           "zd-sec"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Disclosure of accessed Zendesk data and purpose",
@@ -199,9 +219,17 @@
         "sourceIds": [
           "zd-market"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:28.243Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.zendesk.com/documentation/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "A local client cannot serve other customers",

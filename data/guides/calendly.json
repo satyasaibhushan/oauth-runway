@@ -110,6 +110,17 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:03.717Z",
+    "discoveryUrl": "https://calendly.com/.well-known/openid-configuration",
+    "issuer": "https://calendly.com/",
+    "authorizationEndpoint": "https://calendly.com/oauth/authorize",
+    "tokenEndpoint": "https://calendly.com/oauth/token",
+    "pkceSupported": true,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.calendly.com/docs/getting-started/overview",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Account permissions still apply",

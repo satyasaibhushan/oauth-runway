@@ -159,7 +159,9 @@
         "sourceIds": [
           "hs-listing"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "At least 3 active installs from unaffiliated production accounts",
@@ -169,7 +171,9 @@
         "sourceIds": [
           "hs-listing"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Public setup documentation, Install button URL and live support links",
@@ -179,7 +183,9 @@
         "sourceIds": [
           "hs-listing"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Agree to the Technology Partner Program Agreement",
@@ -189,9 +195,171 @@
         "sourceIds": [
           "hs-listing"
         ]
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "unlisted",
+      "label": "Unlisted app",
+      "default": true,
+      "summary": "Distribute the app without a Marketplace listing. Apps on the 2025.2 developer platform with Marketplace distribution are capped at 25 installs until listed, and private OAuth distribution allows 10 customers, or 100 for Solutions Partners.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day, capped before listing",
+        "gate": "No HubSpot review before the install cap. Installers need Super Admin or Marketplace Access permission.",
+        "note": "The 25-install cap applies to Marketplace-distribution apps created on or migrated to version 2025.2. HubSpot can show a confirmation for unreviewed third-party installs.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Create app and test installation",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "first-installs",
+        "prepare-listing",
+        "submit-listing"
+      ],
+      "excludeRequirementIndices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "managedEligible": true,
+      "managedBridgeNote": "Composio’s managed HubSpot app skips app creation, but users see the unverified-app confirmation and you cannot add scopes to it."
+    },
+    {
+      "id": "marketplace-listing",
+      "label": "Marketplace listing",
+      "summary": "List the app on the HubSpot Marketplace to remove the install cap. Listing needs three active installs from unaffiliated production accounts, then an initial review and a separate feedback process. Optional certification stays out of this route.",
+      "production": {
+        "days": null,
+        "label": "Initial review within 10 business days, no published total",
+        "gate": "HubSpot Ecosystem Quality review after three qualifying installs",
+        "note": "HubSpot completes an initial review within 10 business days of submission. The review and feedback process should take no more than 60 days from when HubSpot shares feedback. Recruiting the three qualifying installs has no published time.",
+        "submitStepId": "submit-listing",
+        "decisionOwner": "HubSpot Ecosystem Quality team",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Create app and test installation",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Recruit three active unaffiliated installs",
+          "kind": "wait",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "first unaffiliated install"
+          }
+        },
+        {
+          "label": "Initial listing review (within 10 business days)",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 14
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "hs-listing"
+            ],
+            "startEvent": "listing submission"
+          }
+        },
+        {
+          "label": "Feedback process (up to 60 days from feedback)",
+          "kind": "wait",
+          "days": {
+            "min": 0,
+            "max": 60
+          },
+          "timing": {
+            "kind": "provider-estimate",
+            "sourceIds": [
+              "hs-listing"
+            ],
+            "startEvent": "HubSpot shares feedback"
+          }
+        }
+      ],
+      "managedEligible": false
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "too-few-installs",
+      "symptom": "HubSpot will not accept the listing for review.",
+      "cause": "The app has fewer than three active installs from unaffiliated production accounts with successful activity in the past 30 days.",
+      "fix": "Recruit three unaffiliated accounts, confirm their recent OAuth-authenticated activity and resubmit.",
+      "stepId": "first-installs",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
+      }
+    },
+    {
+      "id": "install-cap",
+      "symptom": "New installs fail once the app reaches its cap.",
+      "cause": "A Marketplace-distribution app on version 2025.2 is capped at 25 installs until the listing is approved.",
+      "fix": "Submit the listing to remove the cap, or move a small customer set to private OAuth distribution.",
+      "stepId": "submit-listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-install-cap"
+        ]
+      }
+    },
+    {
+      "id": "listing-metadata",
+      "symptom": "HubSpot returns the listing with feedback on missing or incorrect information.",
+      "cause": "Setup documentation, the Install button URL, support links or other listing URLs are missing, private or inaccurate.",
+      "fix": "Publish every listing URL publicly, fix the flagged fields and respond within the feedback window.",
+      "stepId": "prepare-listing",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "hs-listing"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:10.060Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developers.hubspot.com/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
+  "reviewContact": {
+    "label": "HubSpot Ecosystem Quality team (reply to listing feedback)"
+  },
   "blockers": [
     {
       "title": "Unreviewed third-party apps can show an installation confirmation",

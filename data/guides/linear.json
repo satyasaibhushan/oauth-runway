@@ -132,7 +132,9 @@
         "sourceIds": [
           "lin-agents"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
     },
     {
       "label": "Callback URL registered on the application",
@@ -143,7 +145,9 @@
           "composio",
           "lin-oauth"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Formal company, listing form and brand assets",
@@ -153,9 +157,172 @@
         "sourceIds": [
           "lin-dir"
         ]
+      },
+      "owner": "founder",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "user-actor",
+      "label": "Act as each user",
+      "default": true,
+      "summary": "Use actor=user so actions appear as the connecting user. Any workspace member can authorize a publicly distributed app the same day, and Linear runs no review.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 0
+        },
+        "label": "Same day for public OAuth",
+        "gate": "No Linear review for a publicly distributed OAuth app.",
+        "note": "Directory listing is a separate, optional submission.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Create OAuth app and connect",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "optional-directory"
+      ],
+      "excludeRequirementIndices": [
+        0,
+        2
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "app-actor",
+      "label": "Act as an app agent",
+      "summary": "Use actor=app for an agent identity. A workspace admin must install it, and the app actor cannot request the admin scope.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 0
+        },
+        "label": "Same day once a workspace admin installs",
+        "gate": "A workspace admin installs the app-actor agent.",
+        "note": "Linear runs no review, but each customer workspace needs an admin to install the agent.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Create OAuth app and connect",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "optional-directory"
+      ],
+      "excludeRequirementIndices": [
+        2
+      ],
+      "managedEligible": false
+    },
+    {
+      "id": "directory-listing",
+      "label": "Integration directory listing",
+      "summary": "Submit the app to Linear’s integration directory for discovery. Linear accepts integrations from formal companies, generally declines scripts and hobby projects, and publishes no review time.",
+      "production": {
+        "days": null,
+        "label": "No published directory review time",
+        "gate": "Linear decides whether to list the integration.",
+        "note": "The OAuth app works for public installs before the listing. Linear publishes no schedule for directory submissions.",
+        "submitStepId": "optional-directory",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "directory form submission"
+        },
+        "decisionOwner": "Linear",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Create OAuth app and connect",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Directory review",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "directory form submission"
+          }
+        }
+      ],
+      "managedEligible": false
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "directory-declined",
+      "symptom": "Linear declines the directory submission.",
+      "cause": "The integration is a script or hobby project, or it is not built by a formal company.",
+      "fix": "Keep distributing the public OAuth app directly and resubmit when it meets the directory criteria.",
+      "stepId": "optional-directory",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-dir"
+        ]
+      }
+    },
+    {
+      "id": "app-actor-admin",
+      "symptom": "Authorization fails when the app actor requests admin.",
+      "cause": "An app-actor agent cannot request the admin scope.",
+      "fix": "Drop admin from the app-actor scope list, or use actor=user for admin operations.",
+      "stepId": "scopes-actor",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-agents"
+        ]
+      }
+    },
+    {
+      "id": "callback-mismatch",
+      "symptom": "Authorization fails with a redirect error.",
+      "cause": "The callback on the application does not match the redirect URI in the request or Composio auth config.",
+      "fix": "Register the exact callback URL on the application and use the same value everywhere.",
+      "stepId": "callback",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "lin-oauth",
+          "composio"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:11.778Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://linear.app/developers",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Access tokens last 24 hours",

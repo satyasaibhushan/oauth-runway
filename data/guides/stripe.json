@@ -154,6 +154,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:21.815Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://dashboard.stripe.com/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "read_only is for extensions only",

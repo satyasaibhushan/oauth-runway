@@ -11,7 +11,9 @@
   "devReady": {
     "minutes": { "min": 30, "max": 60 },
     "label": "30 to 60 minutes after partner approval",
-    "note": "Once you have a partner developer organization and a Developer Platform listing, creating the OAuth client is a short form. Getting into the Technology Partner track comes first and has no stated timeline."
+    "note": "Once you have a partner developer organization and a Developer Platform listing, creating the OAuth client is a short form. Getting into the Technology Partner track comes first and has no stated timeline.",
+    "start": "unbounded",
+    "prerequisite": "Datadog Technology Partner approval and a partner developer organization with a Developer Platform listing"
   },
   "production": {
     "days": null,
@@ -77,6 +79,12 @@
     { "label": "Generally available product that hosts the code calling Datadog and submits telemetry", "when": "Publishing the integration", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
     { "label": "Out-of-the-box dashboard, tile images, monitor template", "when": "Official integration", "evidence": { "status": "sourced", "sourceIds": ["dd-integrations"] } }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:05.055Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://app.datadoghq.com/account/login",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "No standalone OAuth clients",
@@ -105,7 +113,7 @@
     { "title": "Refresh tokens never expire", "detail": "Access tokens last 1 hour; refresh tokens have no expiration unless revoked.", "evidence": { "status": "sourced", "sourceIds": ["dd-endpoints"] } },
     { "title": "Token endpoint path differs between pages", "detail": "One page shows /oauth2/v1/token and the endpoints reference shows /api/v2/oauth2/token.", "evidence": { "status": "uncertain", "sourceIds": ["dd-oauth2", "dd-endpoints"], "note": "Conflicting paths in official docs; confirm with a live request." } },
     { "title": "One active secret", "detail": "Only one client secret can be active; rotation goes through ecosystems@datadog.com.", "evidence": { "status": "sourced", "sourceIds": ["dd-oauth-int"] } },
-    { "title": "Publication timing", "detail": "Datadog says integrations typically take four to six weeks to reach publication.", "evidence": {"status": "sourced", "sourceIds": ["dd-partner-timing"], "note": "The timeline uses 42 calendar days for the high end of the typical estimate. It excludes the initial partner application."} }
+    { "title": "Publication timing", "detail": "Datadog says integrations typically take four to six weeks to reach publication.", "evidence": { "status": "sourced", "sourceIds": ["dd-partner-timing"], "note": "The timeline uses 42 calendar days for the high end of the typical estimate. It excludes the initial partner application." } }
   ],
   "shortcuts": [
     { "title": "API and application keys for a single org", "detail": "For your own Datadog org, Composio also supports API key auth, which skips the partner program entirely.", "evidence": { "status": "sourced", "sourceIds": ["composio"] } }

@@ -134,6 +134,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:13.815Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://learn.microsoft.com/en-us/entra/identity-platform/mark-app-as-publisher-verified",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Some tenants block user consent for unverified apps",

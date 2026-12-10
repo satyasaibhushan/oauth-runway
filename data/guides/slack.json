@@ -7,7 +7,13 @@
   "category": "team chat",
   "composio": {
     "slug": "SLACK",
-    "managedOAuth": true
+    "managedOAuth": true,
+    "customScopes": [
+      "channels:history",
+      "chat:write",
+      "users:read",
+      "search:read"
+    ]
   },
   "summary": "Allow 10 to 30 minutes for a test install in your own Slack workspace. Commercial distribution to multiple customers requires separate authorization from Slack or Salesforce, usually through Marketplace, and has no published end-to-end timeline.",
   "difficulty": "reviewed",
@@ -193,7 +199,9 @@
         "sourceIds": [
           "slack-install"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": false
     },
     {
       "label": "Distribution checklist (OAuth flow, onboarding, SSL, least-privilege scopes)",
@@ -203,7 +211,9 @@
         "sourceIds": [
           "slack-distribution"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Public privacy policy and user agreement",
@@ -213,7 +223,9 @@
         "sourceIds": [
           "slack-api-terms"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "Public support page with replies within 2 business days",
@@ -223,7 +235,9 @@
         "sourceIds": [
           "slack-guidelines"
         ]
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": true
     },
     {
       "label": "Install and test on 10 active workspaces and maintain 10 installs during review",
@@ -235,7 +249,9 @@
           "slack-guidelines",
           "slack-install-threshold"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Demo video of install, OAuth, setup and uninstall",
@@ -245,7 +261,9 @@
         "sourceIds": [
           "slack-review-guide"
         ]
-      }
+      },
+      "owner": "dev",
+      "highRejectionRisk": true
     },
     {
       "label": "Separate commercial authorization from Slack or Salesforce",
@@ -255,7 +273,9 @@
         "sourceIds": [
           "slack-api-terms"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Confirm the installing organization authorizes Slack data use",
@@ -266,9 +286,250 @@
           "slack-api-terms"
         ],
         "note": "For third-party deployments, Slack requires explicit authorization from the installing organization for use, processing and storage of API data. The terms bar apps from using “API Data to train a large language model.” Keep only the data needed for the feature. For Data Access or Real-Time Search, handle query-related data temporarily, delete it promptly, and avoid persistent copies or indexes."
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
+    }
+  ],
+  "routes": [
+    {
+      "id": "internal-bot",
+      "label": "Internal bot in your workspace",
+      "default": true,
+      "summary": "Install a bot in the app’s own workspace for internal use. No Slack review applies, the throttle for non-Marketplace apps does not apply to internal apps, and the app cannot be installed in other workspaces.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day in your own workspace",
+        "gate": "No Slack review for an install in the app’s associated workspace.",
+        "note": "A workspace admin can still require approval before members install apps. Installing anywhere else needs distribution and, for commercial use, separate authorization.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Set up the client and test in your workspace",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "includeStepIds": [
+        "choose-distribution",
+        "create-app",
+        "scopes-manifest",
+        "dev-install"
+      ],
+      "includeRequirementIndices": [
+        0
+      ],
+      "scopes": [
+        "chat:write",
+        "channels:read",
+        "channels:history",
+        "users:read"
+      ],
+      "slackToken": "bot",
+      "managedEligible": false
+    },
+    {
+      "id": "composio-user",
+      "label": "Composio toolkit acting as the user",
+      "summary": "Connect Composio’s Slack toolkit, which acts as the connecting user with user-token scopes. Bring your own Slack app for your branding and the four message triggers, or use a managed app: Standard is Marketplace approved but lacks those triggers, Legacy receives them with lower rate limits and an unlisted-app notice.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day in your workspace or an eligible pilot",
+        "gate": "No Slack review for your own workspace or an eligible unlisted pilot. Commercial distribution needs separate authorization.",
+        "note": "Your own app starts in its associated workspace. Other workspaces need unlisted distribution and, for commercial use, a Marketplace approval or partner agreement. Managed Standard connects users without your own app.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Set up the client and test in your workspace",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "includeStepIds": [
+        "choose-distribution",
+        "create-app",
+        "scopes-manifest",
+        "dev-install",
+        "distribute",
+        "rate-limit-plan"
+      ],
+      "includeRequirementIndices": [
+        0,
+        1,
+        2,
+        6,
+        7
+      ],
+      "scopes": [
+        "channels:history",
+        "chat:write",
+        "users:read",
+        "search:read"
+      ],
+      "slackToken": "user",
+      "managedEligible": true,
+      "managedBridgeNote": "Composio Standard is Marketplace approved and has higher rate limits, but it does not receive SLACK_CHANNEL_MESSAGE_RECEIVED, SLACK_DIRECT_MESSAGE_RECEIVED, SLACK_RECEIVE_BOT_MESSAGE or SLACK_RECEIVE_MESSAGE. Legacy receives them with lower rate limits and an unlisted-app notice. Composio does not list the managed apps’ exact scopes."
+    },
+    {
+      "id": "unlisted-pilot",
+      "label": "Unlisted pilot",
+      "summary": "Activate unlisted distribution to test with eligible pilot workspaces while preparing for Marketplace. The link does not authorize commercial distribution, and Slack throttles message history for non-Marketplace commercial apps.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day for an eligible pilot",
+        "gate": "No Slack review to activate unlisted distribution. It does not authorize commercial distribution.",
+        "note": "Installers see a notice that the app is outside Marketplace. Use it for testing toward Marketplace, not as a commercial launch.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Set up the client and test in your workspace",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "marketplace"
+      ],
+      "excludeRequirementIndices": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "scopes": [
+        "chat:write",
+        "channels:read",
+        "channels:history",
+        "users:read"
+      ],
+      "slackToken": "bot",
+      "managedEligible": false
+    },
+    {
+      "id": "commercial-marketplace",
+      "label": "Commercial app through Marketplace",
+      "summary": "Distribute a commercial bot to other organizations through Slack Marketplace. Slack requires at least 10 active workspace installs, a demo video and review in two stages, preliminary then functional, and publishes no total.",
+      "production": {
+        "days": null,
+        "label": "Two review stages, no published total",
+        "gate": "Slack Marketplace review and commercial authorization",
+        "note": "Slack gives up to 10 business days for preliminary feedback after submission, then up to 10 weeks for functional feedback on new apps. Recruiting the 10 active workspaces, fixes and resubmissions add time, and Slack publishes no end-to-end total.",
+        "submitStepId": "marketplace",
+        "decisionOwner": "Slack Marketplace review team",
+        "reviewRequired": true
+      },
+      "scopes": [
+        "chat:write",
+        "channels:read",
+        "channels:history",
+        "users:read"
+      ],
+      "slackToken": "bot",
+      "managedEligible": false
+    }
+  ],
+  "aiPolicy": {
+    "status": "restricted",
+    "summary": "Apps offered outside your organization need the installing organization’s authorization and may not train a large language model on Slack API data.",
+    "detail": "For an app offered outside the developer’s organization, get the installing organization’s explicit authorization for each use, processing and storage of Slack data. Slack bars using API data to train a large language model and bars bulk export of messages and files without an additional agreement. Some search APIs carry tighter retention and use rules; follow them where the app uses those APIs.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "slack-api-terms"
+      ]
+    }
+  },
+  "rejectionReasons": [
+    {
+      "id": "too-few-installs",
+      "symptom": "Slack blocks or returns the Marketplace submission for low usage.",
+      "cause": "The app has fewer than 10 active non-sandbox workspace installs, or installs dropped below 10 during review.",
+      "fix": "Recruit and keep at least 10 active workspaces before submitting, then resubmit.",
+      "stepId": "marketplace",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-review-guide",
+          "slack-install-threshold",
+          "slack-low-usage"
+        ]
+      }
+    },
+    {
+      "id": "missing-policy-support",
+      "symptom": "Review returns the listing for missing policy or support links.",
+      "cause": "The listing lacks a public privacy policy, user agreement or support page with a stated response time.",
+      "fix": "Publish the pages on your domain, link them in the listing and resubmit.",
+      "stepId": "marketplace",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-guidelines",
+          "slack-api-terms"
+        ]
+      }
+    },
+    {
+      "id": "unauthorized-commercial",
+      "symptom": "Slack says the app is distributed commercially without authorization.",
+      "cause": "An unlisted install link was used for commercial distribution to multiple customers without Marketplace approval or a partner agreement.",
+      "fix": "Limit the link to eligible pilots and get Marketplace approval or a separate partner agreement before commercial distribution.",
+      "stepId": "distribute",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-api-terms"
+        ]
+      }
+    },
+    {
+      "id": "scope-mismatch",
+      "symptom": "Review asks you to remove or explain scopes.",
+      "cause": "The manifest requests scopes the demo does not show in use, or broader scopes than the features need.",
+      "fix": "Trim the manifest to the scopes each feature uses, show each one in the demo video and resubmit.",
+      "stepId": "scopes-manifest",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "slack-review-guide",
+          "slack-distribution"
+        ]
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:19.048Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://api.slack.com/apps",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test. Discovery metadata from https://slack.com was not recorded because it describes Sign in with Slack, while app installs use oauth/v2/authorize."
+  },
+  "reviewContact": {
+    "label": "Slack Marketplace review team (reply in the submission thread)"
+  },
   "blockers": [
     {
       "title": "Message history is throttled for unlisted apps",

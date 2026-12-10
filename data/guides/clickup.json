@@ -108,6 +108,12 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:02.393Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.clickup.com/docs/authentication",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "The apps menu has an owner or admin gate",

@@ -129,6 +129,16 @@
       }
     }
   ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:15.787Z",
+    "discoveryUrl": "https://oauth.pipedrive.com/.well-known/oauth-authorization-server",
+    "issuer": "https://oauth.pipedrive.com",
+    "authorizationEndpoint": "https://oauth.pipedrive.com/oauth/authorize",
+    "tokenEndpoint": "https://oauth.pipedrive.com/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 16,
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Draft registration stays in the sandbox",

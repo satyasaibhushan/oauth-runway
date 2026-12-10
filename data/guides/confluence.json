@@ -3,7 +3,7 @@
   "name": "Confluence",
   "provider": "Atlassian",
   "website": "https://www.atlassian.com/software/confluence",
-  "developerPortal": "https://developer.console.atlassian.com/",
+  "developerPortal": "https://developer.atlassian.com/console/myapps/",
   "category": "Documentation and knowledge base",
   "composio": { "slug": "CONFLUENCE", "managedOAuth": true },
   "summary": "A Confluence OAuth 2.0 (3LO) client works for you in minutes, and turning on sharing lets any Atlassian user connect the same day, but they see a warning that the app has not been reviewed by Atlassian. Removing that warning means submitting the integration for Atlassian review, which needs a test instance of your product and has no stated turnaround for 3LO apps.",
@@ -23,7 +23,11 @@
   "cost": { "level": "free", "note": "No fee found for creating or sharing a 3LO integration or for submitting it for approval." },
   "phases": [
     { "label": "Create integration and scopes", "kind": "setup", "days": { "min": 0, "max": 1 } },
-    { "label": "Atlassian 3LO review to remove the warning", "kind": "review", "days": { "min": 0, "max": 0 } }
+    { "label": "Atlassian 3LO review to remove the warning", "kind": "review", "days": { "min": 0, "max": 0 }, "timing": {
+      "kind": "unknown",
+      "sourceIds": [],
+      "startEvent": "submit-approval request"
+    } }
   ],
   "steps": [
     {
@@ -76,10 +80,130 @@
     }
   ],
   "requirements": [
-    { "label": "Privacy policy URL and vendor details", "when": "Enabling sharing for outside users", "evidence": { "status": "sourced", "sourceIds": ["composio"] } },
-    { "label": "Test instance of your software for reviewers", "when": "Submitting for Atlassian approval", "evidence": { "status": "sourced", "sourceIds": ["atl-kb-3p"] } },
-    { "label": "Privacy policy and no basic authentication", "when": "Publicly listed approved apps", "evidence": { "status": "sourced", "sourceIds": ["atl-guidelines"] } }
+    { "label": "Privacy policy URL and vendor details", "when": "Enabling sharing for outside users", "evidence": { "status": "sourced", "sourceIds": ["composio"] }, "owner": "legal-pm", "highRejectionRisk": true },
+    { "label": "Test instance of your software for reviewers", "when": "Submitting for Atlassian approval", "evidence": { "status": "sourced", "sourceIds": ["atl-kb-3p"] }, "owner": "dev", "highRejectionRisk": true },
+    { "label": "Privacy policy and no basic authentication", "when": "Publicly listed approved apps", "evidence": { "status": "sourced", "sourceIds": ["atl-guidelines"] }, "owner": "legal-pm", "highRejectionRisk": false }
   ],
+  "routes": [
+    {
+      "id": "warning-free",
+      "label": "Approved, without the warning",
+      "default": true,
+      "summary": "Ask Atlassian to review the integration so users stop seeing the unreviewed-app warning. Atlassian publishes no turnaround for 3LO approval, so the total is unknown.",
+      "production": {
+        "days": null,
+        "label": "Review timing unpublished",
+        "gate": "Atlassian approval of the 3LO integration to remove the unreviewed-app warning",
+        "note": "Atlassian publishes no turnaround for 3LO approval. Its 10 to 15 business day guidance covers a different process, publicly listed Marketplace apps, so it is not used as a date here.",
+        "submitStepId": "submit-approval",
+        "timing": {
+          "kind": "unknown",
+          "sourceIds": [],
+          "startEvent": "submit-approval request"
+        },
+        "decisionOwner": "Atlassian Marketplace team",
+        "reviewRequired": true
+      },
+      "phases": [
+        {
+          "label": "Create integration and scopes",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "label": "Atlassian 3LO review to remove the warning",
+          "kind": "review",
+          "days": {
+            "min": 0,
+            "max": 0
+          },
+          "timing": {
+            "kind": "unknown",
+            "sourceIds": [],
+            "startEvent": "submit-approval request"
+          }
+        }
+      ],
+      "managedEligible": true
+    },
+    {
+      "id": "shared-with-warning",
+      "label": "Shared with the unreviewed warning",
+      "summary": "Turn on sharing so any Atlassian user can authorize the same day. Users see a warning that Atlassian has not reviewed the app, and no review request is made.",
+      "production": {
+        "days": {
+          "min": 0,
+          "max": 1
+        },
+        "label": "Same day with the unreviewed-app warning",
+        "gate": "Enable sharing; no Atlassian review.",
+        "note": "The warning stays until Atlassian approves the integration through the separate review route.",
+        "submitStepId": null,
+        "reviewRequired": false
+      },
+      "phases": [
+        {
+          "label": "Create integration and scopes",
+          "kind": "setup",
+          "days": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "excludeStepIds": [
+        "submit-approval"
+      ],
+      "excludeRequirementIndices": [
+        1,
+        2
+      ],
+      "managedEligible": true
+    }
+  ],
+  "rejectionReasons": [
+    {
+      "id": "no-test-instance",
+      "symptom": "Atlassian cannot complete the review.",
+      "cause": "Reviewers have no access to a test instance of your software.",
+      "fix": "Provide a test instance and access instructions, then reply to the review.",
+      "stepId": "submit-approval",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "atl-kb-3p"
+        ]
+      }
+    },
+    {
+      "id": "scope-mismatch",
+      "symptom": "Consent fails with a scope error.",
+      "cause": "The authorization request asks for a scope that is not added on the Permissions tab.",
+      "fix": "Add every requested scope on the Permissions tab and have users reauthorize.",
+      "stepId": "callback-and-scopes",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "composio"
+        ]
+      }
+    }
+  ],
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:02.984Z",
+    "discoveryUrl": "https://auth.atlassian.com/.well-known/openid-configuration",
+    "issuer": "https://auth.atlassian.com",
+    "authorizationEndpoint": "https://auth.atlassian.com/authorize",
+    "tokenEndpoint": "https://auth.atlassian.com/oauth/token",
+    "pkceSupported": true,
+    "scopesSupportedCount": 14,
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://developer.atlassian.com/console/myapps/",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
+  },
   "blockers": [
     {
       "title": "Private by default",

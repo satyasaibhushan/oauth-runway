@@ -17,7 +17,9 @@
       "max": 45
     },
     "label": "15 to 45 minutes after credential issuance",
-    "note": "This planning estimate starts after Workable issues credentials. The time from zero includes partner approval and cannot be bounded from the published OAuth instructions."
+    "note": "This planning estimate starts after Workable issues credentials. The time from zero includes partner approval and cannot be bounded from the published OAuth instructions.",
+    "start": "unbounded",
+    "prerequisite": "Workable partner authorization and issued OAuth credentials, with no published turnaround"
   },
   "production": {
     "days": null,
@@ -227,6 +229,12 @@
     "model": "gpt-6.2-sol",
     "lastChecked": "2026-12-05",
     "reviewed": false
+  },
+  "oauthProbe": {
+    "probedAt": "2026-12-10T19:26:26.006Z",
+    "portalHttpStatus": 200,
+    "portalFinalUrl": "https://www.workable.com/developers",
+    "notes": "Public metadata re-probed. The batch record dated 2026-12-11 only seeded issuer hints. It is a protocol observation, not an OAuth client test."
   },
   "blockers": [
     {

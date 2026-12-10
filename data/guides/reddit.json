@@ -16,7 +16,9 @@
       "max": 20
     },
     "label": "Reddit must approve Data API access first",
-    "note": "Estimate for configuring the permitted OAuth registration and testing consent. Data API approval comes first and can be the longest part of reaching a working test client."
+    "note": "Estimate for configuring the permitted OAuth registration and testing consent. Data API approval comes first and can be the longest part of reaching a working test client.",
+    "start": "unbounded",
+    "prerequisite": "Explicit Reddit approval of Data API access for this use case, plus a contract for commercial use"
   },
   "production": {
     "days": null,
@@ -110,7 +112,9 @@
           "data",
           "policy"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Commercial permission and contract",
@@ -121,7 +125,9 @@
           "data",
           "policy"
         ]
-      }
+      },
+      "owner": "founder",
+      "highRejectionRisk": true
     },
     {
       "label": "Confirm Reddit permits the proposed model use",
@@ -133,9 +139,25 @@
           "reddit-data-api-terms"
         ],
         "note": "Reddit requires its permission to use Reddit Services and Data “to train large language, artificial intelligence, or other algorithmic models or related services.” Training on User Content also requires express permission from the rightsholders. Keep model inputs, use and retention within the approved use case and apply deletion obligations."
-      }
+      },
+      "owner": "legal-pm",
+      "highRejectionRisk": false
     }
   ],
+  "aiPolicy": {
+    "status": "restricted",
+    "summary": "Confirm Reddit’s permission before any model use, and get rightsholder permission before training on User Content.",
+    "detail": "Reddit’s Developer Terms bar using Reddit services and data to train large language, AI or other algorithmic models without Reddit’s permission. The Data API Terms also require the express permission of rightsholders before training a machine learning or AI model on User Content. Confirm Reddit’s permission and the applicable agreement before sending Reddit data to a model, and keep the deletion and commercial-use conditions.",
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "developer-terms",
+        "data-api-terms",
+        "reddit-developer-terms",
+        "reddit-data-api-terms"
+      ]
+    }
+  },
   "blockers": [
     {
       "title": "The app registration screen is not an approval shortcut",
@@ -297,6 +319,20 @@
       "title": "Reddit Data API Terms",
       "url": "https://redditinc.com/policies/data-api-terms",
       "retrieved": "2026-12-06",
+      "kind": "policy"
+    },
+    {
+      "id": "developer-terms",
+      "title": "Reddit Developer Terms",
+      "url": "https://www.reddit.com/policies/developer-terms",
+      "retrieved": "2026-12-11",
+      "kind": "policy"
+    },
+    {
+      "id": "data-api-terms",
+      "title": "Reddit Data API Terms",
+      "url": "https://www.reddit.com/policies/data-api-terms",
+      "retrieved": "2026-12-11",
       "kind": "policy"
     }
   ],
