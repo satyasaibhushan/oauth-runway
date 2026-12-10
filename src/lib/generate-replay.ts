@@ -2,20 +2,10 @@ import type { GenerationRun } from "@/lib/generate-client";
 import type { DiscoveredSource, GenerateEvent } from "@/lib/generate/events";
 import type { Guide } from "@/lib/guide-schema";
 
-/**
- * Replays a saved live run of /generate from its guide file, without the
- * network or a model. The events follow the order src/lib/generate/pipeline.ts
- * emits them: identify, research with sources streaming in, the browser attempt
- * with its saved screenshots, then the validated guide, save and done.
- *
- * It is a reconstruction, not a recording: the saved guide holds no event
- * trace, search counts or timings. Spacing is fixed so a replay is the same
- * every time, and nothing here claims a count or a duration the run did not
- * record. `recordedSeconds` stays null until runs save their elapsed time.
- */
+export const REPLAY_LABEL = "Replay reconstructed from the saved guide";
 
 export type ReplayEvent = { at: number; event: GenerateEvent };
-export type ReplayScript = { query: string; seconds: number; recordedSeconds: number | null; events: ReplayEvent[] };
+export type ReplayScript = { query: string; events: ReplayEvent[] };
 
 const RESEARCH_START = 1.4;
 const FIRST_SOURCE = 6;
@@ -33,8 +23,8 @@ function hostOf(url: string): string | undefined {
 }
 
 /** The host and path the browser landed on, as the pipeline writes it into a screenshot caption. */
-function landedWhere(entry: Guide["attempt"]["steps"][number], fallback: string | undefined): string {
-  const url = entry.url ?? fallback;
+function landedWhere(entry: Guide["attempt"]["steps"][number]): string {
+  const url = entry.url;
   if (!url) return "";
   try {
     const parsed = new URL(url);
@@ -46,10 +36,9 @@ function landedWhere(entry: Guide["attempt"]["steps"][number], fallback: string 
 
 export function buildReplay(guide: Guide): ReplayScript {
   const events: ReplayEvent[] = [];
-  const at = "";
   const push = (time: number, event: GenerateEvent) => events.push({ at: Math.round(time * 100) / 100, event });
   const step = (time: number, id: string, label: string, status: "running" | "ok" | "stop", detail?: string, tag?: "sourced" | "tested" | "handoff") =>
-    push(time, { type: "step", id, label, status, detail, tag, at });
+    push(time, { type: "step", id, label, status, detail, tag });
 
   const { slug, name, website, provider, developerPortal, composio, sources, attempt } = guide;
 
@@ -57,7 +46,7 @@ export function buildReplay(guide: Guide): ReplayScript {
   push(1.1, { type: "resolved", slug, name, website, provider, inLibrary: false });
   step(1.2, "resolve", "Identify the app", "ok");
 
-  const research = "Research OAuth setup and approval";
+  const research = "Show saved research sources";
   step(RESEARCH_START, "research", research, "running");
   const discovered: DiscoveredSource[] = [];
   const gap = sources.length > 1 ? (LAST_SOURCE - FIRST_SOURCE) / (sources.length - 1) : 0;
@@ -66,21 +55,21 @@ export function buildReplay(guide: Guide): ReplayScript {
     discovered.push({ url: source.url, domain: hostOf(source.url) ?? source.url, title: source.title });
     push(time, { type: "partial", guide: {}, discoveredSources: [...discovered] });
   });
-  step(RESEARCH_DONE, "research", research, "ok", `Found ${sources.length} sources.`, "sourced");
+  step(RESEARCH_DONE, "research", research, "ok", "Sources cited in the saved guide.", "sourced");
   push(RESEARCH_DONE + 0.1, { type: "partial", guide: { slug, name, provider, website, developerPortal, composio, sources } });
 
   let time = RESEARCH_DONE + 1;
   const attemptLabel = "Try the developer setup";
   if (attempt.performed) {
-    step(time, "attempt", attemptLabel, "running", "Opening a fresh browser session.", "tested");
-    attempt.steps.forEach((entry, index) => {
+    step(time, "attempt", attemptLabel, "running", "Showing saved browser observations.", "tested");
+    attempt.steps.forEach((entry) => {
       time += ATTEMPT_STEP;
       if (entry.screenshot) {
         push(time, {
           type: "screenshot",
           stepId: "attempt",
           url: `/api/attempts/${slug}/${entry.screenshot}`,
-          caption: `${entry.action}${landedWhere(entry, index === 0 ? developerPortal ?? website : undefined)}. ${entry.result}`,
+          caption: `${entry.action}${landedWhere(entry)}. ${entry.result}`,
         });
       }
       const wall = entry.result === attempt.stoppedAt;
@@ -88,20 +77,17 @@ export function buildReplay(guide: Guide): ReplayScript {
     });
   }
   time += 1;
-  step(time, "attempt", attemptLabel, "stop", attempt.stoppedAt ?? "Public app setup ended", "handoff");
-  push(time + 0.2, { type: "partial", guide: { attempt } });
+  step(time, "attempt", attemptLabel, "stop", attempt.stoppedAt ?? attempt.summary, "handoff");
+  push(time + 0.2, { type: "partial", guide: { attempt, oauthProbe: guide.oauthProbe } });
 
   const write = time + 0.5;
-  step(write, "synthesis", "Write and validate the guide", "running");
+  step(write, "synthesis", "Show the saved guide", "running");
   const written = write + WRITE_SECONDS;
-  step(written, "synthesis", "Write and validate the guide", "ok");
+  step(written, "synthesis", "Show the saved guide", "ok");
   push(written + 0.05, { type: "partial", guide });
-  step(written + 0.2, "save", "Save the guide", "running");
-  step(written + 0.9, "save", "Save the guide", "ok");
-  const seconds = Math.round(written + 1);
-  push(seconds, { type: "done", slug, url: `/g/${slug}`, seconds, model: guide.meta.model });
+  push(written + 1, { type: "done", slug, url: `/g/${slug}`, replay: true, model: guide.meta.model });
 
-  return { query: name, seconds, recordedSeconds: null, events };
+  return { query: name, events };
 }
 
 const wait = (ms: number, signal: AbortSignal) =>
@@ -128,7 +114,7 @@ export function createReplayRun(script: ReplayScript, { speed = 1 } = {}): Gener
       await wait(Math.max(0, start + (at * 1000) / speed - Date.now()), signal);
       if (signal.aborted) return;
       if (event.type === "resolved" || event.type === "done") slug = event.slug;
-      yield event.type === "step" ? { ...event, at: new Date().toISOString() } : event;
+      yield event;
     }
   }
 

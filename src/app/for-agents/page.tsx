@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { PromptBlock } from "@/components/runway/PromptBlock";
-import { GATE_LABEL, KIT, guidePrompt, kitBit, submitStepIndex } from "@/lib/derive";
-import { DIFFICULTIES, EVIDENCE_META, TIER_LABEL, formatDays, formatMinutes } from "@/lib/format";
+import { GATE_LABEL, KIT, guidePrompt, kitBit, knownWait, submitStepIndex, waitWords } from "@/lib/derive";
+import { DIFFICULTIES, EVIDENCE_META, TIER_LABEL, formatMinutes } from "@/lib/format";
 import { listGuides, requestOrigin } from "@/lib/guides";
 import { encodeApp, encodeProgress } from "@/lib/plan-state";
 
@@ -162,16 +162,26 @@ export default async function ForAgentsPage() {
                     <th>
                       <code>devReady.minutes</code>
                     </th>
-                    <td>Minutes from nothing to a client ID that the developer and test users can authorize.</td>
+                    <td>Hands-on minutes to a usable test client once prerequisite access is available. <code>devReady.start</code> identifies an immediate,
+                      conditional or unbounded start. <code>firstCallMinutes</code> includes setup and the first successful test operation.</td>
                   </tr>
                   <tr>
                     <th>
                       <code>production.days</code>
                     </th>
                     <td>
-                      Days until any user outside the developer&apos;s org can connect. <code>null</code> means no cited source gives a timeline. It does
-                      not mean zero, and it does not mean slow. <code>production.note</code> says what the range is based on.
+                      An end-to-end estimate for the stated route. Check <code>production.timing</code> for provenance and the start event.
+                      A partial stage, observation or proxy provides context for the wait. <code>submitStepId</code> names the event that starts the review clock.
                     </td>
+                  </tr>
+                  <tr>
+                    <th><code>routes</code></th>
+                    <td>Whole-field overrides and filters over the original step and requirement positions. Use <code>?route=&lt;id&gt;</code>
+                      on Markdown endpoints. <code>?route=default</code> returns the base guide.</td>
+                  </tr>
+                  <tr>
+                    <th><code>aiPolicy, reviewContact, oauthProbe</code></th>
+                    <td>Cited model data-use guidance, provider contact details and public metadata observations. Portal or protocol metadata records a public observation.</td>
                   </tr>
                   <tr>
                     <th>
@@ -352,7 +362,7 @@ export default async function ForAgentsPage() {
               </h2>
               <div className="code-scroll">
                 <pre className="codeblock">
-                  {`- [${example.name}](${origin}/api/guides/${example.slug}.md): ${example.difficulty}, dev-ready in ${formatMinutes(example.devReady.minutes).toLowerCase()}, production: ${formatDays(example.production.days).toLowerCase()}`}
+                  {`- [${example.name}](${origin}/api/guides/${example.slug}.md): ${example.difficulty}, dev-ready in ${formatMinutes(example.devReady.minutes).toLowerCase()}, production: ${waitWords(knownWait(example)).toLowerCase()}`}
                 </pre>
               </div>
             </section>

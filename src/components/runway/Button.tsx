@@ -64,7 +64,7 @@ export function CopyButton({
   label: string;
   copiedLabel?: string;
 } & Omit<Common, "children">) {
-  const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -74,14 +74,18 @@ export function CopyButton({
       type="button"
       className={buttonClass({ variant, size, block, className })}
       onClick={async () => {
-        const ok = await copyText(getText ? getText() : (text ?? ""));
-        if (!ok) return;
-        setCopied(true);
+        try {
+          const ok = await copyText(getText ? getText() : (text ?? ""));
+          if (!ok) return;
+          setMessage(copiedLabel);
+        } catch (error) {
+          setMessage(error instanceof Error ? error.message : "Could not copy this link.");
+        }
         if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setCopied(false), 1500);
+        timer.current = setTimeout(() => setMessage(null), 1500);
       }}
     >
-      <span aria-live="polite">{copied ? copiedLabel : label}</span>
+      <span aria-live="polite">{message ?? label}</span>
     </button>
   );
 }

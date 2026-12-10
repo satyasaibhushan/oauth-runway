@@ -79,7 +79,7 @@ test("guide validation combines schema and cross-field checks", () => {
   guide.steps[1].evidence = { status: "tested", sourceIds: [] };
   guide.steps[2].evidence = { status: "uncertain", sourceIds: [] };
   const { problems } = validateGuide(guide, "different");
-  for (const detail of ["file name", "min > max", "more than a day", "unknown source id", "needs sourceIds",
+  for (const detail of ["file name", "min must be at most max", "more than a day", "unknown source id", "needs sourceIds",
     "attempt.performed is false", "needs an evidence note", "needs an open question"]) {
     assert.ok(problems.some((issue) => issue.includes(detail)), detail);
   }

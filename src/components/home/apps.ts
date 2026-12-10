@@ -15,12 +15,12 @@ export type PickerApp = AppSummary & {
 
 
 /** What is known about an app's wait, from its summary. */
-export function appWait(app: Pick<PickerApp, "prodDays" | "phases">): KnownWait {
-  return knownWait({ production: { days: app.prodDays }, phases: app.phases });
+export function appWait(app: Pick<PickerApp, "prodDays" | "phases" | "wait">): KnownWait {
+  return app.wait ?? knownWait({ production: { days: app.prodDays }, phases: app.phases });
 }
 
 /** "2 to 13 weeks", "2 to 7 weeks, then unpublished", "Same day", or "No published timeline". */
-export function waitText(app: Pick<PickerApp, "prodDays" | "phases">): string {
+export function waitText(app: Pick<PickerApp, "prodDays" | "phases" | "wait">): string {
   return waitWords(appWait(app));
 }
 
@@ -35,7 +35,7 @@ export function gateLabel(app: Pick<PickerApp, "difficulty">): string {
 export type WaitGroup = "wait" | "unknown" | "none";
 
 /** A drawable wait (end-to-end, or published stages), nothing published, or no wait at all. */
-export function waitGroup(app: Pick<PickerApp, "prodDays" | "phases">): WaitGroup {
+export function waitGroup(app: Pick<PickerApp, "prodDays" | "phases" | "wait">): WaitGroup {
   const wait = appWait(app);
   if (wait.kind === "unknown") return "unknown";
   return wait.kind === "same-day" ? "none" : "wait";
@@ -48,6 +48,7 @@ export function waitGroup(app: Pick<PickerApp, "prodDays" | "phases">): WaitGrou
 export function asPlanGuide(app: PickerApp): PlanGuide {
   return {
     phases: app.phases,
+    wait: app.wait,
     slug: app.slug,
     name: app.name,
     provider: app.provider,

@@ -15,8 +15,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   }
 
   if (match[2] === ".md") {
+    const requested = new URL(request.url).searchParams.get("route");
+    const availableRoutes = ["default", ...(entry.guide.routes ?? []).map(({ id }) => id)];
+    if (requested !== null && !availableRoutes.includes(requested)) {
+      return Response.json({ error: "Unknown route.", availableRoutes }, { status: 400, headers });
+    }
     const permalink = `${requestOrigin(request.headers)}/g/${entry.guide.slug}`;
-    return new Response(guideToMarkdown(entry.guide, permalink), {
+    return new Response(guideToMarkdown(entry.guide, permalink, requested ?? undefined), {
       headers: { ...headers, "Content-Type": "text/markdown; charset=utf-8" },
     });
   }

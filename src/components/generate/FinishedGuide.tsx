@@ -1,5 +1,7 @@
 "use client";
 
+import { REPLAY_LABEL } from "@/lib/generate-replay";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppIcon } from "@/components/runway/AppIcon";
@@ -71,7 +73,7 @@ export function FinishedGuide({ guide, run, iconPath }: { guide: Guide; run: Run
           }
         >
           {run.replay
-            ? `Replay of a saved run. The guide it saved draws on ${guide.sources.length} ${guide.sources.length === 1 ? "source" : "sources"}.`
+            ? REPLAY_LABEL
             : `Researched in ${formatElapsed(seconds)} from ${guide.sources.length} ${guide.sources.length === 1 ? "source" : "sources"}.`}
         </Notice>
         <div id="finished-run" hidden={!showRun} className="mt-4 max-w-[640px]">

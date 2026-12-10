@@ -132,6 +132,7 @@ function Shots({ shots, ended }: { shots: RunStep["shots"]; ended: boolean }) {
 function detailFor(row: Row, run: RunState): string | undefined {
   const step = row.step;
   if (!step) return undefined;
+  if (run.replay) return step.detail;
   const sourceCount = run.guide.sources?.length ?? run.sources.length;
   switch (row.id) {
     case "resolve":
@@ -161,7 +162,7 @@ function LogRow({ row, run }: { row: Row; run: RunState }) {
   const status = !step ? "pending" : isHandoff ? "handoff" : live && ended ? (run.phase === "error" ? "error" : "cancelled") : live ? "running" : step.status;
   const landed = step?.shots.length ? captionUrl(step.shots[step.shots.length - 1].caption) : null;
   const wall = isHandoff ? handoff(step?.detail, landed) : null;
-  const label = wall ? wall.label : row.label;
+  const label = wall ? wall.label : run.replay ? step?.label ?? row.label : row.label;
   const detail = (wall ? (wall.detail ?? step?.detail) : detailFor(row, run)) ?? (!step ? (ended ? "Not reached" : undefined) : undefined);
   const domains = row.id === "research" ? uniqueDomains(run.sources.length ? run.sources : (run.guide.sources ?? [])) : [];
   const latest = row.id === "research" && step?.status === "running" && !ended ? run.sources[run.sources.length - 1] : undefined;
@@ -179,7 +180,7 @@ function LogRow({ row, run }: { row: Row; run: RunState }) {
             {domains.map(({ domain, count }) => (
               <li key={domain} className={`${styles.domain} ${styles.fade}`}>
                 {domain}
-                {count > 1 && <span className="muted tnum ml-1.5">{count}</span>}
+                {!run.replay && count > 1 && <span className="muted tnum ml-1.5">{count}</span>}
               </li>
             ))}
           </ul>

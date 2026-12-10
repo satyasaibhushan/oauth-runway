@@ -146,3 +146,60 @@ export async function startBrowserProxy(signal: AbortSignal): Promise<{ url: str
   }
   return { url: `http://127.0.0.1:${address.port}`, close };
 }
+
+export type PublicProbeResponse = { status: number; location?: string; body?: string };
+export type PublicProbeReader = (
+  address: string, signal: AbortSignal, kind: "metadata" | "portal",
+) => Promise<PublicProbeResponse>;
+
+/** One credential-free HTTPS request. The probe owns the shared budget and follows redirects. */
+export const readPublicProbe: PublicProbeReader = async (address, signal, kind) => {
+  const url = publicUrl(address);
+  if (!url || url.protocol !== "https:" || /#/.test(address)) throw new Error("Invalid public HTTPS URL.");
+  const ip = await resolvePublic(url.hostname, signal);
+  signal.throwIfAborted();
+
+  return new Promise((resolve, reject) => {
+    const request = httpsRequest(url, {
+      signal,
+      agent: false,
+      hostname: ip.address,
+      servername: url.hostname,
+      headers: {
+        Host: url.host,
+        Accept: kind === "metadata" ? "application/json,application/*+json" : "text/html",
+      },
+    }, (response) => {
+      response.on("error", reject);
+      const status = response.statusCode ?? 0;
+      const result: PublicProbeResponse = { status, location: response.headers.location };
+      const maxBytes = 64 * 1024;
+      const contentType = response.headers["content-type"] ?? "";
+      if (kind === "portal" || status < 200 || status >= 300 ||
+          !/^application\/(?:json|[a-z0-9!#$&^_.+-]+\+json)(?:\s*;|\s*$)/i.test(contentType) ||
+          Number(response.headers["content-length"]) > maxBytes) {
+        resolve(result);
+        response.destroy();
+        return;
+      }
+      let bytes = 0;
+      const chunks: Buffer[] = [];
+      response.on("data", (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > maxBytes) {
+          resolve(result);
+          response.destroy();
+        } else {
+          chunks.push(chunk);
+        }
+      });
+      response.on("end", () => {
+        try { result.body = new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)); }
+        catch { /* Invalid UTF-8 leaves no metadata. */ }
+        resolve(result);
+      });
+    });
+    request.on("error", reject);
+    request.end();
+  });
+};

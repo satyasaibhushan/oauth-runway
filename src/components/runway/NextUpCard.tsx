@@ -1,5 +1,7 @@
 "use client";
 
+import { sharePlanHref } from "@/lib/use-plan";
+
 import { useRef } from "react";
 import { useWaitStatus } from "@/components/plan/AppRows";
 import { isWaiting, providerEmail, providerShort, stepDuration, stepPrompt } from "@/lib/derive";
@@ -13,7 +15,7 @@ function WaitBlock() {
   const status = useWaitStatus();
   if (!isWaiting(wait)) return null;
   const provider = providerShort(guide);
-  const range = known.kind === "bounded" || known.kind === "partly" ? known.days : null;
+  const range = known.kind === "bounded" ? known.days : null;
   const day = "day" in wait ? wait.day : 0;
   const ask = wait.kind === "overdue" || wait.kind === "unknown" || (wait.kind === "partly" && wait.past);
   return (
@@ -21,7 +23,7 @@ function WaitBlock() {
       <p className={`t-small m-0 font-medium ${wait.kind === "overdue" ? "text-stop" : ""}`}>{status.text}</p>
       {range && (
         <div className="relative mt-2 h-5 [--gutter:0px]">
-          <WaitBar days={range} domain={Math.max(range.max, day) * (known.kind === "partly" ? 1.2 : 1)} today={day} open={known.kind === "partly"} animate={false} />
+          <WaitBar days={range} domain={Math.max(range.max, day)} today={day} animate={false} />
         </div>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -46,6 +48,8 @@ function headerLabel(kind: ReturnType<typeof useGuide>["wait"]["kind"], provider
   if (kind === "overdue") return `Past ${provider}'s longest estimate`;
   if (kind === "waiting" || kind === "partly" || kind === "unknown") return `Waiting on ${provider}`;
   if (kind === "approved") return "Approved";
+  if (kind === "scheduled") return "Submission scheduled";
+  if (kind === "changes_requested") return "Changes requested";
   return "Done";
 }
 
@@ -105,7 +109,7 @@ function CardBody({ onAction }: { onAction?: () => void }) {
           <>
             {!waiting && <p className="t-row m-0">{wait.kind === "approved" ? `${provider} approved the app. All ${total} steps done.` : `All ${total} steps done.`}</p>}
             <div className="mt-3">
-              <CopyButton label="Copy link with progress" getText={() => window.location.href} variant="secondary" block />
+              <CopyButton label="Copy link with progress" getText={() => sharePlanHref(window.location.href)} variant="secondary" block />
             </div>
           </>
         )}
@@ -133,7 +137,7 @@ export function NextUpCard() {
           <button type="button" className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left text-ink" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog">
             <span className="t-small muted block">{step ? `Next up, ${nextIndex! + 1} of ${guide.steps.length}` : "All steps done"}</span>
             <span className={`block truncate text-[14px] font-semibold ${!step && wait.kind === "overdue" ? "text-stop" : ""}`}>
-              {step ? step.title : isWaiting(wait) || wait.kind === "approved" ? status.text : "Copy the link to share it"}
+              {step ? step.title : wait.kind !== "not-submitted" ? status.text : "Copy the link to share it"}
             </span>
           </button>
           {step && step.actor !== "human" ? (
@@ -143,7 +147,7 @@ export function NextUpCard() {
               Mark done
             </button>
           ) : (
-            <CopyButton label="Copy link" getText={() => window.location.href} size="sm" />
+            <CopyButton label="Copy link" getText={() => sharePlanHref(window.location.href)} size="sm" />
           )}
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Guide } from "@/lib/guide-schema";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   EMPTY_PLAN,
@@ -16,15 +17,20 @@ import {
   samePlan,
   todayFrom,
   withStateParams,
+  SHARE_EXTENSION_ERROR,
+  shareExtensionFits,
   type PlanState,
 } from "@/lib/plan-state";
 
 /** Fired on window after this tab writes the plan, so the header count updates without a reload. */
 export const PLAN_EVENT = "runway:plan";
 
-export type PlanMode = { kind: "plan"; stepCounts: Record<string, number> } | { kind: "guide"; slug: string; stepCount: number };
+export type PlanMode = { kind: "plan"; stepCounts: Record<string, number> } | { kind: "guide"; slug: string; stepCount: number; guide?: Guide };
+
+let memoryPlan: PlanState | undefined;
 
 export function readStoredPlan(): PlanState {
+  if (memoryPlan) return memoryPlan;
   try {
     return parseStored(window.localStorage.getItem(STORAGE_KEY)) ?? EMPTY_PLAN;
   } catch {
@@ -35,10 +41,17 @@ export function readStoredPlan(): PlanState {
 function writeStoredPlan(state: PlanState) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    memoryPlan = undefined;
   } catch {
-    // Private mode or full storage: the URL still carries the progress.
+    memoryPlan = state;
   }
   window.dispatchEvent(new Event(PLAN_EVENT));
+}
+
+/** Share controls call this before copying the current progress URL. */
+export function sharePlanHref(href: string): string {
+  if (!shareExtensionFits(new URL(href).searchParams)) throw new RangeError(SHARE_EXTENSION_ERROR);
+  return href;
 }
 
 function writeUrl(state: PlanState, mode: PlanMode) {
@@ -58,12 +71,14 @@ export type UsePlan = {
   shared: boolean;
   /** Slugs whose progress was dropped because the guide changed after the link was made. */
   reset: string[];
+  verifySubmission: string[];
   /** ISO date for "today", from the clock or ?demoDate. Null before `ready`. */
   today: string | null;
   update: (change: (state: PlanState) => PlanState) => void;
   /** Make the shared link's state the visitor's own plan. */
   adopt: () => void;
   dismissReset: () => void;
+  reconcileGuides: (guides: Guide[]) => void;
 };
 
 /**
@@ -77,7 +92,10 @@ export function usePlan(mode: PlanMode): UsePlan {
   const [sharedState, setSharedState] = useState<PlanState | null>(null);
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState<string | null>(null);
+  const guidesRef = useRef(new Map<string, Guide>());
   const [reset, setReset] = useState<string[]>([]);
+  const [verifySubmission, setVerifySubmission] = useState<string[]>([]);
+  const showingShared = useRef(false);
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const stepCounts = useMemo(
@@ -89,20 +107,25 @@ export function usePlan(mode: PlanMode): UsePlan {
 
   useEffect(() => {
     const current = modeRef.current;
+    if (current.kind === "guide" && current.guide) guidesRef.current.set(current.slug, current.guide);
     const params = new URLSearchParams(window.location.search);
     setToday(todayFrom(params));
 
-    const stored = reconcile(readStoredPlan(), stepCounts);
+    const cached = readStoredPlan();
+    const stored = reconcile(cached, stepCounts, guidesRef.current);
     let dropped = stored.reset;
+    let verify = stored.verifySubmission;
     const ownPlan = stored.state;
-    if (dropped.length) writeStoredPlan(ownPlan);
+    if (ownPlan !== cached && dropped.length && !hasPlanParams(params, current.kind)) writeStoredPlan(ownPlan);
 
     if (hasPlanParams(params, current.kind)) {
-      const fromUrl = reconcile(current.kind === "plan" ? decodePlan(params) : decodeGuide(params, current.slug), stepCounts);
+      const fromUrl = reconcile(current.kind === "plan" ? decodePlan(params) : decodeGuide(params, current.slug), stepCounts, guidesRef.current);
       dropped = [...new Set([...dropped, ...fromUrl.reset])];
       const differs = current.kind === "plan" ? !samePlan(fromUrl.state, ownPlan) : guideView(fromUrl.state, current.slug) !== guideView(ownPlan, current.slug);
       if (differs) {
+        showingShared.current = true;
         setSharedState(fromUrl.state);
+        verify = fromUrl.verifySubmission;
         if (fromUrl.reset.length) writeUrl(fromUrl.state, current);
       } else {
         writeUrl(ownPlan, current);
@@ -113,12 +136,21 @@ export function usePlan(mode: PlanMode): UsePlan {
 
     setOwn(ownPlan);
     setReset(dropped);
+    setVerifySubmission(verify);
     setReady(true);
 
     // Another tab, or another component in this tab, changed the stored plan.
-    const sync = () => setOwn(readStoredPlan());
+    const sync = () => setOwn(reconcile(readStoredPlan(), stepCounts, guidesRef.current).state);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) sync();
+      if (event.key !== STORAGE_KEY) return;
+      memoryPlan = undefined;
+      const result = reconcile(parseStored(event.newValue) ?? EMPTY_PLAN, stepCounts, guidesRef.current);
+      setOwn(result.state);
+      if (!showingShared.current) {
+        setReset(result.reset);
+        setVerifySubmission(result.verifySubmission);
+        writeUrl(result.state, modeRef.current);
+      }
     };
     window.addEventListener("storage", onStorage);
     window.addEventListener(PLAN_EVENT, sync);
@@ -137,27 +169,48 @@ export function usePlan(mode: PlanMode): UsePlan {
         writeUrl(next, current);
         return;
       }
-      const next = change(readStoredPlan());
+      const next = change(reconcile(readStoredPlan(), stepCounts, guidesRef.current).state);
       setOwn(next);
       writeStoredPlan(next);
       writeUrl(next, current);
     },
-    [sharedState],
+    [sharedState, stepCounts],
   );
 
   const adopt = useCallback(() => {
     if (!sharedState) return;
     const current = modeRef.current;
     const next = current.kind === "plan" ? sharedState : mergeGuide(readStoredPlan(), sharedState, current.slug);
+    showingShared.current = false;
     setSharedState(null);
     setOwn(next);
     writeStoredPlan(next);
     writeUrl(next, current);
   }, [sharedState]);
 
+  const reconcileGuides = useCallback((guides: Guide[]) => {
+    if (!guides.some((guide) => guidesRef.current.get(guide.slug) !== guide)) return;
+    for (const guide of guides) guidesRef.current.set(guide.slug, guide);
+    const stored = readStoredPlan();
+    const ownResult = reconcile(stored, stepCounts, guidesRef.current);
+    const sharedResult = sharedState && reconcile(sharedState, stepCounts, guidesRef.current);
+    setOwn(ownResult.state);
+    if (sharedResult && sharedResult.state !== sharedState) {
+      setSharedState(sharedResult.state);
+      writeUrl(sharedResult.state, modeRef.current);
+    }
+    if (!sharedResult && ownResult.state !== stored) {
+      writeStoredPlan(ownResult.state);
+      writeUrl(ownResult.state, modeRef.current);
+    }
+    setVerifySubmission(sharedResult ? sharedResult.verifySubmission : ownResult.verifySubmission);
+    const notices = [...ownResult.reset, ...(sharedResult?.reset ?? [])];
+    if (notices.length) setReset((previous) => [...new Set([...previous, ...notices])]);
+  }, [sharedState, stepCounts]);
+
   const dismissReset = useCallback(() => setReset([]), []);
 
-  return { ready, state: sharedState ?? own, shared: sharedState !== null, reset, today, update, adopt, dismissReset };
+  return { ready, state: sharedState ?? own, shared: sharedState !== null, reset, verifySubmission, today, update, adopt, dismissReset, reconcileGuides };
 }
 
 /** Number of apps in the visitor's stored plan, live. For the header. */

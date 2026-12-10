@@ -56,9 +56,11 @@ function guide(overrides: Partial<Guide> & { days?: { min: number; max: number }
     category: "Test",
     composio: { managedOAuth: null },
     summary: "A demo.",
-    difficulty: "reviewed",
+    difficulty: days && days.max <= 1 ? "self-serve" : "reviewed",
     devReady: { minutes: { min: 15, max: 45 }, label: "About 30 minutes", note: "" },
-    production: { days, label: "", gate: "Provider review of the app.", note: "" },
+    production: { days, label: "", gate: "Provider review of the app.", note: "",
+      ...(days && days.max > 1 ? { timing: { kind: "provider-estimate", startEvent: "submission", sourceIds: ["s1"] } } : {}),
+    },
     cost: { level: "free", note: "" },
     phases: [],
     steps: [step({ title: "Create the app", actor: "human" }), step({ title: "Write the manifest", actor: "agent" }), step({ title: "Submit for review", actor: "both" })],
@@ -123,23 +125,23 @@ test("D4 an authored submitStepId wins over the title match, and null means no s
   assert.equal(submitStepIndex(authored(null)), null);
   // An id that names no step is not a reason to guess.
   assert.equal(submitStepIndex(authored("missing")), null);
-  // Same-day apps never count, whatever the field says.
-  assert.equal(submitStepIndex({ ...guide({ days: { min: 0, max: 0 }, steps }), production: { days: { min: 0, max: 0 }, label: "", gate: "", note: "", submitStepId: steps[2].id } }), null);
+  // An authored submission event can start a review with a same-day bound.
+  assert.equal(submitStepIndex({ ...guide({ days: { min: 0, max: 0 }, steps }), production: { days: { min: 0, max: 0 }, label: "", gate: "", note: "", submitStepId: steps[2].id } }), 2);
 });
 
-test("D1b known wait: end-to-end range, else the sum of published stages, never a total", () => {
-  const phase = (kind: Guide["phases"][number]["kind"], min: number, max: number) => ({ label: kind, kind, days: { min, max } });
+test("known waits use cited stages individually and exclude observed and proxy timing", () => {
+  const phase = (kind: Guide["phases"][number]["kind"], min: number, max: number, basis: NonNullable<Guide["production"]["timing"]>["kind"]) =>
+    ({ label: kind, kind, days: { min, max }, timing: { kind: basis, sourceIds: ["s1"], startEvent: "submission" } });
   assert.deepEqual(knownWait(guide({ days: { min: 1, max: 15 } })), { kind: "bounded", days: { min: 1, max: 15 } });
   assert.deepEqual(knownWait(guide({ days: { min: 0, max: 1 } })), { kind: "same-day", days: { min: 0, max: 1 } });
-  const gmail = guide({ days: null, phases: [phase("setup", 0, 1), phase("review", 2, 5), phase("review", 14, 42)] });
-  assert.deepEqual(knownWait(gmail), { kind: "partly", days: { min: 16, max: 47 }, open: 0 });
-  assert.equal(waitWords(knownWait(gmail)), "2 to 7 weeks, then unpublished");
-  const withOpen = guide({ days: null, phases: [phase("review", 0, 14), phase("partner", 0, 0)] });
-  assert.deepEqual(knownWait(withOpen), { kind: "partly", days: { min: 0, max: 14 }, open: 1 });
-  // Setup alone, or only stages with no time, publish nothing.
-  assert.deepEqual(knownWait(guide({ days: null, phases: [phase("setup", 0, 1), phase("partner", 0, 0)] })), { kind: "unknown" });
-  assert.equal(titleWait(gmail), "2 to 7 weeks of published reviews, no published total");
-  assert.equal(titleWait(withOpen), "up to 2 weeks, plus an unpublished step");
+  const official = phase("review", 2, 5, "provider-estimate");
+  const proxy = phase("review", 14, 42, "proxy");
+  const observed = phase("review", 24, 48, "observed");
+  const gmail = guide({ days: null, phases: [official, proxy, observed] });
+  assert.deepEqual(knownWait(gmail), { kind: "partly", days: official.days, open: 2, stages: [official] });
+  assert.match(waitWords(knownWait(gmail)), /2 to 5 days for review from submission. No published total/);
+  assert.deepEqual(knownWait(guide({ days: null, phases: [proxy, observed] })), { kind: "unknown" });
+  assert.equal(titleWait(guide({ days: null, phases: [proxy] })), "no published approval timeline");
 });
 
 test("provider names drop parent companies and legal suffixes", () => {
@@ -244,10 +246,10 @@ test("D9 plan math: unknown first, then longest wait, then same day; range and d
   assert.equal(math.setsDate?.slug, "gmail");
   assert.equal(math.counts.total, 12);
 
-  assert.equal(planSentenceOne([gmail, slack, hubspot]), "Your own OAuth apps can all be live in 2 to 13 weeks. Gmail sets the date, so start it first.");
-  assert.equal(planSentenceOne([gmail, hubspot, brex]), "Gmail and HubSpot can be live in 2 to 13 weeks. Brex has no published timeline, so apply today and ask for a date.");
+  assert.equal(planSentenceOne([gmail, slack, hubspot]), "Estimated launch window: 2 to 13 weeks. Gmail sets the date.");
+  assert.equal(planSentenceOne([gmail, hubspot, brex]), "Latest known estimate: 2 to 13 weeks (Gmail). Still missing a launch bound for Brex. Start Brex and ask about the remaining timing.");
   assert.equal(planSentenceOne([slack]), "None of these apps has a review. Your users can connect the day you finish setup.");
-  assert.equal(planSentenceOne([brex]), "Brex has no published timeline, so apply today and ask for a date.");
+  assert.equal(planSentenceOne([brex]), "Still missing a launch bound for Brex. Start Brex and ask about the remaining timing.");
   assert.equal(planSentenceTwo([gmail, slack, hubspot]), "Ship today on Composio's managed OAuth for all three while your own apps clear review. Composio's name appears on the consent screen.");
   assert.equal(planSentenceTwo([gmail, brex]), "Ship today on Composio's managed OAuth for Gmail while your own app clears review. Composio's name appears on the consent screen.");
   assert.equal(planSentenceTwo([brex]), null);
@@ -255,8 +257,8 @@ test("D9 plan math: unknown first, then longest wait, then same day; range and d
   assert.equal(previewSummary([gmail, slack, hubspot]), "Gmail sets the date. Start it first.");
   assert.equal(previewSummary([gmail, brex]), "Brex has no published timeline. Apply today and ask for a date.");
   assert.equal(planMath([gmail, slack, hubspot]).setsDateTag, "sets the date");
-  // With an app that has no end, the longest bounded app only holds the latest known date.
-  assert.equal(planMath([gmail, brex]).setsDateTag, "latest known date");
+  // With an app that has no end, the longest bounded app only holds the latest known estimate.
+  assert.equal(planMath([gmail, brex]).setsDateTag, "latest known estimate");
 });
 
 test("one dated calculation: a submitted app that ends sooner does not set the date", () => {
@@ -269,7 +271,7 @@ test("one dated calculation: a submitted app that ends sooner does not set the d
   assert.equal(math.dates.get("quickbooks")!.latest, "2026-12-20");
   assert.deepEqual(math.order.map((g) => g.slug), ["quickbooks", "zendesk"]);
   assert.equal(math.setsDate?.slug, "quickbooks");
-  assert.equal(planSentenceOne([zendesk, quickbooks], dated), "Your own OAuth apps can all be live between 13 Dec and 20 Dec. QuickBooks sets the date, so start it first.");
+  assert.equal(planSentenceOne([zendesk, quickbooks], dated), "Estimated launch window: 13 Dec to 20 Dec. QuickBooks sets the date.");
   // Stateless, Zendesk's longer range would win.
   assert.equal(planMath([zendesk, quickbooks]).setsDate?.slug, "zendesk");
 });
@@ -284,28 +286,24 @@ test("dated plan sentences: approved apps sit out, and past dates are not quoted
     submittedDay: (slug: string) => submitted[slug] ?? null,
     approved: (slug: string) => approved.includes(slug),
   });
-  assert.equal(planSentenceOne([intercom, calendar], at("2026-12-06")), "Google Calendar and Intercom are past their longest estimates, so ask each for an update.");
-  assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10")), "Your own OAuth apps can all be live any day now, and by 18 Nov. Google Calendar sets the date.");
+  assert.equal(planSentenceOne([intercom, calendar], at("2026-12-06")), "Follow up with Google and Intercom about the overdue reviews. Still missing a launch bound for Intercom and Google Calendar.");
+  assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10")), "Estimated launch window: 8 Nov to 18 Nov. Google Calendar sets the date.");
   const approvedOne = planMath([intercom, calendar], at("2026-11-10", ["intercom"]));
   assert.deepEqual(approvedOne.order.map((g) => g.slug), ["google-calendar", "intercom"]);
   assert.equal(approvedOne.setsDate?.slug, "google-calendar");
   assert.equal(planSentenceOne([intercom, calendar], at("2026-11-10", ["intercom", "google-calendar"])), "Intercom and Google Calendar are approved, and nothing else waits on a review.");
 });
 
-test("partly known apps lead the plan and say the published stages are not a total", () => {
-  const phase = (min: number, max: number) => ({ label: "Review", kind: "review" as const, days: { min, max } });
-  const gmail = guide({ slug: "gmail", name: "Gmail", provider: "Google", days: null, phases: [phase(2, 5), phase(14, 42)] });
+test("a published stage never makes an app's launch forecastable", () => {
+  const gmail = guide({ slug: "gmail", name: "Gmail", provider: "Google", days: null,
+    phases: [{ label: "Brand review", kind: "review", days: { min: 2, max: 5 },
+      timing: { kind: "provider-estimate", sourceIds: ["s1"], startEvent: "brand submission" } }] });
   const zendesk = guide({ slug: "zendesk", name: "Zendesk", provider: "Zendesk", days: { min: 7, max: 21 } });
-  assert.deepEqual(planMath([zendesk, gmail]).order.map((g) => g.slug), ["gmail", "zendesk"]);
-  assert.equal(planSentenceOne([gmail]), "Gmail takes at least 2 to 7 weeks and has no published total, so start it first.");
-  const slack = guide({ slug: "slack", name: "Slack", provider: "Slack", days: null, phases: [phase(0, 14), phase(0, 70)] });
-  assert.equal(planSentenceOne([gmail, slack]), "Start Slack and Gmail today. Neither publishes a total review time, so they set your launch date.");
-  assert.equal(previewSummary([zendesk, gmail]), "Gmail takes at least 2 to 7 weeks and has no published total. Start it first.");
-  assert.equal(
-    verdictSentence({ ...gmail, phases: [phase(2, 5), phase(14, 42), { label: "Assessment", kind: "audit", days: { min: 0, max: 0 } }] }),
-    "Your part takes about 30 minutes. Then Google's published reviews take 2 to 7 weeks. One more step has no published time.",
-  );
-  assert.equal(verdictSentence(gmail), "Your part takes about 30 minutes. Then Google's published reviews take 2 to 7 weeks. Google publishes no total.");
+  const math = planMath([zendesk, gmail]);
+  assert.deepEqual(math.order.map((entry) => entry.slug), ["gmail", "zendesk"]);
+  assert.equal(math.setsDateTag, "latest known estimate");
+  assert.match(planSentenceOne([gmail, zendesk]), /Still missing a launch bound for Gmail/);
+  assert.match(verdictSentence(gmail), /Google publishes no total/);
   assert.equal(previewSummary([guide({ days: { min: 0, max: 1 } })]), "No reviews. Your users can connect the day you finish setup.");
 });
 
@@ -316,10 +314,10 @@ test("effort sentences count actors", () => {
 });
 
 test("verdict sentence has three cases", () => {
-  assert.equal(verdictSentence(guide({ provider: "Google" })), "Your part takes about 30 minutes. Then Google takes 2 to 13 weeks.");
+  assert.equal(verdictSentence(guide({ provider: "Google" })), "Your part takes about 30 minutes. Google estimates 2 to 13 weeks from submission.");
   assert.equal(
     verdictSentence(guide({ days: { min: 0, max: 0 }, devReady: { minutes: { min: 10, max: 30 }, label: "About 20 minutes.", note: "" } })),
-    "Your part takes about 20 minutes. There is no review, so any user can connect the same day.",
+    "Your part takes about 20 minutes. Eligible users can connect after setup on this path.",
   );
   assert.equal(verdictSentence(guide({ provider: "Brex", days: null })), "Your part takes about 30 minutes. Brex publishes no timeline for the approval that follows.");
   // Labels that are not durations: a prerequisite, or what the minutes cover.

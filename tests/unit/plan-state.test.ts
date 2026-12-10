@@ -8,6 +8,7 @@ import {
   encodeGuide,
   encodePlan,
   encodeProgress,
+  emptyApp,
   guideView,
   hasPlanParams,
   mergeGuide,
@@ -26,9 +27,9 @@ const plan: PlanState = {
   start: "2026-12-06",
   kit: 5,
   apps: [
-    { slug: "gmail", done: 0x1f, submitted: 2 },
-    { slug: "slack", done: 3, submitted: null },
-    { slug: "hubspot", done: 0, submitted: null },
+    { ...emptyApp("gmail"), done: 0x1f, submitted: 2, review: { status: "waiting", date: "2026-12-08" } },
+    { ...emptyApp("slack"), done: 3 },
+    emptyApp("hubspot"),
   ],
 };
 
@@ -49,8 +50,8 @@ test("the plan round-trips through the URL in the documented format", () => {
 
 test("bad entries are dropped, duplicates keep the first, and bad k or s fall back", () => {
   const decoded = decodePlan(new URLSearchParams("a=gmail.zz,slack.3,slack.7,Bad Slug,hub.1.2.3,,ok.A&k=abc&s=2026-02-31"));
-  assert.deepEqual(decoded, { start: null, kit: 0, apps: [{ slug: "slack", done: 3, submitted: null }, { slug: "ok", done: 10, submitted: null }] });
-  assert.equal(decodeApp("x.1.-2"), null);
+  assert.deepEqual(decoded, { start: null, kit: 0, apps: [{ ...emptyApp("slack"), done: 3 }, { ...emptyApp("hub"), done: 1 }, { ...emptyApp("ok"), done: 10 }] });
+  assert.deepEqual(decodeApp("x.1.-2"), { slug: "x", done: 1, submitted: null });
 });
 
 test("guide links carry one app's progress plus kit and start", () => {
@@ -59,7 +60,7 @@ test("guide links carry one app's progress plus kit and start", () => {
   assert.deepEqual(decodeGuide(new URLSearchParams("p=1f.2&k=5&s=2026-12-06"), "gmail"), {
     start: "2026-12-06",
     kit: 5,
-    apps: [{ slug: "gmail", done: 0x1f, submitted: 2 }],
+    apps: [plan.apps[0]],
   });
   assert.deepEqual(decodeGuide(new URLSearchParams("p=zz"), "gmail").apps, []);
   assert.equal(guideView(plan, "gmail"), "p=1f.2&k=5&s=2026-12-06");
@@ -75,7 +76,7 @@ test("hasPlanParams looks at the mode's own keys", () => {
 test("rule 4: progress past the step count is reset and reported", () => {
   const { state, reset } = reconcile(plan, { gmail: 4, slack: 7 });
   assert.deepEqual(reset, ["gmail"]);
-  assert.deepEqual(state.apps[0], { slug: "gmail", done: 0, submitted: null });
+  assert.deepEqual(state.apps[0], emptyApp("gmail"));
   assert.deepEqual(state.apps[1], plan.apps[1]);
   // Exactly 2^steps - 1 is valid: every step checked.
   assert.deepEqual(reconcile(plan, { gmail: 5 }).reset, []);
@@ -97,15 +98,15 @@ test("writing state keeps unrelated params such as demoDate", () => {
 test("merging a shared guide link replaces that app only, and adds it when missing", () => {
   const shared = decodeGuide(new URLSearchParams("p=7&k=1&s=2026-12-01"), "slack");
   const merged = mergeGuide(plan, shared, "slack");
-  assert.deepEqual(merged.apps.map((app) => encodeApp(app)), ["gmail.1f.2", "slack.7", "hubspot"]);
+  assert.deepEqual(merged.apps.map((app) => encodeApp(app)), ["gmail.1f.7", "slack.7", "hubspot"]);
   assert.equal(merged.kit, 1);
   assert.equal(merged.start, "2026-12-01");
-  assert.deepEqual(mergeGuide({ start: null, kit: 0, apps: [] }, shared, "slack").apps, [{ slug: "slack", done: 7, submitted: null }]);
+  assert.deepEqual(mergeGuide({ start: null, kit: 0, apps: [] }, shared, "slack").apps, [{ ...emptyApp("slack"), done: 7 }]);
 });
 
 test("updateApp adds the app on first change", () => {
   const next = updateApp({ start: null, kit: 0, apps: [] }, "zoom", (app) => ({ ...app, done: app.done | 1 }));
-  assert.deepEqual(next.apps, [{ slug: "zoom", done: 1, submitted: null }]);
+  assert.deepEqual(next.apps, [{ ...emptyApp("zoom"), done: 1 }]);
   assert.ok(samePlan(plan, decodePlan(encodePlan(plan))));
 });
 
@@ -116,7 +117,7 @@ test("stored plans are validated, junk becomes null", () => {
   assert.deepEqual(parseStored(JSON.stringify({ start: "x", kit: "3", apps: [{ slug: "BAD", done: 1 }, { slug: "ok", done: 2, submitted: -1 }] })), {
     start: null,
     kit: 0,
-    apps: [{ slug: "ok", done: 2, submitted: null }],
+    apps: [{ ...emptyApp("ok"), done: 2 }],
   });
 });
 
@@ -127,7 +128,7 @@ test("a submit date before the plan start moves the start and shifts other apps"
   const later = setSubmitDate(plan, "hubspot", "2026-12-10");
   assert.equal(later.start, "2026-12-06");
   assert.equal(later.apps[2].submitted, 4);
-  assert.deepEqual(setSubmitDate({ start: null, kit: 0, apps: [] }, "zoom", "2026-12-18"), { start: "2026-12-18", kit: 0, apps: [{ slug: "zoom", done: 0, submitted: 0 }] });
+  assert.deepEqual(setSubmitDate({ start: null, kit: 0, apps: [] }, "zoom", "2026-12-18"), { start: "2026-12-18", kit: 0, apps: [{ ...emptyApp("zoom"), submitted: 0, review: { status: "waiting", date: "2026-12-18" } }] });
   assert.equal(setSubmitDate(plan, "gmail", "bad"), plan);
 });
 
@@ -137,17 +138,17 @@ test("approval is a fourth segment, needs a submit day, and old links decode unc
   assert.deepEqual(decodeApp("gmail.1f.2.a"), { slug: "gmail", done: 0x1f, submitted: 2, approved: true });
   // Links made before approval existed.
   assert.deepEqual(decodeApp("gmail.1f.2"), { slug: "gmail", done: 0x1f, submitted: 2 });
-  assert.equal(decodeApp("gmail.1f.2.x"), null);
+  assert.deepEqual(decodeApp("gmail.1f.2.x"), { slug: "gmail", done: 0x1f, submitted: 2 });
   assert.equal(decodeApp("gmail.1f.2.a.b"), null);
   // Approved without a submit day is not a state the page can reach.
-  assert.equal(decodeApp("gmail.1f..a"), null);
-  assert.deepEqual(decodeGuide(new URLSearchParams("p=1f.2.a&s=2026-12-06"), "gmail").apps, [{ slug: "gmail", done: 0x1f, submitted: 2, approved: true }]);
-  assert.equal(encodeGuide({ start: "2026-12-06", kit: 0, apps: [{ slug: "gmail", done: 1, submitted: 0, approved: true }] }, "gmail").toString(), "p=1.0.a&s=2026-12-06");
+  assert.deepEqual(decodeApp("gmail.1f..a"), { slug: "gmail", done: 0x1f, submitted: null });
+  assert.deepEqual(decodeGuide(new URLSearchParams("p=1f.2.a&s=2026-12-06"), "gmail").apps, [{ ...plan.apps[0], approved: true, review: { status: "approved", date: null } }]);
+  assert.equal(encodeGuide({ start: "2026-12-06", kit: 0, apps: [{ ...emptyApp("gmail"), done: 1, submitted: 0, review: { status: "approved", date: null } }] }, "gmail").get("p"), "1.0.a");
 
   const submitted = setApproved(plan, "gmail", true);
   assert.equal(submitted.apps[0].approved, true);
   assert.equal(setApproved(submitted, "gmail", false).apps[0].approved, undefined);
   // Slack has no submit day, so it cannot be marked approved.
   assert.deepEqual(setApproved(plan, "slack", true).apps[1], plan.apps[1]);
-  assert.deepEqual(parseStored(JSON.stringify(submitted))!.apps[0], { slug: "gmail", done: 0x1f, submitted: 2, approved: true });
+  assert.deepEqual(parseStored(JSON.stringify(submitted))!.apps[0], { ...plan.apps[0], approved: true, review: { status: "approved", date: null } });
 });

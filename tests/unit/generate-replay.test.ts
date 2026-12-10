@@ -8,7 +8,7 @@ import { Guide } from "../../src/lib/guide-schema";
 const guide = Guide.parse(JSON.parse(readFileSync("data/generated/pandadoc.json", "utf8")));
 
 test("a replay follows the pipeline's event order and ends with the saved guide", () => {
-  const { events, seconds, query } = buildReplay(guide);
+  const { events, query } = buildReplay(guide);
   const list = events.map(({ event }) => event);
   assert.equal(query, guide.name);
   assert.deepEqual(events.map(({ at }) => at), [...events.map(({ at }) => at)].sort((a, b) => a - b), "times only move forward");
@@ -31,7 +31,10 @@ test("a replay follows the pipeline's event order and ends with the saved guide"
 
   const last = list[list.length - 1];
   assert.equal(last.type, "done");
-  assert.equal(last.type === "done" && last.seconds, seconds);
+  assert.equal(last.type === "done" && last.seconds, undefined);
+  assert.equal(last.type === "done" && last.replay, true);
+  assert.ok(list.every((event) => event.type !== "step" || event.at === undefined));
+  assert.ok(list.every((event) => event.type !== "step" || !/Found \d+|Opening a fresh browser/.test(event.detail ?? "")));
   assert.deepEqual(list[whole].type === "partial" && list[whole].guide, guide);
 });
 

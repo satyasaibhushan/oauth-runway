@@ -2,10 +2,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import apps from "../../data/apps.json";
 import catalog from "../../data/composio-catalog.json";
+import { deadlineRange, knownWait, managedAvailable, resolveRoute } from "@/lib/derive";
 import { computeFindings, type Findings } from "@/lib/findings";
 import type { GuideSummary } from "@/lib/format";
 import { slugify } from "@/lib/generate/input";
-import { Guide } from "@/lib/guide-schema";
+import type { Guide } from "@/lib/guide-schema";
+import { validateGuide } from "@/lib/generate/validate";
 
 /**
  * Server-side guide loader. Reads data/guides (the library) and data/generated
@@ -36,11 +38,11 @@ function readGuideFile(file: string): Guide | null {
 
   let guide: Guide | null = null;
   try {
-    const parsed = Guide.safeParse(JSON.parse(readFileSync(file, "utf8")));
-    if (parsed.success) guide = parsed.data;
+    const parsed = validateGuide(JSON.parse(readFileSync(file, "utf8")), path.basename(file, ".json"));
+    if (parsed.guide) guide = parsed.guide;
     else {
-      const first = parsed.error.issues[0];
-      console.warn(`[guides] skipped ${path.relative(ROOT, file)}: ${first?.path.join(".") || "root"} ${first?.message}`);
+      const first = parsed.problems[0];
+      console.warn(`[guides] skipped ${path.relative(ROOT, file)}: ${first}`);
     }
   } catch (error) {
     console.warn(`[guides] skipped ${path.relative(ROOT, file)}: ${(error as Error).message}`);
@@ -121,10 +123,13 @@ export type AppSummary = GuideSummary & {
   website: string;
   developerPortal?: string;
   /** Stage kinds and days only, for the known-wait math (derive.knownWait). */
-  phases: Array<Pick<Guide["phases"][number], "kind" | "days">>;
+  wait?: ReturnType<typeof knownWait>;
+  phases: Array<Pick<Guide["phases"][number], "kind" | "days" | "label" | "timing">>;
 };
 
 export function toSummary({ guide, origin }: LoadedGuide): AppSummary {
+  const active = resolveRoute(guide);
+  const wait = knownWait(active);
   return {
     slug: guide.slug,
     name: guide.name,
@@ -132,14 +137,15 @@ export function toSummary({ guide, origin }: LoadedGuide): AppSummary {
     website: guide.website,
     developerPortal: guide.developerPortal,
     category: guide.category,
-    difficulty: guide.difficulty,
-    devMinutes: guide.devReady.minutes,
-    prodDays: guide.production.days,
-    phases: guide.phases.map((phase) => ({ kind: phase.kind, days: phase.days })),
-    prodLabel: guide.production.label,
-    gate: guide.production.gate,
-    managed: guide.composio.managedOAuth,
-    cost: guide.cost.level,
+    difficulty: active.difficulty,
+    devMinutes: active.devReady.minutes,
+    prodDays: deadlineRange(wait),
+    wait,
+    phases: active.phases,
+    prodLabel: active.production.label,
+    gate: active.production.gate,
+    managed: guide.composio.managedOAuth === null ? null : managedAvailable(active),
+    cost: active.cost.level,
     tier: guide.meta.generatedBy,
     origin,
     notable: guide.meta.reviewed || deepSlugs.has(guide.slug),

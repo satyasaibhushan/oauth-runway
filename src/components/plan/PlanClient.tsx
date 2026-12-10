@@ -11,8 +11,8 @@ import { StackBar } from "@/components/runway/StackBar";
 import { WaitChart } from "@/components/runway/WaitChart";
 import { actorCounts, joinNames, planEffortSentence, planKit, planMath, planPrompt, planSentenceOne, planSentenceTwo } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
-import { encodeGuide, removeApp, updateApp, type PlanState } from "@/lib/plan-state";
-import { readStoredPlan, usePlan } from "@/lib/use-plan";
+import { encodeGuide, planRoute, removeApp, updateApp, type PlanState } from "@/lib/plan-state";
+import { sharePlanHref, usePlan } from "@/lib/use-plan";
 import { AppAccordion, DoNextRow } from "./AppRows";
 
 type Props = {
@@ -102,12 +102,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const [picking, setPicking] = useState(false);
 
   // A bare list of apps carries nobody's progress. When the visitor has no plan of their own, take it as theirs instead of showing the shared-link notice.
-  const { ready, shared, state: shownState, adopt } = plan;
-  useEffect(() => {
-    if (!ready || !shared) return;
-    const bare = !shownState.start && !shownState.kit && shownState.apps.every((app) => !app.done && app.submitted === null);
-    if (bare && readStoredPlan().apps.length === 0) adopt();
-  }, [ready, shared, shownState, adopt]);
+  const { ready } = plan;
 
   const bySlug = useMemo(() => new Map(apps.map((app) => [app.slug, app])), [apps]);
   const known = useMemo(() => new Set(apps.map((app) => app.slug)), [apps]);
@@ -118,6 +113,9 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const cache = usePlanGuides(initialGuides, slugs, known);
 
   const guides = slugs.map((slug) => cache.get(slug)).filter((guide): guide is Guide => Boolean(guide));
+  useEffect(() => {
+    if (ready) plan.reconcileGuides(guides);
+  }, [guides, plan, ready]);
   const loading = slugs.some((slug) => known.has(slug) && !cache.has(slug));
   const unknown = slugs.filter((slug) => !known.has(slug));
   const appState = (slug: string) => state.apps.find((app) => app.slug === slug)!;
@@ -126,7 +124,11 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
     start: state.start,
     today,
     submittedDay: (slug: string) => appState(slug)?.submitted ?? null,
-    approved: (slug: string) => appState(slug)?.approved === true,
+    review: (slug: string) => appState(slug)?.review,
+    active: (slug: string) => {
+      const guide = cache.get(slug);
+      return guide && planRoute(guide, appState(slug));
+    },
   };
   const math = planMath(guides, dated);
   const kit = planKit(guides);
@@ -136,7 +138,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const remove = (slug: string) => plan.update((current) => removeApp(current, slug));
 
   const guideHref = (slug: string) => {
-    const params = plan.shared ? encodeGuide(state, slug) : new URLSearchParams();
+    const params = encodeGuide(state, slug);
     if (demoDate) params.set("demoDate", demoDate);
     const query = params.toString();
     return `/g/${slug}${query ? `?${query}` : ""}`;
@@ -161,7 +163,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
 
   return (
     <div>
-      {(plan.shared || plan.reset.length > 0 || unknown.length > 0) && (
+      {(plan.shared || plan.reset.length > 0 || plan.verifySubmission.length > 0 || unknown.length > 0) && (
         <div className="mb-6 grid gap-2">
           {plan.shared && (
             <Notice
@@ -183,9 +185,11 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
                 </button>
               }
             >
-              {plan.reset.length === 1 ? "This guide" : "These guides"} changed after the link was made. Progress for{" "}
-              {joinNames(plan.reset.map((slug) => bySlug.get(slug)?.name ?? slug))} was reset.
+              Check the saved route and progress for {joinNames(plan.reset.map((slug) => bySlug.get(slug)?.name ?? slug))}. The guide has changed.
             </Notice>
+          )}
+          {plan.verifySubmission.length > 0 && (
+            <Notice>Check the saved provider submission dates for {joinNames(plan.verifySubmission.map((slug) => bySlug.get(slug)?.name ?? slug))}.</Notice>
           )}
           {unknown.length > 0 && <Notice>{joinNames(unknown)} {unknown.length === 1 ? "is" : "are"} not in the library, so the plan leaves it out.</Notice>}
         </div>
@@ -211,7 +215,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
           <button type="button" className="btn btn-secondary" aria-expanded={picking} aria-controls="add-app" onClick={() => setPicking((value) => !value)}>
             Add an app
           </button>
-          <CopyButton label="Copy link with progress" copiedLabel="Link copied" getText={() => window.location.href} variant={started ? "primary" : "secondary"} />
+          <CopyButton label="Copy link with progress" copiedLabel="Link copied" getText={() => sharePlanHref(window.location.href)} variant={started ? "primary" : "secondary"} />
         </div>
       </header>
 

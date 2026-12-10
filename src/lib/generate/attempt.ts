@@ -6,8 +6,8 @@ import { chromium, type Browser, type Page } from "playwright";
 import type { Guide } from "../guide-schema";
 import type { GenerateEvent } from "./events";
 import { publicUrl } from "./input";
-import { isProviderUrl, providerDomains } from "./provider-hosts";
-import { startBrowserProxy } from "./public-network";
+import { isProviderUrl, providerDomains, registrableDomain } from "./provider-hosts";
+import { readPublicProbe, startBrowserProxy, type PublicProbeReader, type PublicProbeResponse } from "./public-network";
 
 type Emit = (event: GenerateEvent) => void;
 type Attempt = Guide["attempt"];
@@ -115,6 +115,7 @@ export async function attemptSetup(
   setupLinks: string[],
   signal: AbortSignal,
   emit: Emit,
+  onPortal?: (observation: PortalObservation) => void,
 ): Promise<Attempt> {
   const deadline = AbortSignal.timeout(45_000);
   const attemptSignal = AbortSignal.any([signal, deadline]);
@@ -171,6 +172,13 @@ export async function attemptSetup(
       if (!response) break;
       const landed = publicUrl(page.url());
       if (landed) seen.add(landed.href);
+      if (developerPortal && publicUrl(developerPortal)?.href === next.url && response.status() >= 100 && response.status() <= 599) {
+        const firstParty = new Set([registrableDomain(new URL(website).hostname)]);
+        const portalFinalUrl = portalAddress(response.url(), (value) => isProviderUrl(value, firstParty));
+        if (portalFinalUrl) onPortal?.({
+          portalHttpStatus: response.status(), portalFinalUrl, probedAt: new Date().toISOString(),
+        });
+      }
       attempt.performed = true;
       attempt.date ??= new Date().toISOString().slice(0, 10);
       const status = await wall(page) || (response.status() >= 400 ? `Portal returned HTTP ${response.status()}` : undefined);
@@ -211,4 +219,178 @@ export async function attemptSetup(
     proxy?.close();
     await browser?.close().catch(() => {});
   }
+}
+
+export type DiscoveryHint = { issuer: string; sourceId: string };
+export type ProbeInput = {
+  website: string;
+  developerPortal?: string;
+  setupLinks: string[];
+  issuerHints: DiscoveryHint[];
+};
+export type ProbeResult = { probe?: Guide["oauthProbe"] };
+type Observation = NonNullable<Guide["oauthProbe"]>;
+type PortalObservation = Pick<Observation, "portalHttpStatus" | "portalFinalUrl" | "probedAt">;
+type VerifiedHint = DiscoveryHint & { discoveryUrl?: string };
+type ProbeOptions = {
+  /** Only URLs verified against actual first-party research pages. */
+  verifiedHints?: VerifiedHint[];
+  verifiedAuthHosts?: readonly string[];
+  portalObservation?: () => PortalObservation | undefined;
+  read?: PublicProbeReader;
+  timeoutMs?: number;
+  now?: () => string;
+};
+
+function secureUrl(value: string, issuer = false): URL | undefined {
+  if (!/^https:\/\//i.test(value) || /[\s#\\]/u.test(value) || /^https:\/\/[^/?]*@/i.test(value) ||
+      (issuer && value.includes("?"))) return;
+  const url = publicUrl(value);
+  return url?.protocol === "https:" ? url : undefined;
+}
+
+function portalAddress(value: string | undefined, allow: (value: string) => boolean): string | undefined {
+  if (!value) return;
+  const url = publicUrl(value);
+  if (url?.protocol !== "https:") return;
+  // Keep a locale selector and drop session-specific values.
+  for (const key of new Set(url.searchParams.keys())) {
+    if (!/^(?:hl|lang|locale)$/.test(key) || !/^[a-z]{2,3}(?:[-_][A-Za-z]{2,8})?$/.test(url.searchParams.get(key) ?? "")) {
+      url.searchParams.delete(key);
+    }
+  }
+  return allow(url.href) ? url.href : undefined;
+}
+
+function metadataList(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every((item) => typeof item === "string" && item.trim()) ? [...new Set(value)] : undefined;
+}
+
+function discoveryPaths(issuer: string): string[] {
+  const url = new URL(issuer);
+  const path = url.pathname.replace(/\/$/, "");
+  return [`${url.origin}${path}/.well-known/openid-configuration`, `${url.origin}/.well-known/oauth-authorization-server${path}`];
+}
+
+/** Keep each recorded observation until that part of the probe is repeated. */
+export function mergeOAuthProbe(previous: Observation | undefined, fresh: Observation | undefined): Observation | undefined {
+  if (!previous) return fresh;
+  if (!fresh) return {
+    ...previous,
+    notes: [previous.notes, `Previous public observation from ${previous.probedAt}. The refresh did not repeat it.`]
+      .filter(Boolean).join(" "),
+  };
+  const keepDiscovery = Boolean(previous.discoveryUrl && !fresh.discoveryUrl);
+  const keepPortal = previous.portalHttpStatus !== undefined && fresh.portalHttpStatus === undefined;
+  if (!keepDiscovery && !keepPortal) return fresh;
+  const notes = [fresh.notes, keepDiscovery ? `Discovery carried forward from ${previous.probedAt}.` : null,
+    keepPortal ? `Portal observation carried forward from ${previous.probedAt}.` : null].filter(Boolean).join(" ");
+  return {
+    ...fresh,
+    ...(keepDiscovery ? {
+      discoveryUrl: previous.discoveryUrl,
+      issuer: previous.issuer,
+      authorizationEndpoint: previous.authorizationEndpoint,
+      tokenEndpoint: previous.tokenEndpoint,
+      pkceSupported: previous.pkceSupported,
+      scopesSupportedCount: previous.scopesSupportedCount,
+    } : {}),
+    ...(keepPortal ? { portalHttpStatus: previous.portalHttpStatus, portalFinalUrl: previous.portalFinalUrl } : {}),
+    notes,
+  };
+}
+
+export async function probeOAuth(input: ProbeInput, parent: AbortSignal, options: ProbeOptions = {}): Promise<ProbeResult> {
+  parent.throwIfAborted();
+  const timeout = AbortSignal.timeout(Math.min(8_000, options.timeoutMs ?? 8_000));
+  const signal = AbortSignal.any([parent, timeout]);
+  const now = options.now ?? (() => new Date().toISOString());
+  const read = options.read ?? readPublicProbe;
+  const website = secureUrl(input.website);
+  const domains = new Set(website ? [registrableDomain(website.hostname)] : []);
+  const aliases = new Set(options.verifiedAuthHosts);
+  const sharedHosting = /(?:^|\.)(?:amazonaws\.com|azurewebsites\.net|cloudfront\.net|github\.io|gitlab\.io|netlify\.app|pages\.dev|vercel\.app|web\.app)$/i;
+  const allow = (value: string) => {
+    const url = secureUrl(value);
+    return Boolean(url && (aliases.has(url.hostname) || (website && (
+      url.hostname === website.hostname || (!sharedHosting.test(website.hostname) && isProviderUrl(value, domains))
+    ))));
+  };
+  const declaredPortal = input.developerPortal ? publicUrl(input.developerPortal)?.href : undefined;
+  const allowedPortal = declaredPortal && allow(declaredPortal) ? declaredPortal : undefined;
+  const candidates = new Map<string, string[]>();
+  for (const hint of input.issuerHints) {
+    const checked = options.verifiedHints?.find((entry) => entry.issuer === hint.issuer && entry.sourceId === hint.sourceId);
+    if (!checked || !secureUrl(hint.issuer, true) || !allow(hint.issuer) || candidates.has(hint.issuer)) continue;
+    candidates.set(hint.issuer, [...discoveryPaths(hint.issuer), ...(checked.discoveryUrl ? [checked.discoveryUrl] : [])]);
+  }
+  for (const origin of [website?.origin, allowedPortal && new URL(allowedPortal).origin]) {
+    if (origin && ![...candidates.keys()].some((issuer) => new URL(issuer).origin === origin)) candidates.set(origin, discoveryPaths(origin));
+  }
+  let remaining = 6;
+  let portal = options.portalObservation?.();
+  let discovery: Partial<Observation> | undefined;
+
+  const request = async (address: string, kind: "metadata" | "portal", reserve: number) => {
+    let url = address;
+    let last: (PublicProbeResponse & { url?: string }) | undefined;
+    for (let redirects = 0; redirects <= 2; redirects++) {
+      if (signal.aborted || remaining <= reserve || !allow(url)) break;
+      remaining--;
+      try {
+        const result = await read(url, signal, kind);
+        signal.throwIfAborted();
+        const redirected = [301, 302, 303, 307, 308].includes(result.status) && result.location;
+        if (!redirected) return { ...result, url };
+        last = { status: result.status };
+        url = new URL(result.location!, url).href;
+      } catch {
+        parent.throwIfAborted();
+        break;
+      }
+    }
+    return last;
+  };
+
+  // Reserve room for the declared portal and two redirects when the browser has not reached it.
+  if (allowedPortal && !portal) {
+    const result = await request(allowedPortal, "portal", 3);
+    if (result && result.status >= 100 && result.status <= 599) {
+      portal = { probedAt: now(), portalHttpStatus: result.status, portalFinalUrl: portalAddress(result.url, allow) };
+    }
+  }
+
+  const seen = new Set<string>();
+  outer: for (const [issuer, paths] of candidates) {
+    for (const url of paths) {
+      if (signal.aborted || !remaining) break outer;
+      const key = `${issuer} ${url}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const response = await request(url, "metadata", 0);
+      if (!response?.url || response.status < 200 || response.status >= 300 || !response.body ||
+          Buffer.byteLength(response.body, "utf8") > 64 * 1024) continue;
+      let metadata: unknown;
+      try { metadata = JSON.parse(response.body); } catch { continue; }
+      if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) continue;
+      const { issuer: received, authorization_endpoint, token_endpoint, code_challenge_methods_supported, scopes_supported } =
+        metadata as Record<string, unknown>;
+      if (received !== issuer || typeof authorization_endpoint !== "string" || typeof token_endpoint !== "string" ||
+          !allow(authorization_endpoint) || !allow(token_endpoint)) continue;
+      discovery = {
+        probedAt: now(),
+        discoveryUrl: response.url,
+        issuer,
+        authorizationEndpoint: authorization_endpoint,
+        tokenEndpoint: token_endpoint,
+        pkceSupported: metadataList(code_challenge_methods_supported)?.includes("S256"),
+        scopesSupportedCount: metadataList(scopes_supported)?.length,
+      };
+      break outer;
+    }
+  }
+  parent.throwIfAborted();
+  portal = options.portalObservation?.() ?? portal;
+  if (!portal && !discovery) return {};
+  return { probe: { ...portal, ...discovery, probedAt: discovery?.probedAt ?? portal!.probedAt } };
 }

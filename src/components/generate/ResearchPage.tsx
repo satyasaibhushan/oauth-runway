@@ -8,7 +8,7 @@ import { BrowserFrame } from "@/components/runway/BrowserFrame";
 import { ButtonLink } from "@/components/runway/Button";
 import { Notice } from "@/components/runway/Notice";
 import { createGenerationRun, type GenerationRun } from "@/lib/generate-client";
-import { createReplayRun, type ReplayScript } from "@/lib/generate-replay";
+import { REPLAY_LABEL, createReplayRun, type ReplayScript } from "@/lib/generate-replay";
 import { formatDate, formatElapsed } from "@/lib/format";
 import { resolveLookup, type LookupGuide } from "@/lib/lookup";
 import styles from "./generate.module.css";
@@ -337,21 +337,21 @@ function RunBar({
   return (
     <div className={styles.bar}>
       <div className="wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-        <h1 className="t-row m-0 min-w-0 truncate">{run.phase === "done" ? `Researched ${name}` : `Researching ${name}`}</h1>
+        <h1 className="t-row m-0 min-w-0 truncate">{run.replay ? name : run.phase === "done" ? `Researched ${name}` : `Researching ${name}`}</h1>
         {run.replay ? (
-          <span className="t-small muted rounded-md border border-line px-2 py-0.5">Replay of a saved run</span>
+          <span className="t-small muted rounded-md border border-line px-2 py-0.5">{REPLAY_LABEL}</span>
         ) : (
           <span className="t-row tnum" aria-label={`Elapsed ${formatElapsed(elapsed)}`}>
             {formatElapsed(elapsed)}
           </span>
         )}
         {run.phase === "done" ? (
-          <span className="t-small muted">{run.replay ? "Opening the guide it saved." : "Saved. Opening the guide."}</span>
+          <span className="t-small muted">{run.replay ? "Opening the saved guide." : "Saved. Opening the guide."}</span>
         ) : (
           <>
-            <span className="t-small muted">
-              {run.replay ? "Rebuilt from the saved guide and screenshots, not a recording." : slow ? "Taking longer than usual. A run stops after 4 minutes." : "Usually 1 to 2 minutes"}
-            </span>
+            {!run.replay && <span className="t-small muted">
+              {slow ? "Taking longer than usual. A run stops after 4 minutes." : "Usually 1 to 2 minutes"}
+            </span>}
             <span className="flex-1" />
             <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
               Cancel

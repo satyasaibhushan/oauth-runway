@@ -32,13 +32,13 @@ export type GenerateEvent =
       status: StepStatus;
       detail?: string;
       tag?: "sourced" | "tested" | "handoff" | "inferred";
-      at: string;
+      at?: string;
     }
   /** sandbox browser screenshot, url is /api/attempts/<slug>/<file> */
   | { type: "screenshot"; stepId: string; url: string; caption: string }
   /** Guide fields merge shallowly. discoveredSources replaces the run log's discovery list when present. */
   | { type: "partial"; guide: Partial<Guide>; discoveredSources?: DiscoveredSource[] }
-  | { type: "done"; slug: string; url: string; seconds: number; model: string }
+  | { type: "done"; slug: string; url: string; seconds?: number; model: string; replay?: true }
   | { type: "error"; message: string; retryable: boolean; candidates?: string[] };
 
 export type GenerateEventType = GenerateEvent["type"];

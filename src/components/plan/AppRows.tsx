@@ -28,6 +28,10 @@ export function useWaitStatus(): { text: string; tone: "done" | "wait" | "stop" 
   const { guide, wait, nextIndex, known, submitIndex } = useGuide();
   const provider = providerShort(guide);
   switch (wait.kind) {
+    case "scheduled":
+      return { text: `Submission scheduled for ${shortDate(wait.submitted)}.`, tone: "plain" };
+    case "changes_requested":
+      return { text: `Changes requested by ${provider}. Review the feedback before submitting again.`, tone: "stop" };
     case "overdue":
       return { text: `Past ${provider}'s longest estimate by ${plural(wait.overBy, "day")}. Ask for an update.`, tone: "stop" };
     case "waiting":
@@ -87,7 +91,7 @@ export function DoNextRow({ icon, guideHref, primary = false }: { icon: string |
         <span className="truncate">{guide.name}</span>
       </Link>
       <div className="min-w-0">
-        {(waiting || wait.kind === "approved") && <p className={`t-small m-0 ${TONE[status.tone]}`}>{status.text}</p>}
+        {(waiting || wait.kind === "approved" || (step && (wait.kind === "changes_requested" || wait.kind === "scheduled"))) && <p className={`t-small m-0 ${TONE[status.tone]}`}>{status.text}</p>}
         {step ? (
           <>
             {duringWait && <p className="t-small muted m-0">You can do this during the wait:</p>}

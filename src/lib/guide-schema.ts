@@ -95,6 +95,132 @@ export const Source = z.object({
   kind: z.enum(["official-docs", "policy", "composio-docs", "forum", "blog", "other"]),
 });
 
+export const DevReady = z.object({ minutes: Range, label: z.string(), note: z.string() });
+
+export const Production = z.object({
+  /** null when there is no meaningful upper bound (partner programs, unknown) */
+  days: Range.nullable(),
+  label: z.string(),
+  gate: z.string(),
+  note: z.string(),
+  /**
+   * Id of the step whose completion starts the provider's clock (the actual
+   * submission or application). Null when no step does. Legacy guides can omit this field.
+   */
+  submitStepId: z.string().nullish(),
+});
+
+export const Cost = z.object({ level: z.enum(["free", "$", "$$", "$$$", "unknown"]), note: z.string() });
+
+const Composio = z.object({
+  slug: z.string().optional(),
+  /** true: Composio supplies an OAuth app; false: bring your own; null: not in catalog */
+  managedOAuth: z.boolean().nullable(),
+});
+
+export const Id = z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,47})$/);
+export const Text = z.string().trim().min(1);
+export const Https = z.url({ protocol: /^https$/ });
+export const Instant = z.iso.datetime(); // UTC, with trailing Z
+export const Index = z.number().int().nonnegative();
+
+export const Timing = z.object({
+  kind: z.enum(["provider-estimate", "observed", "proxy", "unknown"]),
+  sourceIds: z.array(z.string().min(1)),
+  startEvent: Text,
+  completed: z.boolean().optional(),
+});
+
+export const RequirementOwner = z.enum(["dev", "devops", "legal-pm", "founder"]);
+export const RequirementV3 = Requirement.extend({
+  owner: RequirementOwner.optional(),
+  highRejectionRisk: z.boolean().optional(),
+});
+
+export const DevReadyV3 = DevReady.extend({
+  start: z.enum(["immediate", "conditional", "unbounded"]).optional(),
+  prerequisite: Text.optional(),
+  basis: z.enum(["estimate", "measured"]).optional(),
+  firstCallMinutes: Range.optional(),
+});
+
+export const ProductionV3 = Production.extend({
+  timing: Timing.optional(),
+  decisionOwner: Text.optional(),
+  reviewRequired: z.boolean().optional(),
+});
+
+export const PhaseV3 = Phase.extend({ timing: Timing.optional() });
+
+export const TestModeWarning = z.object({
+  label: Text,
+  expiresAfterDays: z.number().int().positive().max(365).optional(),
+  detail: Text,
+});
+
+export const RouteOption = z.object({
+  id: Id,
+  label: Text,
+  summary: Text,
+  default: z.boolean().optional(),
+  difficulty: Difficulty.optional(),
+  devReady: DevReadyV3.optional(),
+  production: ProductionV3.optional(),
+  cost: Cost.optional(),
+  phases: z.array(PhaseV3).optional(),
+  includeStepIds: z.array(Id).optional(),
+  excludeStepIds: z.array(Id).optional(),
+  includeRequirementIndices: z.array(Index).optional(),
+  excludeRequirementIndices: z.array(Index).optional(),
+  scopes: z.array(z.string().regex(/^[\x21\x23-\x5B\x5D-\x7E]+$/)).optional(),
+  managedBridgeNote: Text.optional(),
+  managedEligible: z.boolean().optional(),
+  testModeWarning: TestModeWarning.optional(),
+  slackToken: z.enum(["bot", "user"]).optional(),
+  renewal: z.enum(["recertification", "casa", "both"]).optional(),
+});
+
+export const AiPolicy = z.object({
+  status: z.enum(["allowed", "restricted", "prohibited", "check-terms"]),
+  summary: Text,
+  detail: Text,
+  evidence: Evidence,
+});
+
+export const RejectionReason = z.object({
+  id: Id,
+  symptom: Text,
+  cause: Text,
+  fix: Text,
+  stepId: Id.optional(),
+  evidence: Evidence.optional(),
+});
+
+export const OAuthProbe = z.object({
+  probedAt: Instant,
+  discoveryUrl: Https.optional(),
+  issuer: Https.optional(),
+  authorizationEndpoint: Https.optional(),
+  tokenEndpoint: Https.optional(),
+  pkceSupported: z.boolean().optional(), // S256, when advertised
+  scopesSupportedCount: Index.optional(),
+  portalHttpStatus: z.number().int().min(100).max(599).optional(),
+  portalFinalUrl: Https.optional(),
+  notes: Text.optional(),
+});
+
+export const ReviewContact = z.object({
+  label: Text,
+  url: Https.optional(),
+  email: z.email().optional(),
+});
+
+export const ComposioV3 = Composio.extend({
+  authScheme: z.enum(["OAUTH2", "API_KEY", "BEARER_TOKEN", "BASIC"]).optional(),
+  managedScopes: z.array(z.string().min(1)).optional(),
+  customScopes: z.array(z.string().min(1)).optional(),
+});
+
 export const Guide = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string(),
@@ -102,31 +228,21 @@ export const Guide = z.object({
   website: z.string().url(),
   developerPortal: z.string().url().optional(),
   category: z.string(),
-  composio: z.object({
-    slug: z.string().optional(),
-    /** true: Composio supplies an OAuth app; false: bring your own; null: not in catalog */
-    managedOAuth: z.boolean().nullable(),
-  }),
+  composio: ComposioV3,
   /** two plain sentences: the verdict a developer reads first */
   summary: z.string(),
   difficulty: Difficulty,
-  devReady: z.object({ minutes: Range, label: z.string(), note: z.string() }),
-  production: z.object({
-    /** null when there is no meaningful upper bound (partner programs, unknown) */
-    days: Range.nullable(),
-    label: z.string(),
-    gate: z.string(),
-    note: z.string(),
-    /**
-     * Id of the step whose completion starts the provider's clock (the actual
-     * submission or application). Null when no step does. Absent: derived.
-     */
-    submitStepId: z.string().nullish(),
-  }),
-  cost: z.object({ level: z.enum(["free", "$", "$$", "$$$", "unknown"]), note: z.string() }),
-  phases: z.array(Phase),
+  devReady: DevReadyV3,
+  production: ProductionV3,
+  cost: Cost,
+  phases: z.array(PhaseV3),
   steps: z.array(Step).min(3),
-  requirements: z.array(Requirement),
+  requirements: z.array(RequirementV3),
+  routes: z.array(RouteOption).min(1).max(16).optional(),
+  aiPolicy: AiPolicy.optional(),
+  rejectionReasons: z.array(RejectionReason).max(24).optional(),
+  oauthProbe: OAuthProbe.optional(),
+  reviewContact: ReviewContact.optional(),
   blockers: z.array(Blocker),
   nuances: z.array(Item),
   shortcuts: z.array(Item).default([]),
@@ -146,3 +262,19 @@ export const Guide = z.object({
 export type Guide = z.infer<typeof Guide>;
 export type Difficulty = z.infer<typeof Difficulty>;
 export type EvidenceStatus = z.infer<typeof EvidenceStatus>;
+export type DevReady = z.infer<typeof DevReady>;
+export type Production = z.infer<typeof Production>;
+export type Cost = z.infer<typeof Cost>;
+export type Timing = z.infer<typeof Timing>;
+export type RequirementOwner = z.infer<typeof RequirementOwner>;
+export type RequirementV3 = z.infer<typeof RequirementV3>;
+export type DevReadyV3 = z.infer<typeof DevReadyV3>;
+export type ProductionV3 = z.infer<typeof ProductionV3>;
+export type PhaseV3 = z.infer<typeof PhaseV3>;
+export type TestModeWarning = z.infer<typeof TestModeWarning>;
+export type RouteOption = z.infer<typeof RouteOption>;
+export type AiPolicy = z.infer<typeof AiPolicy>;
+export type RejectionReason = z.infer<typeof RejectionReason>;
+export type OAuthProbe = z.infer<typeof OAuthProbe>;
+export type ReviewContact = z.infer<typeof ReviewContact>;
+export type ComposioV3 = z.infer<typeof ComposioV3>;

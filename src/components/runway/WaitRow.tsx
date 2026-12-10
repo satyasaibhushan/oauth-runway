@@ -69,6 +69,15 @@ export function WaitRow({ counting = true }: { counting?: boolean }) {
   let action: ReactNode = null;
 
   switch (status.kind) {
+    case "scheduled":
+      headline = `Submission scheduled for ${shortDate(status.submitted)}.`;
+      action = changeDate;
+      break;
+    case "changes_requested":
+      headline = `${provider} requested changes on ${shortDate(status.date)}.`;
+      tone = "text-stop";
+      body = <p className="t-small muted m-0 mt-0.5">{status.note ?? "Review the provider feedback before submitting again."}</p>;
+      break;
     case "not-submitted":
       headline = expectedWait(known, provider);
       body = guide.production.note && <p className="t-small muted measure m-0 mt-1">{guide.production.note}</p>;

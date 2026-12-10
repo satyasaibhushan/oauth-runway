@@ -92,3 +92,32 @@ provider's registration.
 model id, `lastChecked` today, `reviewed` true only for deep guides. The UI labels the
 tiers by how the guide was made, not by who approved it: `hand-reviewed` is "Deep research +
 sandbox attempt", `agent-batch` is "Agent research", `agent-live` is "Generated live".
+
+## Routes, review and evidence
+
+Use immutable route IDs, with at most one marked default. The ID `default`
+is reserved for the base guide. Route overrides replace whole fields. Steps
+and requirements retain their original positions. Append new slots and use
+route filters to select them. Scope selection uses exact names from the
+guide's scope catalog. An empty selection requests zero scopes. Cite the
+toolkit documentation for any Composio managed or custom scope list.
+
+Set `reviewRequired` on route production overrides. Record the actual trigger
+in `submitStepId` and name the decision owner when the trigger is observable.
+Use explicit null for a path without a submission event. Live drafts must
+include this field even when its value is null. Record conditional and
+unbounded setup prerequisites separately from hands-on minutes. If reporting
+measured time, cite the run or include its operation and time in the attempt.
+
+Use `production.timing` or phase `timing` to identify the start event and
+source IDs. An end-to-end bound needs an applicable first-party estimate
+covering the same start and decision. Document conversions from business
+days. Keep observed and proxy times in explanatory text, and state whether
+an observation completed. Do not add stage durations without evidence that
+the stages are required and sequential.
+
+Cite first-party policy for a definitive data-use policy. An uncertain
+policy needs a note and open question. Source review contact details from the
+provider. Link rejection reasons to base step IDs where applicable. Public
+discovery and portal observations use HTTPS and the actual UTC observation
+instant. Generation records those observations separately from browser setup.

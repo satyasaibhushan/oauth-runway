@@ -1,4 +1,4 @@
-import { GATE_LABEL, KIT, WAIT_BUCKET_LABEL, kitKinds, knownWait, waitBucket, waitRange, type KitKind, type WaitBucket } from "@/lib/derive";
+import { GATE_LABEL, KIT, WAIT_BUCKET_LABEL, deadlineRange, kitKinds, knownWait, managedAvailable, resolveRoute, waitBucket, type KitKind, type WaitBucket } from "@/lib/derive";
 import type { Difficulty, Guide } from "@/lib/guide-schema";
 
 /**
@@ -18,9 +18,11 @@ export type Findings = {
   /** guides by how they were made (meta.generatedBy) */
   tiers: Record<Guide["meta"]["generatedBy"], number>;
   /** apps whose upper setup estimate is an hour or less, and the apps that need longer */
-  setup: { withinHour: number; longer: Array<AppRef & { maxMinutes: number }> };
+  setup: { withinHour: number; immediate: number; conditional: number; unbounded: number; longer: Array<AppRef & { maxMinutes: number }> };
   /** apps per wait bucket, in WAIT_BUCKET_ORDER */
   waits: Array<{ bucket: WaitBucket; label: string; apps: AppRef[] }>;
+  timing: { sameDay: number; published: number; partial: number; unknown: number };
+  probes: { observed: number; discovery: number; portal: number };
   /** The slowest published upper bound across all apps, or null when none publish one. */
   longestPublished: (AppRef & { maxDays: number }) | null;
   /** apps with no published timeline, grouped by the gate that applies */
@@ -50,45 +52,62 @@ export function computeFindings(guides: Guide[]): Findings {
   const evidence = { tested: 0, sourced: 0, inferred: 0, uncertain: 0, total: 0 };
   const longer: Findings["setup"]["longer"] = [];
   const managed = { all: 0, ofWaiting: 0, waiting: 0 };
-  let withinHour = 0;
+  const setup = { withinHour: 0, immediate: 0, conditional: 0, unbounded: 0, longer };
+  const timing = { sameDay: 0, published: 0, partial: 0, unknown: 0 };
+  const probes = { observed: 0, discovery: 0, portal: 0 };
   let performed = 0;
   let atSignIn = 0;
   let longest: Findings["longestPublished"] = null;
 
-  for (const guide of guides) {
+  const unique = [...new Map(guides.map((guide) => [guide.slug, guide])).values()];
+  for (const guide of unique) {
+    const active = resolveRoute(guide);
     tiers[guide.meta.generatedBy]++;
 
-    if (guide.devReady.minutes.max <= 60) withinHour++;
-    else longer.push({ ...ref(guide), maxMinutes: guide.devReady.minutes.max });
-
-    // Bucket by what the provider publishes: the end-to-end range, or the sum of
-    // its published review stages. Same rule as the home table and the plan.
-    const published = waitRange(knownWait(guide));
-    const bucket = waitBucket(published);
+    const start = active.devReady.start ?? "immediate";
+    setup[start]++;
+    if (start === "immediate") {
+      if (active.devReady.minutes.max <= 60) setup.withinHour++;
+      else longer.push({ ...ref(guide), maxMinutes: active.devReady.minutes.max });
+    }
+    const wait = knownWait(active);
+    const published = deadlineRange(wait);
+    const bucket = wait.kind === "bounded" && wait.days.max <= 1 ? "two-weeks" : waitBucket(published);
+    const timingKey = { "same-day": "sameDay", bounded: "published", partly: "partial", unknown: "unknown" } as const;
+    timing[timingKey[wait.kind]]++;
     buckets.get(bucket)!.push(ref(guide));
-    if (bucket === "none") noTimeline.set(guide.difficulty, [...(noTimeline.get(guide.difficulty) ?? []), ref(guide)]);
-    if (published && (!longest || published.max > longest.maxDays)) longest = { ...ref(guide), maxDays: published.max };
+    if (wait.kind === "unknown") noTimeline.set(active.difficulty, [...(noTimeline.get(active.difficulty) ?? []), ref(guide)]);
+    if (wait.kind === "bounded" && (!longest || wait.days.max > longest.maxDays)) longest = { ...ref(guide), maxDays: wait.days.max };
 
-    if (guide.composio.managedOAuth === true) managed.all++;
-    if (bucket !== "same-day") {
+    const available = managedAvailable(active);
+    if (available) managed.all++;
+    if (wait.kind !== "same-day") {
       managed.waiting++;
-      if (guide.composio.managedOAuth === true) managed.ofWaiting++;
+      if (available) managed.ofWaiting++;
     }
 
-    const kinds = new Set<KitKind>(guide.requirements.flatMap((requirement) => kitKinds(requirement.label)));
+    const kinds = new Set<KitKind>(active.requirements.flatMap(({ requirement }) => kitKinds(requirement.label)));
     for (const kind of kinds) kit.get(kind)!.push(ref(guide));
 
-    for (const step of guide.steps) {
+    for (const { step } of active.steps) {
       actors[step.actor]++;
       actors.total++;
       evidence[step.evidence.status]++;
       evidence.total++;
     }
-    for (const item of [...guide.requirements, ...guide.blockers, ...guide.nuances, ...guide.shortcuts]) {
+    const policy = guide.aiPolicy ? [guide.aiPolicy] : [];
+    const reasons = (guide.rejectionReasons ?? []).filter((reason) => !reason.stepId || active.steps.some(({ step }) => step.id === reason.stepId));
+    for (const item of [...active.requirements.map(({ requirement }) => requirement), ...guide.blockers, ...guide.nuances, ...guide.shortcuts, ...policy, ...reasons]) {
+      if (!item.evidence) continue;
       evidence[item.evidence.status]++;
       evidence.total++;
     }
 
+    if (guide.oauthProbe) {
+      probes.observed++;
+      if (guide.oauthProbe.discoveryUrl) probes.discovery++;
+      if (guide.oauthProbe.portalHttpStatus !== undefined) probes.portal++;
+    }
     if (guide.attempt.performed) {
       performed++;
       if (guide.attempt.stoppedAt && SIGN_IN_WORDS.test(guide.attempt.stoppedAt)) atSignIn++;
@@ -96,9 +115,11 @@ export function computeFindings(guides: Guide[]): Findings {
   }
 
   return {
-    total: guides.length,
+    total: unique.length,
     tiers,
-    setup: { withinHour, longer: longer.sort((a, b) => a.maxMinutes - b.maxMinutes) },
+    setup: { ...setup, longer: longer.sort((a, b) => a.maxMinutes - b.maxMinutes) },
+    timing,
+    probes,
     waits: WAIT_BUCKET_ORDER.map((bucket) => ({ bucket, label: WAIT_BUCKET_LABEL[bucket], apps: buckets.get(bucket)!.sort(byName) })),
     longestPublished: longest,
     noTimeline: GATE_ORDER.filter((difficulty) => noTimeline.has(difficulty)).map((difficulty) => ({

@@ -1,13 +1,19 @@
 import { COST_LABEL, COST_MEANING, DIFFICULTY_META, EVIDENCE_META, TIER_LABEL, composioDocsUrl, formatDays, formatMinutes } from "@/lib/format";
 import type { Guide } from "@/lib/guide-schema";
-import { knownWait, waitWords } from "@/lib/derive";
+import { knownWait, managedAvailable, requirementOwner, resolveRoute, waitWords } from "@/lib/derive";
 
 type Evidence = Guide["steps"][number]["evidence"];
 
 const ACTOR_LABEL = { agent: "Agent", human: "You", both: "Agent + you" } as const;
 
 /** A guide as plain Markdown: what "Copy as Markdown" puts on the clipboard and what /api/guides/<slug>.md serves. */
-export function guideToMarkdown(guide: Guide, permalink?: string): string {
+export function guideToMarkdown(guide: Guide, permalink?: string, requested?: string): string {
+  const active = resolveRoute(guide, requested);
+  if (permalink && requested !== undefined) {
+    const url = new URL(permalink, "https://oauth.bhushan.fun");
+    url.searchParams.set("v", JSON.stringify([{ slug: guide.slug, route: active.routeId }]));
+    permalink = permalink.startsWith("/") ? url.pathname + url.search + url.hash : url.href;
+  }
   const sourceNumber = new Map(guide.sources.map((source, index) => [source.id, index + 1]));
 
   const cite = (evidence: Evidence) => {
@@ -19,26 +25,47 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   const lines: string[] = [];
   const push = (...chunk: string[]) => lines.push(...chunk);
 
-  push(`# ${guide.name}: OAuth path to production`, "", guide.summary, "");
-  push(`- **Difficulty:** ${DIFFICULTY_META[guide.difficulty].label}. ${DIFFICULTY_META[guide.difficulty].meaning}`);
-  push(`- **Dev-ready:** ${formatMinutes(guide.devReady.minutes)}. ${guide.devReady.note}`);
-  push(`- **Production:** ${waitWords(knownWait(guide))}. ${guide.production.gate}`);
-  if (guide.production.note) push(`  - ${guide.production.note}`);
-  push(`- **Cost:** ${COST_LABEL[guide.cost.level]} (${COST_MEANING[guide.cost.level].toLowerCase()}). ${guide.cost.note}`);
-  if (guide.composio.managedOAuth === true) push(`- **On Composio:** managed OAuth app available, so users can connect without this process.`);
-  if (guide.composio.managedOAuth === false) push(`- **On Composio:** bring your own OAuth app. This path is required before users can connect.`);
+  push(`# ${guide.name}: OAuth path to production`, "", active.summary, "");
+  push(`- **Route:** ${active.route?.label ?? "Base guide"} (${active.routeId})`);
+  push(`- **Difficulty:** ${DIFFICULTY_META[active.difficulty].label}. ${DIFFICULTY_META[active.difficulty].meaning}`);
+  push(`- **Dev-ready:** ${formatMinutes(active.devReady.minutes)}. ${active.devReady.note}`);
+  push(`- **Production:** ${waitWords(knownWait(active))}. ${active.production.gate}`);
+  if (active.devReady.prerequisite) push(`  - Before setup: ${active.devReady.prerequisite}`);
+  if (active.devReady.firstCallMinutes) push(`  - First test operation: ${formatMinutes(active.devReady.firstCallMinutes)} total.`);
+  push(`  - Setup basis: ${active.devReady.basis ?? "estimate"}.`);
+  const timing = (value: Guide["production"]["timing"]) => value
+    ? `${value.kind} from ${value.startEvent}${value.completed === false ? " (incomplete)" : ""}${
+      value.sourceIds.length ? ` [${value.sourceIds.map((id) => sourceNumber.get(id)).join(", ")}]` : ""}` : null;
+  if (active.production.timing) push(`  - Timing basis: ${timing(active.production.timing)}.`);
+  if (active.production.decisionOwner) push(`  - Decision owner: ${active.production.decisionOwner}.`);
+  if (active.production.submitStepId) push(`  - Submission step: \`${active.production.submitStepId}\`.`);
+  if (active.route?.testModeWarning) push(`  - ${active.route.testModeWarning.label}: ${active.route.testModeWarning.detail}`);
+  if (active.production.note) push(`  - ${active.production.note}`);
+  push(`- **Cost:** ${COST_LABEL[active.cost.level]} (${COST_MEANING[active.cost.level].toLowerCase()}). ${active.cost.note}`);
+  if (managedAvailable(active)) push(`- **On Composio:** managed OAuth is available. ${active.route?.managedBridgeNote ?? "Confirm which scopes and account types it supports."}`);
+  if (guide.composio.managedOAuth !== null && !managedAvailable(active)) push("- **On Composio:** this route uses a custom OAuth app.");
   if (guide.composio.slug) push(`- **Composio toolkit docs:** ${composioDocsUrl(guide.composio.slug)}`);
   push("");
 
-  if (guide.phases.length) {
+  if (guide.aiPolicy) push("## Model data-use policy", "",
+    `**${guide.aiPolicy.status}.** ${guide.aiPolicy.summary} ${cite(guide.aiPolicy.evidence)}`,
+    "", guide.aiPolicy.detail, "", ...(guide.aiPolicy.evidence.note ? [guide.aiPolicy.evidence.note, ""] : []));
+  if (guide.reviewContact) push(`Review contact: ${guide.reviewContact.label}${
+    guide.reviewContact.email ? ` (${guide.reviewContact.email})` : ""}${guide.reviewContact.url ? ` ${guide.reviewContact.url}` : ""}`, "");
+  if (active.phases.length) {
     push("## Timeline", "");
-    for (const phase of guide.phases) push(`- ${phase.label} (${phase.kind}): ${formatDays(phase.days).toLowerCase()}`);
+    for (const phase of active.phases) {
+      const basis = timing(phase.timing);
+      const duration = phase.kind === "setup" || (phase.timing && phase.timing.kind !== "unknown")
+        ? formatDays(phase.days).toLowerCase() : "no applicable published estimate";
+      push(`- ${phase.label} (${phase.kind}): ${duration}${basis ? ` (${basis})` : ""}`);
+    }
     push("");
   }
 
   push("## Steps", "");
-  guide.steps.forEach((step, index) => {
-    push(`${index + 1}. **[${ACTOR_LABEL[step.actor]}] ${step.title}**${step.duration ? ` (${step.duration})` : ""} ${cite(step.evidence)}`);
+  active.steps.forEach(({ step, index }) => {
+    push(`${index + 1}. **[${ACTOR_LABEL[step.actor]}] ${step.title}** (\`${step.id}\`, \`/steps/${index}\`)${step.duration ? ` (${step.duration})` : ""} ${cite(step.evidence)}`);
     push(`   ${step.detail}`);
     if (step.agentCan) push(`   - Agent can: ${step.agentCan}`);
     if (step.humanMust) push(`   - You must: ${step.humanMust}`);
@@ -67,20 +94,34 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   items("Shortcuts", guide.shortcuts);
   items("Blockers", guide.blockers, true);
 
-  if (guide.requirements.length) {
+  if (active.requirements.length) {
     push("## Requirements", "");
-    for (const requirement of guide.requirements) {
-      push(`- ${requirement.label} (${requirement.when}) ${cite(requirement.evidence)}`);
+    for (const { index, requirement } of active.requirements) {
+      push(`- ${requirement.label} (${requirement.when}) ${cite(requirement.evidence)}`,
+        `  - \`/requirements/${index}\`. Owner: ${requirementOwner(requirement)}.${requirement.highRejectionRisk ? " High rejection risk." : ""}`);
       note(requirement.evidence);
+    }
+    push("");
+  }
+
+  const recovery = guide.rejectionReasons?.filter(({ stepId }) => !stepId || active.steps.some(({ step }) => step.id === stepId));
+  if (recovery?.length) {
+    push("## Review recovery", "");
+    for (const reason of recovery) {
+      push(`- ${reason.symptom}${reason.evidence ? ` ${cite(reason.evidence)}` : ""}`,
+        `  - Cause: ${reason.cause}`, `  - Fix: ${reason.fix}`);
+      if (reason.stepId) push(`  - Step: ${reason.stepId}`);
+      if (reason.evidence) note(reason.evidence);
     }
     push("");
   }
 
   items("Things that surprise developers", guide.nuances);
 
-  if (guide.scopes.length) {
-    push("## Scopes", "");
-    for (const scope of guide.scopes) push(`- \`${scope.name}\` (${scope.tier})${scope.note ? `: ${scope.note}` : ""}`);
+  if (active.scopes.length || active.route?.scopes) {
+    push(active.route?.scopes ? "## Selected OAuth scopes" : "## Scope catalog", "");
+    if (!active.scopes.length) push("This route requests zero OAuth scopes.");
+    for (const scope of active.scopes) push(`- \`${scope.name}\` (${scope.tier})${scope.note ? `: ${scope.note}` : ""}`);
     push("");
   }
 
@@ -93,6 +134,20 @@ export function guideToMarkdown(guide: Guide, permalink?: string): string {
   if (guide.attempt.performed) {
     push("## Sandbox attempt", "", guide.attempt.summary);
     if (guide.attempt.stoppedAt) push("", `Stopped at: ${guide.attempt.stoppedAt}`);
+    push("");
+  }
+
+  if (guide.oauthProbe) {
+    const probe = guide.oauthProbe;
+    push("## Public OAuth metadata", "", `Observed ${probe.probedAt}.`);
+    if (probe.discoveryUrl) push(`- Discovery: ${probe.discoveryUrl}`);
+    if (probe.issuer) push(`- Issuer: ${probe.issuer}`);
+    if (probe.authorizationEndpoint) push(`- Authorization endpoint: ${probe.authorizationEndpoint}`);
+    if (probe.tokenEndpoint) push(`- Token endpoint: ${probe.tokenEndpoint}`);
+    if (probe.pkceSupported !== undefined) push(`- S256 advertised: ${probe.pkceSupported ? "yes" : "no"}.`);
+    if (probe.scopesSupportedCount !== undefined) push(`- Distinct advertised scopes: ${probe.scopesSupportedCount}.`);
+    if (probe.portalHttpStatus !== undefined) push(`- Developer portal: HTTP ${probe.portalHttpStatus}${probe.portalFinalUrl ? ` at ${probe.portalFinalUrl}` : ""}.`);
+    if (probe.notes) push(probe.notes);
     push("");
   }
 

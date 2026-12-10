@@ -1,5 +1,7 @@
 "use client";
 
+import { sharePlanHref } from "@/lib/use-plan";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatDays } from "@/lib/format";
@@ -55,7 +57,7 @@ function CopyLinkButton() {
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
   }, []);
-  return <CopyButton label={narrow ? "Copy link" : "Copy link with progress"} copiedLabel="Link copied" getText={() => window.location.href} variant="secondary" />;
+  return <CopyButton label={narrow ? "Copy link" : "Copy link with progress"} copiedLabel="Link copied" getText={() => sharePlanHref(window.location.href)} variant="secondary" />;
 }
 
 /**
@@ -83,6 +85,12 @@ export function GuideVerdict() {
 
   let status: string | null = null;
   switch (wait.kind) {
+    case "scheduled":
+      status = `Submission scheduled for ${shortDate(wait.submitted)}.`;
+      break;
+    case "changes_requested":
+      status = `${provider} requested changes on ${shortDate(wait.date)}.`;
+      break;
     case "waiting":
       status = `Submitted ${shortDate(wait.submitted)}. Day ${wait.day}. ${provider}'s range is ${formatDays(known.kind === "bounded" ? known.days : null).toLowerCase()}, so expect an answer by ${shortDate(wait.latest, wait.submitted)}.`;
       break;
@@ -115,7 +123,8 @@ export function GuideVerdict() {
 export function GuideNotices() {
   const { guide, plan, app } = useGuide();
   const carriesProgress = Boolean(plan.state.start || plan.state.kit || app.done || app.submitted !== null);
-  if (!plan.ready || (!plan.shared && !plan.reset.length)) return null;
+  const verifySubmission = plan.verifySubmission.includes(guide.slug);
+  if (!plan.ready || (!plan.shared && !plan.reset.length && !verifySubmission)) return null;
   return (
     <div className="mb-6 grid gap-2">
       {plan.shared && (
@@ -130,6 +139,7 @@ export function GuideNotices() {
           {carriesProgress ? "This link carries someone's progress. Your own plan is unchanged." : "This is a shared plan. Your own plan is unchanged."}
         </Notice>
       )}
+      {verifySubmission && <Notice>Check that the saved submission date is when you actually requested provider review.</Notice>}
       {plan.reset.length > 0 && (
         <Notice
           action={
@@ -138,7 +148,7 @@ export function GuideNotices() {
             </button>
           }
         >
-          This guide changed after the link was made. Progress for {guide.name} was reset.
+          This guide changed after the link was made. Check the saved route and progress for {guide.name}.
         </Notice>
       )}
     </div>
@@ -147,11 +157,12 @@ export function GuideNotices() {
 
 /** The fast and slow case chart, with dates and a today marker once the plan has them. */
 export function GuideCaseChart() {
-  const { guide, plan, todayDay, submitIndex } = useGuide();
+  const { guide, active, known, plan, todayDay, submitIndex } = useGuide();
   return (
     <CaseChart
-      phases={guide.phases}
-      days={guide.production.days}
+      phases={active.phases.map((phase) => phase.kind === "setup" || (known.kind === "partly" && known.stages?.length === 1 && phase === known.stages[0]) ?
+        phase : { ...phase, days: { min: 0, max: 0 } })}
+      days={known.kind === "bounded" || known.kind === "same-day" ? known.days : null}
       provider={providerShort(guide)}
       hasSubmitStep={submitIndex !== null}
       startDate={plan.state.start}

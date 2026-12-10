@@ -1,155 +1,237 @@
-import { daysBetween, isIsoDate } from "@/lib/derive";
+import { z } from "zod";
+import { actionableRequirement, calendarDay, daysBetween, isIsoDate, managedAvailable, resolveRoute, submitStepIndex, type ActiveGuide } from "@/lib/derive";
+import { Id, type Guide } from "@/lib/guide-schema";
 
-/**
- * Launch plan state and its URL encoding. The URL is the share format, and
- * localStorage holds the visitor's own plan in the same shape.
- *
- *   Plan:  /plan?a=gmail.1f.2,slack.3,hubspot&k=5&s=2026-12-06
- *   Guide: /g/gmail?p=1f.2&k=5&s=2026-12-06
- *
- * Each app entry is slug[.doneHex[.submittedDay[.a]]], hex lowercase. The
- * fourth segment `a` records that the developer confirmed the provider's
- * approval. Links made before it existed decode unchanged.
- */
+export type AuthMode = "managed" | "custom";
+export type Review =
+  | { status: "none" }
+  | { status: "waiting"; date: string }
+  | { status: "changes_requested"; date: string; note?: string }
+  | { status: "approved"; date: string | null; note?: string };
 
 export type PlanApp = {
   slug: string;
-  /** bit i set means steps[i] is checked */
   done: number;
-  /** days from `start` to the day the submit step was checked */
   submitted: number | null;
-  /** The developer confirmed the provider approved the app. Only set once submitted. */
+  route?: string;
+  auth?: AuthMode;
+  review: Review;
+  readyRequirements?: number[];
+  acceptedRequirements?: number[];
+  /** Compatibility for the current checklist and review status. */
   approved?: boolean;
 };
 
-export type PlanState = {
-  /** ISO date of the first checkmark. Null until then. */
-  start: string | null;
-  /** bitmask over the kit kinds, in KIT bit order */
-  kit: number;
-  apps: PlanApp[];
-};
+export type PlanState = { start: string | null; kit: number; apps: PlanApp[] };
 
 export const STORAGE_KEY = "runway.plan.v1";
-
 export const EMPTY_PLAN: PlanState = { start: null, kit: 0, apps: [] };
+export const MAX_SHARE_EXTENSION_BYTES = 16 * 1024;
+export const SHARE_EXTENSION_ERROR = "Shorten the review notes before copying this share link.";
 
 const SLUG = /^[a-z0-9-]+$/;
 const HEX = /^[0-9a-f]{1,8}$/;
-const DAY = /^\d{1,4}$/;
+const DAY = /^\d{1,6}$/;
+const Auth = z.enum(["managed", "custom"]);
+const Note = z.string().refine((value) => !/[\p{Cc}\u2028\u2029]/u.test(value))
+  .transform((value) => value.trim()).refine((value) => [...value].length <= 160);
+const Day = z.iso.date().refine(isIsoDate);
+const TerminalReview = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("approved"), date: Day.nullable(), note: Note.optional() }),
+  z.object({ status: z.literal("changes_requested"), date: Day, note: Note.optional() }),
+]);
+type TerminalReview = z.infer<typeof TerminalReview>;
+type Extras = Pick<PlanApp, "slug" | "route" | "auth" | "readyRequirements" | "acceptedRequirements"> & {
+  review?: TerminalReview;
+};
+type Progress = Pick<PlanApp, "done" | "submitted" | "approved"> & { review?: Review };
 
-/* ---------- One app entry ---------- */
-
-export function encodeApp(app: PlanApp): string {
-  if (app.submitted !== null && app.approved) return `${app.slug}.${app.done.toString(16)}.${app.submitted}.a`;
-  if (app.submitted !== null) return `${app.slug}.${app.done.toString(16)}.${app.submitted}`;
-  if (app.done) return `${app.slug}.${app.done.toString(16)}`;
-  return app.slug;
+export function emptyApp(slug: string): PlanApp {
+  return { slug, done: 0, submitted: null, review: { status: "none" } };
 }
 
-/** Progress part only, as the guide's `p` param carries it: doneHex[.submittedDay[.a]]. */
-export function encodeProgress(app: Pick<PlanApp, "done" | "submitted" | "approved">): string {
-  return encodeApp({ slug: "x", done: app.done, submitted: app.submitted, approved: app.approved }).replace(/^x\.?/, "");
+export function stepChecked(done: number, index: number): boolean {
+  return Number.isInteger(index) && index >= 0 && index < 32 && ((done >>> index) & 1) === 1;
 }
 
-function decodeProgress(done: string | undefined, submitted: string | undefined, flag: string | undefined): Omit<PlanApp, "slug"> | null {
+function setBit(done: number, index: number, on: boolean): number {
+  return (on ? done | (1 << index) : done & ~(1 << index)) >>> 0;
+}
+
+function withReview(app: PlanApp, review: Review): PlanApp {
+  const next = { ...app, review };
+  delete next.approved;
+  if (review.status === "approved") next.approved = true;
+  return next;
+}
+
+function isApproved(app: Progress): boolean {
+  return app.review ? app.review.status === "approved" : app.approved === true;
+}
+
+export function encodeApp(app: Progress & { slug: string }): string {
+  const hex = (app.done >>> 0).toString(16);
+  if (app.submitted !== null) return `${app.slug}.${hex}.${app.submitted}${isApproved(app) ? ".a" : ""}`;
+  return app.done ? `${app.slug}.${hex}` : app.slug;
+}
+
+export function encodeProgress(app: Progress): string {
+  return encodeApp({ ...app, slug: "x" }).replace(/^x\.?/, "");
+}
+
+function decodeProgress(done?: string, submitted?: string, flag?: string): Progress | null {
   if (done !== undefined && !HEX.test(done)) return null;
-  if (submitted !== undefined && !DAY.test(submitted)) return null;
-  if (flag !== undefined && (flag !== "a" || submitted === undefined)) return null;
-  const progress: Omit<PlanApp, "slug"> = { done: done ? parseInt(done, 16) : 0, submitted: submitted !== undefined ? Number(submitted) : null };
-  if (flag === "a") progress.approved = true;
-  return progress;
+  return {
+    done: done ? parseInt(done, 16) : 0,
+    submitted: submitted !== undefined && DAY.test(submitted) ? Number(submitted) : null,
+    ...(flag === "a" && submitted !== undefined && DAY.test(submitted) ? { approved: true } : {}),
+  };
 }
 
-export function decodeApp(entry: string): PlanApp | null {
+/** Decode the base segments. The plan start is applied separately. */
+export function decodeApp(entry: string): (Progress & { slug: string }) | null {
   const [slug, done, submitted, flag, ...rest] = entry.trim().toLowerCase().split(".");
   if (!slug || !SLUG.test(slug) || rest.length) return null;
   const progress = decodeProgress(done, submitted, flag);
   return progress ? { slug, ...progress } : null;
 }
 
-/* ---------- Shared params ---------- */
+function indices(value: unknown): number[] | undefined {
+  if (!Array.isArray(value)) return;
+  const sorted = [...new Set(value.filter((index): index is number => Number.isSafeInteger(index) && index >= 0))]
+    .sort((a, b) => a - b);
+  return sorted.length ? sorted : undefined;
+}
+
+function terminal(value: unknown): TerminalReview | undefined {
+  if (!value || typeof value !== "object") return;
+  const { note, ...decision } = value as Record<string, unknown>;
+  const parsed = TerminalReview.safeParse(decision);
+  if (!parsed.success) return;
+  const validNote = Note.safeParse(note);
+  return { ...parsed.data, ...(validNote.success && validNote.data ? { note: validNote.data } : {}) };
+}
+
+function extras(raw: unknown): Extras | undefined {
+  if (!raw || typeof raw !== "object") return;
+  const { slug, route, auth, review, readyRequirements, acceptedRequirements } = raw as Record<string, unknown>;
+  if (typeof slug !== "string" || !SLUG.test(slug)) return;
+  return {
+    slug,
+    route: Id.safeParse(route).data,
+    auth: Auth.safeParse(auth).data,
+    review: terminal(review),
+    readyRequirements: indices(readyRequirements),
+    acceptedRequirements: indices(acceptedRequirements),
+  };
+}
+
+export function shareExtensionFits(params: URLSearchParams): boolean {
+  return new TextEncoder().encode(params.get("v") ?? "").length <= MAX_SHARE_EXTENSION_BYTES;
+}
+
+function readExtras(params: URLSearchParams): Map<string, Extras> {
+  const result = new Map<string, Extras>();
+  if (!params.has("v") || !shareExtensionFits(params)) return result;
+  try {
+    const raw: unknown = JSON.parse(params.get("v")!);
+    if (Array.isArray(raw)) {
+      for (const value of raw) {
+        const entry = extras(value);
+        if (entry && !result.has(entry.slug) && Object.values(entry).slice(1).some((field) => field !== undefined)) {
+          result.set(entry.slug, entry);
+        }
+      }
+    }
+  } catch {
+    // The base progress is independently readable.
+  }
+  return result;
+}
+
+function writeExtras(params: URLSearchParams, apps: PlanApp[]) {
+  const entries = apps.map(extras).filter((entry): entry is Extras => entry !== undefined)
+    .filter((entry) => Object.values(entry).slice(1).some((field) => field !== undefined));
+  if (entries.length) params.set("v", JSON.stringify(entries));
+}
+
+export function submittedDate(start: string | null, app: Pick<PlanApp, "submitted">): string | null {
+  return isIsoDate(start) && app.submitted !== null && app.submitted >= 0 ? calendarDay(start, app.submitted) : null;
+}
+
+function normalize(app: Progress & { slug: string }, start: string | null, extension?: Extras): PlanApp {
+  const date = submittedDate(start, app);
+  const decision = extension?.review;
+  const review: Review = !date ? { status: "none" }
+    : decision && (decision.date === null || decision.date >= date) ? decision
+    : app.approved === true ? { status: "approved", date: null }
+    : { status: "waiting", date };
+  const accepted = review.status === "none" ? undefined : extension?.acceptedRequirements;
+  const ready = indices([...(extension?.readyRequirements ?? []), ...(accepted ?? [])]);
+  return withReview({
+    slug: app.slug,
+    done: app.done,
+    submitted: date ? app.submitted : null,
+    ...(extension?.route ? { route: extension.route } : {}),
+    ...(extension?.auth ? { auth: extension.auth } : {}),
+    ...(ready ? { readyRequirements: ready } : {}),
+    ...(accepted ? { acceptedRequirements: accepted } : {}),
+    review,
+  }, review);
+}
 
 function decodeKit(value: string | null): number {
-  if (!value || !/^\d{1,3}$/.test(value)) return 0;
-  return Number(value) & 0xff;
+  return value && /^\d{1,3}$/.test(value) ? Number(value) & 0xff : 0;
 }
 
 function decodeStart(value: string | null): string | null {
   return isIsoDate(value) ? value : null;
 }
 
-/** True when the params carry any plan state at all. */
 export function hasPlanParams(params: URLSearchParams, mode: "plan" | "guide"): boolean {
-  return params.has(mode === "plan" ? "a" : "p") || params.has("k") || params.has("s");
+  return params.has(mode === "plan" ? "a" : "p") || params.has("k") || params.has("s") || params.has("v");
 }
 
-/* ---------- Plan page ---------- */
+function writeSharedParams(params: URLSearchParams, state: PlanState, apps: PlanApp[]): URLSearchParams {
+  if (state.kit) params.set("k", String(state.kit));
+  if (state.start) params.set("s", state.start);
+  writeExtras(params, apps);
+  return params;
+}
 
 export function encodePlan(state: PlanState): URLSearchParams {
   const params = new URLSearchParams();
   if (state.apps.length) params.set("a", state.apps.map(encodeApp).join(","));
-  if (state.kit) params.set("k", String(state.kit));
-  if (state.start) params.set("s", state.start);
-  return params;
+  return writeSharedParams(params, state, state.apps);
 }
 
 export function decodePlan(params: URLSearchParams): PlanState {
-  const seen = new Set<string>();
-  const apps: PlanApp[] = [];
+  const start = decodeStart(params.get("s"));
+  const extensions = readExtras(params);
+  const apps = new Map<string, PlanApp>();
   for (const entry of (params.get("a") ?? "").split(",")) {
-    if (!entry.trim()) continue;
-    const app = decodeApp(entry);
-    if (!app || seen.has(app.slug)) continue;
-    seen.add(app.slug);
-    apps.push(app);
+    const base = decodeApp(entry);
+    if (base && !apps.has(base.slug)) apps.set(base.slug, normalize(base, start, extensions.get(base.slug)));
   }
-  return { start: decodeStart(params.get("s")), kit: decodeKit(params.get("k")), apps };
+  return { start, kit: decodeKit(params.get("k")), apps: [...apps.values()] };
 }
 
-/* ---------- Guide page ---------- */
-
-/** The params a guide page carries: its own app's progress plus the plan-wide kit and start. */
 export function encodeGuide(state: PlanState, slug: string): URLSearchParams {
   const params = new URLSearchParams();
   const app = state.apps.find((entry) => entry.slug === slug);
   if (app && (app.done || app.submitted !== null)) params.set("p", encodeProgress(app));
-  if (state.kit) params.set("k", String(state.kit));
-  if (state.start) params.set("s", state.start);
-  return params;
+  return writeSharedParams(params, state, app ? [app] : []);
 }
 
-/** A one-app plan from a guide page's params. The app is present only when `p` is. */
 export function decodeGuide(params: URLSearchParams, slug: string): PlanState {
-  const raw = params.get("p");
-  const parts = raw ? raw.toLowerCase().split(".") : [];
-  const progress = raw && parts.length <= 3 ? decodeProgress(parts[0] || undefined, parts[1], parts[2]) : null;
-  return {
-    start: decodeStart(params.get("s")),
-    kit: decodeKit(params.get("k")),
-    apps: progress ? [{ slug, ...progress }] : [],
-  };
+  const parts = (params.get("p") ?? "").toLowerCase().split(".");
+  const base = parts.length <= 3 && parts[0] ? decodeProgress(parts[0], parts[1], parts[2]) : null;
+  const extension = readExtras(params).get(slug);
+  const start = decodeStart(params.get("s"));
+  const app = base || extension ? normalize({ ...emptyApp(slug), ...base }, start, extension) : null;
+  return { start, kit: decodeKit(params.get("k")), apps: app ? [app] : [] };
 }
 
-/* ---------- Rules ---------- */
-
-/**
- * Rule 4: progress that sets a bit past the guide's step count belongs to an
- * older version of the guide. Drop it and report the slug. Slugs with no
- * known step count are left alone.
- */
-export function reconcile(state: PlanState, stepCounts: Record<string, number>): { state: PlanState; reset: string[] } {
-  const reset: string[] = [];
-  const apps = state.apps.map((app) => {
-    const steps = stepCounts[app.slug];
-    if (steps === undefined || app.done < 2 ** steps) return app;
-    reset.push(app.slug);
-    return { slug: app.slug, done: 0, submitted: null };
-  });
-  return { state: reset.length ? { ...state, apps } : state, reset };
-}
-
-/** The part of a plan a guide page shows, for comparing a shared link with the visitor's own plan. */
 export function guideView(state: PlanState, slug: string): string {
   return encodeGuide(state, slug).toString();
 }
@@ -158,79 +240,252 @@ export function samePlan(a: PlanState, b: PlanState): boolean {
   return encodePlan(a).toString() === encodePlan(b).toString();
 }
 
-/** Merge one app's progress (plus kit and start) from `from` into `into`, adding the app if needed. */
+export function planRoute(guide: Guide, app?: PlanApp): ActiveGuide {
+  const requested = app?.route ?? (app && (app.done || app.submitted !== null) ? "default" : undefined);
+  const known = requested === undefined || guide.routes?.some((route) => route.id === requested);
+  return resolveRoute(guide, known ? requested : "default");
+}
+
+export function planAuth(active: ActiveGuide, app: Pick<PlanApp, "auth">): { mode: AuthMode; reason?: string } {
+  if (app.auth !== "managed") return { mode: "custom" };
+  return managedAvailable(active) ? { mode: "managed" }
+    : { mode: "custom", reason: active.route?.managedBridgeNote ?? "Managed authorization is unavailable for this route." };
+}
+
+export function reconcile(state: PlanState, stepCounts: Record<string, number>, guides: ReadonlyMap<string, Guide> = new Map()):
+  { state: PlanState; reset: string[]; verifySubmission: string[] } {
+  const reset: string[] = [];
+  const verifySubmission: string[] = [];
+  const own = new Map<string, PlanApp>();
+  for (const app of state.apps) {
+    const guide = guides.get(app.slug);
+    const steps = guide?.steps.length ?? stepCounts[app.slug];
+    let next = app;
+    if (app.route && app.route !== "default" && guide && !guide.routes?.some((route) => route.id === app.route)) reset.push(app.slug);
+    if (steps !== undefined && app.done >= 2 ** steps) {
+      reset.push(app.slug);
+      next = { ...clearSubmission(next), done: 0 };
+    }
+    if (guide) {
+      const active = planRoute(guide, next);
+      const ready = next.readyRequirements?.filter((index) => index < guide.requirements.length);
+      const accepted = next.acceptedRequirements?.filter((index) => active.requirements.some((item) => item.index === index));
+      if (ready?.length !== next.readyRequirements?.length || accepted?.length !== next.acceptedRequirements?.length) {
+        next = { ...next, readyRequirements: indices(ready), acceptedRequirements: indices(accepted) };
+      }
+      if (next.auth === "managed" && !managedAvailable(active)) next = { ...next, auth: "custom" };
+      if (!next.route && next.submitted !== null && (guide.slug === "jira" || guide.slug === "neon")) {
+        const submit = submitStepIndex(active);
+        if (submit !== null && !stepChecked(next.done, submit)) {
+          next = clearSubmission(next);
+          reset.push(app.slug);
+        } else if (guide.steps.some((_, index) => index !== submit && stepChecked(next.done, index) &&
+          (guide.slug === "jira" ? guide.steps[index].id === "authorize-flow" : guide.steps[index].id === "api-key-fallback"))) {
+          verifySubmission.push(app.slug);
+        }
+      }
+    }
+    own.set(app.slug, next);
+  }
+  const apps = [...own.values()];
+  return { state: apps.every((app, index) => app === state.apps[index]) && apps.length === state.apps.length ? state : { ...state, apps }, reset: [...new Set(reset)], verifySubmission };
+}
+
 export function mergeGuide(into: PlanState, from: PlanState, slug: string): PlanState {
-  const app = from.apps.find((entry) => entry.slug === slug) ?? { slug, done: 0, submitted: null };
-  const exists = into.apps.some((entry) => entry.slug === slug);
-  return {
-    start: from.start ?? into.start,
-    kit: from.kit,
-    apps: exists ? into.apps.map((entry) => (entry.slug === slug ? app : entry)) : [...into.apps, app],
+  const start = [into.start, from.start].filter(isIsoDate).sort()[0] ?? null;
+  const incoming = from.apps.find((entry) => entry.slug === slug) ?? emptyApp(slug);
+  const rebase = (app: PlanApp, oldStart: string | null) => {
+    const date = submittedDate(oldStart, app);
+    return date && start ? { ...app, submitted: daysBetween(start, date) } : clearSubmission(app);
   };
+  const app = rebase(incoming, from.start);
+  const apps = into.apps.map((entry) => entry.slug === slug ? app : rebase(entry, into.start));
+  if (!into.apps.some((entry) => entry.slug === slug)) apps.push(app);
+  return { start, kit: from.kit, apps };
 }
 
-/** Update one app, adding it to the plan if it is not there yet. */
 export function updateApp(state: PlanState, slug: string, change: (app: PlanApp) => PlanApp): PlanState {
-  const current = state.apps.find((entry) => entry.slug === slug) ?? { slug, done: 0, submitted: null };
-  const next = change(current);
-  const exists = state.apps.some((entry) => entry.slug === slug);
-  return { ...state, apps: exists ? state.apps.map((entry) => (entry.slug === slug ? next : entry)) : [...state.apps, next] };
+  const index = state.apps.findIndex((entry) => entry.slug === slug);
+  const app = change(state.apps[index] ?? emptyApp(slug));
+  if (index >= 0 && app === state.apps[index]) return state;
+  return { ...state, apps: index < 0 ? [...state.apps, app] : state.apps.map((entry, position) => position === index ? app : entry) };
 }
 
-/**
- * Set the day an app's submit step was done. A date before the plan start
- * moves the start back and shifts every other app's submit day to match.
- */
-export function setSubmitDate(state: PlanState, slug: string, iso: string): PlanState {
-  if (!isIsoDate(iso)) return state;
-  const start = state.start ?? iso;
-  const offset = daysBetween(start, iso);
-  if (offset >= 0) return updateApp({ ...state, start }, slug, (app) => ({ ...app, submitted: offset }));
-  const shift = -offset;
-  const apps = state.apps.map((app) => (app.submitted === null ? app : { ...app, submitted: app.submitted + shift }));
-  return updateApp({ ...state, start: iso, apps }, slug, (app) => ({ ...app, submitted: 0 }));
+function placeSubmission(state: PlanState, slug: string, iso: string, change: (app: PlanApp, offset: number) => PlanApp): PlanState {
+  const start = isIsoDate(state.start) ? state.start : iso;
+  const nextStart = start < iso ? start : iso;
+  const shift = daysBetween(nextStart, start);
+  const apps = shift ? state.apps.map((app) => app.submitted === null ? app : { ...app, submitted: app.submitted + shift }) : state.apps;
+  return updateApp({ ...state, start: nextStart, apps }, slug, (app) => change(app, daysBetween(nextStart, iso)));
 }
 
-/** Record or clear the developer's word that the provider approved the app. Needs a submit date. */
+/** Date editor used by the existing UI. */
+export function setSubmitDate(state: PlanState, slug: string, date: string): PlanState {
+  if (!isIsoDate(date)) return state;
+  const app = state.apps.find((entry) => entry.slug === slug);
+  const decision = terminal(app?.review);
+  if (decision?.date && decision.date < date) return state;
+  return placeSubmission(state, slug, date, (entry, offset) => withReview({ ...entry, submitted: offset }, decision ?? { status: "waiting", date }));
+}
+
 export function setApproved(state: PlanState, slug: string, approved: boolean): PlanState {
-  return updateApp(state, slug, (app) => {
-    if (app.submitted === null) return app;
-    const next: PlanApp = { slug: app.slug, done: app.done, submitted: app.submitted };
-    if (approved) next.approved = true;
-    return next;
-  });
+  const app = state.apps.find((entry) => entry.slug === slug);
+  const date = app && submittedDate(state.start, app);
+  if (!date) return state;
+  return updateApp(state, slug, (entry) => withReview(entry, approved ?
+    (entry.review.status === "approved" ? entry.review : { status: "approved", date: null }) : { status: "waiting", date }));
 }
 
 export function removeApp(state: PlanState, slug: string): PlanState {
   return { ...state, apps: state.apps.filter((entry) => entry.slug !== slug) };
 }
 
-/* ---------- Storage ---------- */
+function clearSubmission(app: PlanApp): PlanApp {
+  const next = withReview({ ...app, submitted: null }, { status: "none" });
+  delete next.acceptedRequirements;
+  return next;
+}
+
+export type PlanAction =
+  | { type: "selectRoute"; route: string }
+  | { type: "selectAuth"; auth: AuthMode }
+  | { type: "toggleStep"; index: number; checked: boolean }
+  | { type: "recordSubmission" | "editSubmissionDate" | "resubmit"; date: string }
+  | { type: "recordChangesRequested" | "markApproved"; date: string; note?: string; requirementIndex?: number; reopenStepIndex?: number; reopenRequirementIndex?: number }
+  | { type: "undoSubmission" | "clearDecision" }
+  | { type: "toggleReadyRequirement" | "toggleAcceptedRequirement"; index: number; checked: boolean };
+
+export function reducePlan(state: PlanState, active: ActiveGuide, action: PlanAction, today: string): PlanState {
+  const slug = active.base.slug;
+  const app = state.apps.find((entry) => entry.slug === slug) ?? emptyApp(slug);
+  const date = submittedDate(state.start, app);
+  const submit = submitStepIndex(active);
+  const put = (next: PlanApp, route = active.routeId, start = state.start) =>
+    updateApp({ ...state, start }, slug, () => ({ ...next, route }));
+  const validDay = (value: string) => isIsoDate(today) && isIsoDate(value) && value <= today;
+  const isStep = (index: number) => index >= 0 && index < 32 && active.steps.some((item) => item.index === index);
+  const listToggle = (values: number[] | undefined, index: number, checked: boolean) =>
+    indices(checked ? [...(values ?? []), index] : values?.filter((item) => item !== index));
+  const managed = planAuth(active, app).mode === "managed";
+
+  switch (action.type) {
+    case "selectRoute": {
+      if (action.route !== "default" && !active.base.routes?.some((route) => route.id === action.route)) return state;
+      const target = resolveRoute(active.base, action.route);
+      if (target.routeId === active.routeId && (!app.route || app.route === target.routeId)) return state;
+      const targetSubmit = submitStepIndex(target);
+      const done = target.steps.reduce((mask, { index }) =>
+        index !== submit && index !== targetSubmit && isStep(index) && stepChecked(app.done, index) ? setBit(mask, index, true) : mask, 0);
+      const readyRequirements = indices(app.readyRequirements?.filter((index) =>
+        active.requirements.some((item) => item.index === index) && target.requirements.some((item) => item.index === index)));
+      return put({ ...clearSubmission(app), auth: "custom", done, readyRequirements }, target.routeId);
+    }
+    case "selectAuth": {
+      if (action.auth === planAuth(active, app).mode || (action.auth === "managed" && !managedAvailable(active))) return state;
+      return put({ ...clearSubmission(app), auth: action.auth, done: 0, readyRequirements: undefined });
+    }
+    case "toggleStep":
+      if (!isStep(action.index) || action.index === submit || stepChecked(app.done, action.index) === action.checked) return state;
+      return put({ ...app, done: setBit(app.done, action.index, action.checked) }, active.routeId,
+        state.start ?? (action.checked && isIsoDate(today) ? today : null));
+    case "recordSubmission":
+    case "resubmit":
+    case "editSubmissionDate": {
+      if (managed || submit === null || !validDay(action.date)) return state;
+      const decision = terminal(app.review);
+      if (action.type === "recordSubmission" && date) return state;
+      if (action.type === "resubmit" && (!date || app.review.status !== "changes_requested" || action.date < app.review.date)) return state;
+      if (action.type === "editSubmissionDate" && (!date || (decision?.date && action.date > decision.date))) return state;
+      const keep = action.type === "editSubmissionDate";
+      return placeSubmission(state, slug, action.date, (entry, offset) =>
+        withReview({
+          ...(keep ? entry : clearSubmission(entry)),
+          route: active.routeId,
+          done: setBit(entry.done, submit, true),
+          submitted: offset,
+        }, (keep && decision) || { status: "waiting", date: action.date }));
+    }
+    case "undoSubmission":
+      if (!date) return state;
+      return put({ ...clearSubmission(app), done: submit === null ? app.done : setBit(app.done, submit, false) });
+    case "recordChangesRequested":
+    case "markApproved": {
+      const note = Note.optional().safeParse(action.note);
+      if (!date || !validDay(action.date) || action.date < date || !note.success) return state;
+      if (action.type === "recordChangesRequested" && app.review.status === "approved") return state;
+      if (action.type === "markApproved" && app.review.status === "changes_requested") return state;
+      const status = action.type === "markApproved" ? "approved" : "changes_requested";
+      const next = withReview(app, { status, date: action.date, ...(note.data ? { note: note.data } : {}) });
+      if (status === "changes_requested") {
+        if (action.requirementIndex !== undefined) {
+          next.acceptedRequirements = listToggle(app.acceptedRequirements, action.requirementIndex, false);
+        }
+        const reopenRequirement = action.reopenRequirementIndex;
+        if (reopenRequirement !== undefined && active.requirements.some(({ index }) => index === reopenRequirement)) {
+          next.readyRequirements = listToggle(app.readyRequirements, reopenRequirement, false);
+          next.acceptedRequirements = listToggle(next.acceptedRequirements, reopenRequirement, false);
+        }
+        const reopen = action.reopenStepIndex;
+        if (reopen !== undefined && reopen !== submit && isStep(reopen)) next.done = setBit(app.done, reopen, false);
+      }
+      return put(next);
+    }
+    case "clearDecision":
+      if (!date || !terminal(app.review)) return state;
+      return put(withReview({ ...app, acceptedRequirements: undefined }, { status: "waiting", date }));
+    case "toggleReadyRequirement":
+    case "toggleAcceptedRequirement": {
+      const target = active.requirements.find((item) => item.index === action.index);
+      if (!target || !actionableRequirement(target.requirement)) return state;
+      if (action.type === "toggleReadyRequirement") return put({
+        ...app,
+        readyRequirements: listToggle(app.readyRequirements, action.index, action.checked),
+        acceptedRequirements: action.checked ? app.acceptedRequirements : listToggle(app.acceptedRequirements, action.index, false),
+      });
+      if (!date || app.review.status === "none") return state;
+      return put({
+        ...app,
+        readyRequirements: action.checked ? listToggle(app.readyRequirements, action.index, true) : app.readyRequirements,
+        acceptedRequirements: listToggle(app.acceptedRequirements, action.index, action.checked),
+      });
+    }
+  }
+}
+
+export function requirementReadiness(active: ActiveGuide, app: PlanApp) {
+  const requirements = active.requirements.filter(({ requirement }) => actionableRequirement(requirement));
+  const missing = requirements.filter(({ index }) => !app.readyRequirements?.includes(index));
+  return {
+    total: requirements.length,
+    ready: requirements.length - missing.length,
+    accepted: requirements.filter(({ index }) => app.acceptedRequirements?.includes(index)).length,
+    unresolvedHighRisk: missing.filter(({ requirement }) => requirement.highRejectionRisk),
+  };
+}
 
 export function parseStored(raw: string | null): PlanState | null {
   if (!raw) return null;
   try {
-    const value = JSON.parse(raw) as Partial<PlanState>;
+    const value = JSON.parse(raw) as { start?: string; kit?: number; apps?: unknown[] } | null;
     if (!value || !Array.isArray(value.apps)) return null;
-    const apps = value.apps
-      .filter((app): app is PlanApp => !!app && typeof app.slug === "string" && SLUG.test(app.slug) && Number.isInteger(app.done) && app.done >= 0)
-      .map((app) => {
-        const submitted = Number.isInteger(app.submitted) && app.submitted! >= 0 ? app.submitted : null;
-        return submitted !== null && app.approved === true ? { slug: app.slug, done: app.done, submitted, approved: true } : { slug: app.slug, done: app.done, submitted };
-      });
-    return {
-      start: decodeStart(typeof value.start === "string" ? value.start : null),
-      kit: Number.isInteger(value.kit) ? (value.kit as number) & 0xff : 0,
-      apps,
-    };
+    const start = typeof value.start === "string" ? decodeStart(value.start) : null;
+    const apps = new Map<string, PlanApp>();
+    for (const entry of value.apps) {
+      const extension = extras(entry);
+      if (!extension || apps.has(extension.slug)) continue;
+      const app = entry as Partial<PlanApp>;
+      if (!Number.isSafeInteger(app.done) || app.done! < 0) continue;
+      const offset = Number.isSafeInteger(app.submitted) ? app.submitted! : null;
+      apps.set(extension.slug, normalize({
+        slug: extension.slug, done: app.done!, submitted: offset, approved: app.approved === true,
+      }, start, extension));
+    }
+    return { start, kit: Number.isInteger(value.kit) ? value.kit! & 0xff : 0, apps: [...apps.values()] };
   } catch {
     return null;
   }
 }
 
-/* ---------- Today ---------- */
-
-/** Rule 5: today from the browser clock, unless `?demoDate=YYYY-MM-DD` overrides it. */
 export function todayFrom(params: URLSearchParams, now: Date = new Date()): string {
   const demo = params.get("demoDate");
   if (isIsoDate(demo)) return demo;
@@ -238,12 +493,9 @@ export function todayFrom(params: URLSearchParams, now: Date = new Date()): stri
   return local.toISOString().slice(0, 10);
 }
 
-/** Rebuild a query string with new state params, keeping unrelated ones such as demoDate. */
 export function withStateParams(current: URLSearchParams, next: URLSearchParams, mode: "plan" | "guide"): string {
-  const merged = new URLSearchParams();
-  const owned = new Set(mode === "plan" ? ["a", "k", "s"] : ["p", "k", "s"]);
-  for (const [key, value] of current) if (!owned.has(key)) merged.append(key, value);
+  const merged = new URLSearchParams(current);
+  for (const key of [mode === "plan" ? "a" : "p", "k", "s", "v"]) merged.delete(key);
   for (const [key, value] of next) merged.set(key, value);
-  // URLSearchParams escapes the commas and dots that make these links readable. Neither needs escaping in a query value.
-  return merged.toString().replace(/%2C/gi, ",");
+  return merged.toString().split("&").map((field) => field.startsWith("a=") ? field.replace(/%2C/gi, ",") : field).join("&");
 }
