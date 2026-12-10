@@ -466,6 +466,7 @@
   "rejectionReasons": [
     {
       "id": "too-few-installs",
+      "requirementIndexes": [4],
       "symptom": "Slack blocks or returns the Marketplace submission for low usage.",
       "cause": "The app has fewer than 10 active non-sandbox workspace installs, or installs dropped below 10 during review.",
       "fix": "Recruit and keep at least 10 active workspaces before submitting, then resubmit.",
@@ -481,6 +482,7 @@
     },
     {
       "id": "missing-policy-support",
+      "requirementIndexes": [2, 3],
       "symptom": "Review returns the listing for missing policy or support links.",
       "cause": "The listing lacks a public privacy policy, user agreement or support page with a stated response time.",
       "fix": "Publish the pages on your domain, link them in the listing and resubmit.",
@@ -495,6 +497,7 @@
     },
     {
       "id": "unauthorized-commercial",
+      "requirementIndexes": [6],
       "symptom": "Slack says the app is distributed commercially without authorization.",
       "cause": "An unlisted install link was used for commercial distribution to multiple customers without Marketplace approval or a partner agreement.",
       "fix": "Limit the link to eligible pilots and get Marketplace approval or a separate partner agreement before commercial distribution.",
@@ -508,6 +511,7 @@
     },
     {
       "id": "scope-mismatch",
+      "requirementIndexes": [1, 5],
       "symptom": "Review asks you to remove or explain scopes.",
       "cause": "The manifest requests scopes the demo does not show in use, or broader scopes than the features need.",
       "fix": "Trim the manifest to the scopes each feature uses, show each one in the demo video and resubmit.",

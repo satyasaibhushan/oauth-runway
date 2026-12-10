@@ -73,6 +73,25 @@ export function actionableRequirement(requirement: Guide["requirements"][number]
   return Boolean(requirement.owner) || !isGranted(requirement.label);
 }
 
+/** The authored reviewer objections that can happen on this route: the ones tied to no step, or to a step the route keeps. */
+export function routeRejectionReasons(active: ActiveGuide): NonNullable<Guide["rejectionReasons"]> {
+  return (active.base.rejectionReasons ?? []).filter(({ stepId }) => !stepId || active.steps.some(({ step }) => step.id === stepId));
+}
+
+/**
+ * Whether a requirement is a rejection trap on this route, and the objection
+ * that backs it. A guide that authors rejection reasons marks only the
+ * requirements a reason names, so the mark stays rare enough to mean
+ * something. A guide with no authored reasons keeps its own risk flag.
+ */
+export function rejectionTrap(active: ActiveGuide, index: number): { symptom: string | null } | null {
+  const requirement = active.base.requirements[index];
+  if (!requirement?.highRejectionRisk) return null;
+  if (!active.base.rejectionReasons?.length) return { symptom: null };
+  const reason = routeRejectionReasons(active).find((item) => item.requirementIndexes?.includes(index));
+  return reason ? { symptom: reason.symptom } : null;
+}
+
 /* ---------- D1. Wait bucket ---------- */
 
 export type WaitBucket = "none" | "same-day" | "two-weeks" | "six-weeks" | "longer";

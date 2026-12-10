@@ -13,7 +13,7 @@ import styles from "./generate.module.css";
 import { FinishedGuide } from "./FinishedGuide";
 import { GuideDraft } from "./GuideDraft";
 import { Timeline } from "./Timeline";
-import { IDLE, isWholeGuide, reduceRun, type RunState } from "./run-state";
+import { IDLE, PHASES, isWholeGuide, reduceRun, type PhaseId, type RunState } from "./run-state";
 
 export type LookupEntry = LookupGuide & { origin: "library" | "generated" | "fixture"; checked: string };
 export type Replay = { script: ReplayScript; speed: number; iconPath: string | null };
@@ -42,6 +42,14 @@ function useElapsed(run: RunState): number {
 }
 
 /* ---------- Before a run ---------- */
+
+/** What each phase of a run leaves behind, shown under the idle field. */
+const PHASE_NOTE: Record<PhaseId, string> = {
+  identify: "Resolves the name or URL to a provider, then looks it up in Composio\u2019s toolkit catalog.",
+  read: "Reads the developer docs, review rules and AI policy, and keeps the page each fact came from.",
+  probe: "Fetches the public OAuth metadata, then opens the portal in a headless browser and stops where a person is needed.",
+  build: "Checks the draft against the guide schema, then writes the steps, files and sources.",
+};
 
 function LibraryMatch({ query, lookup, onForce }: { query: string; lookup: LookupEntry[]; onForce: (query: string) => void }) {
   const text = query.trim();
@@ -113,7 +121,7 @@ function StartPanel({ query, setQuery, examples, lookup, sample, onResearch }: {
   return (
     <div className={`wrap ${styles.start}`}>
       <div className={styles.intro}>
-        <h1 className="t-h1 m-0">Research any app live</h1>
+        <h1 className="t-h1 m-0">Research an app</h1>
         <p>
           An agent reads the provider&apos;s docs and policies, probes its public OAuth metadata, opens its developer portal in a headless browser, and
           builds the guide. About 2 minutes.
@@ -157,6 +165,18 @@ function StartPanel({ query, setQuery, examples, lookup, sample, onResearch }: {
         The agent never signs in, pays, accepts terms or solves a CAPTCHA. It stops there and hands that step to you. A saved run plays back from the
         guide it produced and is labeled as a replay.
       </p>
+      <section className={styles.overview} aria-labelledby="run-overview">
+        <h2 id="run-overview">What a run does</h2>
+        <ol>
+          {PHASES.map((phase, index) => (
+            <li key={phase.id}>
+              <span className={styles.overviewIndex} aria-hidden="true">{index + 1}</span>
+              <h3>{phase.label}</h3>
+              <p>{PHASE_NOTE[phase.id]}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

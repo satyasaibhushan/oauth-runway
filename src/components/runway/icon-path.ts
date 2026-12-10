@@ -1,9 +1,10 @@
 import * as simpleIcons from "simple-icons";
+import { BRAND_MARKS } from "./brand-marks";
 
 /**
- * Server only. Monochrome brand marks from the simple-icons package,
- * resolved on the server so the client never ships the whole icon set.
- * Pass the result to AppIcon as `path`.
+ * Server only. Monochrome brand marks, resolved on the server so the client
+ * never ships the whole icon set. A local mark in brand-marks.ts wins, then
+ * the simple-icons package. Pass the result to AppIcon as `path`.
  */
 
 type Mark = { slug: string; title: string; path: string };
@@ -26,8 +27,10 @@ function marks() {
 
 const compact = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** The SVG path (24 by 24 viewBox) for an app, or null when the package has no mark for it. */
+/** The SVG path (24 by 24 viewBox) for an app, or null when there is no mark for it. */
 export function appIconPath(app: { slug: string; name: string; website?: string }): string | null {
+  const local = BRAND_MARKS[app.slug];
+  if (local) return local;
   const { bySlug, byTitle } = marks();
   let host = "";
   try {

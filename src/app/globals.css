@@ -1044,6 +1044,12 @@ button.tag:hover {
   background: var(--agent-wash);
 }
 
+/* Someone else's state on screen: slate, because teal means an agent did the work. */
+.notice-unknown {
+  border-color: var(--unknown-line);
+  background: var(--unknown-wash);
+}
+
 .pop {
   position: absolute;
   z-index: 50;
@@ -1222,6 +1228,88 @@ dialog.sheet::backdrop {
   height: 1px;
   margin: 6px 10px;
   background: var(--line);
+}
+
+/* In the header dialog the results are part of the dialog, not a list floating under the field. */
+.cmd[data-inline="true"] {
+  max-width: none;
+}
+
+.cmd[data-inline="true"] .cmd-bar {
+  height: 52px;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 -1px var(--line);
+}
+
+.cmd[data-inline="true"] .cmd-list {
+  position: static;
+  max-height: min(420px, 52dvh);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.search-trigger {
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.search-trigger:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.search-dialog {
+  width: min(640px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 96px);
+  margin: 12dvh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+}
+
+.search-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.search-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+}
+
+@media (max-width: 767px) {
+  .search-dialog {
+    margin-top: 16px;
+  }
+
+  .search-dialog-foot {
+    display: none;
+  }
 }
 
 /* ---------- Home: spectrum ---------- */
@@ -1672,6 +1760,13 @@ dialog.sheet::backdrop {
 }
 
 /* ---------- Print: a guide should read as a clean document ---------- */
+
+/* A guide's fixed action bar sits over the end of the page below 1100px. The footer makes room for it, so its links stay clear. */
+@media (max-width: 1099px) {
+  body:has([data-action-bar]) .site-footer {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
 
 @media print {
   :root,

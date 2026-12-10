@@ -5,7 +5,7 @@ import { stepDuration } from "@/lib/derive";
 import type { Guide } from "@/lib/guide-schema";
 import { stepChecked } from "@/lib/plan-state";
 import { Citations, ExternalLink, Tag } from "./GuideUI";
-import { ARTIFACT_LABELS, stepFiles } from "./workbench-data";
+import { artifactName, stepFiles } from "./workbench-data";
 import { useWorkbench } from "./WorkbenchState";
 import styles from "./workbench.module.css";
 
@@ -70,7 +70,7 @@ export function StepRow({ step, index, next, setNext, submission }: {
           </ExternalLink>}
           {previews.map((file) => <button type="button" key={file.id} className={styles.secondary}
             aria-expanded={preview === file.id} aria-controls={`${id}-file-preview`}
-            onClick={() => setPreview(preview === file.id ? null : file.id)}>Preview {ARTIFACT_LABELS[file.id]}</button>)}
+            onClick={() => setPreview(preview === file.id ? null : file.id)}>Preview {artifactName(file.id)}</button>)}
         </div>
         {previews.map((file) => file.id === preview && (
           <div key={file.id} className={styles.inlinePreview} id={`${id}-file-preview`}>

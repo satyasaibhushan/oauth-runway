@@ -14,24 +14,43 @@ import { toHomeApp, waitFigure, type HomeApp, type Tone } from "@/lib/home";
  */
 type Chip = { label: string; route: string } | { policy: true };
 
-const FLAGSHIPS: Array<{ slug: string; route: string; chips: Chip[] }> = [
+/**
+ * A stage headline is the card's figure when the route publishes a stage
+ * estimate but no total. `days` is the cited stage's upper bound in the guide:
+ * if the guide stops citing that stage, the card falls back to the plain
+ * "no published total" figure instead of repeating a stale number.
+ */
+type Flagship = { slug: string; route: string; chips: Chip[]; stage?: { figure: string; days: number } };
+
+const FLAGSHIPS: Flagship[] = [
   { slug: "github", route: "personal-oauth", chips: [{ label: "Personal OAuth", route: "personal-oauth" }, { label: "Org owner approval", route: "org-restricted" }] },
   { slug: "linear", route: "user-actor", chips: [{ label: "Act as the user", route: "user-actor" }, { label: "actor=app", route: "app-actor" }] },
-  { slug: "hubspot", route: "marketplace-listing", chips: [{ label: "Unlisted", route: "unlisted" }, { label: "Marketplace review", route: "marketplace-listing" }] },
+  {
+    slug: "hubspot", route: "marketplace-listing", stage: { figure: "10 business days+", days: 14 },
+    chips: [{ label: "Unlisted", route: "unlisted" }, { label: "Marketplace review", route: "marketplace-listing" }],
+  },
   { slug: "slack", route: "commercial-marketplace", chips: [{ label: "Internal bot", route: "internal-bot" }, { label: "Marketplace review", route: "commercial-marketplace" }] },
-  { slug: "gmail", route: "restricted-server", chips: [{ label: "Send-only", route: "send-only" }, { label: "Restricted + CASA", route: "restricted-server" }] },
-  { slug: "spotify", route: "extended-quota", chips: [{ label: "Development Mode", route: "dev-mode" }, { policy: true }] },
+  {
+    slug: "gmail", route: "restricted-server", stage: { figure: "6 weeks + CASA", days: 42 },
+    chips: [{ label: "Send-only", route: "send-only" }, { label: "Restricted + CASA", route: "restricted-server" }],
+  },
+  {
+    slug: "spotify", route: "extended-quota", stage: { figure: "Partner + 6 weeks", days: 42 },
+    chips: [{ label: "Development mode", route: "dev-mode" }, { policy: true }],
+  },
 ];
 
 export type SpectrumCard = {
   slug: string;
   name: string;
+  /** The guide on the route the card was computed on, so the gate a visitor clicks is the gate they land on. */
+  href: string;
   icon: HomeApp["icon"];
   difficulty: Difficulty;
-  /** The wait on the route that carries the app's gate: a range, or that none is published. */
+  /** The wait on the route that carries the app's gate: a range, the longest cited stage, or that none is published. */
   figure: string;
-  /** False when the provider publishes no end-to-end time for that route. */
-  published: boolean;
+  /** True when the figure is a cited number: an end-to-end time or one review stage. */
+  cited: boolean;
   /** One line on what stands between the developer and outside users. */
   reason: string;
   chips: Array<{ label: string; href: string; tone?: Tone }>;
@@ -55,20 +74,23 @@ export function spectrumCards(guides: Guide[]): SpectrumCard[] {
     const active = resolveRoute(guide, has(flagship.route) ? flagship.route : undefined);
     const wait = knownWait(active);
     const app = toHomeApp(guide, appIconPath(guide));
+    const href = active.route ? `/g/${guide.slug}?route=${active.routeId}` : `/g/${guide.slug}`;
+    const stage = wait.kind === "partly" && wait.stages?.some(({ days }) => days.max === flagship.stage?.days) ? flagship.stage : undefined;
     const chips = flagship.chips.flatMap((chip): SpectrumCard["chips"] => {
       if ("policy" in chip) {
         const policy = guide.aiPolicy && POLICY_CHIP[guide.aiPolicy.status];
-        return policy ? [{ ...policy, href: `/g/${guide.slug}` }] : [];
+        return policy ? [{ ...policy, href }] : [];
       }
       return has(chip.route) ? [{ label: chip.label, href: `/g/${guide.slug}?route=${chip.route}` }] : [];
     });
     return [{
       slug: guide.slug,
       name: guide.name,
+      href,
       icon: app.icon,
       difficulty: active.difficulty,
-      figure: waitFigure(wait),
-      published: wait.kind === "same-day" || wait.kind === "bounded",
+      figure: stage?.figure ?? waitFigure(wait),
+      cited: Boolean(stage) || wait.kind === "same-day" || wait.kind === "bounded",
       // With no wait, the label would repeat the figure, so the gate says why there is none.
       reason: withoutPeriod(wait.kind === "same-day" ? firstSentence(active.production.gate) : active.production.label),
       chips,

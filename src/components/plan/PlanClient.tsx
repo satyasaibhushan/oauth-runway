@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PickerApp } from "@/components/home/apps";
 import { AppPicker } from "@/components/home/AppPicker";
 import { downloadFile } from "@/components/guide/GuideUI";
@@ -72,6 +72,36 @@ function useFeedback(): [string, (text: string) => void] {
   }];
 }
 
+const EACH_OPEN_KEY = "oauth-runway:plan-each-open";
+
+/** Phone header: the third action sits behind a 44px menu so the two main buttons share one row. */
+function MoreActions({ children }: { children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className={styles.more}>
+      <button type="button" className="btn btn-secondary" aria-expanded={open} aria-controls="plan-more" aria-label="More actions" onClick={() => setOpen((value) => !value)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <circle cx="3" cy="8" r="1.4" /><circle cx="8" cy="8" r="1.4" /><circle cx="13" cy="8" r="1.4" />
+        </svg>
+      </button>
+      {open && <div id="plan-more" className="pop right-0 top-12">{children(() => setOpen(false))}</div>}
+    </div>
+  );
+}
+
 function EmptyPlan({ apps, onAdd }: { apps: PickerApp[]; onAdd: (slug: string) => void }) {
   return (
     <div className={styles.emptyState}>
@@ -99,6 +129,23 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
   const plan = usePlan({ kind: "plan", stepCounts });
   const [picking, setPicking] = useState(false);
   const [calendarNote, setCalendarNote] = useFeedback();
+  // The two columns already name every app, so the per-app rows stay folded until someone opens them.
+  const [eachOpen, setEachOpen] = useState(false);
+  useEffect(() => {
+    try {
+      setEachOpen(window.localStorage.getItem(EACH_OPEN_KEY) === "1");
+    } catch {
+      // Without storage the rows start folded on every visit.
+    }
+  }, []);
+  const toggleEach = (open: boolean) => {
+    setEachOpen(open);
+    try {
+      window.localStorage.setItem(EACH_OPEN_KEY, open ? "1" : "0");
+    } catch {
+      // The fold still works for this visit.
+    }
+  };
 
   const bySlug = useMemo(() => new Map(apps.map((app) => [app.slug, app])), [apps]);
   const known = useMemo(() => new Set(apps.map((app) => app.slug)), [apps]);
@@ -185,6 +232,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
 
   const names = slugs.map((slug) => bySlug.get(slug)?.name ?? slug);
   const carriesProgress = Boolean(state.start || state.kit || state.apps.some((app) => app.done || app.submitted !== null));
+  const title = plan.shared ? "Shared stack" : "Your stack";
   const started = Boolean(state.start || state.apps.some((app) => app.done));
 
   return (
@@ -193,7 +241,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
         <div className={styles.notices}>
           {plan.shared && (
             <Notice
-              tone="info"
+              tone="unknown"
               action={
                 <button type="button" className="btn btn-secondary btn-sm" onClick={plan.adopt}>
                   Use this as my stack
@@ -218,7 +266,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
       <header className={styles.head}>
         <div className={styles.headText}>
           <div className={styles.titleRow}>
-            <h1 className="t-h1 m-0">{names.length > 4 ? "Your stack" : `Your stack: ${joinNames(names)}`}</h1>
+            <h1 className="t-h1 m-0">{names.length > 4 ? title : `${title}: ${joinNames(names)}`}</h1>
             <span className={styles.count}>{names.length} {names.length === 1 ? "app" : "apps"}</span>
           </div>
           {guides.length > 0 && <p className={styles.summary} aria-live="polite">{summary}</p>}
@@ -228,15 +276,30 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
           <button type="button" className="btn btn-secondary" aria-expanded={picking} aria-controls="add-app" onClick={() => setPicking((value) => !value)}>
             Add an app
           </button>
-          <button type="button" className="btn btn-secondary" onClick={downloadCalendar} disabled={!guides.length}>
+          <button type="button" className={`btn btn-secondary ${styles.wideOnly}`} onClick={downloadCalendar} disabled={!guides.length}>
             Download schedule (.ics)
           </button>
           <CopyButton
-            label="Copy link with progress"
+            label="Share"
             copiedLabel="Link copied"
             getText={() => sharePlanHref(window.location.href)}
             variant={started ? "primary" : "secondary"}
           />
+          <MoreActions>
+            {(close) => (
+              <button
+                type="button"
+                className="pop-item"
+                disabled={!guides.length}
+                onClick={() => {
+                  close();
+                  downloadCalendar();
+                }}
+              >
+                Download schedule (.ics)
+              </button>
+            )}
+          </MoreActions>
           {calendarNote && <p className={styles.feedback} role="status">{calendarNote}</p>}
         </div>
       </header>
@@ -253,11 +316,18 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
             <ShipAndSubmit entries={entries} />
           </div>
 
-          <section className={styles.section} aria-labelledby="each-app">
-            <div className={styles.sectionHead}>
+          <details
+            className={`${styles.section} ${styles.each}`}
+            open={eachOpen}
+            onToggle={(event) => {
+              if (event.currentTarget.open !== eachOpen) toggleEach(event.currentTarget.open);
+            }}
+          >
+            <summary>
               <h2 id="each-app" className="t-h2">Each app</h2>
-              <p>In the order to work on them. Review status comes from the provider, not from the checklist.</p>
-            </div>
+              <span>{entries.length === 1 ? "Next step and checklist" : `Next steps and checklists for ${entries.length} apps`}</span>
+            </summary>
+            <p className={styles.eachNote}>In the order to work on them. Review status comes from the provider, not from the checklist.</p>
             <div className={styles.rows}>
               {entries.map(({ guide, active, app, view, icon, href }) => (
                 <AppRow
@@ -275,7 +345,7 @@ export function PlanClient({ apps, initialGuides, initialState, initialToday, de
                 />
               ))}
             </div>
-          </section>
+          </details>
 
           <div className={`${styles.section} ${styles.lower}`}>
             {kit.length > 0 && (

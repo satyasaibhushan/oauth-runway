@@ -219,7 +219,7 @@
           "max": 0
         },
         "label": "Same day for personal authorization",
-        "gate": "No GitHub review once the callback works and the user can authorize OAuth apps.",
+        "gate": "No GitHub review. A working callback and a user who can authorize OAuth apps are enough.",
         "note": "Organization data is outside this route: an organization with OAuth app access restrictions blocks access to its private resources until an owner approves.",
         "submitStepId": null,
         "reviewRequired": false

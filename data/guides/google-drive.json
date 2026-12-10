@@ -374,6 +374,7 @@
     },
     {
       "id": "restricted-use-ineligible",
+      "requirementIndexes": [1],
       "symptom": "Google declines restricted access for the stated use case.",
       "cause": "The feature is not one of the use cases Google allows for restricted Drive scopes.",
       "fix": "Redesign the feature around drive.file or a qualifying use case before resubmitting.",
@@ -387,6 +388,7 @@
     },
     {
       "id": "domain-mismatch",
+      "requirementIndexes": [0],
       "symptom": "Verification stops on the homepage or privacy policy.",
       "cause": "The homepage or privacy policy is not on a verified domain, or the policy does not explain Google user data use.",
       "fix": "Verify the domain, host both pages on it and describe Drive data handling in the policy, then resubmit.",

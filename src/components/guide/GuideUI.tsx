@@ -1,28 +1,45 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import { copyText } from "@/components/runway/copy";
 import type { Guide } from "@/lib/guide-schema";
 import styles from "./workbench.module.css";
 
-export function CopyControl({ label, getText, copied = "Copied", disabled, name }: {
-  label: string; getText: () => string | Promise<string>; copied?: string; disabled?: boolean; name?: string;
+/**
+ * Copies text and says so. `icon` renders the 32px square button used in dense
+ * rows: the label moves to the accessible name and the tooltip, and the
+ * result is announced without changing the button's width.
+ */
+export function CopyControl({ label, getText, copied = "Copied", disabled, name, icon = false, ghost = false }: {
+  label: string; getText: () => string | Promise<string>; copied?: string; disabled?: boolean; name?: string; icon?: boolean; ghost?: boolean;
 }) {
   const [feedback, setFeedback] = useState("");
+  const [ok, setOk] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   async function copy() {
+    let done = false;
     try {
-      setFeedback(await copyText(await getText()) ? copied : "Could not copy");
+      done = await copyText(await getText());
+      setFeedback(done ? copied : "Could not copy");
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : "Could not copy");
     }
+    setOk(done);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setFeedback(""), 3200);
+    timer.current = setTimeout(() => { setFeedback(""); setOk(false); }, 3200);
   }
+  if (icon) return (
+    <button type="button" disabled={disabled} className={styles.iconButton} onClick={copy} aria-label={name ?? label} title={feedback || label} data-done={ok}>
+      {ok ? <CheckIcon /> : <CopyIcon />}
+      <span className="sr-only" aria-live="polite">{feedback}</span>
+    </button>
+  );
   return (
-    <button type="button" disabled={disabled} className={styles.secondary} onClick={copy} aria-label={name}>
+    <button type="button" disabled={disabled} className={ghost ? styles.ghost : styles.secondary} onClick={copy} aria-label={name}>
+      {ghost && (ok ? <CheckIcon /> : <CopyIcon />)}
       <span aria-live="polite">{feedback || label}</span>
     </button>
   );

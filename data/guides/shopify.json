@@ -175,6 +175,7 @@
   "rejectionReasons": [
     {
       "id": "paused-core",
+      "requirementIndexes": [1],
       "symptom": "The submission moves to Paused with an email listing required changes.",
       "cause": "The app does not meet core requirements that let a reviewer start, such as a working install or required listing and compliance items.",
       "fix": "Fix every listed item, then choose Submit fixes in the status banner.",
@@ -189,6 +190,7 @@
     },
     {
       "id": "reviewer-cannot-test",
+      "requirementIndexes": [3],
       "symptom": "The reviewer asks for access or a working demo.",
       "cause": "The review instructions, screencast or test credentials for an external service are missing or do not work.",
       "fix": "Provide working credentials, a screencast and step-by-step review instructions, then reply to the reviewer.",
@@ -203,6 +205,7 @@
     },
     {
       "id": "protected-data",
+      "requirementIndexes": [2],
       "symptom": "Customer fields are redacted or the data request is declined.",
       "cause": "The app requests protected customer data or individual fields without a justification Shopify accepts.",
       "fix": "Request only the fields the app uses and state the purpose for each, then resubmit the access request.",

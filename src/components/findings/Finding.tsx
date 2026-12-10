@@ -45,6 +45,7 @@ export function AppList({ apps, limit = 24 }: { apps: AppRef[]; limit?: number }
   );
 }
 
+/** `unit` is the singular noun. The bar adds the "s" for any count but one. */
 type Bar = { label: string; value: number; max: number; unit: string; fill?: "agent" | "both" | "you" };
 
 /** Ranked counts of the same thing: a 6px bar with the value written beside it. */
@@ -54,7 +55,7 @@ export function Bars({ rows }: { rows: Bar[] }) {
       {rows.map((row) => (
         <li key={row.label} className={styles.bar}>
           <span>{row.label}</span>
-          <span className={styles.barValue}>{row.value} {row.unit}</span>
+          <span className={styles.barValue}>{row.value} {row.value === 1 ? row.unit : `${row.unit}s`}</span>
           <span className={styles.track} aria-hidden="true">
             <span className={styles.fill} data-fill={row.fill} style={{ width: `${(row.value / row.max) * 100}%` }} />
           </span>

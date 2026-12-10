@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { MoonIcon, SunIcon } from "@/components/icons";
+import { MoonIcon, SearchIcon, SunIcon } from "@/components/icons";
 import { RunwayMark } from "@/components/ui/RunwayMark";
+import { SearchDialog, loadSearchApps } from "@/components/ui/SearchDialog";
 import { PLAN_EVENT, storedPlanHref, useStoredPlanCount } from "@/lib/use-plan";
 
 const LINKS = [
   { href: "/", label: "Guides", match: (path: string) => path === "/" || path.startsWith("/g/") },
-  { href: "/generate", label: "Research live", match: (path: string) => path.startsWith("/generate") },
+  { href: "/generate", label: "Research an app", match: (path: string) => path.startsWith("/generate") },
   { href: "/findings", label: "Findings", match: (path: string) => path.startsWith("/findings") },
   { href: "/for-agents", label: "API", match: (path: string) => path.startsWith("/for-agents") },
 ];
@@ -88,9 +89,31 @@ export function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [searching, setSearching] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setSearching(false);
+  }, [pathname]);
+
+  // "/" opens the search from any page. The home page has its own search field, which takes the key there.
+  useEffect(() => {
+    if (pathname === "/") return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      const editable = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || editable || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      setSearching(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [pathname]);
+  const openSearch = () => {
+    setOpen(false);
+    setSearching(true);
+  };
   useEffect(() => {
     if (!open) return;
     const close = (event: MouseEvent | KeyboardEvent) => {
@@ -127,6 +150,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
+          <button type="button" className="search-trigger hidden md:inline-flex" aria-haspopup="dialog" aria-keyshortcuts="/" onClick={openSearch}
+            onPointerEnter={() => void loadSearchApps().catch(() => undefined)} onFocus={() => void loadSearchApps().catch(() => undefined)}>
+            <SearchIcon width={14} height={14} />
+            Search
+            <kbd className="kbd" aria-hidden="true">/</kbd>
+          </button>
           <ThemeButton />
           <StackLink />
           <div ref={menuRef} className="relative md:hidden">
@@ -137,6 +166,10 @@ export function SiteHeader() {
             </button>
             {open && (
               <nav id="site-menu" aria-label="Main" className="pop right-0 top-11">
+                <button type="button" className="pop-item" aria-haspopup="dialog" onClick={openSearch}>
+                  <SearchIcon width={14} height={14} />
+                  Search guides
+                </button>
                 {LINKS.map((link) => (
                   <Link key={link.href} href={link.href} className="pop-item" aria-current={link.match(pathname) ? "page" : undefined}>
                     {link.label}
@@ -147,6 +180,7 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
+      <SearchDialog open={searching} onClose={() => setSearching(false)} />
     </header>
   );
 }

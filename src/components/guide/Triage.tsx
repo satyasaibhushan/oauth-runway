@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AppIcon } from "@/components/runway/AppIcon";
-import { actorCounts, appDates, firstSentence, managedAvailable, providerShort, resolveRoute, shortDate } from "@/lib/derive";
-import { DIFFICULTIES, formatDays, formatMinutes } from "@/lib/format";
+import { actorCounts, appDates, firstSentence, managedAvailable, providerShort, resolveRoute, shortDate, type KnownWait } from "@/lib/derive";
+import { DIFFICULTIES, DIFFICULTY_META, formatDays, formatMinutes } from "@/lib/format";
 import { DEFAULT_REDIRECT_URI } from "@/lib/config-state";
 import type { AuthMode } from "@/lib/plan-state";
 import { storedPlanHref } from "@/lib/use-plan";
@@ -13,22 +13,50 @@ import { GATE, RENEWAL } from "./workbench-data";
 import { useWorkbench } from "./WorkbenchState";
 import styles from "./workbench.module.css";
 
-const AUTH_LABEL = { managed: "Composio Managed Auth", custom: "Your Own OAuth App" } as const;
+const AUTH_LABEL = { managed: "Composio managed auth", custom: "Your own OAuth app" } as const;
 const COST_LABEL = { free: "Free", $: "Low", $$: "Medium", $$$: "High", unknown: "Not published" } as const;
 
-export function StageFacts({ limit = 2, compact = false }: { limit?: number; compact?: boolean }) {
-  const { known, guide } = useWorkbench();
-  if (known.kind !== "partly" || !known.stages?.length) return null;
+/** "15 to 30 minutes with prerequisites ready" keeps its figure in the tile and its condition here: "With prerequisites ready." */
+function setupCondition(label: string): string | null {
+  const rest = label.replace(/^(?:about |up to |under |around )?\d+(?:\s*(?:to|-)\s*\d+)?\s*(?:minutes?|mins?|hours?|hrs?|days?)\b[\s,]*/i, "").trim().replace(/\.$/, "");
+  if (rest === label.trim().replace(/\.$/, "") || !rest || /^estimated$/i.test(rest)) return null;
+  return `${rest[0].toUpperCase()}${rest.slice(1)}.`;
+}
+
+type Stage = NonNullable<Extract<KnownWait, { kind: "partly" }>["stages"]>[number];
+
+function StageFact({ stage, compact }: { stage: Stage; compact: boolean }) {
+  const { guide } = useWorkbench();
   return (
-    <ul className={styles.stageFacts}>
-      {known.stages.slice(0, limit).map((stage, index) => (
-        <li key={index}>
-          {compact ? stage.label?.replace(/, planned as [^)]* calendar days/, "") : stage.label}
-          {!stage.label?.includes("(") && ` (${formatDays(stage.days)})`}. From {stage.timing?.startEvent}.
-          <Citations sources={guide.sources} ids={stage.timing?.sourceIds} />
-        </li>
-      ))}
-    </ul>
+    <li>
+      {compact ? stage.label?.replace(/, planned as [^)]* calendar days/, "") : stage.label}
+      {!stage.label?.includes("(") && ` (${formatDays(stage.days)})`}. From {stage.timing?.startEvent}.
+      <Citations sources={guide.sources} ids={stage.timing?.sourceIds} />
+    </li>
+  );
+}
+
+/** The cited review stages. `fold` shows that many and keeps the rest behind a "+N more" disclosure, so a tile stays short. */
+export function StageFacts({ limit = 2, compact = false, fold }: { limit?: number; compact?: boolean; fold?: number }) {
+  const { known } = useWorkbench();
+  if (known.kind !== "partly" || !known.stages?.length) return null;
+  const stages = known.stages.slice(0, limit);
+  const shown = fold === undefined ? stages : stages.slice(0, fold);
+  const rest = stages.slice(shown.length);
+  return (
+    <>
+      <ul className={styles.stageFacts}>
+        {shown.map((stage, index) => <StageFact key={index} stage={stage} compact={compact} />)}
+      </ul>
+      {rest.length > 0 && (
+        <details className={styles.moreStages}>
+          <summary>+{rest.length} more</summary>
+          <ul className={styles.stageFacts}>
+            {rest.map((stage, index) => <StageFact key={index} stage={stage} compact={compact} />)}
+          </ul>
+        </details>
+      )}
+    </>
   );
 }
 
@@ -50,8 +78,10 @@ function Verdicts() {
   const level = DIFFICULTIES.indexOf(difficulty) + 1;
   const counts = actorCounts([{ steps: active.steps.map(({ step }) => step) }]);
   const starts = active.devReady.start ?? "immediate";
-  const minutes = formatMinutes(active.devReady.minutes);
-  const setup = managed ? "About 2 min" : /\b(?:minutes?|hours?)\b/.test(active.devReady.label) && starts === "immediate" ? active.devReady.label : minutes;
+  // The figure is always the short form, so a long label can never wrap the tile. Its condition goes on the line below.
+  const setup = managed ? "About 2 min" : formatMinutes(active.devReady.minutes);
+  const condition = starts === "immediate" ? setupCondition(active.devReady.label) : null;
+  const split = [[counts.agent, "agent"], [counts.both, "shared"], [counts.human, "you"]].filter(([count]) => count).map(([count, who]) => `${count} ${who}`).join(", ");
   const noReview = managed || active.production.reviewRequired === false || known.kind === "same-day";
   const dates = today ? appDates(known, plan.state.start, app.submitted, today, app.approved, app.review) : null;
   const waitValue = noReview ? "None" : known.kind === "bounded" ? formatDays(known.days) : "No published timeline";
@@ -62,18 +92,19 @@ function Verdicts() {
   return (
     <>
       <dl className={styles.verdicts}>
-        <VerdictTile label="Gate" value={managed ? "None for you" : gate.value}>
-          <Tag tone={gate.tone}><span aria-hidden="true">{gate.glyph}</span> {gate.label}</Tag>
+        <VerdictTile label="Gate" value={gate.label}>
           <span className={styles.pips} data-tone={gate.tone} role="img" aria-label={`Difficulty ${level} of 5`}>
             {DIFFICULTIES.map((item, index) => <i key={item} data-filled={index < level} />)}
           </span>
+          <span>{managed ? "Composio’s app is already approved. No review for you." : DIFFICULTY_META[difficulty].meaning}</span>
         </VerdictTile>
         <VerdictTile label="Your setup effort" value={setup}>
           {managed ? "Estimated time to connect a test account." : <>
             {starts !== "immediate" && <span className={styles.prerequisite}>
               {starts === "unbounded" ? "Prerequisite has no published timeline." : "Starts after a prerequisite."} {active.devReady.prerequisite}
             </span>}
-            <span>{active.devReady.basis === "measured" ? "Measured" : "Estimated"}. {counts.agent} agent, {counts.both} shared, {counts.human} you.</span>
+            {condition && <span>{condition}</span>}
+            <span>{active.devReady.basis === "measured" ? "Measured" : "Estimated"}.{split && ` ${split}.`}</span>
           </>}
         </VerdictTile>
         <VerdictTile label="Approval wait" value={waitValue}>
@@ -86,8 +117,8 @@ function Verdicts() {
           ) : (
             <>
               <Tag tone="unknown">? {known.kind === "partly" ? "Stages only" : "Ask the decision owner"}</Tag>
-              {known.kind === "partly" && <StageFacts compact />}
-              {canAsk && <button type="button" className={styles.textButton} onClick={() => openArtifact("provider-eta-email")}>Open Review Email</button>}
+              {known.kind === "partly" && <StageFacts compact fold={1} />}
+              {canAsk && <button type="button" className={styles.textButton} onClick={() => openArtifact("provider-eta-email")}>Open ETA email</button>}
             </>
           )}
         </VerdictTile>
@@ -100,7 +131,7 @@ function Verdicts() {
           )}
         </VerdictTile>
       </dl>
-      <p className="sr-only" aria-live="polite">{active.route?.label ?? guide.name}. {gate.label}. {setup} of setup. {waitValue}. {cost}.</p>
+      <p className="sr-only" aria-live="polite">{active.route?.label ?? guide.name}. Gate: {gate.label}. Setup: {setup}. Approval wait: {waitValue}. Cost: {cost}.</p>
     </>
   );
 }
@@ -113,10 +144,17 @@ function Policy() {
   const label = { prohibited: "Prohibited", restricted: "Restricted", "check-terms": "Check terms" } as const;
   return (
     <section className={styles.policy} data-tone={tone[policy.status]} role="note" aria-label="AI agent policy">
-      <h2><span aria-hidden="true">◇</span> {policy.summary}</h2>
-      <Tag tone={tone[policy.status]}>AI agent policy · {label[policy.status]}</Tag>
-      <p>{policy.detail}</p>
-      <div className={styles.links}><SourceLinks sources={guide.sources} ids={policy.evidence.sourceIds} /></div>
+      <div className={styles.policyHead}>
+        <h2><span aria-hidden="true">◇</span> {policy.summary}</h2>
+        <Tag tone={tone[policy.status]}>AI agent policy · {label[policy.status]}</Tag>
+      </div>
+      {/* Two lines on the first screen. The disclosure swaps them for the full terms and their sources. */}
+      <p className={styles.policyLead}>{policy.detail}</p>
+      <details>
+        <summary>What this means for your agent</summary>
+        <p>{policy.detail}</p>
+        <div className={styles.links}><SourceLinks sources={guide.sources} ids={policy.evidence.sourceIds} /></div>
+      </details>
     </section>
   );
 }
@@ -166,7 +204,7 @@ export function Triage({ icon }: { icon?: string | null }) {
         <div className={styles.actions}>
           {inStack ? <Link href={stackHref} className={styles.secondary}><span className={styles.doneMark}>✓</span> In your stack</Link>
             : <button type="button" className={styles.primary} disabled={!plan.ready} onClick={addToStack}>Add to stack</button>}
-          <CopyControl label="Copy link with progress" getText={share} disabled={!plan.ready} />
+          <CopyControl label="Share" name="Copy a link to this guide with your progress" copied="Link copied" getText={share} disabled={!plan.ready} />
           <details ref={menu} className={styles.menu} onKeyDown={(event) => {
             if (event.key === "Escape") {
               menu.current?.removeAttribute("open");
@@ -205,17 +243,18 @@ export function Triage({ icon }: { icon?: string | null }) {
             <legend>How will you ship?</legend>
             <div className={styles.segment}>
               {(["managed", "custom"] as const).map((mode) => (
-                <label key={mode} className={styles.option}>
+                <label key={mode} className={styles.option} data-unavailable={mode === "managed" && !eligible}>
                   <input type="radio" name="guide-auth" id={`guide-auth-${mode}`} checked={auth.mode === mode}
-                    disabled={mode === "managed" && !eligible} onChange={() => choose({ type: "selectAuth", auth: mode })} />
-                  <span><strong>{AUTH_LABEL[mode]}</strong><small>{mode === "managed" ? "Connect in about 2 minutes" : "Your brand, your scopes, your limits"}</small></span>
+                    disabled={mode === "managed" && !eligible} aria-describedby={mode === "managed" && !eligible ? "guide-auth-reason" : undefined}
+                    onChange={() => choose({ type: "selectAuth", auth: mode })} />
+                  <span><strong>{AUTH_LABEL[mode]}</strong><small>{mode === "custom" ? "Your brand, your scopes, your limits" : eligible ? "Connect in about 2 minutes" : "Not available on this route"}</small></span>
                 </label>
               ))}
             </div>
-            {!eligible && <p className={styles.small}>{auth.reason ?? bridge ?? "This route requires your own credentials. Choose a route that supports managed auth to use Composio’s app."}</p>}
+            {!eligible && <p className={styles.small} id="guide-auth-reason">{auth.reason ?? bridge ?? "This route requires your own credentials. Choose a route that supports managed auth to use Composio’s app."}</p>}
           </fieldset>
         ) : <p className={styles.small}>{guide.composio.authScheme === "API_KEY" && guide.composio.slug
-          ? "Composio’s toolkit uses an API key. This guide covers direct OAuth."
+          ? `Composio’s ${guide.name} toolkit connects with an API key, not OAuth. This guide covers ${providerShort(guide)}’s own OAuth 2.0 route; the auth config file holds the API key setup.`
           : guide.composio.managedOAuth === false
           ? `Composio has no managed OAuth app for ${guide.name}.` : "Managed OAuth availability is unknown."}</p>}
 
@@ -229,9 +268,9 @@ export function Triage({ icon }: { icon?: string | null }) {
                 return (
                   <label key={route.id} className={styles.option} data-tone={GATE[value.difficulty].tone}>
                     <input type="radio" name="guide-route" checked={active.routeId === route.id} onChange={() => choose({ type: "selectRoute", route: route.id })} />
-                    <span><strong><i className={styles.dot} aria-hidden="true" />{route.label}</strong>
+                    {/* The chosen route's summary is the lead under the options, so the options stay one or two lines each. */}
+                    <span title={route.summary}><strong><i className={styles.dot} aria-hidden="true" />{route.label}</strong>
                       {scope && <small className={styles.scopeHint}>{scope}</small>}
-                      <small className={styles.routeSummary}>{route.summary}</small>
                     </span>
                   </label>
                 );
@@ -262,7 +301,7 @@ export function ReviewFields({ prefix }: { prefix: string }) {
     <>
       <ConfigField prefix={prefix} field="ownerInbox" label="Owner inbox" type="email" placeholder="reviews@acme.com" />
       <ConfigField prefix={prefix} field="caseId" label="Case / submission ID" placeholder="Optional" />
-      {!settings.errors.ownerInbox && !settings.errors.caseId && <p className={styles.privateNote}>Saved in this browser. Included when you copy the Review Email.</p>}
+      {!settings.errors.ownerInbox && !settings.errors.caseId && <p className={styles.privateNote}>Saved in this browser. Included when you copy the ETA email.</p>}
     </>
   );
 }
@@ -319,7 +358,7 @@ export function Configurator() {
       </div>
       <div id="config-fields" hidden={!expanded}>
         <fieldset className={styles.configFields} disabled={!ready} data-managed={managed}>
-          <ConfigField prefix="app" field="appName" label="App name" placeholder="Acme App" />
+          <ConfigField prefix="app" field="appName" label="App name" placeholder="Acme Agent" />
           <ConfigField prefix="app" field="appDomain" label="App domain" placeholder="acme.com" />
           {!managed && <div>
             <ConfigField prefix="app" field="redirectUri" label="Redirect URI" />

@@ -118,8 +118,8 @@ function composioAuthConfig(ctx: ArtifactContext): Draft {
     notes.push("Verify the toolkit and its authentication scheme for this route in the toolkit dashboard.");
   } else if (scheme === "API_KEY" && mode === "custom") {
     requestBody = { toolkit: { slug: toolkitSlug }, auth_config: { type: "use_custom_auth", authScheme: scheme, name: config.appName, credentials: {} } };
-    notes.push("This toolkit uses an API key. Follow the provider guide to set up OAuth directly.");
-    notes.push("Enter the API key when connecting the account.");
+    notes.push("Composio's toolkit for this app authenticates with an API key (authScheme API_KEY), so this file creates an API key auth config, not an OAuth one.");
+    notes.push("Enter the API key when connecting the account. The OAuth 2.0 steps in the guide are the provider's own route and stay separate from this toolkit.");
   } else if (scheme !== "OAUTH2") {
     notes.push("Use the toolkit dashboard to confirm the fields for this authentication scheme.");
   } else {

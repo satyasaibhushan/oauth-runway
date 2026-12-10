@@ -39,7 +39,7 @@ export function routedGuide(): Guide {
   guide.reviewContact = { label: "Google verification support", url: "https://support.google.com/cloud/answer/13463073", email: "review@google.com" };
   guide.rejectionReasons = [{
     id: "scope", symptom: "Scope mismatch", cause: "The consent screen requests another scope.", fix: "Match the requested scope and resubmit.",
-    stepId: "submit", evidence: { status: "sourced", sourceIds: ["google-verification"] },
+    stepId: "submit", requirementIndexes: [0], evidence: { status: "sourced", sourceIds: ["google-verification"] },
   }];
   guide.oauthProbe = {
     probedAt: "2026-12-01T00:00:00Z", issuer: "https://accounts.google.com",

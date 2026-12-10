@@ -287,6 +287,7 @@
   "rejectionReasons": [
     {
       "id": "no-test-instance",
+      "requirementIndexes": [2],
       "symptom": "Atlassian cannot complete the review.",
       "cause": "Reviewers have no test instance of your software to exercise the integration.",
       "fix": "Provide a test instance and access instructions, then reply to the review.",
@@ -300,6 +301,7 @@
     },
     {
       "id": "scope-mismatch",
+      "requirementIndexes": [3],
       "symptom": "Consent fails or the API returns a scope error.",
       "cause": "A requested scope is missing from the Permissions tab.",
       "fix": "Add every requested scope on the Permissions tab and have users reauthorize.",
@@ -313,6 +315,7 @@
     },
     {
       "id": "sharing-form",
+      "requirementIndexes": [1],
       "symptom": "Sharing cannot be enabled.",
       "cause": "The distribution form lacks a vendor name, privacy policy URL or personal data declaration.",
       "fix": "Complete the distribution form with a public privacy policy and the personal data declaration.",

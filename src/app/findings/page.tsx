@@ -24,7 +24,9 @@ const POLICY: Record<AiPolicyStatus, { label: string; tone: string; meaning: str
   allowed: { label: "Allowed", tone: "instant", meaning: "The provider's terms permit model use of this data." },
 };
 
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+/** The word that agrees with a count: `pick(1, "app")` is "app", `pick(1, "waits", "wait")` is "waits". */
+const pick = (count: number, one: string, many = `${one}s`) => (count === 1 ? one : many);
+const plural = (count: number, one: string, many = `${one}s`) => `${count} ${pick(count, one, many)}`;
 const directory = (gate: string) => `/?gate=${gate}#guides`;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -56,38 +58,40 @@ export default function FindingsPage() {
   const restricted = f.aiPolicy.filter(({ status }) => status !== "allowed").reduce((sum, group) => sum + group.apps.length, 0);
   const unpublished = f.noTimeline.flatMap((group) => group.apps);
   const actorMax = Math.max(f.actors.agent, f.actors.both, f.actors.human, 1);
+  const gated = f.setup.conditional + f.setup.unbounded;
+  const unsure = f.evidence.inferred + f.evidence.uncertain;
 
   return (
     <div className={`wrap ${styles.page}`}>
-      <h1 className="t-h1 m-0">What {f.total} OAuth setups taught us</h1>
+      <h1 className="t-h1 m-0">What {plural(f.total, "OAuth setup")} taught us</h1>
       <p className={styles.lead}>
         Composio&apos;s docs list {composioCatalog.byo} toolkits where a developer brings their own OAuth app and {composioCatalog.managed} where Composio
         supplies one. The toolkit pages explain how to create the app. They do not say how long approval takes, what blocks it, or what you may do with
-        the data afterwards. These are the patterns across the {f.total} apps researched here.
+        the data afterwards. These are the patterns across the {plural(f.total, "app")} researched here.
       </p>
       <p className={styles.method}>
         Computed from the guides on {today}. Every number is counted from the guide files when this page loads, on each app&apos;s default route.
       </p>
 
       <ul className={styles.tiles}>
-        <StatTile value={f.setup.immediate} label={`can start setup today, ${f.setup.conditional + f.setup.unbounded} need a prerequisite first`} />
-        <StatTile value={noReview} label="need no provider review" href={directory("none")} />
-        <StatTile value={f.timing.unknown} label="publish no estimate for any review stage" />
-        <StatTile value={restricted} label="restrict or question AI use of their data" />
+        <StatTile value={f.setup.immediate} label={`can start setup today, ${gated} ${pick(gated, "needs", "need")} a prerequisite first`} />
+        <StatTile value={noReview} label={`${pick(noReview, "needs", "need")} no provider review`} href={directory("none")} />
+        <StatTile value={f.timing.unknown} label={`${pick(f.timing.unknown, "publishes", "publish")} no estimate for any review stage`} />
+        <StatTile value={restricted} label={`${pick(restricted, "restricts or questions", "restrict or question")} AI use of ${pick(restricted, "its", "their")} data`} />
       </ul>
 
       <Section id="setup-starts" title="Setup is rarely the slow part. Starting can be.">
         <p>
-          {f.setup.withinHour} of {f.setup.immediate} apps that can start today put the top of the setup estimate at an hour or less. The other{" "}
-          {plural(f.setup.conditional + f.setup.unbounded, "app")} cannot start on day one: {f.setup.conditional} wait on a condition the developer can
-          meet, and {f.setup.unbounded} on access someone else grants, with no published date.
+          {f.setup.withinHour} of {plural(f.setup.immediate, "app")} that can start today put the top of the setup estimate at an hour or less. The
+          other {plural(gated, "app")} cannot start on day one: {f.setup.conditional} {pick(f.setup.conditional, "waits", "wait")} on a condition the
+          developer can meet, and {f.setup.unbounded} on access someone else grants, with no published date.
         </p>
         <div className={styles.two}>
-          <Card title="Conditional start" figure={f.setup.conditional} unit="apps">
+          <Card title="Conditional start" figure={f.setup.conditional} unit={pick(f.setup.conditional, "app")}>
             <p className={styles.note}>A prerequisite the developer can meet, such as a paid plan or an admin role.</p>
             <AppList apps={f.setup.gated.filter((app) => app.start === "conditional")} />
           </Card>
-          <Card title="Unbounded start" figure={f.setup.unbounded} unit="apps">
+          <Card title="Unbounded start" figure={f.setup.unbounded} unit={pick(f.setup.unbounded, "app")}>
             <p className={styles.note}>Credentials arrive only after a partner agreement or sales contact, so no setup clock can start.</p>
             <AppList apps={f.setup.gated.filter((app) => app.start === "unbounded")} />
           </Card>
@@ -123,9 +127,10 @@ export default function FindingsPage() {
           cite gives a number. It does not mean the review is slow.
         </p>
         <div className={styles.three}>
-          <Card title="Same day or a published end-to-end range" figure={f.timing.sameDay + f.timing.published} unit="apps">
+          <Card title="Same day or a published end-to-end range" figure={f.timing.sameDay + f.timing.published} unit={pick(f.timing.sameDay + f.timing.published, "app")}>
             <p>
-              {f.timing.sameDay} have no review wait on the default route. {f.timing.published} publish an end-to-end estimate
+              {f.timing.sameDay} {pick(f.timing.sameDay, "has", "have")} no review wait on the default route. {f.timing.published}{" "}
+              {pick(f.timing.published, "publishes", "publish")} an end-to-end estimate
               {f.longestPublished && (
                 <>
                   , the longest being <Link className="link" href={`/g/${f.longestPublished.slug}`}>{f.longestPublished.name}</Link> at{" "}
@@ -135,11 +140,11 @@ export default function FindingsPage() {
               .
             </p>
           </Card>
-          <Card title="A stage estimate, no total" figure={f.timing.partial} unit="apps">
+          <Card title="A stage estimate, no total" figure={f.timing.partial} unit={pick(f.timing.partial, "app")}>
             <p className={styles.note}>One review stage has a cited estimate from its own start event. The end-to-end wait is still unpublished.</p>
             <AppList apps={f.partialApps} />
           </Card>
-          <Card title="No published timeline" figure={f.timing.unknown} unit="apps">
+          <Card title="No published timeline" figure={f.timing.unknown} unit={pick(f.timing.unknown, "app")}>
             <p className={styles.note}>Each guide drafts the email that asks the provider for a date, with its open questions in it.</p>
             <AppList apps={unpublished} limit={14} />
           </Card>
@@ -176,21 +181,21 @@ export default function FindingsPage() {
         <Section id="prepare-once" title="Reviewers ask for the same things">
           <p className={styles.note}>Matched on each app&apos;s requirement wording, so read these as a floor. The stack planner turns them into one Prepare once list.</p>
           <div className={`panel ${styles.card} mt-4`}>
-            <Bars rows={kit.map((entry) => ({ label: entry.label, value: entry.apps.length, max: kitMax, unit: "apps" }))} />
+            <Bars rows={kit.map((entry) => ({ label: entry.label, value: entry.apps.length, max: kitMax, unit: "app" }))} />
           </div>
         </Section>
 
         <Section id="who-works" title="Who does the work">
           <p className={styles.note}>
-            An agent can do {percent(f.actors.agent, f.actors.total)}% of {f.actors.total} steps alone and prepare {percent(f.actors.both, f.actors.total)}%
+            An agent can do {percent(f.actors.agent, f.actors.total)}% of {plural(f.actors.total, "step")} alone and prepare {percent(f.actors.both, f.actors.total)}%
             for you to finish. {percent(f.actors.human, f.actors.total)}% only you can do.
           </p>
           <div className={`panel ${styles.card} mt-4`}>
             <Bars
               rows={[
-                { label: "Agent", value: f.actors.agent, max: actorMax, unit: "steps", fill: "agent" },
-                { label: "Agent + You", value: f.actors.both, max: actorMax, unit: "steps", fill: "both" },
-                { label: "You", value: f.actors.human, max: actorMax, unit: "steps", fill: "you" },
+                { label: "Agent", value: f.actors.agent, max: actorMax, unit: "step", fill: "agent" },
+                { label: "Agent + You", value: f.actors.both, max: actorMax, unit: "step", fill: "both" },
+                { label: "You", value: f.actors.human, max: actorMax, unit: "step", fill: "you" },
               ]}
             />
           </div>
@@ -203,18 +208,19 @@ export default function FindingsPage() {
           connection test is claimed or faked.
         </p>
         <div className={styles.three}>
-          <Card title="Cited documentation" figure={`${percent(f.evidence.sourced, f.evidence.total)}%`} unit={`of ${f.evidence.total.toLocaleString("en-US")} claims`}>
+          <Card title="Cited documentation" figure={`${percent(f.evidence.sourced, f.evidence.total)}%`} unit={`of ${f.evidence.total.toLocaleString("en-US")} ${pick(f.evidence.total, "claim")}`}>
             <p className={styles.note}>
-              Cite a provider page that was read. {f.evidence.inferred + f.evidence.uncertain} are reasoning or unconfirmed and are marked that way.
+              Cite a provider page that was read. {unsure} {pick(unsure, "is", "are")} reasoning or unconfirmed and {pick(unsure, "is", "are")} marked that way.
             </p>
           </Card>
           <Card title="Live OAuth and OIDC discovery" figure={f.probes.discovery} unit={`of ${plural(f.probes.observed, "probed guide")}`}>
             <p className={styles.note}>
-              Have a validated public discovery document with a matching issuer. {f.probes.portal} also record the developer portal&apos;s HTTP status.
+              {pick(f.probes.discovery, "Has", "Have")} a validated public discovery document with a matching issuer. {f.probes.portal} also{" "}
+              {pick(f.probes.portal, "records", "record")} the developer portal&apos;s HTTP status.
               This is public metadata, not a client test.
             </p>
           </Card>
-          <Card title="Headless browser attempts" figure={f.attempts.performed} unit="guides">
+          <Card title="Headless browser attempts" figure={f.attempts.performed} unit={pick(f.attempts.performed, "guide")}>
             <p className={styles.note}>
               Opened the developer portal in a fresh browser. {f.attempts.atSignIn} stopped at a sign-in or account screen, where the agent hands over:
               it never signs in, pays, accepts terms or solves a CAPTCHA.
@@ -229,7 +235,7 @@ export default function FindingsPage() {
             <p>The same provider can be instant or a six-week audit depending on scopes and audience. Route and auth toggles rewrite the verdict, checklist and files in place.</p>
           </Card>
           <Card title="Unknown is an answer, not a bar">
-            <p>{f.timing.unknown} providers publish no estimate for any review stage. A guessed range would look like data, so the wait is a sentence, a date when one exists, and a follow-up email when it does not.</p>
+            <p>{plural(f.timing.unknown, "provider")} {pick(f.timing.unknown, "publishes", "publish")} no estimate for any review stage. A guessed range would look like data, so the wait is a sentence, a date when one exists, and a follow-up email when it does not.</p>
           </Card>
           <Card title="Files, not prompts">
             <p>Manifests, auth configs, privacy clauses and review emails are generated from the developer&apos;s own app name, domain and redirect URI, ready to copy or download.</p>
@@ -238,7 +244,7 @@ export default function FindingsPage() {
             <p>Prepare, waiting, then a reply: changes requested, approved, or overdue. The review status stays visible whatever the checklist says.</p>
           </Card>
           <Card title="Managed auth as a bridge">
-            <p>Composio runs its own OAuth app for {f.managed.ofWaiting} of the {f.managed.waiting} apps with a wait, so users can connect today while your own app is reviewed.</p>
+            <p>Composio runs its own OAuth app for {f.managed.ofWaiting} of the {plural(f.managed.waiting, "app")} with a wait, so users can connect today while your own app is reviewed.</p>
           </Card>
           <Card title="Agents stop at the front door">
             <p>The browser agent stops at sign-in, payment and CAPTCHA, and that stop becomes your step, with the page it reached as evidence.</p>
@@ -268,7 +274,7 @@ export default function FindingsPage() {
             <p className={styles.needs}>Needs: review status none, waiting, changes requested or approved, with dates.</p>
           </Card>
           <Card title="Crowdsourced review times">
-            <p>Developers who mark an approval report how long it took. Across customers that turns {f.timing.unknown} unpublished timelines into observed ranges.</p>
+            <p>Developers who mark an approval report how long it took. Across customers that turns {plural(f.timing.unknown, "unpublished timeline")} into observed ranges.</p>
             <p className={styles.needs}>Needs: opt-in submission and decision dates per toolkit and route.</p>
           </Card>
         </div>

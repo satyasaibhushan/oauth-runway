@@ -419,6 +419,7 @@
   "rejectionReasons": [
     {
       "id": "security-findings",
+      "requirementIndexes": [4],
       "symptom": "The security review fails with findings.",
       "cause": "Scans or manual testing found vulnerabilities in the package or its external systems.",
       "fix": "Fix every finding, document false positives and request a retest.",
@@ -446,6 +447,7 @@
     },
     {
       "id": "commercial-without-enrollment",
+      "requirementIndexes": [0],
       "symptom": "Salesforce flags commercial API use without a partner agreement.",
       "cause": "The integration is offered commercially to multiple customers without ISV enrollment and applicable terms.",
       "fix": "Enroll as an ISV and accept the applicable terms before commercial distribution.",

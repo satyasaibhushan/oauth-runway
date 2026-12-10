@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { buildArtifact } from "@/lib/artifacts";
-import { actionableRequirement, isIsoDate, managedSetup, providerShort, remainingCutover, requirementOwner, reviewSteps } from "@/lib/derive";
+import { actionableRequirement, isIsoDate, managedSetup, providerShort, rejectionTrap, remainingCutover, requirementOwner, reviewSteps } from "@/lib/derive";
 import { composioDocsUrl } from "@/lib/format";
 import type { RequirementOwner } from "@/lib/guide-schema";
 import { requirementReadiness, stepChecked } from "@/lib/plan-state";
@@ -10,7 +10,7 @@ import { Citations, CopyControl, ExternalLink, Tag } from "./GuideUI";
 import { RequirementCheck } from "./RequirementCheck";
 import { StepRow } from "./StepRow";
 import { WaitingRoom } from "./WaitingRoom";
-import { ARTIFACT_LABELS, OWNERS, requirementFiles } from "./workbench-data";
+import { OWNERS, artifactName, requirementFiles } from "./workbench-data";
 import { useWorkbench } from "./WorkbenchState";
 import styles from "./workbench.module.css";
 
@@ -18,11 +18,14 @@ function Readiness() {
   const { active, guide, app, artifactContext, files, openArtifact } = useWorkbench();
   const pending = requirementReadiness(active, app);
   const groups = (Object.keys(OWNERS) as RequirementOwner[]).flatMap((owner) => {
-    const items = active.requirements.filter(({ requirement }) => actionableRequirement(requirement) && requirementOwner(requirement) === owner);
+    const owned = active.requirements.filter(({ requirement }) => actionableRequirement(requirement) && requirementOwner(requirement) === owner);
+    // Traps lead each owner's list, so the mark is the first thing read and not one tag among many.
+    const items = [...owned].sort((a, b) => Number(Boolean(rejectionTrap(active, b.index))) - Number(Boolean(rejectionTrap(active, a.index))));
     return items.length ? [{ owner, items }] : [];
   });
   const granted = active.requirements.filter(({ requirement }) => !actionableRequirement(requirement));
-  const tone = pending.ready === pending.total ? "instant" : pending.unresolvedHighRisk.length ? "wait" : "unknown";
+  // Emerald means done. Until every item is ready the gate stays slate, and the traps carry their own mark.
+  const tone = pending.total > 0 && pending.ready === pending.total ? "instant" : "unknown";
 
   function handoff(indices: number[]) {
     const drafts = indices.map((index) => buildArtifact("teammate-handoff", { ...artifactContext, requirementIndex: index }));
@@ -37,26 +40,28 @@ function Readiness() {
         <h3>Submission readiness</h3>
         <Tag tone={tone}>{pending.ready} of {pending.total} ready</Tag>
       </div>
-      {pending.unresolvedHighRisk.length > 0 && <p className={styles.small}>Review the items marked as rejection traps before submitting.</p>}
+      {pending.unresolvedHighRisk.length > 0 && <p className={styles.small}>
+        {pending.unresolvedHighRisk.length} {pending.unresolvedHighRisk.length === 1 ? "rejection trap" : "rejection traps"} still open. Reviewers return submissions for these.
+      </p>}
       <div className={styles.ownerGroups}>
         {groups.map(({ owner, items }) => {
           const unchecked = items.filter(({ index }) => !app.readyRequirements?.includes(index));
           return (
             <section key={owner} aria-label={OWNERS[owner]} className={styles.ownerGroup}>
-              <h4>{OWNERS[owner]}</h4>
+              <div className={styles.ownerHead}>
+                <h4>{OWNERS[owner]} <span>{items.length - unchecked.length}/{items.length}</span></h4>
+                <CopyControl ghost disabled={!unchecked.length} label={unchecked.length ? "Copy handoff" : "All ready"}
+                  name={unchecked.length ? `Copy handoff for ${OWNERS[owner]}, ${unchecked.length} open` : `Nothing left for ${OWNERS[owner]}`}
+                  getText={() => handoff(unchecked.map(({ index }) => index))} />
+              </div>
               {items.map(({ requirement, index }) => {
                 const target = requirementFiles(requirement.label).find((id) => files.some(({ artifact }) => artifact.available && artifact.id === id));
                 return (
-                  <RequirementCheck key={index} index={index} requirement={requirement} prefix={guide.slug}>
-                    <div className={styles.requirementActions}>
-                      {target && <button type="button" className={styles.textButton} onClick={() => openArtifact(target)}>Open {ARTIFACT_LABELS[target]}</button>}
-                      <CopyControl label="Copy teammate handoff" name={`Copy teammate handoff for ${requirement.label}`} getText={() => handoff([index])} />
-                    </div>
-                  </RequirementCheck>
+                  <RequirementCheck key={index} index={index} requirement={requirement} prefix={guide.slug}
+                    meta={target && <button type="button" className={styles.textButton} onClick={() => openArtifact(target)}>Open {artifactName(target)}</button>}
+                    action={<CopyControl icon label="Copy teammate handoff" name={`Copy teammate handoff for ${requirement.label}`} getText={() => handoff([index])} />} />
                 );
               })}
-              <CopyControl disabled={!unchecked.length} label={unchecked.length ? `Copy handoff for ${OWNERS[owner]}` : `Nothing left for ${OWNERS[owner]}`}
-                getText={() => handoff(unchecked.map(({ index }) => index))} />
             </section>
           );
         })}
@@ -129,7 +134,7 @@ function ManagedSetup() {
       <p>{managedSetup(active).action}</p>
       <ol className={styles.managedSteps}>
         <li>Create an auth config with Composio&apos;s managed app. <button type="button" className={styles.textButton}
-          onClick={() => openArtifact("composio-auth-config")}>Open Composio Auth Config</button></li>
+          onClick={() => openArtifact("composio-auth-config")}>Open auth config</button></li>
         <li>Create a Connect Link for a user and complete provider consent.</li>
         <li>Run one tool call that uses the operation you need.</li>
       </ol>

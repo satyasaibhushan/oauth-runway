@@ -107,7 +107,7 @@ export const TIMING: Record<KnownWait["kind"], { tone: Tone; label: string }> = 
   "same-day": { tone: "instant", label: "No review wait" },
   bounded: { tone: "wait", label: "Published estimate" },
   partly: { tone: "unknown", label: "No published total" },
-  unknown: { tone: "unknown", label: "No published end date" },
+  unknown: { tone: "unknown", label: "No published timeline" },
 };
 
 /** The line under a setup time that cannot start today. Null when it can. */

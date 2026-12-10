@@ -37,7 +37,7 @@ export function FinishedGuide({ guide, run, iconPath }: { guide: Guide; run: Run
         </div>
       </div>
       <div id="finished-run" hidden={!showRun} className={`wrap ${styles.runLog}`}>
-        {showRun && <div className="pt-4"><Timeline run={run} title={run.replay ? REPLAY_LABEL : "Run log"} /></div>}
+        {showRun && <div className="pt-4"><Timeline run={run} title="Run log" /></div>}
       </div>
       <GuideWorkbench guide={guide} origin={origin} icon={iconPath} fixture={false} />
     </div>

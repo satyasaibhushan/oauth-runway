@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spectrumCards } from "../../src/components/home/flagships";
+import { appIconPath } from "../../src/components/runway/icon-path";
 import { computeFindings } from "../../src/lib/findings";
 import { listGuides } from "../../src/lib/guides";
+import { resolveRoute } from "../../src/lib/derive";
 import {
   DEFAULT_QUERY, GATE, directoryParams, filterApps, homeStats, parseDirectoryQuery, researchSuggestions, resultLine, searchApps, setupCaveat, sortApps, toHomeApp,
   type HomeApp,
@@ -142,7 +144,9 @@ test("spectrum cards run from no review to a partner program and read from the g
   assert.deepEqual(cards.map((card) => GATE[card.difficulty].tone), ["instant", "instant", "wait", "wait", "wall", "wall"]);
   for (const card of cards) {
     const guide = guides.find((item) => item.slug === card.slug)!;
-    assert.equal(card.published, card.figure === "Same day", card.slug);
+    assert.equal(card.href, `/g/${card.slug}?route=${new URL(card.href, "https://runway.com").searchParams.get("route")}`, card.slug);
+    assert.ok(guide.routes!.some((item) => item.id === new URL(card.href, "https://runway.com").searchParams.get("route")), card.slug);
+    assert.equal(resolveRoute(guide, new URL(card.href, "https://runway.com").searchParams.get("route")!).difficulty, card.difficulty, card.slug);
     assert.ok(card.reason.length > 0 && !card.reason.endsWith("."), card.slug);
     assert.ok(card.chips.length > 0 && card.chips.length <= 2, card.slug);
     for (const chip of card.chips) {
@@ -150,9 +154,22 @@ test("spectrum cards run from no review to a partner program and read from the g
       if (route) assert.ok(guide.routes!.some((item) => item.id === route), `${card.slug} ${route}`);
     }
   }
-  assert.deepEqual(cards.find((card) => card.slug === "spotify")!.chips.at(-1), { label: "AI use prohibited", tone: "wall", href: "/g/spotify" });
+  // A stage figure is a cited number with an open end. Only a route with no cited stage at all reads as unpublished.
+  assert.deepEqual(cards.map((card) => [card.figure, card.cited]), [
+    ["Same day", true], ["Same day", true], ["10 business days+", true], ["No published ETA", false], ["6 weeks + CASA", true], ["Partner + 6 weeks", true],
+  ]);
+  assert.equal(new Set(cards.map((card) => card.figure)).size, 5);
+  assert.deepEqual(cards.find((card) => card.slug === "spotify")!.chips.at(-1), { label: "AI use prohibited", tone: "wall", href: "/g/spotify?route=extended-quota" });
   assert.equal(cards.find((card) => card.slug === "spotify")!.managed, false);
   assert.equal(cards.find((card) => card.slug === "gmail")!.managed, true);
+});
+
+test("every flagship has a brand mark, with local marks for the brands the icon package dropped", () => {
+  for (const card of spectrumCards(guides)) assert.ok(appIconPath(guides.find((guide) => guide.slug === card.slug)!), card.slug);
+  for (const slug of ["slack", "salesforce", "canva", "pandadoc"]) {
+    const guide = guides.find((item) => item.slug === slug)!;
+    assert.match(appIconPath(guide) ?? "", /^M[\d.\s-]/, slug);
+  }
 });
 
 test("a flagship the library lacks drops out, and a missing route falls back to the default one", () => {

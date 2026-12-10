@@ -228,6 +228,9 @@ export function validateGuideReferences(g: Guide, { liveDraft = false }: { liveD
     if (reasonIds.has(reason.id)) issue(`rejectionReasons.${index}.id`, "duplicate ID");
     reasonIds.add(reason.id);
     if (reason.stepId && !stepIds.has(reason.stepId)) issue(`rejectionReasons.${index}.stepId`, "unknown base step ID");
+    reason.requirementIndexes?.forEach((requirement, position) => {
+      if (requirement >= g.requirements.length) issue(`rejectionReasons.${index}.requirementIndexes.${position}`, "unknown requirement index");
+    });
   });
 
   function secure(value: string | undefined, path: string, issuer = false) {

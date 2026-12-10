@@ -41,6 +41,12 @@ export const CopyIcon = (props: IconProps) => (
   </svg>
 );
 
+export const DownloadIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M8 2.5v7.5M4.8 7.2L8 10.4l3.2-3.2M3 13h10" />
+  </svg>
+);
+
 export const LinkIcon = (props: IconProps) => (
   <svg {...base(props)}>
     <path d="M6.8 9.2a3 3 0 004.2 0l2-2a3 3 0 00-4.2-4.2l-.8.8M9.2 6.8a3 3 0 00-4.2 0l-2 2a3 3 0 004.2 4.2l.8-.8" />

@@ -170,7 +170,7 @@ function Recovery({ options, selected, onSelect, onSave, onCancel }: {
           <div className={styles.links}><SourceLinks sources={guide.sources} ids={reason.evidence?.sourceIds} /></div>
           {linked && linked.index !== submitIndex && <button type="button" className={styles.secondary} onClick={reopen}>Reopen step: {linked.step.title}</button>}
         </div>
-      ) : <button type="button" className={styles.textButton} onClick={() => openArtifact("coding-agent-handoff")}>Open Coding Agent Handoff</button>}
+      ) : <button type="button" className={styles.textButton} onClick={() => openArtifact("coding-agent-handoff")}>Open agent handoff</button>}
       <DateForm label="Reply received on" button="Save changes requested" min={submitted ?? undefined} max={today}
         initial={decision?.date ?? today} note={decision?.note ?? ""} onSave={onSave} onCancel={onCancel} />
     </section>
@@ -225,9 +225,9 @@ function Cutover({ events, followOn, recurring }: {
           min={submitted ?? undefined} max={today} note={approval?.note ?? ""} onCancel={approval?.date ? () => setEditing(false) : undefined}
           onSave={(date, note) => { act({ type: "markApproved", date, note }); setEditing(false); }} />
       )}
-      <div className={styles.actions}>
-        {!editing && (!renewal || approval?.date) && <button type="button" className={styles.textButton} onClick={() => setEditing(true)}>Edit approval</button>}
-        <button type="button" className={styles.textButton} onClick={() => act({ type: "clearDecision" })}>Clear approval</button>
+      <div className={styles.quietActions}>
+        {!editing && (!renewal || approval?.date) && <button type="button" className={styles.ghost} onClick={() => setEditing(true)}>Edit approval</button>}
+        <button type="button" className={styles.ghost} onClick={() => act({ type: "clearDecision" })}>Clear approval</button>
       </div>
     </section>
   );

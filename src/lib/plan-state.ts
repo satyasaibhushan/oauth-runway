@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CUTOVER_IDS, actionableRequirement, calendarDay, cutoverChecks, daysBetween, isIsoDate, managedAvailable, resolveRoute, submitStepIndex, type ActiveGuide, type CutoverId } from "@/lib/derive";
+import { CUTOVER_IDS, actionableRequirement, calendarDay, cutoverChecks, daysBetween, isIsoDate, managedAvailable, rejectionTrap, resolveRoute, submitStepIndex, type ActiveGuide, type CutoverId } from "@/lib/derive";
 import { Id, type Guide } from "@/lib/guide-schema";
 
 export type AuthMode = "managed" | "custom";
@@ -523,7 +523,7 @@ export function requirementReadiness(active: ActiveGuide, app: PlanApp) {
     total: requirements.length,
     ready: requirements.length - missing.length,
     accepted: requirements.filter(({ index }) => app.acceptedRequirements?.includes(index)).length,
-    unresolvedHighRisk: missing.filter(({ requirement }) => requirement.highRejectionRisk),
+    unresolvedHighRisk: missing.filter(({ index }) => rejectionTrap(active, index)),
   };
 }
 

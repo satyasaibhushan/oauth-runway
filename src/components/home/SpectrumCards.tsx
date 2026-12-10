@@ -30,7 +30,7 @@ export function SpectrumCards({ cards }: { cards: SpectrumCard[] }) {
             <div className="flex min-w-0 items-center gap-2.5">
               <AppIcon name={card.name} path={card.icon} size={28} />
               <h3 className="t-h3 m-0 min-w-0 truncate">
-                <Link href={`/g/${card.slug}`} className="stretch">
+                <Link href={card.href} className="stretch">
                   {card.name}
                 </Link>
               </h3>
@@ -38,7 +38,7 @@ export function SpectrumCards({ cards }: { cards: SpectrumCard[] }) {
             <div className="mt-3">
               <GatePill difficulty={card.difficulty} />
             </div>
-            <p className={`t-figure m-0 mt-4 text-[20px] leading-6 ${card.published ? "" : "text-unknown-fg"}`}>{card.figure}</p>
+            <p className={`t-figure m-0 mt-4 truncate text-[20px] leading-6 ${card.cited ? "" : "text-unknown-fg"}`} title={card.figure}>{card.figure}</p>
             <p className="t-small clamp-3 m-0 mt-1 text-muted">{card.reason}</p>
             {card.chips.length > 0 && (
               <div className="above mt-auto flex flex-wrap gap-1.5 pt-4">
@@ -49,7 +49,8 @@ export function SpectrumCards({ cards }: { cards: SpectrumCard[] }) {
                 ))}
               </div>
             )}
-            <p className={`t-micro m-0 flex items-center justify-between gap-2 pt-3 ${card.chips.length ? "" : "mt-auto"}`}>
+            {/* The line keeps its height without a managed mark, so the chip rows above it line up across the six cards. */}
+            <p className={`t-micro m-0 flex min-h-7 items-center justify-between gap-2 pt-3 ${card.chips.length ? "" : "mt-auto"}`}>
               {card.managed ? (
                 <span className="tone-instant tone-fg flex min-w-0 items-center gap-1">
                   <CheckGlyph />

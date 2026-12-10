@@ -43,6 +43,27 @@
   flex: none;
 }
 
+.more {
+  position: relative;
+  display: none;
+}
+
+.more > :global(.btn) {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.more :global(.pop-item) {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.more :global(.pop-item:disabled) {
+  color: var(--faint);
+  cursor: default;
+}
+
 .feedback {
   flex-basis: 100%;
   margin: 0;
@@ -172,6 +193,62 @@
 }
 
 /* ---------- Each app ---------- */
+
+/* The per-app rows fold away: the two columns above already name every app. */
+.each > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+  list-style: none;
+}
+
+.each > summary::-webkit-details-marker {
+  display: none;
+}
+
+.each > summary:hover {
+  border-color: var(--line-strong);
+}
+
+.each > summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.each[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.each > summary h2 {
+  margin: 0;
+}
+
+.each > summary span {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.eachNote {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
 
 .rows {
   display: grid;
@@ -525,8 +602,20 @@
 
   .actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
     width: 100%;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .more {
+    display: block;
+  }
+
+  .feedback {
+    grid-column: 1 / -1;
   }
 
   .actions > :global(.btn) {
@@ -562,5 +651,9 @@
 @media (prefers-reduced-motion: reduce) {
   .waitDot {
     animation: none;
+  }
+
+  .each > summary::before {
+    transition: none;
   }
 }

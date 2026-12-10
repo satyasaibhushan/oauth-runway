@@ -112,6 +112,7 @@
   "rejectionReasons": [
     {
       "id": "test-plan",
+      "requirementIndexes": [3],
       "symptom": "Zoom pauses the review and asks for a test plan.",
       "cause": "The submission lacks a step-by-step test plan covering authorization, each requested scope and test credentials.",
       "fix": "Link a test plan in Release Notes with credentials for each test role and resubmit.",
@@ -138,6 +139,7 @@
     },
     {
       "id": "third-party-urls",
+      "requirementIndexes": [2],
       "symptom": "Review rejects the listing links.",
       "cause": "Privacy, terms, support or documentation URLs are hosted on domains your company does not own, such as a shared drive.",
       "fix": "Host every listing URL on a domain your company owns and update the App Listing links.",
@@ -152,6 +154,7 @@
     },
     {
       "id": "user-docs",
+      "requirementIndexes": [2],
       "symptom": "Review says the user documentation is insufficient.",
       "cause": "The documentation does not explain adding, using and removing the app, including what happens to user data on removal.",
       "fix": "Publish documentation for adding, using and removing the app, then resubmit.",

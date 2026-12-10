@@ -263,6 +263,7 @@
   "rejectionReasons": [
     {
       "id": "below-threshold",
+      "requirementIndexes": [1],
       "symptom": "Spotify declines the partner application.",
       "cause": "The organization does not meet the eligibility bar, such as at least 250,000 monthly active users, a launched service or availability in key markets.",
       "fix": "Stay in Development Mode until the service meets the published criteria, then reapply.",
@@ -276,6 +277,7 @@
     },
     {
       "id": "policy-violation",
+      "requirementIndexes": [2],
       "symptom": "Quota review finds a Developer Policy violation.",
       "cause": "The app uses Spotify Content in a prohibited way, such as feeding it to a model.",
       "fix": "Remove the prohibited use, including any model ingestion, and resubmit the questionnaire.",

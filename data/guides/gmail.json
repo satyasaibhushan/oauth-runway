@@ -529,6 +529,7 @@
   "rejectionReasons": [
     {
       "id": "demo-video",
+      "requirementIndexes": [4],
       "symptom": "Google says the demo video does not show the OAuth consent workflow or how each scope is used.",
       "cause": "The video skips the consent screen, shows a different app or set of scopes than the submission, or does not demonstrate each requested scope.",
       "fix": "Record the complete consent flow for the submitted app with the consent screen in English and every requested scope visible, then show each scope in use. Reply to the verification email with the new link.",
@@ -543,6 +544,7 @@
     },
     {
       "id": "scope-too-broad",
+      "requirementIndexes": [3],
       "symptom": "Google asks you to justify or narrow the requested scopes.",
       "cause": "The app requests a restricted or broader scope when a narrower one covers the feature, such as full mailbox access for sending.",
       "fix": "Map each feature to the narrowest scope, use gmail.send when the app only sends, update the consent screen and resubmit.",
@@ -557,6 +559,7 @@
     },
     {
       "id": "domain-mismatch",
+      "requirementIndexes": [0, 1],
       "symptom": "Verification stops on the homepage or privacy policy.",
       "cause": "The homepage or privacy policy is not on a domain the project owners verified, or the policy is hosted elsewhere.",
       "fix": "Verify domain ownership, host the homepage and privacy policy on that domain and update the branding page before resubmitting.",
@@ -570,6 +573,7 @@
     },
     {
       "id": "limited-use",
+      "requirementIndexes": [5],
       "symptom": "Google flags the privacy policy or data use under the Limited Use rules.",
       "cause": "The privacy policy does not disclose Google user data use, or the described use goes beyond the user-facing feature, such as model training or transfers without consent.",
       "fix": "Disclose the Limited Use commitment and actual data handling in the privacy policy, remove the disallowed use and resubmit.",

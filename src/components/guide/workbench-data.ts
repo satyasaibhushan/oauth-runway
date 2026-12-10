@@ -2,27 +2,35 @@ import type { ArtifactId } from "@/lib/artifacts";
 import { GATE_LABEL, kitKinds } from "@/lib/derive";
 import type { Difficulty, Guide, RequirementOwner } from "@/lib/guide-schema";
 
+/** The five gate names, as Home and Findings use them. The tile shows the name and what it means, never a second word for it. */
 export const GATE = {
-  instant: { label: GATE_LABEL['instant'], glyph: "ϟ", tone: "instant", value: "No review" },
-  "self-serve": { label: GATE_LABEL["self-serve"], glyph: "✓", tone: "instant", value: "Self-serve" },
-  reviewed: { label: GATE_LABEL['reviewed'], glyph: "◷", tone: "wait", value: "Provider review" },
-  audited: { label: GATE_LABEL['audited'], glyph: "◇", tone: "wall", value: "Review and audit" },
-  "partner-gated": { label: GATE_LABEL["partner-gated"], glyph: "⚿", tone: "wall", value: "Partner program" },
-} as const satisfies Record<Difficulty, { label: string; glyph: string; tone: string; value: string }>;
+  instant: { label: GATE_LABEL["instant"], glyph: "ϟ", tone: "instant" },
+  "self-serve": { label: GATE_LABEL["self-serve"], glyph: "✓", tone: "instant" },
+  reviewed: { label: GATE_LABEL["reviewed"], glyph: "◷", tone: "wait" },
+  audited: { label: GATE_LABEL["audited"], glyph: "◇", tone: "wall" },
+  "partner-gated": { label: GATE_LABEL["partner-gated"], glyph: "⚿", tone: "wall" },
+} as const satisfies Record<Difficulty, { label: string; glyph: string; tone: string }>;
 
 export const OWNERS: Record<RequirementOwner, string> = { dev: "Dev", devops: "DevOps", "legal-pm": "Legal/PM", founder: "Founder" };
 
+/** Short tab names, in sentence case. The full file name is on the file bar. */
 export const ARTIFACT_LABELS = {
-  "slack-manifest": "Slack Manifest",
-  "composio-auth-config": "Composio Auth Config",
-  "oauth-auth-url": "OAuth Auth URL",
-  "google-limited-use-privacy": "Limited Use Privacy",
-  "demo-video-shotlist": "Demo Shot List",
-  "scope-justifications": "Scope Justifications",
-  "provider-eta-email": "Review Email",
-  "teammate-handoff": "Teammate Handoff",
-  "coding-agent-handoff": "Coding Agent Handoff",
+  "slack-manifest": "Manifest",
+  "composio-auth-config": "Auth config",
+  "oauth-auth-url": "OAuth URL",
+  "google-limited-use-privacy": "Privacy clause",
+  "demo-video-shotlist": "Demo video",
+  "scope-justifications": "Scope reasons",
+  "provider-eta-email": "ETA email",
+  "teammate-handoff": "Teammate handoff",
+  "coding-agent-handoff": "Agent handoff",
 } as const satisfies Record<ArtifactId, string>;
+
+/** A label inside a sentence or a button: "Open auth config", but "Open ETA email" and "Preview OAuth URL". */
+export function artifactName(id: ArtifactId): string {
+  const label: string = ARTIFACT_LABELS[id];
+  return /^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
+}
 
 export const ARTIFACT_IDS = Object.keys(ARTIFACT_LABELS) as ArtifactId[];
 

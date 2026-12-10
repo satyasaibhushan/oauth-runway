@@ -194,6 +194,8 @@ export const RejectionReason = z.object({
   cause: Text,
   fix: Text,
   stepId: Id.optional(),
+  /** Indexes into the guide's requirements that this objection is about. They carry the rejection trap mark. */
+  requirementIndexes: z.array(z.number().int().nonnegative()).max(8).optional(),
   evidence: Evidence.optional(),
 });
 

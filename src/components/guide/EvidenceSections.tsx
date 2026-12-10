@@ -77,7 +77,7 @@ function Blockers() {
           </>
         ) : selected === "other" ? (
           <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={() => openArtifact("coding-agent-handoff")}>Open Coding Agent Handoff</button>
+            <button type="button" className={styles.secondary} onClick={() => openArtifact("coding-agent-handoff")}>Open agent handoff</button>
             {portal && <a className={styles.secondary} href={portal} target="_blank" rel="noreferrer">Open provider portal ↗</a>}
           </div>
         ) : null}
@@ -137,7 +137,7 @@ function Verification({ fixture }: { fixture: boolean }) {
   return (
     <details id="sources" className={styles.verification}>
       <summary>
-        <h2>Verification &amp; Sources</h2>
+        <h2>Verification and sources</h2>
         <p>Checked <time dateTime={guide.meta.lastChecked}>{formatDate(guide.meta.lastChecked)}</time>.
           {oauthProbe?.discoveryUrl ? " Discovery document found." : oauthProbe ? " Portal probed." : ""}
           {oauthProbe?.pkceSupported ? " PKCE S256." : ""}{attempt.performed ? " Tried in a browser." : ""}

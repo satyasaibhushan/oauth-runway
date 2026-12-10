@@ -58,7 +58,7 @@ function hostPath(url: string | undefined): string | null {
 
 function composioLine(composio: Partial<Guide>["composio"]): string | null {
   if (!composio) return null;
-  if (composio.authScheme === "API_KEY" && composio.slug) return "Composio’s toolkit uses an API key. The guide covers direct OAuth.";
+  if (composio.authScheme === "API_KEY" && composio.slug) return "In the Composio catalog, connected with an API key. The guide covers the provider’s own OAuth 2.0 route.";
   if (composio.managedOAuth === true) return "In the Composio catalog, with a managed OAuth app.";
   if (composio.managedOAuth === false) return "In the Composio catalog, no managed app. Bring your own.";
   return composio.slug ? "Managed OAuth availability is unknown." : "Not in the Composio catalog.";

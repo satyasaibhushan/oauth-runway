@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DEFAULT_REDIRECT_URI, configForGuide, parseConfig, validateConfig, validRedirectUri } from "../../src/lib/config-state";
-import { knownWait, planMath, planSentenceOne, resolveRoute } from "../../src/lib/derive";
+import { knownWait, planMath, planSentenceOne, rejectionTrap, resolveRoute } from "../../src/lib/derive";
 import {
   decodeGuide, decodePlan, emptyApp, encodeGuide, encodePlan, mergeGuide, parseStored, planAuth, planRoute,
   reconcile, reducePlan, requirementReadiness, samePlan, shareExtensionFits, stackApps, stepChecked, submittedDate, type PlanApp, type PlanState,
@@ -212,6 +212,24 @@ test("submission, readiness, recovery and approval are explicit reducer transiti
   assert.equal(state.apps[0].done, 1);
   assert.equal(state.apps[0].submitted, null);
   assert.deepEqual(state.apps[0].review, { status: "none" });
+});
+
+test("a rejection trap needs an authored reason, and falls back to the flag only when a guide has none", () => {
+  const linked = resolveRoute(routedGuide());
+  assert.deepEqual(rejectionTrap(linked, 0), { symptom: "Scope mismatch" });
+  assert.equal(rejectionTrap(linked, 1), null);
+
+  const unlinked = routedGuide();
+  unlinked.rejectionReasons = unlinked.rejectionReasons!.map((reason) => ({ ...reason, requirementIndexes: undefined }));
+  assert.equal(rejectionTrap(resolveRoute(unlinked), 0), null);
+
+  const offRoute = routedGuide();
+  offRoute.rejectionReasons = offRoute.rejectionReasons!.map((reason) => ({ ...reason, stepId: "casa" }));
+  assert.equal(rejectionTrap(resolveRoute(offRoute), 0), null);
+
+  const unauthored = routedGuide();
+  unauthored.rejectionReasons = undefined;
+  assert.deepEqual(rejectionTrap(resolveRoute(unauthored), 0), { symptom: null });
 });
 
 test("active review status controls the dated forecast and Do next ordering", () => {

@@ -313,6 +313,7 @@
   "rejectionReasons": [
     {
       "id": "too-few-installs",
+      "requirementIndexes": [1],
       "symptom": "HubSpot will not accept the listing for review.",
       "cause": "The app has fewer than three active installs from unaffiliated production accounts with successful activity in the past 30 days.",
       "fix": "Recruit three unaffiliated accounts, confirm their recent OAuth-authenticated activity and resubmit.",
@@ -339,6 +340,7 @@
     },
     {
       "id": "listing-metadata",
+      "requirementIndexes": [2],
       "symptom": "HubSpot returns the listing with feedback on missing or incorrect information.",
       "cause": "Setup documentation, the Install button URL, support links or other listing URLs are missing, private or inaccurate.",
       "fix": "Publish every listing URL publicly, fix the flagged fields and respond within the feedback window.",

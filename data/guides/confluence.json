@@ -167,6 +167,7 @@
   "rejectionReasons": [
     {
       "id": "no-test-instance",
+      "requirementIndexes": [1],
       "symptom": "Atlassian cannot complete the review.",
       "cause": "Reviewers have no access to a test instance of your software.",
       "fix": "Provide a test instance and access instructions, then reply to the review.",

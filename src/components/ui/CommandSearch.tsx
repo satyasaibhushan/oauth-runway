@@ -21,8 +21,15 @@ const isEditable = (target: EventTarget | null) =>
  *
  * `fill` sets the query from outside, such as a suggestion chip. Pass a new
  * object each time so the same suggestion can be picked twice.
+ *
+ * The header dialog mounts it with `inline`, where the results sit in the
+ * dialog under the field and not in a floating list, `focusOnMount`, and
+ * `hotkey` off, because the header owns "/" there.
  */
-export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp[]; autoFocus?: boolean; fill?: { value: string } | null }) {
+export function CommandSearch({ apps, autoFocus = false, fill, hotkey = true, focusOnMount = false, inline = false, onNavigate }: {
+  apps: HomeApp[]; autoFocus?: boolean; fill?: { value: string } | null;
+  hotkey?: boolean; focusOnMount?: boolean; inline?: boolean; onNavigate?: () => void;
+}) {
   const router = useRouter();
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,14 +50,20 @@ export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp
 
   // "/" focuses the search from anywhere outside an editable field.
   useEffect(() => {
+    if (!hotkey) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || isEditable(event.target)) return;
+      // A modal on top of the page owns the keyboard.
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || isEditable(event.target) || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       inputRef.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [hotkey]);
+
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount]);
 
   // Focus on load only where a keyboard is likely, so phones do not open theirs.
   useEffect(() => {
@@ -76,8 +89,9 @@ export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp
       if (!showing || !current) return;
       event.preventDefault();
       router.push(current.href);
-    } else if (event.key === "Escape") {
-      // First press clears, second press leaves the field.
+      onNavigate?.();
+    } else if (event.key === "Escape" && !inline) {
+      // First press clears, second press leaves the field. In the dialog, Escape closes it.
       if (query) {
         setQuery("");
         setOpen(false);
@@ -88,7 +102,7 @@ export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp
   };
 
   return (
-    <div className="cmd">
+    <div className="cmd" data-inline={inline}>
       <label className="cmd-bar">
         <SearchIcon width={18} height={18} className="flex-none" />
         <span className="sr-only">Search apps or paste a URL</span>
@@ -114,12 +128,14 @@ export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+          onBlur={() => { if (!inline) setOpen(false); }}
           onKeyDown={onKeyDown}
         />
-        <kbd className="kbd hidden sm:inline-grid" aria-hidden="true">
-          /
-        </kbd>
+        {!inline && (
+          <kbd className="kbd hidden sm:inline-grid" aria-hidden="true">
+            /
+          </kbd>
+        )}
       </label>
 
       {/* Keeping the pointer from taking focus lets a click on a row land before the list closes. */}
@@ -135,7 +151,7 @@ export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp
                 return (
                   <li key={option.id} role="presentation">
                     {result.apps.length > 0 && <div className="cmd-sep" />}
-                    <Link id={option.id} role="option" aria-selected={selected} href={option.href} className="cmd-opt cmd-opt-agent" onMouseEnter={() => setActive(index)}>
+                    <Link id={option.id} role="option" aria-selected={selected} href={option.href} className="cmd-opt cmd-opt-agent" onMouseEnter={() => setActive(index)} onClick={onNavigate}>
                       <span className="tone-agent inline-grid h-6 w-6 flex-none place-items-center rounded-md bg-agent-wash">
                         <PromptGlyph />
                       </span>
@@ -149,7 +165,7 @@ export function CommandSearch({ apps, autoFocus = false, fill }: { apps: HomeApp
               const { app } = option;
               return (
                 <li key={option.id} role="presentation">
-                  <Link id={option.id} role="option" aria-selected={selected} href={option.href} className="cmd-opt" onMouseEnter={() => setActive(index)}>
+                  <Link id={option.id} role="option" aria-selected={selected} href={option.href} className="cmd-opt" onMouseEnter={() => setActive(index)} onClick={onNavigate}>
                     <AppIcon name={app.name} path={app.icon} size={24} />
                     <span className="min-w-0 flex-1 truncate font-semibold">{app.name}</span>
                     <GatePill difficulty={app.difficulty} />
