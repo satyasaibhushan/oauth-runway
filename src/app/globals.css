@@ -1,113 +1,210 @@
 @import "tailwindcss";
 
 /*
- * OAuth Runway design system.
- * White paper, ink text, one loud colour. Amber marks time you cannot
- * control and is used for nothing else. Cobalt marks what an agent can do.
+ * OAuth Runway v3 design system.
+ * Warm graphite at dusk, dark first. Three surface steps separate cards, so
+ * borders only divide rows inside one surface. Five status colors carry
+ * meaning and are used for nothing else: instant, wait, wall, agent, unknown.
  */
 :root {
-  color-scheme: light;
-  --page: #f5f6f8;
-  --panel: #ffffff;
-  --sunken: #eef0f3;
-  --line: #d9dde5;
-  --line-strong: #b9c0cc;
-  --ink: #16181d;
-  --muted: #5b6472;
-  --wait: #f5a300;
-  --wait-line: #b26a00;
-  --wait-wash: #fff4d6;
-  --wait-ink: #8a5200;
-  --agent: #2f54eb;
-  --agent-wash: #eef2ff;
-  --done: #1f7a45;
-  --stop: #c5362b;
-  --on-ink: #ffffff;
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --page: #0f1115;
-    --panel: #171a20;
-    --sunken: #0b0d10;
-    --line: #2a2f38;
-    --line-strong: #3d4450;
-    --ink: #eceef2;
-    --muted: #9aa3b2;
-    --wait: #ffb422;
-    --wait-line: #ffb422;
-    --wait-wash: #3a2c0a;
-    --wait-ink: #ffb422;
-    --agent: #8fa6ff;
-    --agent-wash: #1b2340;
-    --done: #4cc38a;
-    --stop: #ff7b6e;
-    --on-ink: #0f1115;
-    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
-  }
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0f1115;
-  --panel: #171a20;
-  --sunken: #0b0d10;
-  --line: #2a2f38;
-  --line-strong: #3d4450;
-  --ink: #eceef2;
-  --muted: #9aa3b2;
-  --wait: #ffb422;
-  --wait-line: #ffb422;
-  --wait-wash: #3a2c0a;
-  --wait-ink: #ffb422;
-  --agent: #8fa6ff;
-  --agent-wash: #1b2340;
-  --done: #4cc38a;
-  --stop: #ff7b6e;
-  --on-ink: #0f1115;
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+
+  /* Surfaces: page, card, hovered or nested card, code well */
+  --page: #13110e;
+  --panel: #1c1a17;
+  --raised: #272420;
+  --sunken: #0c0a09;
+
+  /* Lines: row separators, then input and control outlines */
+  --line: #322e2b;
+  --line-strong: #514c47;
+
+  /* Text: primary, secondary, tertiary */
+  --ink: #f2f0ec;
+  --muted: #b5b0a9;
+  --faint: #96918a;
+  --on-ink: #13110e;
+
+  /* Status. fg = text and icons. solid = dots and fills. wash = tinted background. line = border on wash. */
+  --instant-fg: #52db9c;
+  --instant-solid: #12c281;
+  --instant-wash: #123021;
+  --instant-line: #1b5a3e;
+  --wait-fg: #f7bc50;
+  --wait-solid: #f4aa2c;
+  --wait-wash: #37290f;
+  --wait-line: #6c5019;
+  --wall-fg: #fb8e80;
+  --wall-solid: #f56153;
+  --wall-wash: #411e1a;
+  --wall-line: #813a32;
+  --agent-fg: #65d9df;
+  --agent-solid: #33c0c7;
+  --agent-wash: #0b2e32;
+  --agent-line: #175a61;
+  --unknown-fg: #a5b2c4;
+  --unknown-solid: #78889b;
+  --unknown-wash: #232932;
+  --unknown-line: #444e5b;
+
+  /* Solid status buttons */
+  --instant-btn: var(--instant-solid);
+  --wall-btn: var(--wall-solid);
+  --on-status-btn: #13110e;
+
+  /* Code */
+  --code-key: #65d9df;
+  --code-str: #b0d689;
+  --code-num: #f7bc50;
+  --code-com: #8d8881;
+  --code-punct: #a9a49c;
+
+  /* Elevation */
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-3: 0 0 0 1px var(--line), 0 24px 64px -12px rgb(0 0 0 / 0.7);
+  --scrim: rgb(8 7 6 / 0.6);
+
+  /* Theme switches that are not colors. Washes get a 1px line in light only. */
+  --wash-ring: 0px;
+  --check-line: color-mix(in oklab, var(--muted) 60%, transparent);
+  --you-bg: var(--raised);
+  --you-fg: var(--ink);
+  /* Fill behind a hovered row, card or quiet control. */
+  --hover: var(--raised);
 }
 
-/* Older names, kept so pages that have not moved to the new components still render. */
+/* Dark is the default. Light applies only when the visitor picked it in the header. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --page: #faf9f7;
+  --panel: #ffffff;
+  --raised: #ffffff; /* light raises with shadow, not with a lighter fill */
+  --sunken: #f4f2ef;
+
+  --line: #e4e3df;
+  --line-strong: #c0bdb8;
+
+  --ink: #1c1915;
+  --muted: #56524b;
+  --faint: #6d6861;
+  --on-ink: #ffffff;
+
+  --instant-fg: #056641;
+  --instant-solid: #179765;
+  --instant-wash: #ddf8e8;
+  --instant-line: #a3d9bb;
+  --wait-fg: #824c01;
+  --wait-solid: #df911a;
+  --wait-wash: #fef1d0;
+  --wait-line: #ebc57d;
+  --wall-fg: #b12822;
+  --wall-solid: #e6443a;
+  --wall-wash: #ffebe8;
+  --wall-line: #f8bdb4;
+  --agent-fg: #13606b;
+  --agent-solid: #2b8f9a;
+  --agent-wash: #def5f8;
+  --agent-line: #a5d5da;
+  --unknown-fg: #4a5666;
+  --unknown-solid: #6d7c8f;
+  --unknown-wash: #edf0f6;
+  --unknown-line: #cbd2db;
+
+  /* White text needs the deep fg tone as the button fill in light. */
+  --instant-btn: var(--instant-fg);
+  --wall-btn: var(--wall-fg);
+  --on-status-btn: #ffffff;
+
+  --code-key: #13606b;
+  --code-str: #306324;
+  --code-num: #824c01;
+  --code-com: #6d6861;
+  --code-punct: #56524b;
+
+  --shadow-1: 0 0 0 1px var(--line), 0 1px 2px rgb(28 25 21 / 0.05);
+  --shadow-2: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(28 25 21 / 0.14);
+  --shadow-3: 0 0 0 1px var(--line), 0 24px 64px -12px rgb(28 25 21 / 0.22);
+  --scrim: rgb(28 25 21 / 0.35);
+
+  --wash-ring: 1px;
+  --check-line: var(--line-strong);
+  --you-bg: var(--ink);
+  --you-fg: var(--on-ink);
+  --hover: var(--sunken);
+}
+
+/*
+ * Legacy aliases. They keep the pages that have not moved to v3 components
+ * rendering (/g, /plan, /generate, /findings, /for-agents). Delete each one
+ * when its last user is gone.
+ */
 :root {
+  --wait: var(--wait-solid);
+  --wait-ink: var(--wait-fg);
+  /* Outline of the old wait bars. v3 has no bars, so --wait-line is the wash border. */
+  --wait-edge: var(--wait-fg);
+  --agent: var(--agent-fg);
+  --done: var(--instant-fg);
+  --stop: var(--wall-fg);
+  --shadow-pop: var(--shadow-2);
   --bg: var(--page);
   --wash: var(--sunken);
   --soft: var(--sunken);
-  --focus: var(--agent);
-  --signal: var(--wait);
-  --on-signal: #16181d;
-  --tarmac: #16181d;
-  --tarmac-raised: #23262d;
-  --tarmac-line: #353a43;
-  --on-tarmac: #f5f6f8;
-  --on-tarmac-muted: #a9b0bc;
-  --d-instant: var(--done);
-  --d-self: var(--agent);
-  --d-reviewed: var(--wait-ink);
-  --d-audited: var(--stop);
-  --d-partner: #7049cf;
+  --focus: var(--ink);
+  --signal: var(--wait-solid);
+  --on-signal: #13110e;
+  --tarmac: var(--sunken);
+  --tarmac-raised: var(--raised);
+  --tarmac-line: var(--line);
+  --on-tarmac: var(--ink);
+  --on-tarmac-muted: var(--muted);
+  --d-instant: var(--instant-fg);
+  --d-self: var(--instant-solid);
+  --d-reviewed: var(--wait-fg);
+  --d-audited: var(--wall-fg);
+  --d-partner: var(--wall-solid);
 }
 
 @theme inline {
   --color-page: var(--page);
   --color-panel: var(--panel);
+  --color-raised: var(--raised);
   --color-sunken: var(--sunken);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-wait: var(--wait);
-  --color-wait-line: var(--wait-line);
+  --color-faint: var(--faint);
+  --color-on-ink: var(--on-ink);
+  --color-instant-fg: var(--instant-fg);
+  --color-instant-solid: var(--instant-solid);
+  --color-instant-wash: var(--instant-wash);
+  --color-instant-line: var(--instant-line);
+  --color-wait-fg: var(--wait-fg);
+  --color-wait-solid: var(--wait-solid);
   --color-wait-wash: var(--wait-wash);
-  --color-wait-ink: var(--wait-ink);
-  --color-agent: var(--agent);
+  --color-wait-line: var(--wait-line);
+  --color-wall-fg: var(--wall-fg);
+  --color-wall-solid: var(--wall-solid);
+  --color-wall-wash: var(--wall-wash);
+  --color-wall-line: var(--wall-line);
+  --color-agent-fg: var(--agent-fg);
+  --color-agent-solid: var(--agent-solid);
   --color-agent-wash: var(--agent-wash);
+  --color-agent-line: var(--agent-line);
+  --color-unknown-fg: var(--unknown-fg);
+  --color-unknown-solid: var(--unknown-solid);
+  --color-unknown-wash: var(--unknown-wash);
+  --color-unknown-line: var(--unknown-line);
+  /* legacy names, removed with the pages that use them */
+  --color-wait: var(--wait);
+  --color-wait-ink: var(--wait-ink);
+  --color-wait-edge: var(--wait-edge);
+  --color-agent: var(--agent);
   --color-done: var(--done);
   --color-stop: var(--stop);
-  --color-on-ink: var(--on-ink);
-  /* older names */
   --color-bg: var(--page);
   --color-wash: var(--sunken);
   --color-soft: var(--sunken);
@@ -149,10 +246,10 @@ main {
   flex: 1;
 }
 
+/* Ink on every surface and wash is at least 12:1, so one ring works everywhere. */
 :focus-visible {
-  outline: 2px solid var(--agent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 ::selection {
@@ -164,34 +261,32 @@ a {
   color: inherit;
 }
 
-.link {
-  color: var(--agent);
-  text-decoration: none;
-}
-
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* An underline in ink, for links inside body text that should not shout. */
+/* Links are ink with a quiet underline. They never borrow a status color. */
+.link,
 .link-quiet {
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   text-decoration-color: var(--line-strong);
+  transition: text-decoration-color 120ms;
 }
 
+.link:hover,
 .link-quiet:hover {
   text-decoration-color: currentColor;
+}
+
+.link-quiet {
+  color: inherit;
 }
 
 code,
 .mono {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 20px;
-  font-stretch: 85%;
+  font-stretch: 87.5%;
 }
 
 .tnum {
@@ -211,7 +306,7 @@ code,
 
 .wrap {
   width: 100%;
-  max-width: calc(1120px + 64px);
+  max-width: calc(1200px + 64px);
   margin-inline: auto;
   padding-inline: 16px;
 }
@@ -224,42 +319,58 @@ code,
 
 /* ---------- Type ---------- */
 
-.t-home {
-  font-size: 44px;
-  line-height: 48px;
-  font-weight: 600;
-  font-stretch: 88%;
-  letter-spacing: -0.015em;
+/* Instrument Sans for what a person reads, condensed for headlines and figures. Martian Mono for what a machine reads. */
+.t-display {
+  font-size: 56px;
+  line-height: 58px;
+  font-weight: 650;
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .t-h1 {
   font-size: 32px;
-  line-height: 38px;
-  font-weight: 600;
-  font-stretch: 92%;
-  letter-spacing: -0.01em;
+  line-height: 36px;
+  font-weight: 650;
+  font-stretch: 85%;
+  letter-spacing: -0.015em;
   text-wrap: balance;
-}
-
-.t-verdict {
-  font-size: 20px;
-  line-height: 30px;
-  font-weight: 450;
-  text-wrap: pretty;
 }
 
 .t-h2 {
   font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
+  line-height: 26px;
+  font-weight: 650;
+  font-stretch: 90%;
   letter-spacing: -0.005em;
+  text-wrap: balance;
 }
 
+.t-h3,
 .t-row {
   font-size: 15px;
   line-height: 22px;
   font-weight: 600;
+}
+
+.t-figure {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 650;
+  font-stretch: 82%;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-counter {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 500;
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .t-body {
@@ -272,6 +383,62 @@ code,
   line-height: 20px;
 }
 
+.t-micro {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+}
+
+.t-code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  font-stretch: 87.5%;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+@media (max-width: 639px) {
+  .t-display {
+    font-size: 38px;
+    line-height: 40px;
+  }
+
+  .t-h1 {
+    font-size: 26px;
+    line-height: 30px;
+  }
+
+  .t-figure {
+    font-size: 21px;
+    line-height: 26px;
+  }
+
+  .t-counter {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+/* Legacy type names */
+.t-verdict {
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 450;
+  text-wrap: pretty;
+}
+
 .t-chart {
   font-size: 12px;
   line-height: 16px;
@@ -280,32 +447,13 @@ code,
   font-variant-numeric: tabular-nums;
 }
 
-.measure {
-  max-width: 72ch;
-}
-
 @media (max-width: 639px) {
-  .t-home {
-    font-size: 34px;
-    line-height: 38px;
-  }
-
-  .t-h1 {
-    font-size: 28px;
-    line-height: 34px;
-  }
-
   .t-verdict {
     font-size: 18px;
     line-height: 27px;
   }
 }
 
-.muted {
-  color: var(--muted);
-}
-
-/* Older type names */
 .small {
   font-size: 13px;
   line-height: 20px;
@@ -313,23 +461,24 @@ code,
 
 .lead {
   font-size: 17px;
-  line-height: 27px;
+  line-height: 26px;
   max-width: 68ch;
 }
 
 .h-page {
-  font-size: clamp(28px, 4vw, 32px);
-  line-height: 1.18;
-  font-weight: 600;
-  font-stretch: 92%;
-  letter-spacing: -0.01em;
+  font-size: clamp(26px, 4vw, 32px);
+  line-height: 1.14;
+  font-weight: 650;
+  font-stretch: 85%;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .h-section {
   font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
+  line-height: 26px;
+  font-weight: 650;
+  font-stretch: 90%;
 }
 
 .h-box {
@@ -339,16 +488,16 @@ code,
 }
 
 .display {
-  font-stretch: 88%;
-  font-weight: 600;
+  font-stretch: 82%;
+  font-weight: 650;
   line-height: 1.05;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .figure {
-  font-stretch: 88%;
-  font-weight: 600;
+  font-stretch: 82%;
+  font-weight: 650;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   text-wrap: balance;
@@ -356,19 +505,19 @@ code,
 
 /* ---------- Surfaces ---------- */
 
+/* A card one surface step above the page. No border: dark separates by fill, light by the ring inside --shadow-1. */
 .panel {
   background: var(--panel);
-  border: 1px solid var(--line);
   border-radius: 10px;
+  box-shadow: var(--shadow-1);
 }
 
 .well {
   background: var(--sunken);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-/* Rows with hairlines between them, inside one panel. */
+/* Rows with hairlines between them, inside one surface. */
 .hairlines > * + * {
   border-top: 1px solid var(--line);
 }
@@ -381,6 +530,152 @@ code,
   margin: 0 0 16px;
 }
 
+@media (max-width: 767px) {
+  .section {
+    margin-top: 32px;
+  }
+}
+
+/* ---------- Status tones ---------- */
+
+/* A tone class names the status once. Pills, tags, dots and the gate edge read it. */
+.tone-instant {
+  --tone-fg: var(--instant-fg);
+  --tone-solid: var(--instant-solid);
+  --tone-wash: var(--instant-wash);
+  --tone-line: var(--instant-line);
+}
+
+.tone-wait {
+  --tone-fg: var(--wait-fg);
+  --tone-solid: var(--wait-solid);
+  --tone-wash: var(--wait-wash);
+  --tone-line: var(--wait-line);
+}
+
+.tone-wall {
+  --tone-fg: var(--wall-fg);
+  --tone-solid: var(--wall-solid);
+  --tone-wash: var(--wall-wash);
+  --tone-line: var(--wall-line);
+}
+
+.tone-agent {
+  --tone-fg: var(--agent-fg);
+  --tone-solid: var(--agent-solid);
+  --tone-wash: var(--agent-wash);
+  --tone-line: var(--agent-line);
+}
+
+.tone-unknown {
+  --tone-fg: var(--unknown-fg);
+  --tone-solid: var(--unknown-solid);
+  --tone-wash: var(--unknown-wash);
+  --tone-line: var(--unknown-line);
+}
+
+.tone-fg {
+  color: var(--tone-fg);
+}
+
+/*
+ * The gate edge: a 3px top edge in the color of the current gate. It is the
+ * one loud element, so nothing else on a card competes with it.
+ */
+.gate-edge {
+  position: relative;
+  overflow: hidden;
+}
+
+.gate-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--tone-solid, var(--line-strong));
+  transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Gate pill: wash, text, and a glyph so color never works alone. */
+.pill,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--tone-wash, var(--raised));
+  color: var(--tone-fg, var(--ink));
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--tone-line, var(--line));
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  flex: none;
+  text-decoration: none;
+}
+
+.pill > svg {
+  flex: none;
+  margin-left: -1px;
+}
+
+.tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  display: inline-block;
+  line-height: 22px;
+}
+
+/* A neutral tag that holds on any surface, including a card that changes fill on hover. */
+.tag-plain {
+  --tone-wash: color-mix(in oklab, var(--ink) 9%, transparent);
+  --tone-fg: var(--ink);
+  --tone-line: var(--line);
+}
+
+a.tag,
+button.tag {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+
+a.tag:hover,
+button.tag:hover {
+  background: color-mix(in oklab, var(--tone-wash, var(--raised)) 88%, var(--ink));
+}
+
+.tone-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tone-solid, var(--faint));
+  flex: none;
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  font-stretch: 87.5%;
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
@@ -390,8 +685,8 @@ code,
   gap: 8px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 6px;
-  border: 1px solid var(--ink);
+  border-radius: 8px;
+  border: 0;
   background: var(--ink);
   color: var(--on-ink);
   font: inherit;
@@ -403,12 +698,12 @@ code,
   cursor: pointer;
   transition:
     background-color 120ms,
-    border-color 120ms,
+    box-shadow 120ms,
     color 120ms;
 }
 
 .btn:hover {
-  background: color-mix(in oklab, var(--ink) 86%, var(--panel));
+  background: color-mix(in oklab, var(--ink) 88%, var(--page));
 }
 
 .btn:disabled,
@@ -417,33 +712,59 @@ code,
   cursor: not-allowed;
 }
 
-.btn-secondary,
-.btn-ghost {
-  background: var(--panel);
+.btn-secondary {
+  background: var(--raised);
   color: var(--ink);
-  border-color: var(--line);
+  box-shadow: var(--shadow-1);
 }
 
-.btn-secondary:hover,
+.btn-secondary:hover {
+  background: color-mix(in oklab, var(--raised) 90%, var(--ink));
+}
+
+.btn-ghost {
+  background: none;
+  color: var(--muted);
+}
+
 .btn-ghost:hover {
-  background: var(--sunken);
-  border-color: var(--line-strong);
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.btn-status {
+  background: var(--instant-btn);
+  color: var(--on-status-btn);
+}
+
+.btn-status:hover {
+  background: color-mix(in oklab, var(--instant-btn) 88%, var(--page));
+}
+
+.btn-status-wall {
+  background: var(--wall-btn);
+}
+
+.btn-status-wall:hover {
+  background: color-mix(in oklab, var(--wall-btn) 88%, var(--page));
 }
 
 .btn-text {
   height: auto;
   min-height: 28px;
   padding: 0 2px;
-  border: 0;
   background: none;
-  color: var(--agent);
+  color: var(--ink);
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
 }
 
 .btn-text:hover {
   background: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
 }
 
 .btn-sm {
@@ -458,7 +779,6 @@ code,
 
 .btn-signal {
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--on-ink);
 }
 
@@ -467,25 +787,28 @@ code,
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  border-radius: 8px;
+  border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--muted);
   cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
 }
 
 .icon-btn:hover {
-  background: var(--sunken);
-  border-color: var(--line);
+  background: var(--hover);
+  color: var(--ink);
 }
 
 .field {
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--sunken);
   color: var(--ink);
   font: inherit;
   font-size: 15px;
@@ -496,7 +819,46 @@ code,
 }
 
 .field::placeholder {
+  color: var(--faint);
+}
+
+/* Filter pill: one of a single-select group, or an independent toggle. */
+.fpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
   color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.fpill:hover {
+  color: var(--ink);
+}
+
+.fpill[aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--on-ink);
+}
+
+.fpill > .count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
 /* ---------- Site header ---------- */
@@ -506,8 +868,16 @@ code,
   top: 0;
   z-index: 40;
   height: 56px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--page) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms;
+}
+
+/* The hairline appears once the page has scrolled under the header. */
+.site-header[data-scrolled="true"] {
+  border-bottom-color: var(--line);
 }
 
 .nav-link {
@@ -515,17 +885,20 @@ code,
   align-items: center;
   height: 32px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background-color 120ms,
+    color 120ms;
 }
 
 .nav-link:hover {
   color: var(--ink);
-  background: var(--sunken);
+  background: var(--hover);
 }
 
 .nav-link[aria-current="page"] {
@@ -533,25 +906,27 @@ code,
   font-weight: 600;
 }
 
-/* Theme toggle shows the icon for the theme you would switch to. */
-.hidden-in-light {
+/* The stack count bumps once when an app is added. */
+.stack-bump {
+  animation: bump 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* Theme toggle shows the icon for the theme you would switch to. Dark is the default. */
+.hidden-in-dark {
   display: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hidden-in-light {
-    display: block;
-  }
-  :root:not([data-theme="light"]) .hidden-in-dark {
-    display: none;
-  }
-}
-
-:root[data-theme="dark"] .hidden-in-light {
+:root[data-theme="light"] .hidden-in-dark {
   display: block;
 }
 
-:root[data-theme="dark"] .hidden-in-dark {
+:root[data-theme="light"] .hidden-in-light {
   display: none;
 }
 
@@ -583,8 +958,8 @@ code,
 
 .actor-chip-human > span,
 .actor-chip-both > span:last-child {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--you-bg);
+  color: var(--you-fg);
 }
 
 .actor-chip-both > span:first-child {
@@ -616,14 +991,14 @@ code,
 
 .mark-reasoning {
   color: var(--wait-ink);
-  border: 1px solid var(--wait-line);
+  border: 1px solid var(--wait-edge);
   background: var(--panel);
 }
 
 .mark-review {
   color: var(--wait-ink);
   background: var(--wait-wash);
-  border: 1px solid color-mix(in oklab, var(--wait-line) 45%, transparent);
+  border: 1px solid color-mix(in oklab, var(--wait-edge) 45%, transparent);
 }
 
 .cite {
@@ -689,7 +1064,7 @@ code,
 
 /* 45 degree lines, 1px wait-line on wait-wash, 5px apart. */
 .hatch {
-  background: repeating-linear-gradient(135deg, var(--wait-line) 0 1px, var(--wait-wash) 1px 5px);
+  background: repeating-linear-gradient(135deg, var(--wait-edge) 0 1px, var(--wait-wash) 1px 5px);
 }
 
 .wbar {
@@ -698,7 +1073,7 @@ code,
   height: 12px;
   transform: translateY(-50%);
   display: flex;
-  border: 1px solid var(--wait-line);
+  border: 1px solid var(--wait-edge);
   border-radius: 0 3px 3px 0;
   overflow: hidden;
   transform-origin: left center;
@@ -714,7 +1089,7 @@ code,
 }
 
 .wbar > .solid + .hatched {
-  border-left: 1px solid var(--wait-line);
+  border-left: 1px solid var(--wait-edge);
 }
 
 /* The hold line: where you stop and wait for clearance. */
@@ -738,7 +1113,7 @@ code,
   display: flex;
   align-items: center;
   padding-left: 8px;
-  border: 1px dashed var(--wait-line);
+  border: 1px dashed var(--wait-edge);
   border-right: 0;
   border-radius: 0;
   color: var(--wait-ink);
@@ -754,7 +1129,7 @@ code,
   top: 50%;
   height: 12px;
   transform: translateY(-50%);
-  border: 1px dashed var(--wait-line);
+  border: 1px dashed var(--wait-edge);
   border-left: 0;
   border-right: 0;
   -webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
@@ -783,15 +1158,15 @@ code,
 
 .key-solid {
   background: var(--wait);
-  border: 1px solid var(--wait-line);
+  border: 1px solid var(--wait-edge);
 }
 
 .key-hatch {
-  border: 1px solid var(--wait-line);
+  border: 1px solid var(--wait-edge);
 }
 
 .key-open {
-  border: 1px dashed var(--wait-line);
+  border: 1px dashed var(--wait-edge);
 }
 
 .key-ink {
@@ -834,25 +1209,8 @@ code,
   border-color: var(--ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .check:not(:checked) {
-    border-color: color-mix(in oklab, var(--muted) 60%, transparent);
-  }
-  :root:not([data-theme="light"]) .actor-chip-human > span,
-  :root:not([data-theme="light"]) .actor-chip-both > span:last-child {
-    background: var(--line);
-    color: var(--ink);
-  }
-}
-
-:root[data-theme="dark"] .check:not(:checked) {
-  border-color: color-mix(in oklab, var(--muted) 60%, transparent);
-}
-
-:root[data-theme="dark"] .actor-chip-human > span,
-:root[data-theme="dark"] .actor-chip-both > span:last-child {
-  background: var(--line);
-  color: var(--ink);
+.check:not(:checked):not(:hover) {
+  border-color: var(--check-line);
 }
 
 .check::after {
@@ -1000,7 +1358,6 @@ details.acc[open] > summary .chev {
   min-width: 240px;
   padding: 6px;
   border-radius: 10px;
-  border: 1px solid var(--line);
   background: var(--panel);
   box-shadow: var(--shadow-pop);
 }
@@ -1025,7 +1382,7 @@ details.acc[open] > summary .chev {
 
 .pop-item:hover,
 .pop-item:focus-visible {
-  background: var(--sunken);
+  background: var(--hover);
   outline: none;
 }
 
@@ -1046,7 +1403,487 @@ dialog.sheet {
 }
 
 dialog.sheet::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--scrim);
+}
+
+/* ======================================================================
+   v3 components
+   ====================================================================== */
+
+/* A link stretched over its card or row. Other controls inside sit above it with .above. */
+.stretch {
+  text-decoration: none;
+}
+
+.stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--stretch-radius, 0);
+}
+
+.stretch:focus-visible {
+  outline: none;
+}
+
+.stretch:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.above {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Command search ---------- */
+
+.cmd {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+}
+
+.cmd-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  color: var(--faint);
+  cursor: text;
+  transition: box-shadow 120ms;
+}
+
+.cmd-bar:focus-within {
+  box-shadow:
+    var(--shadow-1),
+    0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.cmd-input:focus,
+.cmd-input:focus-visible {
+  outline: none;
+}
+
+.cmd-input::placeholder {
+  color: var(--faint);
+}
+
+.cmd-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cmd-list {
+  position: absolute;
+  z-index: 30;
+  inset: calc(100% + 8px) 0 auto;
+  max-height: min(440px, 60dvh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+}
+
+.cmd-label {
+  padding: 6px 10px 4px;
+  color: var(--faint);
+}
+
+.cmd-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cmd-opt[aria-selected="true"] {
+  background: var(--hover);
+}
+
+.cmd-opt-agent {
+  color: var(--agent-fg);
+}
+
+.cmd-sep {
+  height: 1px;
+  margin: 6px 10px;
+  background: var(--line);
+}
+
+/* ---------- Home: spectrum ---------- */
+
+/* The only gradient on the site. It encodes the scale from minutes to months. */
+.rail {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--instant-solid), var(--wait-solid) 55%, var(--wall-solid));
+  transform-origin: left center;
+}
+
+.spectrum {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .spectrum {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .spectrum {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.spec-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 228px;
+  padding: 19px 16px 14px;
+  border-radius: 10px;
+  --stretch-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  transition: background-color 120ms;
+}
+
+.spec-card:hover,
+.spec-card:focus-within {
+  background: var(--hover);
+}
+
+.spec-card .go {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.spec-card:hover .go,
+.spec-card:focus-within .go {
+  opacity: 1;
+}
+
+/* Home load, once per session: the rail draws, then the cards settle in order. */
+:root[data-intro] .rail {
+  animation: rail-draw 600ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+:root[data-intro] .spec-card {
+  animation: settle 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(500ms + var(--i, 0) * 40ms);
+}
+
+@keyframes rail-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Home: stats and gate bar ---------- */
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats .num {
+  margin-right: 6px;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.gatebar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.gatebar-seg {
+  position: relative;
+  min-width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  background: var(--tone-solid);
+  /* Amber and the pale fills need an outline in light to hold 3:1. */
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--tone-fg);
+  cursor: pointer;
+  transition: opacity 160ms;
+}
+
+.gatebar-seg.soft {
+  background: color-mix(in oklab, var(--tone-solid) 55%, var(--page));
+}
+
+.gatebar-seg:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.gatebar-seg:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+/* The bar is 8px tall. The hit area is 36px. */
+.gatebar-seg::before {
+  content: "";
+  position: absolute;
+  inset: -14px 0;
+}
+
+.gatebar[data-filtered="true"] .gatebar-seg[aria-pressed="false"] {
+  opacity: 0.3;
+}
+
+.gatebar-seg > .tip {
+  top: calc(100% + 10px);
+}
+
+.gatebar-seg:last-child > .tip,
+.gatebar-seg:nth-last-child(2) > .tip {
+  left: auto;
+  right: 0;
+}
+
+.gate-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.gate-legend .gate-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--tone-solid);
+  box-shadow: inset 0 0 0 var(--wash-ring) var(--tone-fg);
+}
+
+.gate-legend .gate-swatch.soft {
+  background: color-mix(in oklab, var(--tone-solid) 55%, var(--page));
+}
+
+/* ---------- Home: directory ---------- */
+
+/* Pills scroll sideways inside their own container on narrow screens. */
+.pill-scroll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pill-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .pill-scroll {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+  }
+}
+
+.pill-rule {
+  width: 1px;
+  height: 20px;
+  background: var(--line-strong);
+  flex: none;
+}
+
+.dir-filter {
+  height: 40px;
+  min-height: 40px;
+}
+
+.dir-sort {
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.dir {
+  overflow: hidden;
+}
+
+.dir-head,
+.dir-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 0 16px;
+}
+
+.dir-head {
+  display: none;
+  height: 36px;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+}
+
+.dir-row {
+  position: relative;
+  row-gap: 6px;
+  min-height: 64px;
+  padding-block: 10px;
+  transition: background-color 120ms;
+}
+
+.dir-row:hover,
+.dir-row:focus-within {
+  background: var(--hover);
+}
+
+.dir-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Below 1024 the second line holds the gate, the setup time, the timing and the managed tag. */
+.dir-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.dir-meta > * {
+  min-width: 0;
+}
+
+.dir-timing {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The glyph sits on the first line when the timing wraps on a narrow screen. */
+.dir-timing > :first-child {
+  margin-top: 4px;
+}
+
+.dir-stack {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+@media (min-width: 1024px) {
+  .dir-head,
+  .dir-row {
+    grid-template-columns: minmax(200px, 1.15fr) 108px 148px minmax(0, 1.85fr) 96px 104px;
+  }
+
+  .dir-head {
+    display: grid;
+  }
+
+  .dir-row {
+    min-height: 52px;
+    padding-block: 6px;
+  }
+
+  /* On wide screens the cells of the second line become columns of the row. */
+  .dir-meta {
+    display: contents;
+  }
+
+  .dir-stack {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: end;
+  }
+}
+
+.stack-btn[aria-pressed="true"] {
+  color: var(--instant-fg);
+}
+
+/* Small buttons keep their size and reach a 44px touch target with padding around them. */
+@media (max-width: 1023px) {
+  .stack-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: -6px -8px -6px 0;
+  }
+
+  .stack-btn .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1882,21 +2719,62 @@ table.kv tr:first-child td {
 @media print {
   :root,
   :root[data-theme="dark"],
-  :root:not([data-theme="light"]) {
+  :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #fff;
-    --panel: #fff;
-    --wash: #fff;
-    --soft: #e6e6e6;
+    --page: #faf9f7;
+    --panel: #ffffff;
+    --sunken: #f4f2ef;
+    --line: #e4e3df;
+    --line-strong: #c0bdb8;
+    --ink: #1c1915;
+    --muted: #56524b;
+    --faint: #6d6861;
+    --on-ink: #ffffff;
+    --instant-fg: #056641;
+    --instant-solid: #179765;
+    --instant-wash: #ddf8e8;
+    --instant-line: #a3d9bb;
+    --wait-fg: #824c01;
+    --wait-solid: #df911a;
+    --wait-wash: #fef1d0;
+    --wait-line: #ebc57d;
+    --wall-fg: #b12822;
+    --wall-solid: #e6443a;
+    --wall-wash: #ffebe8;
+    --wall-line: #f8bdb4;
+    --agent-fg: #13606b;
+    --agent-solid: #2b8f9a;
+    --agent-wash: #def5f8;
+    --agent-line: #a5d5da;
+    --unknown-fg: #4a5666;
+    --unknown-solid: #6d7c8f;
+    --unknown-wash: #edf0f6;
+    --unknown-line: #cbd2db;
+    --instant-btn: var(--instant-fg);
+    --wall-btn: var(--wall-fg);
+    --on-status-btn: #ffffff;
+    --code-key: #13606b;
+    --code-str: #306324;
+    --code-num: #824c01;
+    --code-com: #6d6861;
+    --code-punct: #56524b;
+    --shadow-1: 0 0 0 1px var(--line), 0 1px 2px rgb(28 25 21 / 0.05);
+    --shadow-2: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(28 25 21 / 0.14);
+    --shadow-3: 0 0 0 1px var(--line), 0 24px 64px -12px rgb(28 25 21 / 0.22);
+    --scrim: rgb(28 25 21 / 0.35);
+    --wash-ring: 1px;
+    --check-line: var(--line-strong);
+    --you-bg: var(--ink);
+    --you-fg: var(--on-ink);
+    --hover: var(--sunken);
+    --raised: #fff;
+    --page: #fff;
+    --sunken: #f4f2ef;
     --ink: #000;
     --muted: #444;
     --line: #bbb;
     --line-strong: #888;
-    --d-instant: #12925c;
-    --d-self: #2472cf;
-    --d-reviewed: #d27208;
-    --d-audited: #cb3535;
-    --d-partner: #7049cf;
+    --shadow-1: 0 0 0 1px var(--line);
   }
 
   @page {

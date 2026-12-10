@@ -4,51 +4,56 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MoonIcon, SunIcon } from "@/components/icons";
+import { RunwayMark } from "@/components/ui/RunwayMark";
 import { PLAN_EVENT, storedPlanHref, useStoredPlanCount } from "@/lib/use-plan";
 
 const LINKS = [
-  { href: "/#guides", label: "Guides", match: (path: string) => path.startsWith("/g/") },
-  { href: "/generate", label: "Research an app", match: (path: string) => path.startsWith("/generate") },
-  { href: "/findings", label: "What we learned", match: (path: string) => path.startsWith("/findings") },
+  { href: "/", label: "Guides", match: (path: string) => path === "/" || path.startsWith("/g/") },
+  { href: "/generate", label: "Research live", match: (path: string) => path.startsWith("/generate") },
+  { href: "/findings", label: "Findings", match: (path: string) => path.startsWith("/findings") },
   { href: "/for-agents", label: "API", match: (path: string) => path.startsWith("/for-agents") },
 ];
 
-function toggleTheme() {
-  const root = document.documentElement;
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const current = root.dataset.theme ?? (systemDark ? "dark" : "light");
-  const next = current === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem("theme", next);
-  } catch {
-    // Private mode: the choice lasts for this page only.
-  }
+/** Page colors behind the browser chrome, kept in step with the tokens in globals.css. */
+const THEME_COLOR = { dark: "#13110e", light: "#faf9f7" } as const;
+
+/** Dark unless the visitor picked light. The script in layout.tsx applies a stored choice before first paint. */
+function currentTheme(): "dark" | "light" {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-/** The mark: an ink hold line, then an amber wait bar. */
-export function RunwayMark({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" className="flex-none">
-      <rect x="2" y="4" width="2.5" height="12" rx="1" fill="var(--ink)" />
-      <rect x="6.5" y="7" width="7" height="6" fill="var(--wait)" stroke="var(--wait-line)" strokeWidth="1" />
-      <path d="M13.5 7.5h4v5h-4" fill="var(--wait-wash)" stroke="var(--wait-line)" strokeWidth="1" strokeDasharray="2 1.5" />
-    </svg>
-  );
+function applyTheme(theme: "dark" | "light") {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
 }
 
 function ThemeButton() {
+  // A stored light theme is already on <html>. This only brings the browser chrome in line with it.
+  useEffect(() => applyTheme(currentTheme()), []);
+  const toggle = () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Private mode: the choice lasts for this page only.
+    }
+  };
   return (
-    <button type="button" className="icon-btn" onClick={toggleTheme} aria-label="Switch between light and dark theme">
+    <button type="button" className="icon-btn" onClick={toggle} aria-label="Switch between dark and light theme" title="Switch theme">
       <SunIcon className="hidden-in-light" />
       <MoonIcon className="hidden-in-dark" />
     </button>
   );
 }
 
-function PlanLink() {
+/** The visitor's stack, always one click away. The count follows every plan write in this tab and others. */
+function StackLink() {
   const count = useStoredPlanCount();
   const [href, setHref] = useState("/plan");
+  const previous = useRef<number | null>(null);
+  const [bump, setBump] = useState(0);
+
   // Progress changes the link without changing the count, so follow every plan write.
   useEffect(() => {
     const sync = () => setHref(storedPlanHref());
@@ -60,10 +65,21 @@ function PlanLink() {
       window.removeEventListener("storage", sync);
     };
   }, []);
-  if (!count) return null;
+
+  // Bump when an app is added, never for the first read of a stored stack.
+  useEffect(() => {
+    if (previous.current !== null && count > previous.current) setBump((value) => value + 1);
+    previous.current = count;
+  }, [count]);
+
   return (
-    <Link href={href} className="btn btn-secondary btn-sm tnum">
-      Your plan ({count})
+    <Link href={href} className="btn btn-secondary btn-sm" aria-label={count ? `Your stack, ${count} ${count === 1 ? "app" : "apps"}` : "Your stack, empty"}>
+      Stack
+      {count > 0 && (
+        <span key={bump} className={`tnum ${bump ? "stack-bump" : ""}`}>
+          ({count})
+        </span>
+      )}
     </Link>
   );
 }
@@ -71,6 +87,7 @@ function PlanLink() {
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -87,10 +104,18 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  // The hairline under the header shows only once content scrolls beneath it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="site-header">
-      <div className="wrap flex h-full items-center gap-6">
-        <Link href="/" className="flex items-center gap-2 rounded-md text-[15px] font-semibold tracking-[-0.005em] no-underline" aria-label="OAuth Runway, home">
+    <header className="site-header" data-scrolled={scrolled}>
+      <div className="wrap flex h-full items-center gap-4 md:gap-6">
+        <Link href="/" className="flex flex-none items-center gap-2 rounded-md text-[15px] font-semibold tracking-[-0.005em] no-underline" aria-label="OAuth Runway, home">
           <RunwayMark />
           OAuth Runway
         </Link>
@@ -101,9 +126,9 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5">
           <ThemeButton />
-          <PlanLink />
+          <StackLink />
           <div ref={menuRef} className="relative md:hidden">
             <button type="button" className="icon-btn" aria-expanded={open} aria-controls="site-menu" aria-label="Menu" onClick={() => setOpen((value) => !value)}>
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

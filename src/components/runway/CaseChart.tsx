@@ -172,7 +172,7 @@ export function CaseChart({
         {segments.map((segment, position) => {
           if (segment.days <= 0) return null;
           const setup = segment.phase.kind === "setup";
-          const fill = setup ? "bg-ink" : kind === "fast" ? "bg-wait border border-wait-line" : "hatch border border-wait-line";
+          const fill = setup ? "bg-ink" : kind === "fast" ? "bg-wait border border-wait-edge" : "hatch border border-wait-edge";
           return (
             <span
               key={segment.index}
@@ -188,7 +188,7 @@ export function CaseChart({
         )}
         {tail && (
           <span
-            className="t-chart absolute inset-y-0 flex items-center justify-center overflow-hidden whitespace-nowrap border border-dashed border-wait-line px-1 text-wait-ink"
+            className="t-chart absolute inset-y-0 flex items-center justify-center overflow-hidden whitespace-nowrap border border-dashed border-wait-edge px-1 text-wait-ink"
             style={{ right: 0, width: tailWidth }}
           >
             {kind === "slow" && tailWidth === TAIL ? "No published time" : ""}

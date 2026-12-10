@@ -5,7 +5,7 @@ const FILL: Record<StackSegment["fill"], string> = {
   "agent-wash": "bg-agent-wash border border-agent",
   ink: "bg-ink",
   done: "bg-done",
-  wait: "bg-wait border border-wait-line",
+  wait: "bg-wait border border-wait-edge",
   line: "bg-line",
 };
 

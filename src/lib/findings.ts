@@ -15,6 +15,8 @@ const GATE_ORDER: Difficulty[] = ["partner-gated", "reviewed", "audited", "self-
 
 export type Findings = {
   total: number;
+  /** apps per gate, by the default route's difficulty */
+  gates: Record<Difficulty, number>;
   /** guides by how they were made (meta.generatedBy) */
   tiers: Record<Guide["meta"]["generatedBy"], number>;
   /** apps whose upper setup estimate is an hour or less, and the apps that need longer */
@@ -45,6 +47,7 @@ const SIGN_IN_WORDS = /sign-?in|log-?in|account|registration/i;
 
 export function computeFindings(guides: Guide[]): Findings {
   const tiers: Findings["tiers"] = { "hand-reviewed": 0, "agent-batch": 0, "agent-live": 0 };
+  const gates: Findings["gates"] = { instant: 0, "self-serve": 0, reviewed: 0, audited: 0, "partner-gated": 0 };
   const buckets = new Map<WaitBucket, AppRef[]>(WAIT_BUCKET_ORDER.map((bucket) => [bucket, []]));
   const noTimeline = new Map<Difficulty, AppRef[]>();
   const kit = new Map<KitKind, AppRef[]>(KIT.map((entry) => [entry.kind, []]));
@@ -63,6 +66,7 @@ export function computeFindings(guides: Guide[]): Findings {
   for (const guide of unique) {
     const active = resolveRoute(guide);
     tiers[guide.meta.generatedBy]++;
+    gates[active.difficulty]++;
 
     const start = active.devReady.start ?? "immediate";
     setup[start]++;
@@ -116,6 +120,7 @@ export function computeFindings(guides: Guide[]): Findings {
 
   return {
     total: unique.length,
+    gates,
     tiers,
     setup: { ...setup, longer: longer.sort((a, b) => a.maxMinutes - b.maxMinutes) },
     timing,

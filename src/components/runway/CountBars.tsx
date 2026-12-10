@@ -8,7 +8,7 @@ export function CountBars({ bars, max, labelWidth = 180 }: { bars: CountBar[]; m
       {bars.map((bar) => {
         const width = `${(bar.value / top) * 100}%`;
         const fill =
-          bar.fill === "wait" ? "bg-wait border border-wait-line" : bar.fill === "open" ? "border border-dashed border-wait-line" : "bg-ink";
+          bar.fill === "wait" ? "bg-wait border border-wait-edge" : bar.fill === "open" ? "border border-dashed border-wait-edge" : "bg-ink";
         return (
           <li key={bar.label} className="has-tip grid items-center gap-3" style={{ gridTemplateColumns: `min(${labelWidth}px, 40%) minmax(0, 1fr)` }} tabIndex={bar.detail ? 0 : undefined}>
             <span className="t-small min-w-0 break-words">{bar.label}</span>
